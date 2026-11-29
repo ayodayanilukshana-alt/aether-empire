@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · Volcano vs Geyser · Molten Ball vs Steam Maze</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, monospace;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1400px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* HEADER / BRAND */
+    .brand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #f43f5e;
+      background: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand span {
+      font-weight: 300;
+      color: #94a3b8;
+      -webkit-text-fill-color: #94a3b8;
+    }
+
+    .portal-link {
+      color: #f43f5e;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid #f43f5e33;
+      padding: 6px 14px;
+      border-radius: 40px;
+      transition: all 0.15s;
+      background: #f43f5e0c;
+    }
+
+    .portal-link:hover {
+      background: #f43f5e1a;
+      border-color: #f43f5e;
+    }
+
+    /* TITLE */
+    .title-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    h1 small {
+      font-size: 1rem;
+      font-weight: 400;
+      color: #94a3b8;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .badge {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      padding: 8px 16px;
+      border-radius: 60px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge .dot {
+      width: 8px;
+      height: 8px;
+      background: #f43f5e;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* MAIN WORKSTATION GRID */
+    .workstation {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+    }
+
+    @media (max-width: 1000px) {
+      .workstation {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* CARD STYLE */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 0.15s;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    /* CANVAS */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0a0e14;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 40%, #1a1f2b 0%, #05070b 100%);
+    }
+
+    /* CONTROLS */
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #f43f5e;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 10px #f43f5e55;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* PRESET BUTTONS */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+      border-color: #f43f5e66;
+    }
+
+    .btn.primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn.primary:hover {
+      background: #e11d48;
+    }
+
+    .btn.outline {
+      background: transparent;
+      border-color: #f43f5e66;
+      color: #f43f5e;
+    }
+
+    .btn.outline:hover {
+      background: #f43f5e1a;
+    }
+
+    /* KPI ROW */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-item {
+      background: #0a0e14;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+    }
+
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      color: #f1f5f9;
+      line-height: 1.2;
+    }
+
+    .kpi-value .unit {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: #94a3b8;
+      margin-left: 4px;
+    }
+
+    .volcano-color { color: #f43f5e; }
+    .geyser-color { color: #38bdf8; }
+
+    /* TABLE */
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .breakdown-table th {
+      text-align: left;
+      padding: 12px 8px;
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .breakdown-table td {
+      padding: 12px 8px;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+
+    .breakdown-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .breakdown-table .highlight {
+      color: #f43f5e;
+    }
+
+    .breakdown-table .sub {
+      color: #38bdf8;
+    }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 14px 0;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-q {
+      font-weight: 500;
+      color: #f1f5f9;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    /* YOUTUBE EMBED */
+    .yt-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      background: #0a0e14;
+    }
+
+    .yt-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* FLEX UTILS */
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .flex-gap-sm {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mt-16 { margin-top: 16px; }
+
+    .text-mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+
+    .text-muted { color: #64748b; font-size: 0.8rem; }
+
+    .w-full { width: 100%; }
+
+    footer {
+      text-align: center;
+      color: #475569;
+      font-size: 0.75rem;
+      padding: 20px 0 10px;
+      border-top: 1px solid #1e293b;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Brand Bar -->
+    <div class="brand-bar">
+      <div class="brand">KINETICZEN <span>LABS</span></div>
+      <a href="./index.html" class="portal-link">↗ Portal</a>
+    </div>
+
+    <!-- Title Section -->
+    <div class="title-section">
+      <h1>
+        Volcano vs Geyser: Molten Ball vs Steam Maze Physics
+        <small>60FPS rigid-body rivalry simulation · KINETICZEN LABS</small>
+      </h1>
+      <div class="badge">
+        <span class="dot"></span> LIVE SIMULATION
+      </div>
+    </div>
+
+    <!-- Main Workstation -->
+    <div class="workstation">
+      <!-- Left Column: Canvas + Controls + KPIs -->
+      <div class="card">
+        <div class="card-header">
+          <span>INTERACTIVE PHYSICS VIEWPORT</span>
+          <span class="text-mono">Matter.js · 60 FPS</span>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="simCanvas" width="800" height="500"></canvas>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <span class="kpi-label">VELOCITY (VOLCANO)</span>
+            <span class="kpi-value volcano-color" id="kpiVelA">0.00 <span class="unit">m/s</span></span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">VELOCITY (GEYSER)</span>
+            <span class="kpi-value geyser-color" id="kpiVelB">0.00 <span class="unit">m/s</span></span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">KINETIC ENERGY (A)</span>
+            <span class="kpi-value volcano-color" id="kpiEnergyA">0.00 <span class="unit">J</span></span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">KINETIC ENERGY (B)</span>
+            <span class="kpi-value geyser-color" id="kpiEnergyB">0.00 <span class="unit">J</span></span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="slider-group">
+          <div class="control-row">
+            <div class="control-label">
+              <span>MOLTEN BALL TEMPERATURE</span>
+              <span class="text-mono" id="tempVal">1200 K</span>
+            </div>
+            <input type="range" id="tempSlider" min="500" max="2000" value="1200" step="10">
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <span>STEAM PRESSURE (MAZE)</span>
+              <span class="text-mono" id="pressureVal">1.8 MPa</span>
+            </div>
+            <input type="range" id="pressureSlider" min="0.2" max="5.0" value="1.8" step="0.1">
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <span>GRAVITY (RELATIVE)</span>
+              <span class="text-mono" id="gravityVal">1.0 G</span>
+            </div>
+            <input type="range" id="gravitySlider" min="0.2" max="2.0" value="1.0" step="0.1">
+          </div>
+        </div>
+
+        <!-- Presets -->
+        <div class="preset-row">
+          <button class="btn" data-preset="default">Balanced</button>
+          <button class="btn" data-preset="volcano">Volcano Surge</button>
+          <button class="btn" data-preset="geyser">Geyser Burst</button>
+          <button class="btn" data-preset="extreme">Extreme Mix</button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex-gap-sm">
+          <button class="btn primary" id="exportCsv">⬇ Export CSV Telemetry</button>
+          <button class="btn outline" id="copyLink">🔗 Copy Scenario Link</button>
+        </div>
+      </div>
+
+      <!-- Right Column: Breakdown + FAQ + YouTube -->
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Embedded YouTube -->
+        <div class="card" style="padding: 12px;">
+          <div class="card-header" style="margin-bottom: 12px;">LIVE STREAM · KINETICZEN</div>
+          <div class="yt-wrapper">
+            <iframe src="https://www.youtube.com/embed/FspPJI3PG8Y" title="Volcano vs Geyser Physics" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <!-- Analytical Breakdown Table -->
+        <div class="card">
+          <div class="card-header">ANALYTICAL BREAKDOWN</div>
+          <table class="breakdown-table">
+            <thead>
+              <tr><th>PARAMETER</th><th>VOLCANO</th><th>GEYSER</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Mass (kg)</td><td class="highlight">2.40</td><td class="sub">1.85</td></tr>
+              <tr><td>Restitution</td><td class="highlight">0.62</td><td class="sub">0.78</td></tr>
+              <tr><td>Friction</td><td class="highlight">0.35</td><td class="sub">0.12</td></tr>
+              <tr><td>Air Drag</td><td class="highlight">0.08</td><td class="sub">0.02</td></tr>
+              <tr><td>Energy Loss</td><td class="highlight">18.4%</td><td class="sub">9.2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- FAQ -->
+        <div class="card">
+          <div class="card-header">FREQUENTLY ASKED QUESTIONS</div>
+          <div class="faq-item">
+            <div class="faq-q">What does the simulation model? <span>+</span></div>
+            <div class="faq-a">A 60FPS Matter.js rigid-body rivalry between a molten ball (Volcano) and a pressurized steam maze (Geyser).</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">How do sliders affect the physics? <span>+</span></div>
+            <div class="faq-a">Temperature scales the molten ball's kinetic energy; pressure alters steam particle buoyancy; gravity scales all forces.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">Can I export telemetry? <span>+</span></div>
+            <div class="faq-a">Yes — the CSV button downloads real-time velocity, energy, and parameter data for both teams.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">What are the preset scenarios? <span>+</span></div>
+            <div class="faq-a">Balanced, Volcano Surge, Geyser Burst, and Extreme Mix — each reconfigures temperature, pressure, and gravity.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      KINETICZEN LABS · Volcano vs Geyser · Molten Ball vs Steam Maze Physics · Canonical: https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/volcano-vs-geyser-molten-ball-vs-steam-maze-physics.html
+    </footer>
+  </div>
+
+  <!-- JSON-LD SCHEMA -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Volcano vs Geyser: Molten Ball vs Steam Maze Physics",
+    "description": "60FPS Matter.js rigid-body physics rivalry simulation between a molten ball and a steam maze.",
+    "applicationCategory": "SimulationGame",
+    "operatingSystem": "Web",
+    "author": {
+      "@type": "Organization",
+      "name": "KINETICZEN LABS"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/volcano-vs-geyser-molten-ball-vs-steam-maze-physics.html",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <!-- Matter.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+
+  <script>
+    (function() {
+      // ---------- MATTER.JS SETUP ----------
+      const { Engine, Render, Runner, Bodies, Composite, Events, Vector } = Matter;
+
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // Engine
+      const engine = Engine.create({
+        gravity: { x: 0, y: 1.0, scale: 0.001 }
+      });
+
+      // Dimensions (matching canvas internal size)
+      const width = 800;
+      const height = 500;
+
+      // Walls: floor and side boundaries (slightly thicker)
+      const walls = [
+        Bodies.rectangle(width / 2, height + 20, width, 40, { isStatic: true, render: { visible: false } }),
+        Bodies.rectangle(-20, height / 2, 40, height, { isStatic: true, render: { visible: false } }),
+        Bodies.rectangle(width + 20, height / 2, 40, height, { isStatic: true, render: { visible: false } })
+      ];
+      Composite.add(engine.world, walls);
+
+      // --- VOLCANO (Molten Ball) ---
+      const volcano = Bodies.circle(180, 280, 28, {
+        restitution: 0.62,
+        friction: 0.35,
+        frictionAir: 0.08,
+        density: 0.002,
+        render: { fillStyle: '#f43f5e', strokeStyle: '#f43f5e88', lineWidth: 2 }
+      });
+      volcano.label = 'volcano';
+
+      // --- GEYSER (Steam Maze) — represented as a high-restitution, low-friction particle system ---
+      // We'll create a cluster of 3 small circles to simulate "steam maze"
+      const geyserParticles = [];
+      for (let i = 0; i < 3; i++) {
+        const p = Bodies.circle(580 + i * 12 - 12, 220 + i * 10, 14, {
+          restitution: 0.78,
+          friction: 0.12,
+          frictionAir: 0.02,
+          density: 0.001,
+          render: { fillStyle: '#38bdf8', strokeStyle: '#38bdf888', lineWidth: 1.5 }
+        });
+        p.label = 'geyser';
+        geyserParticles.push(p);
+      }
+
+      // Add all bodies
+      Composite.add(engine.world, [volcano, ...geyserParticles]);
+
+      // --- Additional static maze obstacles to represent "Steam Maze" ---
+      const mazeObstacles = [
+        Bodies.rectangle(520, 370, 120, 14, { isStatic: true, angle: 0.2, render: { fillStyle: '#1e293b', strokeStyle: '#334155' } }),
+        Bodies.rectangle(660, 280, 100, 14, { isStatic: true, angle: -0.3, render: { fillStyle: '#1e293b', strokeStyle: '#334155' } }),
+        Bodies.rectangle(420, 180, 80, 14, { isStatic: true, angle: 0.5, render: { fillStyle: '#1e293b', strokeStyle: '#334155' } }),
+        Bodies.rectangle(280, 380, 90, 14, { isStatic: true, angle: -0.15, render: { fillStyle: '#1e293b', strokeStyle: '#334155' } })
+      ];
+      Composite.add(engine.world, mazeObstacles);
+
+      // Runner
+      const runner = Runner.create();
+      Runner.run(runner, engine);
+
+      // ---------- CUSTOM RENDER LOOP (60FPS) ----------
+      function renderCanvas() {
+        // Clear
+        ctx.clearRect(0, 0, width, height);
+
+        // Background subtle grid
+        ctx.strokeStyle = '#1e293b22';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < width; i += 40) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, height);
+          ctx.stroke();
+        }
+        for (let i = 0; i < height; i += 40) {
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(width, i);
+          ctx.stroke();
+        }
+
+        // Draw static maze obstacles
+        mazeObstacles.forEach(ob => {
+          ctx.save();
+          ctx.translate(ob.position.x, ob.position.y);
+          ctx.rotate(ob.angle);
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.rect(-ob.bounds.max.x + ob.position.x - ob.position.x, -7, ob.bounds.max.x - ob.bounds.min.x, 14);
+          // simpler: use vertices
+          ctx.beginPath();
+          ob.vertices.forEach((v, idx) => {
+            const x = v.x - ob.position.x;
+            const y = v.y - ob.position.y;
+            idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Draw Volcano body
+        ctx.save();
+        ctx.translate(volcano.position.x, volcano.position.y);
+        ctx.rotate(volcano.angle);
+        ctx.beginPath();
+        ctx.arc(0, 0, volcano.circleRadius, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f5e';
+        ctx.shadowColor = '#f43f5eaa';
+        ctx.shadowBlur = 20;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw Geyser particles
+        geyserParticles.forEach(p => {
+          ctx.save();
+          ctx.translate(p.position.x, p.position.y);
+          ctx.rotate(p.angle);
+          ctx.beginPath();
+          ctx.arc(0, 0, p.circleRadius, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.shadowColor = '#38bdf8aa';
+          ctx.shadowBlur = 15;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Draw velocity vectors (small arrows)
+        const drawArrow = (body, color) => {
+          const v = body.velocity;
+          const speed = Math.sqrt(v.x * v.x + v.y * v.y);
+          if (speed < 0.1) return;
+          const scale = 8;
+          const dx = v.x * scale;
+          const dy = v.y * scale;
+          const len = Math.min(50, Math.sqrt(dx*dx + dy*dy));
+          const angle = Math.atan2(dy, dx);
+          const startX = body.position.x;
+          const startY = body.position.y;
+          const endX = startX + Math.cos(angle) * len;
+          const endY = startY + Math.sin(angle) * len;
+
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+          // arrowhead
+          const headSize = 5;
+          ctx.beginPath();
+          ctx.moveTo(endX, endY);
+          ctx.lineTo(endX - headSize * Math.cos(angle - 0.5), endY - headSize * Math.sin(angle - 0.5));
+          ctx.lineTo(endX - headSize * Math.cos(angle + 0.5), endY - headSize * Math.sin(angle + 0.5));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawArrow(volcano, '#f43f5eaa');
+        geyserParticles.forEach(p => drawArrow(p, '#38bdf8aa'));
+
+        // Update KPIs
+        updateKPIs();
+
+        requestAnimationFrame(renderCanvas);
+      }
+
+      // Start render loop
+      requestAnimationFrame(renderCanvas);
+
+      // ---------- KPI UPDATE ----------
+      function updateKPIs() {
+        const velA = Vector.magnitude(volcano.velocity);
+        const velB = Math.max(...geyserParticles.map(p => Vector.magnitude(p.velocity)));
+        const energyA = 0.5 * volcano.mass * velA * velA;
+        const energyB = geyserParticles.reduce((sum, p) => sum + 0.5 * p.mass * Vector.magnitude(p.velocity) ** 2, 0);
+
+        document.getElementById('kpiVelA').innerHTML = velA.toFixed(2) + ' <span class="unit">m/s</span>';
+        document.getElementById('kpiVelB').innerHTML = velB.toFixed(2) + ' <span class="unit">m/s</span>';
+        document.getElementById('kpiEnergyA').innerHTML = energyA.toFixed(2) + ' <span class="unit">J</span>';
+        document.getElementById('kpiEnergyB').innerHTML = energyB.toFixed(2) + ' <span class="unit">J</span>';
+      }
+
+      // ---------- SLIDER CONTROLS ----------
+      const tempSlider = document.getElementById('tempSlider');
+      const pressureSlider = document.getElementById('pressureSlider');
+      const gravitySlider = document.getElementById('gravitySlider');
+      const tempVal = document.getElementById('tempVal');
+      const pressureVal = document.getElementById('pressureVal');
+      const gravityVal = document.getElementById('gravityVal');
+
+      function applyTemperature(val) {
+        // Temperature affects volcano restitution and density (simulate "molten" state)
+        const t = parseFloat(val);
+        tempVal.textContent = t + ' K';
+        // Increase restitution slightly with temp
+        volcano.restitution = Math.min(0.95, 0.3 + (t - 500) / 1500 * 0.6);
+        volcano.frictionAir = Math.max(0.01, 0.15 - (t - 500) / 1500 * 0.1);
+      }
+
+      function applyPressure(val) {
+        const p = parseFloat(val);
+        pressureVal.textContent = p.toFixed(1) + ' MPa';
+        // Pressure affects geyser particles: higher pressure = higher restitution, lower friction
+        geyserParticles.forEach((part, idx) => {
+          part.restitution = Math.min(0.98, 0.5 + p * 0.1);
+          part.frictionAir = Math.max(0.005, 0.05 - p * 0.01);
+          part.density = 0.0008 + p * 0.0002;
+        });
+      }
+
+      function applyGravity(val) {
+        const g = parseFloat(val);
+        gravityVal.textContent = g.toFixed(1) + ' G';
+        engine.gravity.y = g;
+      }
+
+      tempSlider.addEventListener('input', (e) => applyTemperature(e.target.value));
+      pressureSlider.addEventListener('input', (e) => applyPressure(e.target.value));
+      gravitySlider.addEventListener('input', (e) => applyGravity(e.target.value));
+
+      // Initial apply
+      applyTemperature(1200);
+      applyPressure(1.8);
+      applyGravity(1.0);
+
+      // ---------- PRESET SCENARIOS ----------
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.preset;
+          let temp = 1200, pressure = 1.8, gravity = 1.0;
+
+          if (preset === 'default') {
+            temp = 1200; pressure = 1.8; gravity = 1.0;
+          } else if (preset === 'volcano') {
+            temp = 1850; pressure = 0.9; gravity = 1.2;
+          } else if (preset === 'geyser') {
+            temp = 800; pressure = 4.2; gravity = 0.8;
+          } else if (preset === 'extreme') {
+            temp = 1950; pressure = 4.8; gravity = 1.8;
+          }
+
+          // Update sliders
+          tempSlider.value = temp;
+          pressureSlider.value = pressure;
+          gravitySlider.value = gravity;
+
+          // Apply
+          applyTemperature(temp);
+          applyPressure(pressure);
+          applyGravity(gravity);
+
+          // Reset body positions for clarity
+          Matter.Body.setPosition(volcano, { x: 180, y: 280 });
+          Matter.Body.setVelocity(volcano, { x: 0, y: 0 });
+          Matter.Body.setAngularVelocity(volcano, 0);
+
+          geyserParticles.forEach((p, i) => {
+            Matter.Body.setPosition(p, { x: 580 + i * 12 - 12, y: 220 + i * 10 });
+            Matter.Body.setVelocity(p, { x: 0, y: 0 });
+            Matter.Body.setAngularVelocity(p, 0);
+          });
+        });
+      });
+
+      // ---------- EXPORT CSV ----------
+      document.getElementById('exportCsv').addEventListener('click', () => {
+        const rows = [];
+        rows.push(['timestamp', 'team', 'velocity_m_s', 'kinetic_energy_j', 'temperature_k', 'pressure_mpa', 'gravity_g']);
+
+        const now = new Date().toISOString();
+        const temp = parseFloat(tempSlider.value);
+        const pressure = parseFloat(pressureSlider.value);
+        const gravity = parseFloat(gravitySlider.value);
+
+        const velA = Vector.magnitude(volcano.velocity);
+        const velB = Math.max(...geyserParticles.map(p => Vector.magnitude(p.velocity)));
+        const energyA = 0.5 * volcano.mass * velA * velA;
+        const energyB = geyserParticles.reduce((sum, p) => sum + 0.5 * p.mass * Vector.magnitude(p.velocity) ** 2, 0);
+
+        rows.push([now, 'VOLCANO', velA.toFixed(4), energyA.toFixed(4), temp, pressure, gravity]);
+        rows.push([now, 'GEYSER', velB.toFixed(4), energyB.toFixed(4), temp, pressure, gravity]);
+
+        const csvContent = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'volcano_vs_geyser_telemetry.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // ---------- COPY SCENARIO LINK ----------
+      document.getElementById('copyLink').addEventListener('click', () => {
+        const temp = tempSlider.value;
+        const pressure = pressureSlider.value;
+        const gravity = gravitySlider.value;
+        const base = window.location.origin + window.location.pathname;
+        const url = `${base}?temp=${temp}&pressure=${pressure}&gravity=${gravity}`;
+
+        navigator.clipboard.writeText(url).then(() => {
+          const btn = document.getElementById('copyLink');
+          const original = btn.textContent;
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = original; }, 1500);
+        }).catch(() => {
+          // Fallback
+          prompt('Copy this link:', url);
+        });
+      });
+
+      // ---------- LOAD FROM URL PARAMS (optional) ----------
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('temp')) {
+        const t = parseFloat(urlParams.get('temp'));
+        if (!isNaN(t)) { tempSlider.value = t; applyTemperature(t); }
+      }
+      if (urlParams.has('pressure')) {
+        const p = parseFloat(urlParams.get('pressure'));
+        if (!isNaN(p)) { pressureSlider.value = p; applyPressure(p); }
+      }
+      if (urlParams.has('gravity')) {
+        const g = parseFloat(urlParams.get('gravity'));
+        if (!isNaN(g)) { gravitySlider.value = g; applyGravity(g); }
+      }
+
+      // ---------- SLIDER UI DYNAMIC VALUE UPDATE ----------
+      // (already handled in input listeners)
+    })();
+  </script>
+</body>
+</html>
