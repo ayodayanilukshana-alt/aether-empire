@@ -31,7 +31,8 @@
     "Velociraptor vs Triceratops: Fossil Ball Maze Duel",
     "Flash vs Quicksilver: Speed Ball Maze Physics Duel",
     "T-Rex vs Spino: Dino Ball Maze Physics Duel",
-    "Lava Lamp vs Plasma Ball: Glowing Ball Maze Physics Duel!"
+    "Lava Lamp vs Plasma Ball: Glowing Ball Maze Physics Duel!",
+    "Tiger vs Lion: Apex Ball Maze Physics Duel"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -175,12 +176,19 @@
     {
       "video_id": "3veGC3ByGhI",
       "title": "T-Rex vs Spino: Dino Ball Maze Physics Duel #shorts",
-      "published_at": 1795801069
+      "published_at": 1795801069,
+      "ab_tested": true
     },
     {
       "video_id": "LoIYXESngUw",
       "title": "Lava Lamp vs Plasma Ball: Glowing Ball Maze Physics Duel! #shorts",
-      "published_at": 1795829809
+      "published_at": 1795829809,
+      "ab_tested": true
+    },
+    {
+      "video_id": "ZBExcfAvi-8",
+      "title": "Tiger vs Lion: Apex Ball Maze Physics Duel #shorts",
+      "published_at": 1795916313
     }
   ]
 }
