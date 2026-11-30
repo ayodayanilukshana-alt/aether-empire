@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Viruses to Human Egg: 5-Stage Size Shock</title>
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/viruses-to-human-egg-5-stage-3d-size-shock.html">
+  <style>
+    :root {
+      --bg: #05070b;
+      --card: #0b0f17;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --text: #cbd5e1;
+      --text-dim: #94a3b8;
+      --text-bright: #f1f5f9;
+      --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-size: 1.2rem;
+    }
+    .brand span {
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .header-meta {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      display: flex;
+      gap: 16px;
+    }
+    .header-meta a { color: var(--accent); text-decoration: none; }
+    .header-meta a:hover { text-decoration: underline; }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 4px;
+      letter-spacing: -0.4px;
+    }
+    .sub {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+      max-width: 700px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .kpi .label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      margin-bottom: 4px;
+    }
+    .kpi .value {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      word-break: break-all;
+    }
+    .kpi .value.small { font-size: 0.85rem; }
+    .slider-group {
+      margin-bottom: 18px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .slider-header .val { color: var(--accent); }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--bg);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .preset-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .preset-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: crosshair;
+    }
+    .canvas-wrap {
+      position: relative;
+    }
+    .canvas-label {
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      background: rgba(5,7,11,0.7);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      width: 100%;
+      text-align: center;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn.accent {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn.accent:hover {
+      opacity: 0.9;
+      color: var(--bg);
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+    td:first-child { color: var(--text-bright); font-family: var(--sans); font-weight: 500; }
+    .bar-cell { width: 120px; }
+    .bar {
+      height: 6px;
+      background: var(--accent);
+      border-radius: 3px;
+      min-width: 2px;
+      transition: width 0.4s;
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-bright);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-q .icon {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 1.1rem;
+      transition: transform 0.2s;
+    }
+    .faq-a {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 8px;
+      display: none;
+      line-height: 1.6;
+    }
+    .faq-a.open { display: block; }
+    .faq-q.open .icon { transform: rotate(45deg); }
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+    .footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+    .status-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: var(--bg);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 1000;
+    }
+    .status-toast.show { opacity: 1; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <a href="./index.html">SCALEVERSE 3D</a>
+      <span>size shock workstation</span>
+    </div>
+    <div class="header-meta">
+      <span>v2.5.0</span>
+      <a href="./index.html">← Portal</a>
+      <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/viruses-to-human-egg-5-stage-3d-size-shock.html" target="_blank">Canonical</a>
+    </div>
+  </header>
+
+  <h1>Viruses to Human Egg: 5-Stage 3D Size Shock</h1>
+  <p class="sub">From a 30 nm poliovirus to a 120 µm human egg cell — explore the invisible logarithmic leaps that define life. Drag the scale factor slider, toggle presets, and see the true magnitudes rendered on a 3D logarithmic canvas.</p>
+
+  <div class="grid-2">
+    <!-- LEFT: Controls + KPIs -->
+    <div class="card">
+      <h2>Interactive Scale Controls</h2>
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="label">Scale Factor (log₁₀)</div>
+          <div class="value" id="kpi-scale">0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Max Diameter</div>
+          <div class="value small" id="kpi-max">120 µm</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Visible Items</div>
+          <div class="value" id="kpi-visible">5</div>
+        </div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span>Zoom Scale (log₁₀)</span>
+          <span class="val" id="slider-val">1.00×</span>
+        </div>
+        <input type="range" id="scale-slider" min="0" max="100" value="50" step="1">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span>Size Filter (µm)</span>
+          <span class="val" id="filter-val">0.00 µm</span>
+        </div>
+        <input type="range" id="filter-slider" min="0" max="100" value="0" step="1">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <div style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 8px; font-family: var(--mono);">Quick Presets</div>
+        <div class="preset-row" id="preset-row">
+          <button class="preset-btn active" data-preset="all">All Items</button>
+          <button class="preset-btn" data-preset="virus">Virus Focus</button>
+          <button class="preset-btn" data-preset="cell">Cell Focus</button>
+          <button class="preset-btn" data-preset="egg">Egg Focus</button>
+          <button class="preset-btn" data-preset="macro">Macro View</button>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn" id="export-csv">Export CSV Telemetry</button>
+        <button class="btn" id="copy-link">Copy Scenario Link</button>
+      </div>
+      <button class="btn accent" id="animate-btn">▶ Animate Size Shock</button>
+    </div>
+
+    <!-- RIGHT: Canvas 3D View -->
+    <div class="card">
+      <h2>3D Logarithmic Size View</h2>
+      <div class="canvas-wrap">
+        <canvas id="view-canvas" width="600" height="360"></canvas>
+        <div class="canvas-label">log₁₀ scale · pseudo‑3D</div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+
+  <!-- VIDEO EMBED -->
+  <div class="card" style="margin-bottom: 24px;">
+    <h2>Stream · Size Shock Explained</h2>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/2-l9me76qM4" title="Viruses to Human Egg: 5-Stage 3D Size Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- ANALYTICAL TABLE -->
+  <div class="card" style="margin-bottom: 24px;">
+    <h2>Analytical Breakdown · Exact Item Data</h2>
+    <table id="data-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Metric (SI)</th>
+          <th>Meters (m)</th>
+          <th>log₁₀(m)</th>
+          <th class="bar-cell">Relative Scale</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card" style="margin-bottom: 24px;">
+    <h2>FAQ · Size Shock Mechanics</h2>
+    <div id="faq-container"></div>
+  </div>
+
+  <div class="footer">
+    <span>SCALEVERSE 3D · <a href="./index.html">Portal</a> · Bytes: 5 items · Log‑scale engine</span>
+    <span>© 2025 Aether Empire · All data visualized as provided</span>
+  </div>
+</div>
+
+<div class="status-toast" id="toast">Copied!</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D · Viruses to Human Egg: 5-Stage 3D Size Shock",
+  "description": "From a tiny poliovirus to a massive human egg cell, witness the invisible scale leaps that define life itself. Interactive 3D logarithmic size comparison workstation.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/viruses-to-human-egg-5-stage-3d-size-shock.html",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "creator": { "@type": "Organization", "name": "Aether Empire" },
+  "featureList": "Interactive 3D canvas, log-scale slider, CSV export, scenario link sharing, size-filter presets, YouTube embed"
+}
+</script>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---- EXACT DATA PAYLOAD ----
+  const ITEMS = [
+    { name: "Neuron", meters: 0.0001, metric: "100 micrometers" },
+    { name: "Human Egg Cell", meters: 0.00012, metric: "120 micrometers" },
+    { name: "Escherichia coli", meters: 2e-06, metric: "2 micrometers" },
+    { name: "Poliovirus", meters: 3e-08, metric: "30 nanometers" },
+    { name: "Red Blood Cell", meters: 7e-06, metric: "7 micrometers" }
+  ];
+
+  // Colors for pseudo-3D
+  const COLORS = {
+    "Neuron": "#38bdf8",
+    "Human Egg Cell": "#f472b6",
+    "Escherichia coli": "#4ade80",
+    "Poliovirus": "#facc15",
+    "Red Blood Cell": "#f87171"
+  };
+
+  // ---- STATE ----
+  let state = {
+    scale: 0.5,       // 0..1 slider normalized → log scale
+    filter: 0,        // 0..1 filter threshold
+    activePreset: 'all',
+    animationId: null,
+    animating: false
+  };
+
+  // ---- LOG HELPERS ----
+  const LOG_MIN = Math.log10(3e-08);   // Poliovirus ~ -7.52
+  const LOG_MAX = Math.log10(1.2e-4);  // Egg ~ -3.92
+  const LOG_RANGE = LOG_MAX - LOG_MIN;
+
+  function logVal(meters) { return Math.log10(meters); }
+
+  // Map a log value to a 0..1 normalized position
+  function normLog(meters) {
+    return (logVal(meters) - LOG_MIN) / LOG_RANGE;
+  }
+
+  // ---- DOM REFERENCES ----
+  const scaleSlider = document.getElementById('scale-slider');
+  const filterSlider = document.getElementById('filter-slider');
+  const sliderVal = document.getElementById('slider-val');
+  const filterVal = document.getElementById('filter-val');
+  const kpiScale = document.getElementById('kpi-scale');
+  const kpiMax = document.getElementById('kpi-max');
+  const kpiVisible = document.getElementById('kpi-visible');
+  const canvas = document.getElementById('view-canvas');
+  const ctx = canvas.getContext('2d');
+  const legendEl = document.getElementById('legend');
+  const tbody = document.querySelector('#data-table tbody');
+  const presetRow = document.getElementById('preset-row');
+  const toast = document.getElementById('toast');
+  const animateBtn = document.getElementById('animate-btn');
+
+  // ---- INIT TABLE ----
+  function buildTable() {
+    tbody.innerHTML = '';
+    // Sort ascending by size for table
+    const sorted = [...ITEMS].sort((a,b) => a.meters - b.meters);
+    const maxLog = logVal(Math.max(...ITEMS.map(i => i.meters)));
+    
+    sorted.forEach(item => {
+      const tr = document.createElement('tr');
+      const lg = logVal(item.meters);
+      // Bar width relative to max log (normalized 0..1)
+      const relative = (lg - logVal(3e-08)) / (logVal(1.2e-4) - logVal(3e-08));
+      const barW = Math.max(4, relative * 120);
+
+      tr.innerHTML = `
+        <td>${item.name}</td>
+        <td>${item.metric}</td>
+        <td>${item.meters.toExponential(2)}</td>
+        <td>${lg.toFixed(2)}</td>
+        <td class="bar-cell"><div class="bar" style="width:${barW}px; background:${COLORS[item.name] || '#38bdf8'};"></div></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ---- LEGEND ----
+  function buildLegend() {
+    legendEl.innerHTML = '';
+    ITEMS.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'legend-item';
+      div.innerHTML = `<span class="legend-dot" style="background:${COLORS[item.name] || '#38bdf8'};"></span><span>${item.name}</span>`;
+      legendEl.appendChild(div);
+    });
+  }
+
+  // ---- FAQ ----
+  const FAQ_DATA = [
+    { q: "Why does a poliovirus look so small next to a human egg cell?", a: "A poliovirus is about 30 nanometers (3×10⁻⁸ m), while a human egg cell is roughly 120 micrometers (1.2×10⁻⁴ m). That's a size ratio of about 4,000:1 — the egg is over 4,000 times wider. On a logarithmic scale, it's a jump of 3.6 orders of magnitude." },
+    { q: "What does 'logarithmic size shock' mean?", a: "Because biological sizes span many orders of magnitude, we plot them on a log₁₀ scale. Each step on the slider represents a factor of 10×. This reveals the true scale leaps — from viruses to cells — that linear charts would hide." },
+    { q: "How is the 3D canvas rendered?", a: "We use a 2D HTML5 canvas with pseudo‑3D projection. Sphere radius, position, and shading all scale logarithmically with the actual meter values from the dataset. The slider zooms the entire scene uniformly." },
+    { q: "Can I export the telemetry data?", a: "Yes. Click 'Export CSV Telemetry' to download a CSV file containing every item's name, metric, meters, and log₁₀ value — exactly as provided in the DATA PAYLOAD." },
+    { q: "What are the five items in the payload?", a: "Neuron (100 µm), Human Egg Cell (120 µm), Escherichia coli (2 µm), Poliovirus (30 nm), and Red Blood Cell (7 µm). All values are sourced directly from the video's data payload." }
+  ];
+
+  function buildFAQ() {
+    const container = document.getElementById('faq-container');
+    container.innerHTML = '';
+    FAQ_DATA.forEach((f, i) => {
+      const div = document.createElement('div');
+      div.className = 'faq-item';
+      div.innerHTML = `
+        <div class="faq-q" data-index="${i}">
+          <span>${f.q}</span>
+          <span class="icon">+</span>
+        </div>
+        <div class="faq-a" id="faq-a-${i}">${f.a}</div>
+      `;
+      container.appendChild(div);
+    });
+    container.querySelectorAll('.faq-q').forEach(el => {
+      el.addEventListener('click', function() {
+        const idx = this.dataset.index;
+        const answer = document.getElementById('faq-a-' + idx);
+        const isOpen = answer.classList.contains('open');
+        // Close all
+        container.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+        container.querySelectorAll('.faq-q').forEach(q => q.classList.remove('open'));
+        if (!isOpen) {
+          answer.classList.add('open');
+          this.classList.add('open');
+        }
+      });
+    });
+  }
+
+  // ---- CANVAS RENDERING (pseudo‑3D) ----
+  function drawScene() {
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Background grid (subtle)
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < 6; i++) {
+      const y = (H / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    // Sort items by log size ascending (draw small first, large on top)
+    const sorted = [...ITEMS].sort((a,b) => a.meters - b.meters);
+
+    // Compute max radius in pixels based on the largest item (egg)
+    const maxVisibleLog = LOG_MAX;
+    const baseRadius = 70; // max pixel radius for egg at current zoom
+    const zoomFactor = 0.4 + state.scale * 1.6; // 0.4 .. 2.0
+
+    // Center of canvas
+    const cx = W / 2;
+    const cy = H / 2 + 20;
+
+    // Draw each item as a sphere with pseudo‑3D depth
+    sorted.forEach((item, index) => {
+      const nLog = normLog(item.meters); // 0..1
+      const radius = Math.max(4, nLog * baseRadius * zoomFactor);
+
+      // Filter threshold: if item is below filter, skip
+      const filterNorm = state.filter; // 0..1
+      if (nLog < filterNorm && state.filter > 0.01) return;
+
+      // Position: offset each sphere slightly in a circular arc to show depth
+      const angle = (index / sorted.length) * Math.PI * 2 + 0.3;
+      const spread = 60 * zoomFactor;
+      const px = cx + Math.cos(angle) * spread * 0.8;
+      const py = cy + Math.sin(angle) * spread * 0.35;
+
+      // Depth factor for pseudo shading (closer = brighter)
+      const depth = 0.6 + 0.4 * (1 - nLog);
+
+      // Sphere gradient
+      const color = COLORS[item.name] || '#38bdf8';
+      const grad = ctx.createRadialGradient(
+        px - radius * 0.3, py - radius * 0.3, radius * 0.1,
+        px, py, radius
+      );
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, darken(color, 0.35));
+
+      // Glow for larger items
+      if (radius > 18) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 18;
+      } else {
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.beginPath();
+      ctx.arc(px, py, radius, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Remove shadow for outline
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Label for visible spheres
+      if (radius > 8) {
+        ctx.font = 'bold ' + Math.max(9, Math.min(12, radius * 0.35)) + 'px ' + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = '#f1f5f9';
+        ctx.shadowColor = '#05070b';
+        ctx.shadowBlur = 6;
+        ctx.fillText(item.name, px, py - radius - 6);
+        ctx.shadowBlur = 0;
+
+        // Metric text
+        ctx.font = '10px monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textBaseline = 'top';
+        ctx.fillText(item.metric, px, py + radius + 4);
+      }
+    });
+
+    // Scale indicator text
+    ctx.font = '11px monospace';
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('zoom ×' + (0.4 + state.scale * 1.6).toFixed(1), 12, 12);
+  }
+
+  function darken(hex, factor) {
+    // Simple hex darken
+    let r = parseInt(hex.slice(1,3), 16);
+    let g = parseInt(hex.slice(3,5), 16);
+    let b = parseInt(hex.slice(5,7), 16);
+    r = Math.max(0, Math.floor(r * (1 - factor)));
+    g = Math.max(0, Math.floor(g * (1 - factor)));
+    b = Math.max(0, Math.floor(b * (1 - factor)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  // ---- KPI UPDATE ----
+  function updateKPIs() {
+    const zoom = (0.4 + state.scale * 1.6).toFixed(2);
+    kpiScale.textContent = '+ ' + (state.scale * 3.6).toFixed(2) + ' log';
+
+    // Visible items count
+    let visible = 0;
+    ITEMS.forEach(item => {
+      const nLog = normLog(item.meters);
+      if (state.filter < 0.01 || nLog >= state.filter) visible++;
+    });
+    kpiVisible.textContent = visible;
+
+    // Max diameter visible
+    let maxItem = ITEMS.reduce((a,b) => a.meters > b.meters ? a : b);
+    kpiMax.textContent = maxItem.metric;
+
+    sliderVal.textContent = (0.4 + state.scale * 1.6).toFixed(1) + '×';
+    filterVal.textContent = state.filter < 0.01 ? '0.00 µm (all)' : (Math.pow(10, LOG_MIN + state.filter * LOG_RANGE) * 1e6).toFixed(2) + ' µm';
+  }
+
+  // ---- MAIN RENDER ----
+  function render() {
+    updateKPIs();
+    drawScene();
+  }
+
+  // ---- PRESET LOGIC ----
+  function setPreset(preset) {
+    state.activePreset = preset;
+    // Update button classes
+    presetRow.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
+
+    if (preset === 'all') {
+      state.filter = 0;
+      state.scale = 0.5;
+    } else if (preset === 'virus') {
+      state.filter = 0;
+      // Zoom in on smallest
+      state.scale = 0.8;
+    } else if (preset === 'cell') {
+      state.filter = 0.2;
+      state.scale = 0.55;
+    } else if (preset === 'egg') {
+      state.filter = 0.7;
+      state.scale = 0.3;
+    } else if (preset === 'macro') {
+      state.filter = 0;
+      state.scale = 0.1;
+    }
+    filterSlider.value = Math.round(state.filter * 100);
+    scaleSlider.value = Math.round(state.scale * 100);
+    render();
+  }
+
+  // ---- EVENT LISTENERS ----
+  scaleSlider.addEventListener('input', function() {
+    state.scale = parseInt(this.value) / 100;
+    state.activePreset = '';
+    presetRow.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+
+  filterSlider.addEventListener('input', function() {
+    state.filter = parseInt(this.value) / 100;
+    state.activePreset = '';
+    presetRow.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    render();
+  });
+
+  presetRow.addEventListener('click', function(e) {
+    const btn = e.target.closest('.preset-btn');
+    if (!btn) return;
+    setPreset(btn.dataset.preset);
+  });
+
+  // ---- ANIMATION ----
+  animateBtn.addEventListener('click', function() {
+    if (state.animating) {
+      cancelAnimationFrame(state.animationId);
+      state.animating = false;
+      animateBtn.textContent = '▶ Animate Size Shock';
+      return;
+    }
+    state.animating = true;
+    animateBtn.textContent = '⏹ Stop Animation';
+    let start = performance.now();
+    const duration = 6000;
+    const from = 0;
+    const to = 1;
+
+    function step(now) {
+      if (!state.animating) return;
+      const elapsed = now - start;
+      const t = Math.min(elapsed / duration, 1);
+      // Ease in-out
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      state.scale = eased * 0.9 + 0.05;
+      scaleSlider.value = Math.round(state.scale * 100);
+      render();
+      if (t < 1) {
+        state.animationId = requestAnimationFrame(step);
+      } else {
+        state.animating = false;
+        animateBtn.textContent = '▶ Animate Size Shock';
+        state.scale = 0.5;
+        scaleSlider.value = 50;
+        render();
+      }
+    }
+    state.animationId = requestAnimationFrame(step);
+  });
+
+  // ---- CSV EXPORT ----
+  document.getElementById('export-csv').addEventListener('click', function() {
+    let csv = 'name,metric,meters,log10_meters\n';
+    ITEMS.forEach(item => {
+      csv += `"${item.name}","${item.metric}",${item.meters},${logVal(item.meters).toFixed(6)}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'scaleverse_size_telemetry.csv';
+    link.click();
+    URL.revokeObjectURL(link.href);
+    showToast('CSV exported');
+  });
+
+  // ---- COPY SCENARIO LINK ----
+  document.getElementById('copy-link').addEventListener('click', function() {
+    const base = 'https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/viruses-to-human-egg-5-stage-3d-size-shock.html';
+    const params = new URLSearchParams();
+    params.set('scale', state.scale.toFixed(2));
+    params.set('filter', state.filter.toFixed(2));
+    const url = base + '?' + params.toString();
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('Scenario link copied!');
+    }).catch(() => {
+      // Fallback
+      const input = document.createElement('input');
+      input.value = url;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      showToast('Scenario link copied!');
+    });
+  });
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  // ---- INIT ----
+  function init() {
+    buildTable();
+    buildLegend();
+    buildFAQ();
+    // Reset
+    state.scale = 0.5;
+    state.filter = 0;
+    scaleSlider.value = 50;
+    filterSlider.value = 0;
+    setPreset('all');
+    render();
+  }
+
+  // Handle canvas resize for sharpness
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * (window.devicePixelRatio || 1);
+    canvas.height = 360 * (window.devicePixelRatio || 1);
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = '360px';
+    ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+    render();
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Start
+  init();
+  // small delay to let layout settle
+  setTimeout(resizeCanvas, 50);
+
+})();
+</script>
+</body>
+</html>
