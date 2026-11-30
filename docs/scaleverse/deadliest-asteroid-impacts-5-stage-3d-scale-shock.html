@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Deadliest Asteroid Impacts · 5‑Stage Scale Shock</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      padding: 1.5rem;
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-block h1 {
+      font-size: 1.8rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #f1f5f9;
+    }
+
+    .brand-block h1 span {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .brand-block p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .portal-link a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      background: #0b0f17;
+      transition: 0.2s;
+      display: inline-block;
+    }
+
+    .portal-link a:hover {
+      border-color: #38bdf8;
+      background: #111a26;
+    }
+
+    /* main layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* cards */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.25rem;
+      padding: 1.25rem 1.25rem 1.5rem;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.2s;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title .accent {
+      color: #38bdf8;
+    }
+
+    /* canvas wrapper */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05070b;
+      border-radius: 0.9rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #05070b;
+    }
+
+    /* controls */
+    .control-group {
+      margin-top: 1.25rem;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+    }
+
+    .slider-label span:last-child {
+      font-family: 'JetBrains Mono', monospace;
+      color: #38bdf8;
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      -webkit-appearance: none;
+      background: transparent;
+      height: 6px;
+      border-radius: 6px;
+      background: #1e293b;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b0f17;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px #38bdf8;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0 0.5rem;
+    }
+
+    .preset-btn {
+      background: #111a26;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: 0.15s;
+      font-weight: 500;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .preset-btn:hover {
+      background: #1e2a3a;
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .preset-btn.active {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+
+    /* KPI row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .kpi {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 0.9rem;
+      padding: 0.9rem 0.75rem;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #38bdf8;
+      line-height: 1.2;
+    }
+
+    .kpi-unit {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-left: 0.15rem;
+    }
+
+    /* export/copy buttons */
+    .action-buttons {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .btn {
+      background: #111a26;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.7rem 1.2rem;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn:hover {
+      border-color: #38bdf8;
+      background: #1e2a3a;
+      color: #38bdf8;
+    }
+
+    .btn-primary {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+      color: #05070b;
+    }
+
+    /* table */
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 0.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.75rem 0.5rem 0.5rem;
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 0.65rem 0.5rem;
+      border-bottom: 1px solid #1e293b;
+      font-family: 'JetBrains Mono', monospace;
+      color: #cbd5e1;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .impact-name {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      color: #f1f5f9;
+    }
+
+    .meter-cell {
+      color: #38bdf8;
+    }
+
+    /* embed */
+    .video-container {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #0b0f17;
+      border-radius: 0.9rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin-top: 0.5rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* faq */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.9rem 0;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-q {
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 0.25rem;
+      font-size: 0.9rem;
+    }
+
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    /* footer */
+    .footer {
+      text-align: center;
+      color: #475569;
+      font-size:0.7rem;
+      border-top: 1px solid #1e293b;
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .footer a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    /* utility */
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .text-accent {
+      color: #38bdf8;
+    }
+
+    .spacer {
+      flex: 1;
+    }
+
+    .stat-highlight {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- header -->
+  <div class="header">
+    <div class="brand-block">
+      <h1><span>SCALEVERSE</span> 3D · Deadliest Asteroid Impacts</h1>
+      <p>5‑stage 3D scale shock · billion‑year catastrophe engine · <span class="text-accent">v2.48</span></p>
+    </div>
+    <div class="portal-link">
+      <a href="./index.html">↗ Portal · SCALEVERSE 3D</a>
+    </div>
+  </div>
+
+  <!-- main grid -->
+  <div class="main-grid">
+    <!-- LEFT column: visualisation + controls + KPIs -->
+    <div class="card">
+      <div class="card-title">
+        <span>IMPACTOR SCALE SIMULATION</span>
+        <span class="accent mono" id="scale-label">linear · km</span>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="impactCanvas" width="800" height="450"></canvas>
+      </div>
+
+      <!-- slider -->
+      <div class="control-group">
+        <div class="slider-label">
+          <span>Comparative scale multiplier</span>
+          <span id="multiplierValue">1.00×</span>
+        </div>
+        <input type="range" id="scaleSlider" min="0.3" max="4.0" step="0.01" value="1.00">
+      </div>
+
+      <!-- preset row -->
+      <div class="preset-row" id="presetRow">
+        <button class="preset-btn active" data-preset="0">Chelyabinsk</button>
+        <button class="preset-btn" data-preset="1">Barringer</button>
+        <button class="preset-btn" data-preset="2">Tunguska</button>
+        <button class="preset-btn" data-preset="3">Chicxulub</button>
+        <button class="preset-btn" data-preset="4">Vredefort</button>
+      </div>
+
+      <!-- KPI ROW -->
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Selected diameter</div>
+          <div class="kpi-value" id="kpiDiameter">18<span class="kpi-unit">m</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Impact energy (est.)</div>
+          <div class="kpi-value" id="kpiEnergy">0.44<span class="kpi-unit">Mt</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Crater diameter</div>
+          <div class="kpi-value" id="kpiCrater">0.4<span class="kpi-unit">km</span></div>
+        </div>
+      </div>
+
+      <!-- buttons -->
+      <div class="action-buttons">
+        <button class="btn" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+        <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="resetBtn">⟲ Reset</button>
+      </div>
+
+      <div class="stat-highlight">
+        <span>Active preset: <strong id="activePresetName" class="text-accent">Chelyabinsk Meteor</strong></span>
+        <span class="mono">18 m · 0.44 Mt</span>
+      </div>
+    </div>
+
+    <!-- RIGHT column: youtube embed + table -->
+    <div class="card">
+      <div class="card-title">ORIGINAL STREAM · DEADLIEST ASTEROID IMPACTS</div>
+      <div class="video-container">
+        <iframe src="https://www.youtube.com/embed/xB9Cnvt7C64" title="Deadliest Asteroid Impacts: 5-Stage 3D Scale Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <div class="card-title" style="margin-bottom: 0.5rem;">ANALYTICAL BREAKDOWN</div>
+        <div class="table-wrapper">
+          <table id="impactTable">
+            <thead>
+              <tr><th>Impactor</th><th>Diameter</th><th>Energy (Mt)</th><th>Crater (km)</th></tr>
+            </thead>
+            <tbody id="impactTableBody">
+              <!-- populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <div class="card-title">FREQUENTLY ASKED QUESTIONS · IMPACT MECHANICS</div>
+    <div class="faq-item">
+      <div class="faq-q">How does the scale multiplier affect the simulation?</div>
+      <div class="faq-a">The multiplier linearly scales the visual radii and the projected energy/crater metrics. A 2.0× multiplier shows the same relative shock but at double scale for comparison.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Why is the energy estimate so high for Chicxulub & Vredefort?</div>
+      <div class="faq-a">Energy scales with the cube of diameter (volume). A 10 km impactor releases roughly 1e8 Mt TNT, while a 18 m meteor is ~0.44 Mt. Our model uses a simplified kinetic energy formula.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What is the source of the impact data?</div>
+      <div class="faq-a">Diameters and approximate energy / crater sizes are based on published impact databases and the SCALEVERSE 3D reference model. True values vary by velocity and density.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I export my custom scenario?</div>
+      <div class="faq-a">Yes — use “Export CSV Telemetry” to download the current preset, multiplier, and computed metrics. “Copy Scenario Link” copies a shareable URL with the multiplier encoded.</div>
+    </div>
+  </div>
+
+  <!-- footer -->
+  <div class="footer">
+    SCALEVERSE 3D · <a href="./index.html">portal</a> · canonical: https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/deadliest-asteroid-impacts-5-stage-3d-scale-shock.html
+  </div>
+</div>
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D · Deadliest Asteroid Impacts",
+  "description": "Interactive 5-stage asteroid impact scale shock simulator with real-time canvas visualisation, energy and crater estimation, and telemetry export.",
+  "applicationCategory": "ScienceApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "SCALEVERSE 3D"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/deadliest-asteroid-impacts-5-stage-3d-scale-shock.html",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Chelyabinsk Meteor", "description": "18 m diameter"},
+      {"@type": "ListItem", "position": 2, "name": "Barringer Meteorite", "description": "50 m diameter"},
+      {"@type": "ListItem", "position": 3, "name": "Tunguska Impact Object", "description": "60 m diameter"},
+      {"@type": "ListItem", "position": 4, "name": "Chicxulub Impactor", "description": "10 km diameter"},
+      {"@type": "ListItem", "position": 5, "name": "Vredefort Impactor", "description": "15 km diameter"}
+    ]
+  }
+}
+</script>
+
+<script>
+  (function() {
+    // ---------- DATA ----------
+    const IMPACTS = [
+      { name: "Chelyabinsk Meteor", meters: 18, display: "18 m diameter" },
+      { name: "Barringer Meteorite", meters: 50, display: "50 m diameter" },
+      { name: "Tunguska Impact Object", meters: 60, display: "60 m diameter" },
+      { name: "Chicxulub Impactor", meters: 10000, display: "10 km diameter" },
+      { name: "Vredefort Impactor", meters: 15000, display: "15 km diameter" }
+    ];
+
+    // current state
+    let multiplier = 1.0;
+    let selectedIndex = 0; // Chelyabinsk
+
+    // canvas refs
+    const canvas = document.getElementById('impactCanvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+
+    // UI refs
+    const scaleSlider = document.getElementById('scaleSlider');
+    const multiplierValue = document.getElementById('multiplierValue');
+    const kpiDiameter = document.getElementById('kpiDiameter');
+    const kpiEnergy = document.getElementById('kpiEnergy');
+    const kpiCrater = document.getElementById('kpiCrater');
+    const activePresetName = document.getElementById('activePresetName');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    const tableBody = document.getElementById('impactTableBody');
+    const scaleLabel = document.getElementById('scale-label');
+
+    // ---------- PHYSICS HELPERS (simplified) ----------
+    function energyMegatons(meters) {
+      // simplified: energy ∝ volume; reference: 18m -> 0.44 Mt
+      const baseDiameter = 18;
+      const baseEnergy = 0.44;
+      const volumeRatio = Math.pow(meters / baseDiameter, 3);
+      return baseEnergy * volumeRatio;
+    }
+
+    function craterKm(meters) {
+      // crude approximation: crater ~ 0.05 * diameter^0.8 (in meters) then convert
+      // for 18m: ~0.4 km? adjust to match typical: 18m -> ~0.4km (Barringer 50m -> 1.2km)
+      // use scaling: 0.4 * (meters/18)^0.6
+      const baseCrater = 0.4; // for 18m
+      return baseCrater * Math.pow(meters / 18, 0.6);
+    }
+
+    // format helpers
+    function formatNumber(n, decimals = 2) {
+      if (n >= 1e9) return (n / 1e9).toFixed(decimals) + ' B';
+      if (n >= 1e6) return (n / 1e6).toFixed(decimals) + ' M';
+      if (n >= 1e3) return (n / 1e3).toFixed(decimals) + ' k';
+      return n.toFixed(decimals);
+    }
+
+    function getMetricForIndex(idx) {
+      const meters = IMPACTS[idx].meters;
+      const scaledMeters = meters * multiplier;
+      const energy = energyMegatons(meters) * Math.pow(multiplier, 3); // scale energy by volume
+      const crater = craterKm(meters) * Math.pow(multiplier, 0.6);
+      return { meters, scaledMeters, energy, crater };
+    }
+
+    // update UI KPIs and table
+    function updateUI() {
+      const idx = selectedIndex;
+      const impact = IMPACTS[idx];
+      const meters = impact.meters;
+      const scaledMeters = meters * multiplier;
+      const energy = energyMegatons(meters) * Math.pow(multiplier, 3);
+      const crater = craterKm(meters) * Math.pow(multiplier, 0.6);
+
+      // KPI
+      let diameterUnit = 'm';
+      let diameterVal = scaledMeters;
+      if (scaledMeters >= 1000) {
+        diameterVal = scaledMeters / 1000;
+        diameterUnit = 'km';
+      }
+      kpiDiameter.innerHTML = `${diameterVal.toFixed(2)}<span class="kpi-unit">${diameterUnit}</span>`;
+
+      let energyUnit = 'Mt';
+      let energyVal = energy;
+      if (energy >= 1000) {
+        energyVal = energy / 1000;
+        energyUnit = 'Gt';
+      }
+      kpiEnergy.innerHTML = `${energyVal.toFixed(2)}<span class="kpi-unit">${energyUnit}</span>`;
+
+      let craterUnit = 'km';
+      let craterVal = crater;
+      if (crater < 1) {
+        craterVal = crater * 1000;
+        craterUnit = 'm';
+      }
+      kpiCrater.innerHTML = `${craterVal.toFixed(2)}<span class="kpi-unit">${craterUnit}</span>`;
+
+      // active preset name
+      activePresetName.textContent = impact.name;
+
+      // multiplier display
+      multiplierValue.textContent = multiplier.toFixed(2) + '×';
+
+      // update active preset button
+      presetButtons.forEach((btn, i) => {
+        if (i === idx) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+
+      // update table (highlight selected row? we'll rebuild)
+      buildTable();
+      // draw canvas
+      drawCanvas();
+    }
+
+    function buildTable() {
+      let html = '';
+      IMPACTS.forEach((imp, i) => {
+        const meters = imp.meters;
+        const energy = energyMegatons(meters) * Math.pow(multiplier, 3);
+        const crater = craterKm(meters) * Math.pow(multiplier, 0.6);
+        const isSelected = (i === selectedIndex);
+        const diameterDisplay = meters >= 1000 ? (meters/1000).toFixed(1) + ' km' : meters + ' m';
+        const energyDisplay = energy >= 1000 ? (energy/1000).toFixed(2) + ' Gt' : energy.toFixed(2) + ' Mt';
+        const craterDisplay = crater < 1 ? (crater*1000).toFixed(0) + ' m' : crater.toFixed(2) + ' km';
+        html += `<tr style="${isSelected ? 'background:#111a26;' : ''}">
+          <td class="impact-name">${imp.name}${isSelected ? ' ◀' : ''}</td>
+          <td class="meter-cell">${diameterDisplay}</td>
+          <td>${energyDisplay}</td>
+          <td>${craterDisplay}</td>
+        </tr>`;
+      });
+      tableBody.innerHTML = html;
+    }
+
+    // ---------- CANVAS DRAWING ----------
+    function resizeCanvas() {
+      const container = canvas.parentElement;
+      const rect = container.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawCanvas();
+    }
+
+    function drawCanvas() {
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      ctx.clearRect(0, 0, w, h);
+
+      // background grid
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.5;
+      const step = 30;
+      ctx.beginPath();
+      for (let x = 0; x < w; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = 0; y < h; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.strokeStyle = '#1a2330';
+      ctx.stroke();
+
+      // draw baseline (Earth surface)
+      const groundY = h * 0.75;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(w, groundY);
+      ctx.strokeStyle = '#2d3b4f';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // draw each impactor scaled
+      const maxMeters = 15000;
+      const baseRadius = Math.min(w, h) * 0.03; // base radius for 18m (at multiplier=1)
+      const maxRadius = Math.min(w, h) * 0.25;
+
+      IMPACTS.forEach((imp, i) => {
+        const meters = imp.meters;
+        // scale radius: use log scale to handle huge range
+        const norm = Math.log10(meters / 18 + 1) / Math.log10(maxMeters / 18 + 1); // 0..1
+        let radius = baseRadius + norm * (maxRadius - baseRadius) * 0.9;
+        radius = radius * multiplier;
+        // clamp
+        radius = Math.min(radius, w * 0.45);
+
+        // position along x
+        const totalItems = IMPACTS.length;
+        const spacing = w / (totalItems + 1);
+        const x = spacing * (i + 1);
+
+        // color: selected = #38bdf8, others = #475569
+        const isSelected = (i === selectedIndex);
+        const mainColor = isSelected ? '#38bdf8' : '#475569';
+        const glowColor = isSelected ? 'rgba(56,189,248,0.25)' : 'rgba(71,85,105,0.15)';
+
+        // glow
+        ctx.beginPath();
+        ctx.arc(x, groundY - radius * 0.8, radius * 1.4, 0, Math.PI * 2);
+        ctx.fillStyle = glowColor;
+        ctx.fill();
+
+        // asteroid circle
+        ctx.beginPath();
+        ctx.arc(x, groundY - radius * 0.8, radius, 0, Math.PI * 2);
+        ctx.fillStyle = mainColor;
+        ctx.fill();
+        ctx.strokeStyle = isSelected ? '#7dd3fc' : '#64748b';
+        ctx.lineWidth = isSelected ? 2.5 : 1.2;
+        ctx.stroke();
+
+        // label
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = isSelected ? '#38bdf8' : '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.fillText(imp.name.split(' ')[0], x, groundY - radius * 0.8 - radius - 12);
+
+        // crater representation (arc on ground)
+        const craterSize = Math.min(radius * 0.6, 40);
+        ctx.beginPath();
+        ctx.ellipse(x, groundY, craterSize, craterSize * 0.25, 0, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? 'rgba(56,189,248,0.3)' : 'rgba(100,116,139,0.2)';
+        ctx.fill();
+        ctx.strokeStyle = isSelected ? '#38bdf8' : '#334155';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // axis label
+      ctx.font = '9px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'left';
+      ctx.fillText('SCALE: ' + multiplier.toFixed(2) + '×', 12, 20);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('* visual radii log-scaled for comparability', 12, h - 12);
+    }
+
+    // ---------- EVENT HANDLERS ----------
+    // slider
+    scaleSlider.addEventListener('input', (e) => {
+      multiplier = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    // preset buttons
+    presetButtons.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        selectedIndex = i;
+        updateUI();
+        // optionally reset multiplier? keep current for comparison
+        // but to match exact preset data, we can set multiplier=1
+        // multiplier = 1.0; scaleSlider.value = 1.0; multiplierValue.textContent = '1.00×';
+        // but we keep multiplier? For user experience, we'll keep current multiplier.
+        // However if they click preset, they likely want to see that base object.
+        // Let's set multiplier to 1.0 for consistency with preset
+        multiplier = 1.0;
+        scaleSlider.value = multiplier;
+        multiplierValue.textContent = multiplier.toFixed(2) + '×';
+        updateUI();
+      });
+    });
+
+    // reset
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      selectedIndex = 0;
+      multiplier = 1.0;
+      scaleSlider.value = multiplier;
+      updateUI();
+    });
+
+    // export CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = [
+        ['Impactor', 'Base Diameter (m)', 'Scaled Diameter (m)', 'Energy (Mt)', 'Crater (km)', 'Multiplier']
+      ];
+      IMPACTS.forEach((imp) => {
+        const baseMeters = imp.meters;
+        const scaledMeters = baseMeters * multiplier;
+        const energy = energyMegatons(baseMeters) * Math.pow(multiplier, 3);
+        const crater = craterKm(baseMeters) * Math.pow(multiplier, 0.6);
+        rows.push([
+          imp.name,
+          baseMeters,
+          scaledMeters.toFixed(2),
+          energy.toFixed(4),
+          crater.toFixed(4),
+          multiplier.toFixed(2)
+        ]);
+      });
+      const csvContent = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `scaleverse_asteroid_telemetry_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // copy scenario link
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const url = new URL(baseUrl);
+      url.searchParams.set('preset', selectedIndex);
+      url.searchParams.set('mult', multiplier.toFixed(2));
+      const link = url.toString();
+      navigator.clipboard.writeText(link).then(() => {
+        alert('Scenario link copied to clipboard:\n' + link);
+      }).catch(() => {
+        prompt('Copy this scenario link:', link);
+      });
+    });
+
+    // on load: parse URL params
+    function initFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const presetParam = params.get('preset');
+      const multParam = params.get('mult');
+      if (presetParam !== null) {
+        const idx = parseInt(presetParam, 10);
+        if (idx >= 0 && idx < IMPACTS.length) selectedIndex = idx;
+      }
+      if (multParam !== null) {
+        const m = parseFloat(multParam);
+        if (m >= 0.3 && m <= 4.0) {
+          multiplier = m;
+          scaleSlider.value = multiplier;
+        }
+      }
+    }
+
+    // resize observer
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+    });
+
+    // ---------- INIT ----------
+    function init() {
+      initFromURL();
+      resizeCanvas();
+      resizeObserver.observe(canvas.parentElement);
+      updateUI();
+      // also listen to window resize
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+      });
+      // set slider initial
+      scaleSlider.value = multiplier;
+      multiplierValue.textContent = multiplier.toFixed(2) + '×';
+    }
+
+    init();
+
+  })();
+</script>
+</body>
+</html>
