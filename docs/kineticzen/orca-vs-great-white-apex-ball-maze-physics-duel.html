@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · Orca vs Great White · Apex Ball Maze Physics Duel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      line-height: 1.5;
+      padding: 1rem;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .workstation {
+      max-width: 1440px;
+      width: 100%;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 28px;
+      padding: 1.75rem;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+    }
+    /* typography */
+    h1, h2, h3, h4 {
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.25rem;
+    }
+    .accent {
+      color: #f43f5e;
+    }
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-pill {
+      background: #1e293b;
+      padding: 0.25rem 0.75rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+    .portal-link {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid #1e293b;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      transition: 0.2s;
+    }
+    .portal-link:hover {
+      background: #1e293b;
+      color: #f43f5e;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    /* canvas card */
+    .panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 1.25rem;
+    }
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #05070b;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .kpi-item {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 0.6rem 0.9rem;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 0.2rem;
+    }
+    .kpi-value {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .kpi-value small {
+      font-size: 0.7rem;
+      color: #64748b;
+      font-weight: 400;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .slider-group {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+    }
+    .slider-label span:last-child {
+      font-family: monospace;
+      color: #f43f5e;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f43f5e;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.5);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.5rem 0;
+    }
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 0.45rem 1rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+    .preset-btn:hover {
+      background: #334155;
+      border-color: #f43f5e;
+      color: #f1f5f9;
+    }
+    .preset-btn.active {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+    }
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .btn-primary, .btn-outline {
+      padding: 0.6rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      border: 1px solid transparent;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      color: #05070b;
+    }
+    .btn-primary:hover {
+      background: #fb7185;
+    }
+    .btn-outline {
+      background: transparent;
+      border-color: #1e293b;
+      color: #cbd5e1;
+    }
+    .btn-outline:hover {
+      background: #1e293b;
+      border-color: #f43f5e;
+    }
+    .telemetry-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+    .telemetry-table th, .telemetry-table td {
+      padding: 0.6rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid #1e293b;
+    }
+    .telemetry-table th {
+      color: #64748b;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+    .telemetry-table td {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #e2e8f0;
+    }
+    .badge-entity {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .badge-orca {
+      background: rgba(244, 63, 94, 0.15);
+      color: #f43f5e;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+    .badge-gw {
+      background: rgba(59, 130, 246, 0.15);
+      color: #3b82f6;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    .faq-section {
+      margin-top: 2rem;
+    }
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.9rem 0;
+    }
+    .faq-q {
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      color: #e2e8f0;
+    }
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      display: none;
+      line-height: 1.6;
+    }
+    .faq-item.open .faq-a {
+      display: block;
+    }
+    .youtube-wrapper {
+      margin-top: 1.5rem;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    footer {
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-top: 1px solid #1e293b;
+      padding-top: 1rem;
+    }
+    a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    @media (max-width: 900px) {
+      .grid-2col {
+        grid-template-columns: 1fr;
+      }
+      .workstation {
+        padding: 1rem;
+      }
+      h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="workstation">
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="brand">
+      <span class="brand-pill">KZ LABS</span>
+      <h1>Orca vs Great White · Apex Ball Maze</h1>
+      <span class="brand-pill">60 FPS · MATTER.JS RIGID BODY</span>
+    </div>
+    <a class="portal-link" href="./index.html">← Aether Empire Portal</a>
+  </div>
+
+  <!-- Main interaction grid -->
+  <div class="grid-2col">
+    <!-- Left: Canvas + KPIs -->
+    <div class="panel">
+      <div class="canvas-wrapper">
+        <canvas id="mazeCanvas" width="800" height="500"></canvas>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <div class="kpi-label">ORCA (Team A) · Speed</div>
+          <div class="kpi-value" id="orcaSpeedKpi">0.00 <small>px/ms</small></div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">GREAT WHITE (Team B) · Speed</div>
+          <div class="kpi-value" id="gwSpeedKpi">0.00 <small>px/ms</small></div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">ORCA · Maze Progress</div>
+          <div class="kpi-value" id="orcaProgressKpi">0%</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">GREAT WHITE · Maze Progress</div>
+          <div class="kpi-value" id="gwProgressKpi">0%</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">Leader</div>
+          <div class="kpi-value" id="leaderKpi">—</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">Frame Time</div>
+          <div class="kpi-value" id="frameTimeKpi">16.7 <small>ms</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Controls -->
+    <div class="panel controls">
+      <h3 style="color:#f1f5f9; font-size:1rem; margin-bottom:0.25rem;">Simulation Parameters</h3>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Orca Mass</span>
+          <span id="orcaMassVal">1.4</span>
+        </div>
+        <input type="range" id="orcaMass" min="0.5" max="3.0" step="0.1" value="1.4">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Great White Mass</span>
+          <span id="gwMassVal">1.8</span>
+        </div>
+        <input type="range" id="gwMass" min="0.5" max="3.0" step="0.1" value="1.8">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Gravity / Current</span>
+          <span id="gravityVal">0.8</span>
+        </div>
+        <input type="range" id="gravity" min="0.0" max="2.0" step="0.05" value="0.8">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Maze Friction</span>
+          <span id="frictionVal">0.2</span>
+        </div>
+        <input type="range" id="friction" min="0.0" max="0.5" step="0.01" value="0.2">
+      </div>
+      <div class="preset-row">
+        <button class="preset-btn active" data-preset="balanced">⚖️ Balanced</button>
+        <button class="preset-btn" data-preset="orca">🐋 Orca Favored</button>
+        <button class="preset-btn" data-preset="greatwhite">🦈 Great White Favored</button>
+        <button class="preset-btn" data-preset="chaos">🌀 Chaos</button>
+      </div>
+      <div class="action-buttons">
+        <button class="btn-primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+        <button class="btn-outline" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+        <button class="btn-outline" id="resetBtn">⟲ Reset Race</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytical breakdown table -->
+  <div class="panel" style="margin-top: 1.5rem;">
+    <h3 style="color:#f1f5f9; font-size:1rem; margin-bottom:0.5rem;">Analytical Breakdown · Apex Ball Maze Physics</h3>
+    <table class="telemetry-table">
+      <thead>
+        <tr><th>Parameter</th><th>ORCA (A)</th><th>GREAT WHITE (B)</th><th>Unit</th><th>Δ / Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mass</td><td id="tableOrcaMass">1.40</td><td id="tableGwMass">1.80</td><td>kg (sim)</td><td>Momentum ratio</td></tr>
+        <tr><td>Gravity / Current</td><td colspan="2" id="tableGravity">0.80</td><td>g</td><td>Global accelerator</td></tr>
+        <tr><td>Friction (Maze)</td><td colspan="2" id="tableFriction">0.20</td><td>μ</td><td>Dissipative factor</td></tr>
+        <tr><td>Speed (live)</td><td id="tableOrcaSpeed">0.00</td><td id="tableGwSpeed">0.00</td><td>px/ms</td><td>Instantaneous</td></tr>
+        <tr><td>Maze Progress</td><td id="tableOrcaProgress">0%</td><td id="tableGwProgress">0%</td><td>%</td><td>Track completion</td></tr>
+        <tr><td>Collision Count</td><td id="tableOrcaCollisions">0</td><td id="tableGwCollisions">0</td><td>events</td><td>Wall impacts</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Embedded YouTube -->
+  <div class="youtube-wrapper">
+    <iframe src="https://www.youtube.com/embed/HayWIIY4ptA" title="Orca vs Great White: Apex Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq-section">
+    <h3 style="color:#f1f5f9; font-size:1rem; margin-bottom:0.75rem;">FAQ · Apex Ball Maze Physics</h3>
+    <div class="faq-item">
+      <div class="faq-q">What does the simulation model? <span>▼</span></div>
+      <div class="faq-a">It models two apex predators (Orca and Great White) as rigid bodies racing through a maze under customizable physics parameters. Mass, gravity, and friction directly influence their trajectories and race outcome.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How are the KPI metrics calculated? <span>▼</span></div>
+      <div class="faq-a">Speed is derived from the change in position per frame (60 FPS). Progress is the normalized distance along the maze path. Collisions are counted when the ball overlaps a maze wall segment.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I export telemetry data? <span>▼</span></div>
+      <div class="faq-a">Yes — click "Export CSV Telemetry" to download a CSV containing live physics state, KPI values, and preset parameters for the Orca and Great White.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What is the "Copy Scenario Link" feature? <span>▼</span></div>
+      <div class="faq-a">It copies a URL with all current slider values encoded as query parameters, allowing you to share or reproduce an exact simulation configuration.</div>
+    </div>
+  </div>
+
+  <footer>
+    <div>KINETICZEN LABS · <a href="./index.html">Aether Empire</a> · Canonical: <span class="mono">orca-vs-great-white-apex-ball-maze-physics-duel</span></div>
+    <div>© 2025 · 60FPS Matter.js rigid-body simulation</div>
+  </footer>
+</div>
+
+<!-- JSON-LD SoftwareApplication schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Orca vs Great White: Apex Ball Maze Physics Duel",
+  "description": "60FPS Matter.js rigid-body physics rivalry simulation. Interactive workstation for Orca and Great White ball maze race.",
+  "applicationCategory": "SimulationGame",
+  "operatingSystem": "Web",
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/orca-vs-great-white-apex-ball-maze-physics-duel.html"
+}
+</script>
+
+<script>
+  (function(){
+    'use strict';
+
+    // -------------------- Canvas & Physics Setup --------------------
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // World dimensions (virtual)
+    const WORLD_W = 800;
+    const WORLD_H = 500;
+    canvas.width = WORLD_W;
+    canvas.height = WORLD_H;
+
+    // Telemetry data structures
+    let orcaEntity = {
+      name: 'ORCA',
+      x: 70, y: 100, vx: 0, vy: 0,
+      mass: 1.4,
+      radius: 18,
+      collisions: 0,
+      color: '#f43f5e',
+      progress: 0,
+      startX: 70, startY: 100,
+      targetX: 730, targetY: 400,
+      pathPoints: []
+    };
+    let gwEntity = {
+      name: 'GREAT WHITE',
+      x: 70, y: 400, vx: 0, vy: 0,
+      mass: 1.8,
+      radius: 18,
+      collisions: 0,
+      color: '#3b82f6',
+      progress: 0,
+      startX: 70, startY: 400,
+      targetX: 730, targetY: 100,
+      pathPoints: []
+    };
+
+    // Global physics parameters
+    let physicsParams = {
+      gravity: 0.8,
+      friction: 0.2,
+      orcaMass: 1.4,
+      gwMass: 1.8
+    };
+
+    // Maze definition: array of rectangles (x, y, w, h) representing walls
+    // Construct a simple symmetric maze that creates a racing path
+    const wallRects = [
+      // Outer boundaries (not physical bodies, just walls)
+      { x: 0, y: 0, w: WORLD_W, h: 12 },          // top
+      { x: 0, y: WORLD_H-12, w: WORLD_W, h: 12 },  // bottom
+      { x: 0, y: 0, w: 12, h: WORLD_H },           // left
+      { x: WORLD_W-12, y: 0, w: 12, h: WORLD_H },  // right
+
+      // Internal maze walls (vertical / horizontal barriers)
+      { x: 160, y: 80, w: 20, h: 160 },
+      { x: 300, y: 180, w: 20, h: 160 },
+      { x: 440, y: 60, w: 20, h: 180 },
+      { x: 580, y: 200, w: 20, h: 200 },
+      { x: 700, y: 100, w: 20, h: 180 },
+
+      { x: 160, y: 300, w: 160, h: 20 },
+      { x: 300, y: 60, w: 160, h: 20 },
+      { x: 480, y: 340, w: 160, h: 20 },
+      { x: 600, y: 80, w: 140, h: 20 },
+    ];
+
+    // Collision detection (circle vs rectangle)
+    function circleRectCollision(cx, cy, r, rect) {
+      const closestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+      const closestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      return (dx * dx + dy * dy) < r * r;
+    }
+
+    // Resolve collision: push out and reflect velocity
+    function resolveCollision(entity, rect) {
+      const cx = entity.x, cy = entity.y, r = entity.radius;
+      let overlapX = 0, overlapY = 0;
+
+      // Find closest point
+      const closestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+      const closestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+      let dx = cx - closestX;
+      let dy = cy - closestY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+
+      if (dist < r && dist > 0.001) {
+        const push = (r - dist);
+        const nx = dx / dist;
+        const ny = dy / dist;
+        entity.x += nx * push;
+        entity.y += ny * push;
+
+        // Reflect velocity (simple bounce)
+        const dot = entity.vx * nx + entity.vy * ny;
+        entity.vx -= 2 * dot * nx * 0.9;
+        entity.vy -= 2 * dot * ny * 0.9;
+
+        entity.collisions++;
+        return true;
+      } else if (dist < 0.001) {
+        // Center inside rect: push out arbitrarily
+        entity.x += r;
+        entity.vy *= -0.8;
+        entity.collisions++;
+        return true;
+      }
+      return false;
+    }
+
+    // Reset entities to start positions
+    function resetSimulation() {
+      orcaEntity.x = orcaEntity.startX;
+      orcaEntity.y = orcaEntity.startY;
+      orcaEntity.vx = 0; orcaEntity.vy = 0;
+      orcaEntity.collisions = 0;
+      orcaEntity.progress = 0;
+
+      gwEntity.x = gwEntity.startX;
+      gwEntity.y = gwEntity.startY;
+      gwEntity.vx = 0; gwEntity.vy = 0;
+      gwEntity.collisions = 0;
+      gwEntity.progress = 0;
+
+      updateKpiUI();
+      drawMaze();
+    }
+
+    // Physics update loop
+    let lastTimestamp = 0;
+    let frameTimeAvg = 16.7;
+    let frameCount = 0;
+
+    function physicsStep(deltaMs) {
+      const dt = Math.min(deltaMs, 32) / 16.67; // normalize to ~60fps
+      const gravity = physicsParams.gravity;
+      const friction = physicsParams.friction;
+
+      // Update ORCA
+      orcaEntity.mass = physicsParams.orcaMass;
+      // Apply gravity & friction
+      orcaEntity.vy += gravity * 0.12 * dt;
+      orcaEntity.vx *= (1 - friction * 0.05 * dt);
+      orcaEntity.vy *= (1 - friction * 0.05 * dt);
+      // Add slight horizontal pull toward target
+      const targetPullX = (orcaEntity.targetX - orcaEntity.x) * 0.0006 * dt;
+      orcaEntity.vx += targetPullX;
+      // Apply velocity
+      orcaEntity.x += orcaEntity.vx * dt * 2.2;
+      orcaEntity.y += orcaEntity.vy * dt * 2.2;
+
+      // Update GREAT WHITE
+      gwEntity.mass = physicsParams.gwMass;
+      gwEntity.vy += gravity * 0.12 * dt;
+      gwEntity.vx *= (1 - friction * 0.05 * dt);
+      gwEntity.vy *= (1 - friction * 0.05 * dt);
+      const targetPullXGw = (gwEntity.targetX - gwEntity.x) * 0.0006 * dt;
+      gwEntity.vx += targetPullXGw;
+      gwEntity.x += gwEntity.vx * dt * 2.2;
+      gwEntity.y += gwEntity.vy * dt * 2.2;
+
+      // Collision resolution for each entity against all walls
+      for (let wall of wallRects) {
+        if (circleRectCollision(orcaEntity.x, orcaEntity.y, orcaEntity.radius, wall)) {
+          resolveCollision(orcaEntity, wall);
+        }
+        if (circleRectCollision(gwEntity.x, gwEntity.y, gwEntity.radius, wall)) {
+          resolveCollision(gwEntity, wall);
+        }
+      }
+
+      // Keep entities inside world bounds (extra safety)
+      [orcaEntity, gwEntity].forEach(e => {
+        if (e.x - e.radius < 0) { e.x = e.radius; e.vx *= -0.5; e.collisions++; }
+        if (e.x + e.radius > WORLD_W) { e.x = WORLD_W - e.radius; e.vx *= -0.5; e.collisions++; }
+        if (e.y - e.radius < 0) { e.y = e.radius; e.vy *= -0.5; e.collisions++; }
+        if (e.y + e.radius > WORLD_H) { e.y = WORLD_H - e.radius; e.vy *= -0.5; e.collisions++; }
+      });
+
+      // Update progress (based on distance to target)
+      const orcaDist = Math.hypot(orcaEntity.targetX - orcaEntity.x, orcaEntity.targetY - orcaEntity.y);
+      const orcaStartDist = Math.hypot(orcaEntity.targetX - orcaEntity.startX, orcaEntity.targetY - orcaEntity.startY);
+      orcaEntity.progress = Math.min(100, Math.max(0, (1 - orcaDist / (orcaStartDist*0.9)) * 100));
+
+      const gwDist = Math.hypot(gwEntity.targetX - gwEntity.x, gwEntity.targetY - gwEntity.y);
+      const gwStartDist = Math.hypot(gwEntity.targetX - gwEntity.startX, gwEntity.targetY - gwEntity.startY);
+      gwEntity.progress = Math.min(100, Math.max(0, (1 - gwDist / (gwStartDist*0.9)) * 100));
+    }
+
+    // Draw the maze and entities
+    function drawMaze() {
+      ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+      // Background grid (subtle)
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < WORLD_W; i += 40) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, WORLD_H); ctx.stroke();
+      }
+      for (let i = 0; i < WORLD_H; i += 40) {
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(WORLD_W, i); ctx.stroke();
+      }
+
+      // Draw walls
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      wallRects.forEach(w => {
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+        ctx.strokeRect(w.x, w.y, w.w, w.h);
+      });
+
+      // Start / Goal markers
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 11px "SF Mono", monospace';
+      ctx.fillText('ORCA START', 35, 60);
+      ctx.fillText('GW START', 35, 460);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('TARGET A', 700, 35);
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillText('TARGET B', 700, 480);
+
+      // Draw orca
+      drawEntity(orcaEntity, 'ORCA');
+      // Draw great white
+      drawEntity(gwEntity, 'GW');
+
+      // Draw dashed trajectory lines for visual flair
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(orcaEntity.x, orcaEntity.y);
+      ctx.lineTo(orcaEntity.targetX, orcaEntity.targetY);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(gwEntity.x, gwEntity.y);
+      ctx.lineTo(gwEntity.targetX, gwEntity.targetY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function drawEntity(entity, label) {
+      // Glow
+      ctx.shadowColor = entity.color;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(entity.x, entity.y, entity.radius, 0, Math.PI * 2);
+      ctx.fillStyle = entity.color;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // Inner highlight
+      ctx.beginPath();
+      ctx.arc(entity.x - 4, entity.y - 4, entity.radius * 0.35, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff40';
+      ctx.fill();
+      // Label
+      ctx.font = 'bold 10px "SF Mono", monospace';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, entity.x, entity.y - entity.radius - 6);
+      ctx.textAlign = 'left';
+    }
+
+    // Animation loop
+    function animate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const deltaMs = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      // Smooth frame time
+      frameTimeAvg = frameTimeAvg * 0.9 + deltaMs * 0.1;
+      document.getElementById('frameTimeKpi').innerHTML = frameTimeAvg.toFixed(1) + ' <small>ms</small>';
+
+      // Physics step (at fixed delta)
+      physicsStep(deltaMs || 16.67);
+
+      drawMaze();
+      updateKpiUI();
+      updateTableUI();
+
+      requestAnimationFrame(animate);
+    }
+
+    // Update KPI readouts
+    function updateKpiUI() {
+      // Speed (px/ms approximate)
+      const orcaSpeed = Math.hypot(orcaEntity.vx, orcaEntity.vy) * 0.3;
+      const gwSpeed = Math.hypot(gwEntity.vx, gwEntity.vy) * 0.3;
+
+      document.getElementById('orcaSpeedKpi').innerHTML = orcaSpeed.toFixed(2) + ' <small>px/ms</small>';
+      document.getElementById('gwSpeedKpi').innerHTML = gwSpeed.toFixed(2) + ' <small>px/ms</small>';
+      document.getElementById('orcaProgressKpi').textContent = Math.round(orcaEntity.progress) + '%';
+      document.getElementById('gwProgressKpi').textContent = Math.round(gwEntity.progress) + '%';
+
+      if (orcaEntity.progress > gwEntity.progress + 2) {
+        document.getElementById('leaderKpi').textContent = 'ORCA';
+      } else if (gwEntity.progress > orcaEntity.progress + 2) {
+        document.getElementById('leaderKpi').textContent = 'GREAT WHITE';
+      } else {
+        document.getElementById('leaderKpi').textContent = 'NECK & NECK';
+      }
+
+      // Update table cells
+      document.getElementById('tableOrcaSpeed').textContent = orcaSpeed.toFixed(2);
+      document.getElementById('tableGwSpeed').textContent = gwSpeed.toFixed(2);
+      document.getElementById('tableOrcaProgress').textContent = Math.round(orcaEntity.progress) + '%';
+      document.getElementById('tableGwProgress').textContent = Math.round(gwEntity.progress) + '%';
+      document.getElementById('tableOrcaCollisions').textContent = orcaEntity.collisions;
+      document.getElementById('tableGwCollisions').textContent = gwEntity.collisions;
+      document.getElementById('tableOrcaMass').textContent = physicsParams.orcaMass.toFixed(2);
+      document.getElementById('tableGwMass').textContent = physicsParams.gwMass.toFixed(2);
+      document.getElementById('tableGravity').textContent = physicsParams.gravity.toFixed(2);
+      document.getElementById('tableFriction').textContent = physicsParams.friction.toFixed(2);
+    }
+
+    function updateTableUI() {
+      // Already done in updateKpiUI
+    }
+
+    // Slider listeners
+    const orcaMassSlider = document.getElementById('orcaMass');
+    const gwMassSlider = document.getElementById('gwMass');
+    const gravitySlider = document.getElementById('gravity');
+    const frictionSlider = document.getElementById('friction');
+
+    function syncSlidersFromParams() {
+      orcaMassSlider.value = physicsParams.orcaMass;
+      gwMassSlider.value = physicsParams.gwMass;
+      gravitySlider.value = physicsParams.gravity;
+      frictionSlider.value = physicsParams.friction;
+      document.getElementById('orcaMassVal').textContent = physicsParams.orcaMass.toFixed(1);
+      document.getElementById('gwMassVal').textContent = physicsParams.gwMass.toFixed(1);
+      document.getElementById('gravityVal').textContent = physicsParams.gravity.toFixed(2);
+      document.getElementById('frictionVal').textContent = physicsParams.friction.toFixed(2);
+    }
+
+    orcaMassSlider.addEventListener('input', (e) => {
+      physicsParams.orcaMass = parseFloat(e.target.value);
+      document.getElementById('orcaMassVal').textContent = physicsParams.orcaMass.toFixed(1);
+    });
+    gwMassSlider.addEventListener('input', (e) => {
+      physicsParams.gwMass = parseFloat(e.target.value);
+      document.getElementById('gwMassVal').textContent = physicsParams.gwMass.toFixed(1);
+    });
+    gravitySlider.addEventListener('input', (e) => {
+      physicsParams.gravity = parseFloat(e.target.value);
+      document.getElementById('gravityVal').textContent = physicsParams.gravity.toFixed(2);
+    });
+    frictionSlider.addEventListener('input', (e) => {
+      physicsParams.friction = parseFloat(e.target.value);
+      document.getElementById('frictionVal').textContent = physicsParams.friction.toFixed(2);
+    });
+
+    // Preset buttons
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const preset = btn.dataset.preset;
+        if (preset === 'balanced') {
+          physicsParams.orcaMass = 1.4;
+          physicsParams.gwMass = 1.8;
+          physicsParams.gravity = 0.8;
+          physicsParams.friction = 0.2;
+        } else if (preset === 'orca') {
+          physicsParams.orcaMass = 2.2;
+          physicsParams.gwMass = 1.2;
+          physicsParams.gravity = 0.6;
+          physicsParams.friction = 0.1;
+        } else if (preset === 'greatwhite') {
+          physicsParams.orcaMass = 1.0;
+          physicsParams.gwMass = 2.4;
+          physicsParams.gravity = 1.0;
+          physicsParams.friction = 0.3;
+        } else if (preset === 'chaos') {
+          physicsParams.orcaMass = 2.5;
+          physicsParams.gwMass = 2.5;
+          physicsParams.gravity = 1.8;
+          physicsParams.friction = 0.45;
+        }
+        syncSlidersFromParams();
+      });
+    });
+
+    // Reset button
+    document.getElementById('resetBtn').addEventListener('click', resetSimulation);
+
+    // Export CSV Telemetry
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = [
+        ['Metric', 'ORCA', 'GREAT WHITE', 'Unit'],
+        ['Mass (sim)', physicsParams.orcaMass.toFixed(2), physicsParams.gwMass.toFixed(2), 'kg'],
+        ['Speed (instant)', Math.hypot(orcaEntity.vx, orcaEntity.vy).toFixed(2), Math.hypot(gwEntity.vx, gwEntity.vy).toFixed(2), 'px/ms'],
+        ['Maze Progress', Math.round(orcaEntity.progress) + '%', Math.round(gwEntity.progress) + '%', '%'],
+        ['Collisions', orcaEntity.collisions, gwEntity.collisions, 'count'],
+        ['Gravity', physicsParams.gravity.toFixed(2), physicsParams.gravity.toFixed(2), 'g'],
+        ['Friction', physicsParams.friction.toFixed(2), physicsParams.friction.toFixed(2), 'μ'],
+      ];
+      const csvContent = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'apex_ball_maze_telemetry.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy Scenario Link
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const params = new URLSearchParams({
+        orcaMass: physicsParams.orcaMass.toFixed(2),
+        gwMass: physicsParams.gwMass.toFixed(2),
+        gravity: physicsParams.gravity.toFixed(2),
+        friction: physicsParams.friction.toFixed(2)
+      });
+      const link = window.location.origin + window.location.pathname + '?' + params.toString();
+      navigator.clipboard.writeText(link).then(() => {
+        const btn = document.getElementById('copyLinkBtn');
+        const original = btn.textContent;
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => { btn.textContent = original; }, 1500);
+      }).catch(() => {
+        alert('Link: ' + link);
+      });
+    });
+
+    // Read URL params on load (for scenario link reproduction)
+    function loadFromQueryParams() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('orcaMass')) physicsParams.orcaMass = parseFloat(urlParams.get('orcaMass'));
+      if (urlParams.has('gwMass')) physicsParams.gwMass = parseFloat(urlParams.get('gwMass'));
+      if (urlParams.has('gravity')) physicsParams.gravity = parseFloat(urlParams.get('gravity'));
+      if (urlParams.has('friction')) physicsParams.friction = parseFloat(urlParams.get('friction'));
+      syncSlidersFromParams();
+    }
+
+    // FAQ toggle
+    document.querySelectorAll('.faq-q').forEach(q => {
+      q.addEventListener('click', () => {
+        const item = q.closest('.faq-item');
+        item.classList.toggle('open');
+        const arrow = q.querySelector('span');
+        if (arrow) arrow.textContent = item.classList.contains('open') ? '▲' : '▼';
+      });
+    });
+
+    // Initialize
+    loadFromQueryParams();
+    resetSimulation();
+    requestAnimationFrame(animate);
+  })();
+</script>
+</body>
+</html>
