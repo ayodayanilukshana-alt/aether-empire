@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D · Subsea Titans · Deep Interactive Workstation</title>
+    <meta name="description" content="Interactive 3D-scale analysis of the five largest underwater giants: DSV Alvin, SEALAB II, Typhoon-Class Submarine, P-750 Gargantua, and Project Proteus.">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/subsea-titans-5-largest-underwater-giants-in-3d.html">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #05070b;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #e2e8f0;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .workstation {
+            max-width: 1440px;
+            width: 100%;
+        }
+
+        /* header / brand */
+        .brand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.75rem;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 1rem;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-logo span {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-logo .accent {
+            color: #38bdf8;
+            background: none;
+            -webkit-text-fill-color: #38bdf8;
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .portal-link {
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid #38bdf8;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+
+        .portal-link:hover {
+            background: #38bdf8;
+            color: #05070b;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+        }
+
+        /* main grid */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* cards */
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 18px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: #2d3a4e;
+        }
+
+        .card-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 16px;
+            background: #38bdf8;
+            border-radius: 4px;
+        }
+
+        /* canvas container */
+        .canvas-wrapper {
+            position: relative;
+            background: #05070b;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #05070b;
+            cursor: crosshair;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .slider-label span:last-child {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            color: #38bdf8;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 10px #38bdf8;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* preset buttons */
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 0.25rem;
+        }
+
+        .preset-btn {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 0.5rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            letter-spacing: 0.01em;
+        }
+
+        .preset-btn:hover {
+            border-color: #38bdf8;
+            color: #f1f5f9;
+            background: #101b28;
+        }
+
+        .preset-btn.active {
+            background: #38bdf8;
+            color: #05070b;
+            border-color: #38bdf8;
+            font-weight: 600;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        /* kpi row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .kpi-box {
+            background: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            text-align: center;
+        }
+
+        .kpi-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 0.35rem;
+        }
+
+        .kpi-value {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            line-height: 1.2;
+        }
+
+        .kpi-unit {
+            font-size: 0.8rem;
+            color: #38bdf8;
+            font-weight: 400;
+        }
+
+        /* buttons export/copy */
+        .action-row {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            letter-spacing: 0.02em;
+            font-family: inherit;
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .action-btn.primary {
+            background: #38bdf8;
+            color: #05070b;
+        }
+
+        .action-btn.primary:hover {
+            background: #2aa8e0;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+        }
+
+        .action-btn.secondary:hover {
+            background: #283548;
+            border: 1px solid #38bdf8;
+        }
+
+        /* table */
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #1e293b;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            background: #05070b;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        .accent-text {
+            color: #38bdf8;
+        }
+
+        /* faq */
+        .faq-item {
+            border-bottom: 1px solid #1e293b;
+            padding: 1rem 0;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-q {
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 0.4rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .faq-a {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* youtube */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            background: #0b0f17;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* responsive */
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem 0.75rem;
+            }
+
+            .brand-logo span {
+                font-size: 1.2rem;
+            }
+
+            .brand-logo .accent {
+                font-size: 1.4rem;
+            }
+
+            .kpi-row {
+                grid-template-columns: 1fr;
+            }
+
+            .action-btn {
+                flex: 1 1 100%;
+            }
+        }
+
+        ::selection {
+            background: #38bdf8;
+            color: #05070b;
+        }
+
+        .footnote {
+            text-align: center;
+            color: #475569;
+            font-size: 0.75rem;
+            margin-top: 2rem;
+            border-top: 1px solid #1e293b;
+            padding-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="workstation">
+    <!-- Brand bar -->
+    <div class="brand-bar">
+        <div class="brand-logo">
+            <span class="accent">SCALEVERSE</span>
+            <span>3D</span>
+        </div>
+        <a href="./index.html" class="portal-link">← Portal</a>
+    </div>
+
+    <!-- Main grid: canvas + controls -->
+    <div class="grid-layout">
+        <div class="card">
+            <div class="card-title">Deep-Scale Visualizer · Interactive Subsea Comparison</div>
+            <div class="canvas-wrapper">
+                <canvas id="scaleCanvas" width="1000" height="500"></canvas>
+            </div>
+            <div style="margin-top: 1rem; font-size: 0.8rem; color: #64748b; display: flex; justify-content: space-between; align-items: center;">
+                <span>Scale (logarithmic) · Width proportional to max dimension</span>
+                <span class="mono" id="hoverReadout" style="color: #38bdf8;">—</span>
+            </div>
+        </div>
+
+        <div class="card control-panel">
+            <div class="card-title">Scenario Controls</div>
+
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Depth Scalar</span>
+                    <span id="depthLabel">1.00×</span>
+                </div>
+                <input type="range" id="depthSlider" min="0.5" max="2.0" step="0.01" value="1.00">
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Visibility / Contrast</span>
+                    <span id="visibilityLabel">1.00×</span>
+                </div>
+                <input type="range" id="visibilitySlider" min="0.4" max="1.8" step="0.01" value="1.00">
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Human Scale Reference</span>
+                    <span id="humanLabel">1.8 m</span>
+                </div>
+                <input type="range" id="humanSlider" min="0.5" max="5.0" step="0.1" value="1.8">
+            </div>
+
+            <div class="preset-row">
+                <button class="preset-btn active" data-preset="default">Default</button>
+                <button class="preset-btn" data-preset="typhoon">Typhoon Focus</button>
+                <button class="preset-btn" data-preset="gargantua">Gargantua Wide</button>
+                <button class="preset-btn" data-preset="proteus">Proteus Arena</button>
+            </div>
+
+            <div class="kpi-row">
+                <div class="kpi-box">
+                    <div class="kpi-label">Max Length</div>
+                    <div class="kpi-value" id="kpiMax">3,700 <span class="kpi-unit">m</span></div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">Scale Factor</div>
+                    <div class="kpi-value" id="kpiScale">1.00 <span class="kpi-unit">×</span></div>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button class="action-btn primary" id="exportCsvBtn">⬇ Export CSV</button>
+                <button class="action-btn secondary" id="copyLinkBtn">🔗 Copy Scenario</button>
+            </div>
+
+            <div style="font-size: 0.7rem; color: #475569; margin-top: 0.5rem; text-align: center;" id="copyFeedback"></div>
+        </div>
+    </div>
+
+    <!-- Analytical breakdown table -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-title">Analytical Breakdown · Subsea Titans</div>
+        <div class="table-wrapper">
+            <table id="analyticsTable">
+                <thead>
+                    <tr>
+                        <th>Asset</th>
+                        <th>Specified Metric</th>
+                        <th>Length (m)</th>
+                        <th>Log Ratio to Alvin</th>
+                        <th>Visual Class</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- FAQ + Video -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+        <div class="card">
+            <div class="card-title">Deep Analysis FAQ</div>
+            <div class="faq-item">
+                <div class="faq-q">How is the logarithmic scale calculated?</div>
+                <div class="faq-a">Each asset's width is proportional to log10(meters + 1) / log10(maxMeters + 1). This keeps even the 7.1 m DSV Alvin visible next to the 3,700 m² Project Proteus.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">What does the "Depth Scalar" slider do?</div>
+                <div class="faq-a">It simulates ambient light attenuation and pressure darkening, changing the canvas background gradient and saturation of each shape.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Why is Project Proteus measured in m²?</div>
+                <div class="faq-a">The original payload specifies area, not length. For visualization, we treat its width as equivalent to a 3,700 m linear dimension to preserve relative scale.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Can I export the current view?</div>
+                <div class="faq-a">Yes — the CSV export includes the current depth, visibility, human reference, and all item dimensions as displayed.</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">Video Briefing · Subsea Titans</div>
+            <div class="video-wrapper">
+                <iframe src="https://www.youtube.com/embed/Zdrxw4m-bKg" title="Subsea Titans: 5 Largest Underwater Giants in 3D" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div class="footnote">
+        SCALEVERSE 3D · Quantitative Subsea Workstation · Data from "Subsea Titans" payload
+    </div>
+</div>
+
+<!-- JSON-LD Schema -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D · Subsea Titans Workstation",
+    "description": "Interactive 3D-scale analysis of the five largest underwater giants: DSV Alvin, SEALAB II, Typhoon-Class Submarine, P-750 Gargantua, and Project Proteus.",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/subsea-titans-5-largest-underwater-giants-in-3d.html",
+    "applicationCategory": "EngineeringApplication",
+    "operatingSystem": "All",
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+    },
+    "creator": {
+        "@type": "Organization",
+        "name": "SCALEVERSE 3D"
+    }
+}
+</script>
+
+<script>
+    (function() {
+        // ---------- DATA PAYLOAD ----------
+        const items = [
+            { name: "DSV Alvin", meters: 7.1, metric: "7.1 m (23 ft) length" },
+            { name: "SEALAB II Habitat", meters: 17.7, metric: "17.7 m (58 ft) length" },
+            { name: "Typhoon-Class Submarine", meters: 175, metric: "175 m (574 ft) length" },
+            { name: "P-750 Gargantua Underwater Habitat", meters: 750, metric: "750 m (2,460 ft) width" },
+            { name: "Project Proteus Habitat", meters: 3700, metric: "3,700 m² (40,000 sq ft) area" }
+        ];
+
+        const maxMeters = Math.max(...items.map(i => i.meters));
+        const minMeters = Math.min(...items.map(i => i.meters));
+
+        // ---------- CANVAS SETUP ----------
+        const canvas = document.getElementById('scaleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // State
+        let state = {
+            depthScalar: 1.00,
+            visibilityScalar: 1.00,
+            humanRef: 1.8,
+            activePreset: 'default',
+            hoverIndex: -1
+        };
+
+        // Elements
+        const depthSlider = document.getElementById('depthSlider');
+        const visibilitySlider = document.getElementById('visibilitySlider');
+        const humanSlider = document.getElementById('humanSlider');
+        const depthLabel = document.getElementById('depthLabel');
+        const visibilityLabel = document.getElementById('visibilityLabel');
+        const humanLabel = document.getElementById('humanLabel');
+        const kpiMax = document.getElementById('kpiMax');
+        const kpiScale = document.getElementById('kpiScale');
+        const hoverReadout = document.getElementById('hoverReadout');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const copyFeedback = document.getElementById('copyFeedback');
+        const tableBody = document.getElementById('tableBody');
+
+        // ---------- DRAWING ----------
+        function draw() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const depth = state.depthScalar;
+            const vis = state.visibilityScalar;
+
+            // Background with depth-based gradient
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+            const darkFactor = Math.min(0.9, 0.3 + (depth - 0.5) * 0.45);
+            bgGrad.addColorStop(0, `rgba(5, 7, 11, ${0.98})`);
+            bgGrad.addColorStop(1, `rgba(3, 5, 10, ${0.98})`);
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // subtle grid
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.4)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < w; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, h);
+                ctx.stroke();
+            }
+            for (let i = 0; i < h; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(w, i);
+                ctx.stroke();
+            }
+
+            // Human reference silhouette (positioned left)
+            const humanX = 90;
+            const humanBaseY = h - 70;
+            const humanHeightPx = 32 * (state.humanRef / 1.8); // scale with slider
+            const humanWidthPx = humanHeightPx * 0.3;
+
+            ctx.fillStyle = `rgba(148, 163, 184, ${0.3 + 0.3 * vis})`;
+            // head
+            ctx.beginPath();
+            ctx.arc(humanX, humanBaseY - humanHeightPx + 6, 5, 0, 2 * Math.PI);
+            ctx.fill();
+            // body
+            ctx.fillRect(humanX - 3, humanBaseY - humanHeightPx + 11, 6, humanHeightPx * 0.6);
+            // legs
+            ctx.fillRect(humanX - 3, humanBaseY - humanHeightPx * 0.3, 2, humanHeightPx * 0.35);
+            ctx.fillRect(humanX + 1, humanBaseY - humanHeightPx * 0.3, 2, humanHeightPx * 0.35);
+            // label
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText(`Human ${state.humanRef.toFixed(1)}m`, humanX - 22, humanBaseY + 22);
+
+            // draw each item as a horizontal bar
+            const barStartX = 240;
+            const barMaxWidth = w - barStartX - 80;
+            const barHeight = 32;
+            const gap = 54;
+            const startY = 70;
+
+            // sort by meters (descending) for better visual hierarchy? Actually original order is fine.
+            // But we'll draw in order with spacing.
+            items.forEach((item, idx) => {
+                const y = startY + idx * gap;
+                const logRatio = Math.log10(item.meters + 1) / Math.log10(maxMeters + 1);
+                const barW = Math.max(8, logRatio * barMaxWidth);
+
+                // bar color based on visibility and depth
+                const hue = 200 + idx * 8;
+                const sat = 70 * vis;
+                const light = 55 - (depth - 1) * 15;
+                const alpha = 0.75 + 0.15 * vis;
+                ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
+
+                // glow if hovered
+                if (state.hoverIndex === idx) {
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.shadowBlur = 18;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+
+                // rounded rect
+                const radius = 8;
+                ctx.beginPath();
+                ctx.moveTo(barStartX + radius, y);
+                ctx.lineTo(barStartX + barW - radius, y);
+                ctx.quadraticCurveTo(barStartX + barW, y, barStartX + barW, y + radius);
+                ctx.lineTo(barStartX + barW, y + barHeight - radius);
+                ctx.quadraticCurveTo(barStartX + barW, y + barHeight, barStartX + barW - radius, y + barHeight);
+                ctx.lineTo(barStartX + radius, y + barHeight);
+                ctx.quadraticCurveTo(barStartX, y + barHeight, barStartX, y + barHeight - radius);
+                ctx.lineTo(barStartX, y + radius);
+                ctx.quadraticCurveTo(barStartX, y, barStartX + radius, y);
+                ctx.closePath();
+                ctx.fill();
+
+                // label
+                ctx.shadowBlur = 0;
+                ctx.font = 'bold 12px "Inter", sans-serif';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(item.name, barStartX, y - 8);
+
+                // metric value
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(item.metric, barStartX + barW + 12, y + 22);
+
+                // small numeric
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '10px monospace';
+                ctx.fillText(item.meters + ' m', barStartX + 8, y + barHeight - 10);
+            });
+
+            // bottom axis
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(barStartX - 10, h - 30);
+            ctx.lineTo(w - 40, h - 30);
+            ctx.stroke();
+        }
+
+        // ---------- KPI & TABLE UPDATE ----------
+        function updateUI() {
+            depthLabel.textContent = state.depthScalar.toFixed(2) + '×';
+            visibilityLabel.textContent = state.visibilityScalar.toFixed(2) + '×';
+            humanLabel.textContent = state.humanRef.toFixed(1) + ' m';
+
+            // KPI
+            kpiMax.innerHTML = maxMeters.toLocaleString() + ' <span class="kpi-unit">m</span>';
+            const scaleFactor = (state.depthScalar * state.visibilityScalar).toFixed(2);
+            kpiScale.innerHTML = scaleFactor + ' <span class="kpi-unit">×</span>';
+
+            // Table
+            tableBody.innerHTML = '';
+            items.forEach((item, idx) => {
+                const ratio = (item.meters / items[0].meters).toFixed(1);
+                const visualClass = item.meters > 1000 ? 'Mega-Habitat' : (item.meters > 100 ? 'Submarine' : 'Submersible');
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span style="color:#38bdf8; font-weight:600;">${item.name}</span></td>
+                    <td>${item.metric}</td>
+                    <td class="mono">${item.meters.toLocaleString()}</td>
+                    <td class="mono accent-text">${ratio}×</td>
+                    <td>${visualClass}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // ---------- CANVAS INTERACTION ----------
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseY = (e.clientY - rect.top) * scaleY;
+
+            const barStartX = 240;
+            const barMaxWidth = canvas.width - barStartX - 80;
+            const barHeight = 32;
+            const gap = 54;
+            const startY = 70;
+
+            let found = -1;
+            items.forEach((item, idx) => {
+                const y = startY + idx * gap;
+                const logRatio = Math.log10(item.meters + 1) / Math.log10(maxMeters + 1);
+                const barW = Math.max(8, logRatio * barMaxWidth);
+                if (mouseX >= barStartX && mouseX <= barStartX + barW && mouseY >= y && mouseY <= y + barHeight) {
+                    found = idx;
+                }
+            });
+
+            if (found !== state.hoverIndex) {
+                state.hoverIndex = found;
+                draw();
+                hoverReadout.textContent = found >= 0 ? items[found].name + ' · ' + items[found].meters + ' m' : '—';
+            }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            state.hoverIndex = -1;
+            draw();
+            hoverReadout.textContent = '—';
+        });
+
+        // ---------- PRESET SCENARIOS ----------
+        const presets = {
+            default: { depth: 1.00, visibility: 1.00, human: 1.8 },
+            typhoon: { depth: 1.25, visibility: 0.9, human: 1.8 },
+            gargantua: { depth: 0.85, visibility: 1.15, human: 1.8 },
+            proteus: { depth: 1.40, visibility: 0.85, human: 2.0 }
+        };
+
+        function applyPreset(name) {
+            const p = presets[name];
+            if (!p) return;
+            state.depthScalar = p.depth;
+            state.visibilityScalar = p.visibility;
+            state.humanRef = p.human;
+            state.activePreset = name;
+
+            depthSlider.value = p.depth;
+            visibilitySlider.value = p.visibility;
+            humanSlider.value = p.human;
+
+            presetBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.preset === name);
+            });
+
+            updateUI();
+            draw();
+        }
+
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyPreset(btn.dataset.preset);
+            });
+        });
+
+        // Slider events
+        depthSlider.addEventListener('input', (e) => {
+            state.depthScalar = parseFloat(e.target.value);
+            state.activePreset = 'custom';
+            presetBtns.forEach(b => b.classList.remove('active'));
+            updateUI();
+            draw();
+        });
+
+        visibilitySlider.addEventListener('input', (e) => {
+            state.visibilityScalar = parseFloat(e.target.value);
+            state.activePreset = 'custom';
+            presetBtns.forEach(b => b.classList.remove('active'));
+            updateUI();
+            draw();
+        });
+
+        humanSlider.addEventListener('input', (e) => {
+            state.humanRef = parseFloat(e.target.value);
+            state.activePreset = 'custom';
+            presetBtns.forEach(b => b.classList.remove('active'));
+            updateUI();
+            draw();
+        });
+
+        // ---------- EXPORT CSV ----------
+        exportCsvBtn.addEventListener('click', () => {
+            const rows = [
+                ['Asset', 'Metric', 'Meters', 'DepthScalar', 'VisibilityScalar', 'HumanRefM']
+            ];
+            items.forEach(item => {
+                rows.push([
+                    item.name,
+                    item.metric,
+                    item.meters,
+                    state.depthScalar.toFixed(2),
+                    state.visibilityScalar.toFixed(2),
+                    state.humanRef.toFixed(1)
+                ]);
+            });
+
+            const csv = rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = `scaleverse_subsea_telemetry_${Date.now()}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // ---------- COPY SCENARIO LINK ----------
+        copyLinkBtn.addEventListener('click', () => {
+            const params = new URLSearchParams();
+            params.set('depth', state.depthScalar.toFixed(2));
+            params.set('vis', state.visibilityScalar.toFixed(2));
+            params.set('human', state.humanRef.toFixed(1));
+            params.set('preset', state.activePreset);
+
+            const base = window.location.href.split('?')[0];
+            const scenarioUrl = base + '?' + params.toString();
+
+            navigator.clipboard.writeText(scenarioUrl).then(() => {
+                copyFeedback.textContent = '✓ Scenario link copied to clipboard';
+                setTimeout(() => { copyFeedback.textContent = ''; }, 2500);
+            }).catch(() => {
+                copyFeedback.textContent = '⚠ Could not copy link — check browser permissions';
+                setTimeout(() => { copyFeedback.textContent = ''; }, 2500);
+            });
+        });
+
+        // ---------- INIT ----------
+        function init() {
+            // Read URL params if any
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('depth')) state.depthScalar = parseFloat(params.get('depth')) || 1.0;
+            if (params.has('vis')) state.visibilityScalar = parseFloat(params.get('vis')) || 1.0;
+            if (params.has('human')) state.humanRef = parseFloat(params.get('human')) || 1.8;
+            if (params.has('preset')) state.activePreset = params.get('preset');
+
+            // sync sliders
+            depthSlider.value = state.depthScalar;
+            visibilitySlider.value = state.visibilityScalar;
+            humanSlider.value = state.humanRef;
+
+            // activate preset button if valid
+            presetBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.preset === state.activePreset);
+            });
+
+            updateUI();
+            draw();
+        }
+
+        init();
+
+        // handle resize for canvas (keep aspect)
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            const containerWidth = container.clientWidth;
+            const aspect = 500 / 1000;
+            canvas.width = containerWidth;
+            canvas.height = containerWidth * aspect;
+            draw();
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            draw();
+        });
+
+        // initial resize after load
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            draw();
+        });
+    })();
+</script>
+</body>
+</html>
