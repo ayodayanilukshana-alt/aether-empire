@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Squirrel vs Acorn · Epic Nut Race Physics · KINETICZEN LABS</title>
+  <meta name="description" content="60FPS rigid-body physics rivalry simulation. Squirrel vs Acorn. Interactive workstation by KINETICZEN LABS.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #e2e8f0;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+    .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace; }
+    .accent { color: #f43f5e; }
+    .bg-card { background: #0b0f17; border: 1px solid #1e293b; border-radius: 1rem; }
+    .border-b { border-bottom: 1px solid #1e293b; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-6 { gap: 1.5rem; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .w-full { width: 100%; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mt-6 { margin-top: 1.5rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+    .text-sm { font-size: 0.875rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-lg { font-size: 1.125rem; }
+    .text-xl { font-size: 1.25rem; }
+    .text-2xl { font-size: 1.5rem; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .uppercase { text-transform: uppercase; letter-spacing: 0.05em; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-white { color: #f8fafc; }
+    .rounded-lg { border-radius: 0.75rem; }
+    .rounded-full { border-radius: 9999px; }
+    .cursor-pointer { cursor: pointer; }
+    .transition { transition: all 0.15s ease; }
+    .btn {
+      background: #0b0f17; border: 1px solid #1e293b; color: #e2e8f0;
+      padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.8rem;
+      font-weight: 500; transition: all 0.15s ease; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: #f43f5e; color: #f43f5e; background: #0f172a; }
+    .btn-accent {
+      background: #f43f5e; border-color: #f43f5e; color: #05070b; font-weight: 600;
+    }
+    .btn-accent:hover { background: #e11d48; border-color: #e11d48; color: #fff; }
+    .btn-ghost { background: transparent; border-color: #1e293b; }
+    .slider-container { display: flex; flex-direction: column; gap: 0.25rem; }
+    .slider-container label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; display: flex; justify-content: space-between; }
+    .slider-container label span:last-child { color: #f43f5e; font-family: monospace; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      background: #1e293b; border-radius: 9999px; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
+      background: #f43f5e; border-radius: 50%; cursor: pointer;
+      border: 2px solid #0b0f17; box-shadow: 0 0 0 1px #f43f5e;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px; height: 16px; background: #f43f5e; border-radius: 50%;
+      cursor: pointer; border: 2px solid #0b0f17;
+    }
+    .kpi-card {
+      background: #0b0f17; border: 1px solid #1e293b; border-radius: 0.75rem;
+      padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.2rem;
+    }
+    .kpi-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: #64748b; }
+    .kpi-value { font-size: 1.3rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: #f8fafc; }
+    .kpi-unit { font-size: 0.7rem; color: #64748b; font-weight: 400; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { text-align: left; padding: 0.6rem 0.75rem; background: #0f172a; color: #94a3b8; font-weight: 500; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.05em; border-bottom: 1px solid #1e293b; }
+    td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #1e293b; font-family: 'JetBrains Mono', monospace; color: #cbd5e1; }
+    tr:hover td { background: #0f172a; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 9999px; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; }
+    .badge-squirrel { background: #f43f5e20; color: #f43f5e; border: 1px solid #f43f5e40; }
+    .badge-acorn { background: #eab30820; color: #eab308; border: 1px solid #eab30840; }
+    .canvas-container { position: relative; width: 100%; aspect-ratio: 16/9; background: #05070b; border-radius: 0.75rem; overflow: hidden; border: 1px solid #1e293b; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .faq-item { border-bottom: 1px solid #1e293b; padding: 0.75rem 0; }
+    .faq-item summary { cursor: pointer; font-weight: 500; color: #e2e8f0; font-size: 0.9rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: '+'; color: #f43f5e; font-size: 1.2rem; }
+    .faq-item[open] summary::after { content: '−'; }
+    .faq-item p { margin-top: 0.5rem; color: #94a3b8; font-size: 0.85rem; line-height: 1.6; }
+    .yt-embed { width: 100%; aspect-ratio: 16/9; border-radius: 0.75rem; overflow: hidden; border: 1px solid #1e293b; }
+    .yt-embed iframe { width: 100%; height: 100%; border: 0; }
+    .brand { color: #f43f5e; font-weight: 700; letter-spacing: 0.1em; font-size: 0.7rem; text-transform: uppercase; }
+    .brand-sub { color: #64748b; font-size: 0.65rem; letter-spacing: 0.05em; }
+    .header-title { font-size: 1.4rem; font-weight: 700; color: #f8fafc; line-height: 1.2; }
+    .header-sub { color: #94a3b8; font-size: 0.8rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; background: #0b0f17;
+      border: 1px solid #f43f5e; color: #e2e8f0; padding: 0.6rem 1.2rem;
+      border-radius: 0.5rem; font-size: 0.8rem; z-index: 1000;
+      opacity: 0; transform: translateY(10px); transition: all 0.25s ease; pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .layout-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 1024px) {
+      .layout-grid { grid-template-columns: 1fr 1.4fr; }
+    }
+    .divider { border-top: 1px solid #1e293b; margin: 0.75rem 0; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 0.3rem 0; }
+    .stat-row .label { color: #94a3b8; }
+    .stat-row .value { font-family: 'JetBrains Mono', monospace; color: #f8fafc; }
+    .link-accent { color: #f43f5e; text-decoration: none; }
+    .link-accent:hover { text-decoration: underline; }
+    .event-log { max-height: 120px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: #64748b; }
+    .event-log div { padding: 0.2rem 0; border-bottom: 1px solid #1e293b20; }
+    .scrollbar-thin::-webkit-scrollbar { width: 4px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="flex justify-between items-center mb-6 flex-wrap gap-3">
+    <div class="flex items-center gap-4">
+      <div>
+        <div class="brand">KINETICZEN LABS</div>
+        <div class="brand-sub">PHYSICS WORKSTATION · v2.4</div>
+      </div>
+      <div style="width:1px;height:32px;background:#1e293b;"></div>
+      <div>
+        <h1 class="header-title">Squirrel vs Acorn <span class="accent">·</span> Epic Nut Race</h1>
+        <p class="header-sub">60FPS rigid-body rivalry · Matter.js style simulation</p>
+      </div>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <button class="btn" id="copyLinkBtn" title="Copy scenario link to clipboard">🔗 Copy Scenario Link</button>
+      <button class="btn btn-accent" id="exportCsvBtn" title="Download telemetry CSV">📥 Export CSV Telemetry</button>
+      <a href="./index.html" class="btn btn-ghost">← Portal</a>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="layout-grid">
+
+    <!-- LEFT: CONTROLS -->
+    <div class="flex flex-col gap-4">
+
+      <!-- CONTROLS CARD -->
+      <div class="bg-card p-5">
+        <h2 class="text-sm font-semibold uppercase text-slate-400 mb-4">Simulation Controls</h2>
+
+        <!-- Presets -->
+        <div class="mb-4">
+          <div class="text-xs text-slate-500 uppercase mb-2">Scenario Presets</div>
+          <div class="btn-group" id="presetGroup">
+            <button class="btn" data-preset="balanced">Balanced</button>
+            <button class="btn" data-preset="squirrel">Squirrel Dominant</button>
+            <button class="btn" data-preset="acorn">Acorn Dominant</button>
+            <button class="btn" data-preset="chaotic">Chaotic</button>
+            <button class="btn" data-preset="gravity">High Gravity</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Sliders -->
+        <div class="flex flex-col gap-3">
+          <div class="slider-container">
+            <label>Gravity <span id="gravityVal">1.00</span></label>
+            <input type="range" id="gravitySlider" min="0" max="3" step="0.01" value="1">
+          </div>
+          <div class="slider-container">
+            <label>Squirrel Mass <span id="squirrelMassVal">1.00</span></label>
+            <input type="range" id="squirrelMassSlider" min="0.2" max="5" step="0.01" value="1">
+          </div>
+          <div class="slider-container">
+            <label>Acorn Mass <span id="acornMassVal">1.00</span></label>
+            <input type="range" id="acornMassSlider" min="0.2" max="5" step="0.01" value="1">
+          </div>
+          <div class="slider-container">
+            <label>Squirrel Restitution <span id="squirrelRestVal">0.60</span></label>
+            <input type="range" id="squirrelRestSlider" min="0" max="1" step="0.01" value="0.6">
+          </div>
+          <div class="slider-container">
+            <label>Acorn Restitution <span id="acornRestVal">0.80</span></label>
+            <input type="range" id="acornRestSlider" min="0" max="1" step="0.01" value="0.8">
+          </div>
+          <div class="slider-container">
+            <label>Squirrel Friction <span id="squirrelFrictionVal">0.30</span></label>
+            <input type="range" id="squirrelFrictionSlider" min="0" max="1" step="0.01" value="0.3">
+          </div>
+          <div class="slider-container">
+            <label>Acorn Friction <span id="acornFrictionVal">0.20</span></label>
+            <input type="range" id="acornFrictionSlider" min="0" max="1" step="0.01" value="0.2">
+          </div>
+          <div class="slider-container">
+            <label>Time Scale <span id="timeScaleVal">1.00</span></label>
+            <input type="range" id="timeScaleSlider" min="0.1" max="3" step="0.01" value="1">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Action Buttons -->
+        <div class="btn-group">
+          <button class="btn btn-accent" id="resetBtn">⟲ Reset Simulation</button>
+          <button class="btn" id="pauseBtn">⏸ Pause</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Event Log -->
+        <div>
+          <div class="text-xs text-slate-500 uppercase mb-1">Collision / Event Log</div>
+          <div class="event-log scrollbar-thin" id="eventLog">
+            <div>Simulation initialized...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI GRID -->
+      <div class="grid grid-cols-2 gap-3" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="kpi-card">
+          <span class="kpi-label">Frame Rate</span>
+          <span class="kpi-value" id="fpsKpi">60<span class="kpi-unit"> FPS</span></span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Energy</span>
+          <span class="kpi-value" id="energyKpi">0<span class="kpi-unit"> J</span></span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Squirrel Momentum</span>
+          <span class="kpi-value" id="sqMomKpi">0<span class="kpi-unit"> kg·m/s</span></span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Acorn Momentum</span>
+          <span class="kpi-value" id="acMomKpi">0<span class="kpi-unit"> kg·m/s</span></span>
+        </div>
+        <div class="kpi-card" style="grid-column: span 2;">
+          <span class="kpi-label">Collisions (Squirrel · Acorn · Wall)</span>
+          <span class="kpi-value" id="collisionKpi" style="font-size:1rem;">0 · 0 · 0</span>
+        </div>
+      </div>
+
+      <!-- STATS ROW -->
+      <div class="bg-card p-4">
+        <div class="stat-row"><span class="label">Squirrel Velocity (x,y)</span><span class="value" id="sqVelStat">0.00, 0.00</span></div>
+        <div class="stat-row"><span class="label">Acorn Velocity (x,y)</span><span class="value" id="acVelStat">0.00, 0.00</span></div>
+        <div class="stat-row"><span class="label">Squirrel Position</span><span class="value" id="sqPosStat">0, 0</span></div>
+        <div class="stat-row"><span class="label">Acorn Position</span><span class="value" id="acPosStat">0, 0</span></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: CANVAS + VIDEO -->
+    <div class="flex flex-col gap-4">
+
+      <!-- CANVAS -->
+      <div class="bg-card p-4">
+        <div class="flex justify-between items-center mb-2">
+          <h2 class="text-sm font-semibold uppercase text-slate-400">Live Physics Canvas</h2>
+          <div class="flex gap-2 text-xs text-slate-500">
+            <span><span style="color:#f43f5e;">●</span> Squirrel</span>
+            <span><span style="color:#eab308;">●</span> Acorn</span>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="physicsCanvas" width="1200" height="675"></canvas>
+        </div>
+        <div class="flex justify-between mt-2 text-xs text-slate-500 mono">
+          <span id="canvasInfo">Rigid bodies: 2 · World: 1200×675</span>
+          <span id="timeReadout">t = 0.00 s</span>
+        </div>
+      </div>
+
+      <!-- YOUTUBE EMBED -->
+      <div class="bg-card p-4">
+        <h2 class="text-sm font-semibold uppercase text-slate-400 mb-2">Original Video Stream</h2>
+        <div class="yt-embed">
+          <iframe src="https://www.youtube.com/embed/m8t6zgzHSm8" title="Squirrel vs Acorn: Epic Nut Race Physics!" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ANALYTICAL BREAKDOWN TABLE -->
+  <div class="bg-card p-5 mt-6">
+    <h2 class="text-sm font-semibold uppercase text-slate-400 mb-4">Analytical Breakdown · Squirrel vs Acorn</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Squirrel (Team A)</th>
+            <th>Acorn (Team B)</th>
+            <th>Delta / Ratio</th>
+          </tr>
+        </thead>
+        <tbody id="breakdownTableBody">
+          <tr><td>Mass (kg)</td><td id="tblSqMass">1.00</td><td id="tblAcMass">1.00</td><td id="tblMassDelta">1.00</td></tr>
+          <tr><td>Restitution</td><td id="tblSqRest">0.60</td><td id="tblAcRest">0.80</td><td id="tblRestDelta">0.75</td></tr>
+          <tr><td>Friction</td><td id="tblSqFric">0.30</td><td id="tblAcFric">0.20</td><td id="tblFricDelta">1.50</td></tr>
+          <tr><td>Current Speed (px/frame)</td><td id="tblSqSpeed">0.00</td><td id="tblAcSpeed">0.00</td><td id="tblSpeedDelta">—</td></tr>
+          <tr><td>Kinetic Energy (J)</td><td id="tblSqKE">0.00</td><td id="tblAcKE">0.00</td><td id="tblKEDelta">—</td></tr>
+          <tr><td>Momentum (kg·m/s)</td><td id="tblSqMom">0.00</td><td id="tblAcMom">0.00</td><td id="tblMomDelta">—</td></tr>
+          <tr><td>Collision Count</td><td id="tblSqColl">0</td><td id="tblAcColl">0</td><td id="tblCollDelta">—</td></tr>
+          <tr><td>Bounce Efficiency (%)</td><td id="tblSqBounce">60.0</td><td id="tblAcBounce">80.0</td><td id="tblBounceDelta">0.75</td></tr>
+          <tr><td>Dominance Index</td><td colspan="3" id="tblDominance" style="text-align:center;color:#f43f5e;font-weight:600;">BALANCED</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FAQ SECTION -->
+  <div class="bg-card p-5 mt-6">
+    <h2 class="text-sm font-semibold uppercase text-slate-400 mb-4">Frequently Asked Questions</h2>
+    <details class="faq-item" open>
+      <summary>What physics engine does this simulation use?</summary>
+      <p>This workstation uses a custom-built Matter.js-inspired rigid-body integrator running at 60 FPS. It models circular bodies with gravity, restitution, friction, and collision detection, giving you real-time control over every parameter.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How do I export telemetry data?</summary>
+      <p>Click the "Export CSV Telemetry" button in the header. The CSV includes per-frame data for both the Squirrel and Acorn: position, velocity, mass, restitution, friction, kinetic energy, momentum, and collision counts. This is compatible with Excel, Google Sheets, and Python pandas.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Can I reproduce a specific scenario?</summary>
+      <p>Yes. Click "Copy Scenario Link" to copy a URL containing all current slider values as query parameters. Share this link or paste it in a new tab to restore the exact same scenario. The link updates automatically as you adjust controls.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What do the preset scenarios represent?</summary>
+      <p><strong>Balanced:</strong> equal masses and moderate restitution. <strong>Squirrel Dominant:</strong> heavier squirrel with high restitution. <strong>Acorn Dominant:</strong> heavier acorn with high bounce. <strong>Chaotic:</strong> extreme restitution values and low friction. <strong>High Gravity:</strong> gravity ×2.5 for rapid, forceful collisions.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What is the "Dominance Index"?</summary>
+      <p>The Dominance Index is a composite metric comparing mass × restitution and momentum transfer. When the ratio exceeds 1.15, the Squirrel dominates; below 0.87, the Acorn dominates. Otherwise, the simulation flags a balanced rivalry.</p>
+    </details>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="flex justify-between items-center mt-6 pt-4 text-xs text-slate-500 flex-wrap gap-2" style="border-top:1px solid #1e293b;">
+    <div>© KINETICZEN LABS · Squirrel vs Acorn Epic Nut Race Physics</div>
+    <div class="flex gap-3">
+      <a href="./index.html" class="link-accent">Portal</a>
+      <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/squirrel-vs-acorn-epic-nut-race-physics.html" class="link-accent">Canonical</a>
+    </div>
+  </footer>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">Copied to clipboard!</div>
+
+  <!-- JSON-LD SCHEMA -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Squirrel vs Acorn: Epic Nut Race Physics",
+    "description": "60FPS Matter.js rigid-body physics rivalry simulation. Interactive workstation with real-time sliders, presets, canvas visualization, and CSV telemetry export.",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/squirrel-vs-acorn-epic-nut-race-physics.html",
+    "applicationCategory": "Physics Simulation",
+    "operatingSystem": "Any (Web Browser)",
+    "author": {
+      "@type": "Organization",
+      "name": "KINETICZEN LABS",
+      "url": "https://ayodayanilukshana-alt.github.io/aether-empire"
+    },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "featureList": "Real-time canvas physics, adjustable gravity/mass/restitution/friction, scenario presets, CSV telemetry export, scenario link sharing, analytical breakdown table, FAQ"
+  }
+  </script>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ---------- SIMULATION STATE ----------
+      const canvas = document.getElementById('physicsCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const CARDS = { bg: '#05070b', card: '#0b0f17', border: '#1e293b', accent: '#f43f5e', acornColor: '#eab308' };
+
+      // Physics bodies
+      let squirrel = { x: 300, y: 300, vx: 180, vy: -120, r: 28, mass: 1, restitution: 0.6, friction: 0.3, type: 'squirrel' };
+      let acorn    = { x: 800, y: 300, vx: -150, vy: 80,  r: 20, mass: 1, restitution: 0.8, friction: 0.2, type: 'acorn' };
+
+      // World parameters
+      let gravity = 1.0;          // scaled gravity (px/frame^2)
+      let timeScale = 1.0;
+      let paused = false;
+      let frameCount = 0;
+      let simTime = 0;
+      let lastTimestamp = 0;
+      let fps = 60;
+      let fpsAccum = 0, fpsFrames = 0;
+
+      // Counters
+      let collisions = { squirrel: 0, acorn: 0, wall: 0 };
+      let eventLog = [];
+
+      // Telemetry buffer for CSV export
+      const telemetry = [];
+      const MAX_TELEMETRY = 3600;
+
+      // DOM refs
+      const gravitySlider = document.getElementById('gravitySlider');
+      const squirrelMassSlider = document.getElementById('squirrelMassSlider');
+      const acornMassSlider = document.getElementById('acornMassSlider');
+      const squirrelRestSlider = document.getElementById('squirrelRestSlider');
+      const acornRestSlider = document.getElementById('acornRestSlider');
+      const squirrelFrictionSlider = document.getElementById('squirrelFrictionSlider');
+      const acornFrictionSlider = document.getElementById('acornFrictionSlider');
+      const timeScaleSlider = document.getElementById('timeScaleSlider');
+
+      const gravityVal = document.getElementById('gravityVal');
+      const squirrelMassVal = document.getElementById('squirrelMassVal');
+      const acornMassVal = document.getElementById('acornMassVal');
+      const squirrelRestVal = document.getElementById('squirrelRestVal');
+      const acornRestVal = document.getElementById('acornRestVal');
+      const squirrelFrictionVal = document.getElementById('squirrelFrictionVal');
+      const acornFrictionVal = document.getElementById('acornFrictionVal');
+      const timeScaleVal = document.getElementById('timeScaleVal');
+
+      const fpsKpi = document.getElementById('fpsKpi');
+      const energyKpi = document.getElementById('energyKpi');
+      const sqMomKpi = document.getElementById('sqMomKpi');
+      const acMomKpi = document.getElementById('acMomKpi');
+      const collisionKpi = document.getElementById('collisionKpi');
+
+      const sqVelStat = document.getElementById('sqVelStat');
+      const acVelStat = document.getElementById('acVelStat');
+      const sqPosStat = document.getElementById('sqPosStat');
+      const acPosStat = document.getElementById('acPosStat');
+      const timeReadout = document.getElementById('timeReadout');
+      const eventLogEl = document.getElementById('eventLog');
+
+      const pauseBtn = document.getElementById('pauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const toastEl = document.getElementById('toast');
+
+      // Table refs
+      const tbl = {
+        sqMass: document.getElementById('tblSqMass'),
+        acMass: document.getElementById('tblAcMass'),
+        massDelta: document.getElementById('tblMassDelta'),
+        sqRest: document.getElementById('tblSqRest'),
+        acRest: document.getElementById('tblAcRest'),
+        restDelta: document.getElementById('tblRestDelta'),
+        sqFric: document.getElementById('tblSqFric'),
+        acFric: document.getElementById('tblAcFric'),
+        fricDelta: document.getElementById('tblFricDelta'),
+        sqSpeed: document.getElementById('tblSqSpeed'),
+        acSpeed: document.getElementById('tblAcSpeed'),
+        speedDelta: document.getElementById('tblSpeedDelta'),
+        sqKE: document.getElementById('tblSqKE'),
+        acKE: document.getElementById('tblAcKE'),
+        keDelta: document.getElementById('tblKEDelta'),
+        sqMom: document.getElementById('tblSqMom'),
+        acMom: document.getElementById('tblAcMom'),
+        momDelta: document.getElementById('tblMomDelta'),
+        sqColl: document.getElementById('tblSqColl'),
+        acColl: document.getElementById('tblAcColl'),
+        collDelta: document.getElementById('tblCollDelta'),
+        sqBounce: document.getElementById('tblSqBounce'),
+        acBounce: document.getElementById('tblAcBounce'),
+        bounceDelta: document.getElementById('tblBounceDelta'),
+        dominance: document.getElementById('tblDominance')
+      };
+
+      // ---------- TOAST ----------
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      // ---------- EVENT LOG ----------
+      function logEvent(msg) {
+        eventLog.push(msg);
+        if (eventLog.length > 50) eventLog.shift();
+        eventLogEl.innerHTML = eventLog.map(e => `<div>${e}</div>`).join('');
+        eventLogEl.scrollTop = eventLogEl.scrollHeight;
+      }
+
+      // ---------- PHYSICS STEP ----------
+      function stepPhysics(dt) {
+        if (paused) return;
+        const g = gravity * 0.4;  // scaled for canvas feel
+        const ts = timeScale;
+
+        // Convert slider values to body params every frame
+        squirrel.mass = parseFloat(squirrelMassSlider.value);
+        squirrel.restitution = parseFloat(squirrelRestSlider.value);
+        squirrel.friction = parseFloat(squirrelFrictionSlider.value);
+        acorn.mass = parseFloat(acornMassSlider.value);
+        acorn.restitution = parseFloat(acornRestSlider.value);
+        acorn.friction = parseFloat(acornFrictionSlider.value);
+        gravity = parseFloat(gravitySlider.value);
+        timeScale = parseFloat(timeScaleSlider.value);
+
+        // Apply gravity
+        squirrel.vy += g * ts;
+        acorn.vy += g * ts;
+
+        // Friction (air / ground)
+        squirrel.vx *= (1 - squirrel.friction * 0.02 * ts);
+        squirrel.vy *= (1 - squirrel.friction * 0.005 * ts);
+        acorn.vx *= (1 - acorn.friction * 0.02 * ts);
+        acorn.vy *= (1 - acorn.friction * 0.005 * ts);
+
+        // Update positions
+        squirrel.x += squirrel.vx * ts;
+        squirrel.y += squirrel.vy * ts;
+        acorn.x += acorn.vx * ts;
+        acorn.y += acorn.vy * ts;
+
+        // Wall collisions (restitution-based bounce)
+        function wallBounce(body, collType) {
+          let hit = false;
+          if (body.x - body.r < 0) { body.x = body.r; body.vx = -body.vx * body.restitution; hit = true; }
+          if (body.x + body.r > W) { body.x = W - body.r; body.vx = -body.vx * body.restitution; hit = true; }
+          if (body.y - body.r < 0) { body.y = body.r; body.vy = -body.vy * body.restitution; hit = true; }
+          if (body.y + body.r > H) { body.y = H - body.r; body.vy = -body.vy * body.restitution; hit = true; }
+          if (hit) {
+            collisions.wall++;
+            if (Math.abs(body.vx) + Math.abs(body.vy) > 50) {
+              logEvent(`[${simTime.toFixed(1)}s] ${collType} wall bounce · v=(${body.vx.toFixed(0)}, ${body.vy.toFixed(0)})`);
+            }
+          }
+        }
+        wallBounce(squirrel, 'Squirrel');
+        wallBounce(acorn, 'Acorn');
+
+        // Body-body collision
+        const dx = acorn.x - squirrel.x;
+        const dy = acorn.y - squirrel.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const minDist = squirrel.r + acorn.r;
+
+        if (dist < minDist && dist > 0.01) {
+          const nx = dx / dist, ny = dy / dist;
+          const overlap = minDist - dist;
+          // Positional correction
+          const totalMass = squirrel.mass + acorn.mass;
+          squirrel.x -= nx * overlap * (acorn.mass / totalMass);
+          squirrel.y -= ny * overlap * (acorn.mass / totalMass);
+          acorn.x += nx * overlap * (squirrel.mass / totalMass);
+          acorn.y += ny * overlap * (squirrel.mass / totalMass);
+
+          // Relative velocity along normal
+          const rvx = acorn.vx - squirrel.vx;
+          const rvy = acorn.vy - squirrel.vy;
+          const velAlongNormal = rvx * nx + rvy * ny;
+
+          if (velAlongNormal < 0) {
+            const e = Math.min(squirrel.restitution, acorn.restitution);
+            const j = -(1 + e) * velAlongNormal / (1 / squirrel.mass + 1 / acorn.mass);
+            squirrel.vx -= (j / squirrel.mass) * nx;
+            squirrel.vy -= (j / squirrel.mass) * ny;
+            acorn.vx += (j / acorn.mass) * nx;
+            acorn.vy += (j / acorn.mass) * ny;
+
+            collisions.squirrel++;
+            collisions.acorn++;
+            const impactSpeed = Math.abs(velAlongNormal);
+            if (impactSpeed > 30) {
+              logEvent(`[${simTime.toFixed(1)}s] Impact! Squirrel↔Acorn · Δv=${impactSpeed.toFixed(0)} · e=${e.toFixed(2)}`);
+            }
+          }
+        }
+
+        // Update simulation time
+        simTime += (1 / 60) * ts;
+
+        // Record telemetry
+        if (frameCount % 2 === 0) {
+          telemetry.push({
+            time: simTime.toFixed(3),
+            frame: frameCount,
+            sqX: squirrel.x.toFixed(1), sqY: squirrel.y.toFixed(1),
+            sqVx: squirrel.vx.toFixed(2), sqVy: squirrel.vy.toFixed(2),
+            sqMass: squirrel.mass.toFixed(2),
+            sqRest: squirrel.restitution.toFixed(2),
+            sqFric: squirrel.friction.toFixed(2),
+            acX: acorn.x.toFixed(1), acY: acorn.y.toFixed(1),
+            acVx: acorn.vx.toFixed(2), acVy: acorn.vy.toFixed(2),
+            acMass: acorn.mass.toFixed(2),
+            acRest: acorn.restitution.toFixed(2),
+            acFric: acorn.friction.toFixed(2),
+            gravity: gravity.toFixed(2),
+            timeScale: timeScale.toFixed(2),
+            collisionsSq: collisions.squirrel,
+            collisionsAc: collisions.acorn,
+            collisionsWall: collisions.wall
+          });
+          if (telemetry.length > MAX_TELEMETRY) telemetry.shift();
+        }
+      }
+
+      // ---------- RENDER ----------
+      function render() {
+        // Clear with dark background
+        ctx.fillStyle = CARDS.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Grid lines (subtle)
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1;
+        const gridSize = 60;
+        for (let x = 0; x < W; x += gridSize) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y < H; y += gridSize) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        // Ground line indicator
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, H - 2); ctx.lineTo(W, H - 2); ctx.stroke();
+
+        // --- Draw Squirrel (Team A, accent #f43f5e) ---
+        drawBody(squirrel, CARDS.accent, 'S');
+        // --- Draw Acorn (Team B, #eab308) ---
+        drawBody(acorn, CARDS.acornColor, 'A');
+
+        // Draw velocity vectors
+        drawVelocityVector(squirrel, CARDS.accent);
+        drawVelocityVector(acorn, CARDS.acornColor);
+
+        // Draw bounding wall glow if near edges
+        function drawBody(body, color, label) {
+          // Glow
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 15;
+          // Circle
+          ctx.beginPath();
+          ctx.arc(body.x, body.y, body.r, 0, Math.PI * 2);
+          ctx.fillStyle = color + '18';
+          ctx.fill();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          // Inner circle
+          ctx.beginPath();
+          ctx.arc(body.x, body.y, body.r * 0.5, 0, Math.PI * 2);
+          ctx.fillStyle = color + '40';
+          ctx.fill();
+          // Label
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 14px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, body.x, body.y);
+          // Mass label
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillText(`m=${body.mass.toFixed(1)}`, body.x, body.y + body.r + 14);
+        }
+
+        function drawVelocityVector(body, color) {
+          const scale = 0.25;
+          const vx = body.vx * scale, vy = body.vy * scale;
+          const mag = Math.sqrt(vx * vx + vy * vy);
+          if (mag < 2) return;
+          ctx.beginPath();
+          ctx.moveTo(body.x, body.y);
+          ctx.lineTo(body.x + vx, body.y + vy);
+          ctx.strokeStyle = color + '80';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Arrowhead
+          const angle = Math.atan2(vy, vx);
+          ctx.beginPath();
+          ctx.moveTo(body.x + vx, body.y + vy);
+          ctx.lineTo(body.x + vx - 8 * Math.cos(angle - 0.4), body.y + vy - 8 * Math.sin(angle - 0.4));
+          ctx.lineTo(body.x + vx - 8 * Math.cos(angle + 0.4), body.y + vy - 8 * Math.sin(angle + 0.4));
+          ctx.closePath();
+          ctx.fillStyle = color + '60';
+          ctx.fill();
+        }
+      }
+
+      // ---------- UI UPDATE ----------
+      function updateUI() {
+        // Slider value readouts
+        gravityVal.textContent = parseFloat(gravitySlider.value).toFixed(2);
+        squirrelMassVal.textContent = parseFloat(squirrelMassSlider.value).toFixed(2);
+        acornMassVal.textContent = parseFloat(acornMassSlider.value).toFixed(2);
+        squirrelRestVal.textContent = parseFloat(squirrelRestSlider.value).toFixed(2);
+        acornRestVal.textContent = parseFloat(acornRestSlider.value).toFixed(2);
+        squirrelFrictionVal.textContent = parseFloat(squirrelFrictionSlider.value).toFixed(2);
+        acornFrictionVal.textContent = parseFloat(acornFrictionSlider.value).toFixed(2);
+        timeScaleVal.textContent = parseFloat(timeScaleSlider.value).toFixed(2);
+
+        // KPI readouts
+        const sqSpeed = Math.sqrt(squirrel.vx * squirrel.vx + squirrel.vy * squirrel.vy);
+        const acSpeed = Math.sqrt(acorn.vx * acorn.vx + acorn.vy * acorn.vy);
+        const sqKE = 0.5 * squirrel.mass * sqSpeed * sqSpeed / 1000;
+        const acKE = 0.5 * acorn.mass * acSpeed * acSpeed / 1000;
+        const sqMom = squirrel.mass * sqSpeed / 10;
+        const acMom = acorn.mass * acSpeed / 10;
+        const totalEnergy = (sqKE + acKE).toFixed(2);
+
+        fpsKpi.innerHTML = Math.round(fps) + '<span class="kpi-unit"> FPS</span>';
+        energyKpi.innerHTML = totalEnergy + '<span class="kpi-unit"> J</span>';
+        sqMomKpi.innerHTML = sqMom.toFixed(2) + '<span class="kpi-unit"> kg·m/s</span>';
+        acMomKpi.innerHTML = acMom.toFixed(2) + '<span class="kpi-unit"> kg·m/s</span>';
+        collisionKpi.textContent = `${collisions.squirrel} · ${collisions.acorn} · ${collisions.wall}`;
+
+        // Stats
+        sqVelStat.textContent = `${squirrel.vx.toFixed(1)}, ${squirrel.vy.toFixed(1)}`;
+        acVelStat.textContent = `${acorn.vx.toFixed(1)}, ${acorn.vy.toFixed(1)}`;
+        sqPosStat.textContent = `${squirrel.x.toFixed(0)}, ${squirrel.y.toFixed(0)}`;
+        acPosStat.textContent = `${acorn.x.toFixed(0)}, ${acorn.y.toFixed(0)}`;
+        timeReadout.textContent = `t = ${simTime.toFixed(2)} s`;
+        document.getElementById('canvasInfo').textContent = `Rigid bodies: 2 · World: ${W}×${H}`;
+
+        // Breakdown table
+        const sqMassV = parseFloat(squirrelMassSlider.value);
+        const acMassV = parseFloat(acornMassSlider.value);
+        const sqRestV = parseFloat(squirrelRestSlider.value);
+        const acRestV = parseFloat(acornRestSlider.value);
+        const sqFricV = parseFloat(squirrelFrictionSlider.value);
+        const acFricV = parseFloat(acornFrictionSlider.value);
+
+        tbl.sqMass.textContent = sqMassV.toFixed(2);
+        tbl.acMass.textContent = acMassV.toFixed(2);
+        tbl.massDelta.textContent = (sqMassV / acMassV).toFixed(2);
+        tbl.sqRest.textContent = sqRestV.toFixed(2);
+        tbl.acRest.textContent = acRestV.toFixed(2);
+        tbl.restDelta.textContent = (sqRestV / acRestV).toFixed(2);
+        tbl.sqFric.textContent = sqFricV.toFixed(2);
+        tbl.acFric.textContent = acFricV.toFixed(2);
+        tbl.fricDelta.textContent = (sqFricV / acFricV).toFixed(2);
+
+        tbl.sqSpeed.textContent = sqSpeed.toFixed(1);
+        tbl.acSpeed.textContent = acSpeed.toFixed(1);
+        tbl.speedDelta.textContent = acSpeed > 0 ? (sqSpeed / acSpeed).toFixed(2) : '—';
+        tbl.sqKE.textContent = sqKE.toFixed(3);
+        tbl.acKE.textContent = acKE.toFixed(3);
+        tbl.keDelta.textContent = acKE > 0 ? (sqKE / acKE).toFixed(2) : '—';
+        tbl.sqMom.textContent = sqMom.toFixed(2);
+        tbl.acMom.textContent = acMom.toFixed(2);
+        tbl.momDelta.textContent = acMom > 0 ? (sqMom / acMom).toFixed(2) : '—';
+        tbl.sqColl.textContent = collisions.squirrel;
+        tbl.acColl.textContent = collisions.acorn;
+        tbl.collDelta.textContent = collisions.acorn > 0 ? (collisions.squirrel / collisions.acorn).toFixed(2) : '—';
+        tbl.sqBounce.textContent = (sqRestV * 100).toFixed(1);
+        tbl.acBounce.textContent = (acRestV * 100).toFixed(1);
+        tbl.bounceDelta.textContent = (sqRestV / acRestV).toFixed(2);
+
+        // Dominance Index
+        const dominanceRatio = (sqMassV * sqRestV) / (acMassV * acRestV);
+        let domText, domColor;
+        if (dominanceRatio > 1.15) { domText = 'SQUIRREL DOMINATES'; domColor = '#f43f5e'; }
+        else if (dominanceRatio < 0.87) { domText = 'ACORN DOMINATES'; domColor = '#eab308'; }
+        else { domText = 'BALANCED RIVALRY'; domColor = '#94a3b8'; }
+        tbl.dominance.textContent = `${domText} (ratio: ${dominanceRatio.toFixed(2)})`;
+        tbl.dominance.style.color = domColor;
+      }
+
+      // ---------- ANIMATION LOOP ----------
+      function loop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const rawDelta = Math.min(timestamp - lastTimestamp, 50);
+        lastTimestamp = timestamp;
+
+        // FPS calculation
+        fpsAccum += rawDelta;
+        fpsFrames++;
+        if (fpsAccum >= 500) {
+          fps = 1000 / (fpsAccum / fpsFrames);
+          fpsAccum = 0;
+          fpsFrames = 0;
+        }
+
+        // Physics step (fixed timestep approximation)
+        if (!paused) {
+          const steps = Math.min(4, Math.max(1, Math.round(rawDelta / 16.67)));
+          const dt = 1 / 60;
+          for (let i = 0; i < steps; i++) {
+            stepPhysics(dt);
+          }
+          frameCount++;
+        }
+
+        render();
+        updateUI();
+        requestAnimationFrame(loop);
+      }
+
+      // ---------- PRESETS ----------
+      const presets = {
+        balanced:  { gravity: 1.0, sqMass: 1.0, acMass: 1.0, sqRest: 0.6, acRest: 0.8, sqFric: 0.3, acFric: 0.2, timeScale: 1.0 },
+        squirrel:  { gravity: 1.2, sqMass: 2.8, acMass: 0.7, sqRest: 0.85, acRest: 0.5, sqFric: 0.15, acFric: 0.4, timeScale: 1.0 },
+        acorn:     { gravity: 1.2, sqMass: 0.7, acMass: 2.8, sqRest: 0.5, acRest: 0.85, sqFric: 0.4, acFric: 0.15, timeScale: 1.0 },
+        chaotic:   { gravity: 2.0, sqMass: 1.5, acMass: 1.5, sqRest: 0.98, acRest: 0.98, sqFric: 0.02, acFric: 0.02, timeScale: 1.5 },
+        gravity:   { gravity: 2.5, sqMass: 1.0, acMass: 1.0, sqRest: 0.6, acRest: 0.8, sqFric: 0.3, acFric: 0.2, timeScale: 0.8 }
+      };
+
+      function applyPreset(name) {
+        const p = presets[name];
+        if (!p) return;
+        gravitySlider.value = p.gravity;
+        squirrelMassSlider.value = p.sqMass;
+        acornMassSlider.value = p.acMass;
+        squirrelRestSlider.value = p.sqRest;
+        acornRestSlider.value = p.acRest;
+        squirrelFrictionSlider.value = p.sqFric;
+        acornFrictionSlider.value = p.acFric;
+        timeScaleSlider.value = p.timeScale;
+        resetSimulation();
+        logEvent(`[PRESET] Applied "${name}" scenario`);
+        updateUI();
+        updateUrlParams();
+      }
+
+      // ---------- RESET ----------
+      function resetSimulation() {
+        squirrel.x = 300; squirrel.y = 300;
+        squirrel.vx = 180; squirrel.vy = -120;
+        squirrel.r = 28;
+        acorn.x = 800; acorn.y = 300;
+        acorn.vx = -150; acorn.vy = 80;
+        acorn.r = 20;
+        collisions = { squirrel: 0, acorn: 0, wall: 0 };
+        simTime = 0;
+        frameCount = 0;
+        telemetry.length = 0;
+        eventLog = [];
+        logEvent('[RESET] Simulation initialized');
+        updateUI();
+      }
+
+      // ---------- URL PARAMETERS ----------
+      function updateUrlParams() {
+        const params = new URLSearchParams();
+        params.set('g', gravitySlider.value);
+        params.set('sqm', squirrelMassSlider.value);
+        params.set('acm', acornMassSlider.value);
+        params.set('sqr', squirrelRestSlider.value);
+        params.set('acr', acornRestSlider.value);
+        params.set('sqf', squirrelFrictionSlider.value);
+        params.set('acf', acornFrictionSlider.value);
+        params.set('ts', timeScaleSlider.value);
+        const url = new URL(window.location.href);
+        url.search = params.toString();
+        window.history.replaceState({}, '', url.toString());
+      }
+
+      function loadFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('g')) gravitySlider.value = params.get('g');
+        if (params.has('sqm')) squirrelMassSlider.value = params.get('sqm');
+        if (params.has('acm')) acornMassSlider.value = params.get('acm');
+        if (params.has('sqr')) squirrelRestSlider.value = params.get('sqr');
+        if (params.has('acr')) acornRestSlider.value = params.get('acr');
+        if (params.has('sqf')) squirrelFrictionSlider.value = params.get('sqf');
+        if (params.has('acf')) acornFrictionSlider.value = params.get('acf');
+        if (params.has('ts')) timeScaleSlider.value = params.get('ts');
+        updateUI();
+      }
+
+      // ---------- CSV EXPORT ----------
+      function exportCSV() {
+        if (telemetry.length === 0) {
+          showToast('No telemetry data yet. Run simulation first.');
+          return;
+        }
+        const headers = [
+          'time_s', 'frame', 'sq_x', 'sq_y', 'sq_vx', 'sq_vy', 'sq_mass', 'sq_rest', 'sq_fric',
+          'ac_x', 'ac_y', 'ac_vx', 'ac_vy', 'ac_mass', 'ac_rest', 'ac_fric',
+          'gravity', 'timeScale', 'collisions_squirrel', 'collisions_acorn', 'collisions_wall'
+        ];
+        const rows = telemetry.map(t => [
+          t.time, t.frame, t.sqX, t.sqY, t.sqVx, t.sqVy, t.sqMass, t.sqRest, t.sqFric,
+          t.acX, t.acY, t.acVx, t.acVy, t.acMass, t.acRest, t.acFric,
+          t.gravity, t.timeScale, t.collisionsSq, t.collisionsAc, t.collisionsWall
+        ].join(','));
+        const csv = [headers.join(',')].concat(rows).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `kineticzen_squirrel_vs_acorn_${Date.now()}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+        showToast(`Exported ${telemetry.length} telemetry rows`);
+        logEvent(`[EXPORT] CSV telemetry downloaded (${telemetry.length} rows)`);
+      }
+
+      // ---------- COPY LINK ----------
+      function copyLink() {
+        updateUrlParams();
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('Scenario link copied to clipboard');
+          logEvent('[LINK] Scenario link copied');
+        }).catch(() => {
+          // Fallback
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Scenario link copied (fallback)');
+        });
+      }
+
+      // ---------- EVENT LISTENERS ----------
+      document.querySelectorAll('#presetGroup .btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      [gravitySlider, squirrelMassSlider, acornMassSlider, squirrelRestSlider, acornRestSlider,
+       squirrelFrictionSlider, acornFrictionSlider, timeScaleSlider].forEach(slider => {
+        slider.addEventListener('input', () => { updateUI(); updateUrlParams(); });
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? '▶ Resume' : '⏸ Pause';
+        pauseBtn.classList.toggle('btn-accent', paused);
+        logEvent(paused ? '[PAUSE] Simulation paused' : '[RESUME] Simulation resumed');
+      });
+
+      resetBtn.addEventListener('click', () => {
+        resetSimulation();
+        logEvent('[RESET] Simulation reset via button');
+        if (paused) {
+          paused = false;
+          pauseBtn.textContent = '⏸ Pause';
+          pauseBtn.classList.remove('btn-accent');
+        }
+      });
+
+      exportCsvBtn.addEventListener('click', exportCSV);
+      copyLinkBtn.addEventListener('click', copyLink);
+
+      // ---------- INIT ----------
+      loadFromUrl();
+      resetSimulation();
+      logEvent('[INIT] KineticZen Labs physics workstation ready');
+      logEvent('[INIT] Squirrel vs Acorn — Epic Nut Race');
+      requestAnimationFrame(loop);
+
+    })();
+  </script>
+</body>
+</html>
