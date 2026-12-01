@@ -36,7 +36,8 @@
     "Volcano vs Geyser: Molten Ball vs Steam Maze Physics",
     "Mantis Shrimp vs Wasp: Punch vs Sting Ball Maze",
     "Orca vs Great White: Apex Ball Maze Physics Duel",
-    "Sushi vs Pizza: Ball Maze Physics Escape!"
+    "Sushi vs Pizza: Ball Maze Physics Escape!",
+    "Volt vs Amp: Electric Ball Maze Physics Duel"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -210,12 +211,19 @@
     {
       "video_id": "HayWIIY4ptA",
       "title": "Orca vs Great White: Apex Ball Maze Physics Duel #shorts",
-      "published_at": 1796060455
+      "published_at": 1796060455,
+      "ab_tested": true
     },
     {
       "video_id": "EZykiDqWVbs",
       "title": "Sushi vs Pizza: Ball Maze Physics Escape! #shorts",
-      "published_at": 1796089203
+      "published_at": 1796089203,
+      "ab_tested": true
+    },
+    {
+      "video_id": "8XB6G8A_O1I",
+      "title": "Volt vs Amp: Electric Ball Maze Physics Duel #shorts",
+      "published_at": 1796146978
     }
   ]
 }
