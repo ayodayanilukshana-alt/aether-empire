@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · VOLT vs AMP · Electric Ball Maze Physics Duel</title>
+  <meta name="description" content="Deeply interactive Matter.js rigid-body physics rivalry simulation. Volt vs Amp electric ball maze duel at 60FPS.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/volt-vs-amp-electric-ball-maze-physics-duel.html">
+  <!-- Schema.org SoftwareApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Volt vs Amp: Electric Ball Maze Physics Duel",
+    "description": "60FPS Matter.js rigid-body physics rivalry simulation. Interactive maze workstation with real-time telemetry.",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/volt-vs-amp-electric-ball-maze-physics-duel.html",
+    "applicationCategory": "Simulation Game",
+    "operatingSystem": "Web Browser",
+    "author": {
+      "@type": "Organization",
+      "name": "KINETICZEN LABS"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <!-- Matter.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  <style>
+    /* --- Reset & Base --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 1.5rem 1rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    /* Monospace for numbers */
+    .mono, .kpi-value, .telemetry-table td, .telemetry-table th, .stat-number {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* --- Typography & Links --- */
+    h1, h2, h3 {
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    h1 {
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h2 {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 0.75rem;
+    }
+    a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    /* --- Layout --- */
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 1024px) {
+      .app-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    /* --- Canvas Container --- */
+    .canvas-wrap {
+      position: relative;
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      width: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* --- KPI Grid --- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .kpi-card {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-bottom: 0.25rem;
+    }
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: #f1f5f9;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    .volt-accent { color: #f43f5e; }
+    .amp-accent { color: #38bdf8; }
+    /* --- Controls --- */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 3px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f43f5e;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 0 1px #f43f5e;
+    }
+    input[type="range"].amp-slider::-webkit-slider-thumb {
+      background: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+    /* --- Buttons --- */
+    .btn-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    button {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+    button:hover {
+      background: #334155;
+      border-color: #475569;
+    }
+    button.primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #ffffff;
+    }
+    button.primary:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+    }
+    .preset-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .preset-btn {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      font-size: 0.75rem;
+      padding: 0.35rem 0.8rem;
+    }
+    .preset-btn.active {
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+    /* --- Table --- */
+    .telemetry-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .telemetry-table th {
+      text-align: left;
+      color: #64748b;
+      font-weight: 500;
+      padding: 0.5rem 0.4rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    .telemetry-table td {
+      padding: 0.45rem 0.4rem;
+      border-bottom: 1px solid #111827;
+      color: #cbd5e1;
+    }
+    .telemetry-table tr:last-child td {
+      border-bottom: none;
+    }
+    /* --- FAQ --- */
+    details {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.6rem 0;
+    }
+    details:last-of-type {
+      border-bottom: none;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 500;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+    }
+    details p {
+      color: #94a3b8;
+      font-size: 0.8rem;
+      margin-top: 0.4rem;
+      padding-left: 0.5rem;
+    }
+    /* --- Embed --- */
+    .embed-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      background: #05070b;
+    }
+    .embed-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* --- Brand Footer --- */
+    .brand-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #475569;
+      border-top: 1px solid #1e293b;
+      padding-top: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .brand-footer a {
+      color: #64748b;
+    }
+    .brand-footer a:hover {
+      color: #f43f5e;
+    }
+    /* --- Utility --- */
+    .text-muted { color: #64748b; }
+    .text-small { font-size: 0.75rem; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .full-width { width: 100%; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+    <div>
+      <h1>
+        <span class="volt-accent">VOLT</span>
+        <span style="color: #475569;">vs</span>
+        <span class="amp-accent">AMP</span>
+      </h1>
+      <p class="text-small text-muted" style="margin-top: 0.15rem;">Electric Ball Maze · Physics Duel · 60FPS Matter.js</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+      <span class="text-small text-muted">KINETICZEN LABS</span>
+      <a href="./index.html" class="text-small" style="color: #f43f5e;">← Portal</a>
+    </div>
+  </header>
+
+  <!-- Main App Grid -->
+  <div class="app-grid">
+
+    <!-- LEFT COLUMN: CANVAS + CONTROLS -->
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+
+      <!-- Canvas Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 style="margin-bottom: 0;">Maze Arena</h2>
+          <span class="text-small text-muted mono" id="fpsDisplay">60 FPS</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="mazeCanvas" width="800" height="500"></canvas>
+        </div>
+        <div class="btn-row">
+          <button id="resetBtn" class="primary">Reset Duel</button>
+          <button id="pauseBtn">Pause</button>
+          <button id="exportCsvBtn">Export CSV Telemetry</button>
+          <button id="copyLinkBtn">Copy Scenario Link</button>
+        </div>
+      </div>
+
+      <!-- Presets & Parameters Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 style="margin-bottom: 0;">Scenario Presets</h2>
+        </div>
+        <div class="preset-row">
+          <button class="preset-btn active" data-preset="classic">Classic Duel</button>
+          <button class="preset-btn" data-preset="voltSurge">Volt Surge</button>
+          <button class="preset-btn" data-preset="ampOverdrive">Amp Overdrive</button>
+          <button class="preset-btn" data-preset="chaos">Chaos Maze</button>
+          <button class="preset-btn" data-preset="balanced">Balanced</button>
+        </div>
+
+        <h2 style="margin-top: 1.25rem;">Physics Parameters</h2>
+        <div class="control-group">
+          <div class="control-label">
+            <span>VOLT Repulsion Force</span>
+            <span class="mono" id="voltForceVal">0.8</span>
+          </div>
+          <input type="range" id="voltForce" min="0.1" max="2.0" step="0.05" value="0.8">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>AMP Attraction Force</span>
+            <span class="mono" id="ampForceVal">0.8</span>
+          </div>
+          <input type="range" id="ampForce" min="0.1" max="2.0" step="0.05" value="0.8" class="amp-slider">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Gravity Scale</span>
+            <span class="mono" id="gravityVal">1.0</span>
+          </div>
+          <input type="range" id="gravity" min="0.2" max="2.0" step="0.05" value="1.0">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Maze Complexity</span>
+            <span class="mono" id="mazeComplexityVal">0.6</span>
+          </div>
+          <input type="range" id="mazeComplexity" min="0.2" max="1.0" step="0.05" value="0.6">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: KPIs, TABLE, FAQ, EMBED -->
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+
+      <!-- KPI Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 style="margin-bottom: 0;">Live Telemetry</h2>
+          <span class="text-small text-muted" id="simTime">t=0.0s</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">VOLT Progress</div>
+            <div class="kpi-value volt-accent mono" id="voltProgressKpi">0%</div>
+            <div class="kpi-sub mono" id="voltSpeedKpi">v=0.0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">AMP Progress</div>
+            <div class="kpi-value amp-accent mono" id="ampProgressKpi">0%</div>
+            <div class="kpi-sub mono" id="ampSpeedKpi">v=0.0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Collisions</div>
+            <div class="kpi-value mono" id="collisionKpi">0</div>
+            <div class="kpi-sub mono">total contacts</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Energy</div>
+            <div class="kpi-value mono" id="energyKpi">0.0</div>
+            <div class="kpi-sub mono">J (kinetic)</div>
+          </div>
+        </div>
+        <div style="margin-top: 0.5rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #64748b;">
+            <span>VOLT</span>
+            <span>AMP</span>
+          </div>
+          <div style="display: flex; gap: 2px; margin-top: 0.25rem;">
+            <div style="flex: 1; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden;">
+              <div id="voltBar" style="width: 0%; height: 100%; background: #f43f5e; transition: width 0.1s;"></div>
+            </div>
+            <div style="flex: 1; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden;">
+              <div id="ampBar" style="width: 0%; height: 100%; background: #38bdf8; transition: width 0.1s;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytical Breakdown Table -->
+      <div class="panel">
+        <h2>Analytical Breakdown</h2>
+        <table class="telemetry-table">
+          <thead>
+            <tr><th>METRIC</th><th>VOLT</th><th>AMP</th><th>Δ</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Distance (px)</td><td id="tableDistVolt">0</td><td id="tableDistAmp">0</td><td id="tableDistDelta">0</td></tr>
+            <tr><td>Velocity (px/s)</td><td id="tableVelVolt">0</td><td id="tableVelAmp">0</td><td id="tableVelDelta">0</td></tr>
+            <tr><td>Collisions</td><td id="tableColVolt">0</td><td id="tableColAmp">0</td><td id="tableColDelta">0</td></tr>
+            <tr><td>Time to Goal (s)</td><td id="tableTimeVolt">—</td><td id="tableTimeAmp">—</td><td id="tableTimeDelta">—</td></tr>
+            <tr><td>Efficiency (%)</td><td id="tableEffVolt">0</td><td id="tableEffAmp">0</td><td id="tableEffDelta">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- FAQ -->
+      <div class="panel">
+        <h2>FAQ</h2>
+        <details>
+          <summary>What is the Volt vs Amp duel?</summary>
+          <p>Two electric entities—VOLT (repulsion-based) and AMP (attraction-based)—navigate a maze using distinct force mechanics. VOLT pushes away from walls, while AMP pulls toward the goal. The simulation uses Matter.js rigid-body physics at 60FPS.</p>
+        </details>
+        <details>
+          <summary>How are the KPIs calculated?</summary>
+          <p>Progress is the normalized distance from start to goal. Speed is the magnitude of the velocity vector. Collisions count every wall contact. Energy is the sum of kinetic energy (½mv²) for both entities.</p>
+        </details>
+        <details>
+          <summary>Can I export the telemetry data?</summary>
+          <p>Yes. Click "Export CSV Telemetry" to download a CSV file containing all current metrics, including per-entity progress, velocity, collisions, and efficiency.</p>
+        </details>
+        <details>
+          <summary>How do scenario presets work?</summary>
+          <p>Presets change the force parameters and maze complexity. "Volt Surge" boosts VOLT's repulsion, "Amp Overdrive" boosts AMP's attraction, and "Chaos Maze" generates a more complex maze with randomized obstacles.</p>
+        </details>
+      </div>
+
+      <!-- YouTube Embed -->
+      <div class="panel">
+        <h2>Video Stream</h2>
+        <div class="embed-wrap">
+          <iframe src="https://www.youtube.com/embed/8XB6G8A_O1I" title="Volt vs Amp: Electric Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="brand-footer">
+    <span>KINETICZEN LABS · VOLT vs AMP · Physics Duel</span>
+    <span>
+      <a href="./index.html">Portal</a> · 
+      <a href="https://ayodayanilukshana-alt.github.io/aether-empire" target="_blank" rel="noopener">Aether Empire</a>
+    </span>
+  </footer>
+
+  <!-- ---------- SCRIPTS ---------- -->
+  <script>
+  (function() {
+    // --- Matter.js Setup ---
+    const { Engine, Render, Runner, Bodies, Composite, Events, Body, Vector } = Matter;
+
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Dimensions
+    const W = 800, H = 500;
+
+    // Engine
+    const engine = Engine.create({ enableSleeping: false });
+    const world = engine.world;
+    engine.gravity.y = 1.0;
+
+    // Runner (we'll use our own update loop for control)
+    let isPaused = false;
+    let simTime = 0;
+    let animateId = null;
+    let lastTimestamp = 0;
+
+    // Entities
+    let voltBall, ampBall, mazeWalls = [];
+    let voltStart = { x: 60, y: 60 };
+    let ampStart = { x: W - 60, y: 60 };
+    let voltGoal = { x: W - 60, y: H - 60 };
+    let ampGoal = { x: 60, y: H - 60 };
+
+    // Telemetry state
+    let voltCollisions = 0;
+    let ampCollisions = 0;
+    let voltDistance = 0;
+    let ampDistance = 0;
+    let voltTimeToGoal = null;
+    let ampTimeToGoal = null;
+    let voltProgress = 0;
+    let ampProgress = 0;
+
+    // Parameter defaults
+    let voltForce = 0.8;
+    let ampForce = 0.8;
+    let gravityScale = 1.0;
+    let mazeComplexity = 0.6;
+
+    // --- UI Elements ---
+    const voltForceSlider = document.getElementById('voltForce');
+    const ampForceSlider = document.getElementById('ampForce');
+    const gravitySlider = document.getElementById('gravity');
+    const mazeComplexitySlider = document.getElementById('mazeComplexity');
+    const voltForceVal = document.getElementById('voltForceVal');
+    const ampForceVal = document.getElementById('ampForceVal');
+    const gravityVal = document.getElementById('gravityVal');
+    const mazeComplexityVal = document.getElementById('mazeComplexityVal');
+
+    const resetBtn = document.getElementById('resetBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const fpsDisplay = document.getElementById('fpsDisplay');
+    const simTimeEl = document.getElementById('simTime');
+
+    // KPI
+    const voltProgressKpi = document.getElementById('voltProgressKpi');
+    const ampProgressKpi = document.getElementById('ampProgressKpi');
+    const voltSpeedKpi = document.getElementById('voltSpeedKpi');
+    const ampSpeedKpi = document.getElementById('ampSpeedKpi');
+    const collisionKpi = document.getElementById('collisionKpi');
+    const energyKpi = document.getElementById('energyKpi');
+    const voltBar = document.getElementById('voltBar');
+    const ampBar = document.getElementById('ampBar');
+
+    // Table cells
+    const tableDistVolt = document.getElementById('tableDistVolt');
+    const tableDistAmp = document.getElementById('tableDistAmp');
+    const tableDistDelta = document.getElementById('tableDistDelta');
+    const tableVelVolt = document.getElementById('tableVelVolt');
+    const tableVelAmp = document.getElementById('tableVelAmp');
+    const tableVelDelta = document.getElementById('tableVelDelta');
+    const tableColVolt = document.getElementById('tableColVolt');
+    const tableColAmp = document.getElementById('tableColAmp');
+    const tableColDelta = document.getElementById('tableColDelta');
+    const tableTimeVolt = document.getElementById('tableTimeVolt');
+    const tableTimeAmp = document.getElementById('tableTimeAmp');
+    const tableTimeDelta = document.getElementById('tableTimeDelta');
+    const tableEffVolt = document.getElementById('tableEffVolt');
+    const tableEffAmp = document.getElementById('tableEffAmp');
+    const tableEffDelta = document.getElementById('tableEffDelta');
+
+    // Preset buttons
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    // --- Maze Generation ---
+    function generateMaze(complexity) {
+      // Remove old walls
+      mazeWalls.forEach(w => Composite.remove(world, w));
+      mazeWalls = [];
+
+      const wallThickness = 12;
+      const wallColor = '#1e293b';
+
+      // Border walls
+      const borderTop = Bodies.rectangle(W/2, wallThickness/2, W, wallThickness, { isStatic: true, render: { fillStyle: wallColor }, label: 'wall' });
+      const borderBottom = Bodies.rectangle(W/2, H - wallThickness/2, W, wallThickness, { isStatic: true, render: { fillStyle: wallColor }, label: 'wall' });
+      const borderLeft = Bodies.rectangle(wallThickness/2, H/2, wallThickness, H, { isStatic: true, render: { fillStyle: wallColor }, label: 'wall' });
+      const borderRight = Bodies.rectangle(W - wallThickness/2, H/2, wallThickness, H, { isStatic: true, render: { fillStyle: wallColor }, label: 'wall' });
+
+      mazeWalls.push(borderTop, borderBottom, borderLeft, borderRight);
+
+      // Internal walls based on complexity
+      const numWalls = Math.floor(complexity * 12) + 2; // 2 to 14 internal walls
+      const wallData = [];
+
+      // Deterministic seed-based generation for reproducibility
+      const seed = Math.floor(complexity * 1000);
+      function pseudoRandom(i) {
+        const x = Math.sin(seed + i * 997) * 10000;
+        return x - Math.floor(x);
+      }
+
+      for (let i = 0; i < numWalls; i++) {
+        const rand = pseudoRandom(i);
+        const isVertical = pseudoRandom(i + 100) > 0.5;
+        const margin = 60;
+        let wx, wy, ww, wh;
+
+        if (isVertical) {
+          ww = wallThickness;
+          wh = 60 + pseudoRandom(i + 200) * 120;
+          wx = margin + pseudoRandom(i + 300) * (W - 2 * margin);
+          wy = margin + pseudoRandom(i + 400) * (H - 2 * margin - wh);
+        } else {
+          wh = wallThickness;
+          ww = 60 + pseudoRandom(i + 200) * 120;
+          wx = margin + pseudoRandom(i + 300) * (W - 2 * margin - ww);
+          wy = margin + pseudoRandom(i + 400) * (H - 2 * margin);
+        }
+
+        // Avoid placing walls directly on start/goal positions
+        const buffer = 50;
+        if (Math.abs(wx - voltStart.x) < buffer && Math.abs(wy - voltStart.y) < buffer) continue;
+        if (Math.abs(wx - ampStart.x) < buffer && Math.abs(wy - ampStart.y) < buffer) continue;
+        if (Math.abs(wx - voltGoal.x) < buffer && Math.abs(wy - voltGoal.y) < buffer) continue;
+        if (Math.abs(wx - ampGoal.x) < buffer && Math.abs(wy - ampGoal.y) < buffer) continue;
+
+        wallData.push({ x: wx, y: wy, w: ww, h: wh });
+      }
+
+      wallData.forEach(d => {
+        const wall = Bodies.rectangle(d.x, d.y, d.w, d.h, { isStatic: true, render: { fillStyle: wallColor }, label: 'wall' });
+        mazeWalls.push(wall);
+      });
+
+      Composite.add(world, mazeWalls);
+    }
+
+    // --- Entities Setup ---
+    function createEntities() {
+      // Remove old entities
+      if (voltBall) Composite.remove(world, voltBall);
+      if (ampBall) Composite.remove(world, ampBall);
+
+      const radius = 14;
+
+      voltBall = Bodies.circle(voltStart.x, voltStart.y, radius, {
+        restitution: 0.6,
+        friction: 0.1,
+        density: 0.002,
+        render: { fillStyle: '#f43f5e' },
+        label: 'volt'
+      });
+
+      ampBall = Bodies.circle(ampStart.x, ampStart.y, radius, {
+        restitution: 0.6,
+        friction: 0.1,
+        density: 0.002,
+        render: { fillStyle: '#38bdf8' },
+        label: 'amp'
+      });
+
+      Composite.add(world, [voltBall, ampBall]);
+    }
+
+    // --- Collision Tracking ---
+    function setupCollisionTracking() {
+      Events.on(engine, 'collisionStart', (event) => {
+        event.pairs.forEach(pair => {
+          const { bodyA, bodyB } = pair;
+          if (bodyA.label === 'volt' || bodyB.label === 'volt') {
+            if (bodyA.label === 'wall' || bodyB.label === 'wall') {
+              voltCollisions++;
+            }
+          }
+          if (bodyA.label === 'amp' || bodyB.label === 'amp') {
+            if (bodyA.label === 'wall' || bodyB.label === 'wall') {
+              ampCollisions++;
+            }
+          }
+        });
+      });
+    }
+
+    // --- Force Application (Volt repels from walls, Amp attracts to goal) ---
+    function applyForces() {
+      if (!voltBall || !ampBall) return;
+
+      // VOLT: repel from nearest walls
+      const voltPos = voltBall.position;
+      mazeWalls.forEach(wall => {
+        if (wall.label !== 'wall') return;
+        const wallPos = wall.position;
+        const dx = voltPos.x - wallPos.x;
+        const dy = voltPos.y - wallPos.y;
+        const dist = Math.sqrt(dx * dx + dy * dy) + 0.1;
+        const maxDist = 120;
+        if (dist < maxDist) {
+          const forceMag = voltForce * 0.00015 * (1 - dist / maxDist);
+          Body.applyForce(voltBall, voltPos, {
+            x: (dx / dist) * forceMag,
+            y: (dy / dist) * forceMag
+          });
+        }
+      });
+
+      // AMP: attract toward its goal
+      const ampPos = ampBall.position;
+      const gdx = ampGoal.x - ampPos.x;
+      const gdy = ampGoal.y - ampPos.y;
+      const gdist = Math.sqrt(gdx * gdx + gdy * gdy) + 0.1;
+      if (gdist > 5) {
+        const forceMag = ampForce * 0.00025;
+        Body.applyForce(ampBall, ampPos, {
+          x: (gdx / gdist) * forceMag,
+          y: (gdy / gdist) * forceMag
+        });
+      }
+    }
+
+    // --- Distance Helpers ---
+    function dist(x1, y1, x2, y2) {
+      return Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+    }
+
+    // --- Update Telemetry ---
+    function updateTelemetry() {
+      if (!voltBall || !ampBall) return;
+
+      // Progress: 0% at start, 100% at goal
+      const voltStartDist = dist(voltStart.x, voltStart.y, voltGoal.x, voltGoal.y);
+      const ampStartDist = dist(ampStart.x, ampStart.y, ampGoal.x, ampGoal.y);
+
+      const voltCurrentDistToGoal = dist(voltBall.position.x, voltBall.position.y, voltGoal.x, voltGoal.y);
+      const ampCurrentDistToGoal = dist(ampBall.position.x, ampBall.position.y, ampGoal.x, ampGoal.y);
+
+      voltProgress = Math.max(0, Math.min(100, ((voltStartDist - voltCurrentDistToGoal) / voltStartDist) * 100));
+      ampProgress = Math.max(0, Math.min(100, ((ampStartDist - ampCurrentDistToGoal) / ampStartDist) * 100));
+
+      // Speed
+      const voltSpeed = Math.sqrt(voltBall.velocity.x ** 2 + voltBall.velocity.y ** 2);
+      const ampSpeed = Math.sqrt(ampBall.velocity.x ** 2 + ampBall.velocity.y ** 2);
+
+      voltDistance += voltSpeed * (1/60);
+      ampDistance += ampSpeed * (1/60);
+
+      // Time to goal
+      if (voltProgress >= 100 && voltTimeToGoal === null) voltTimeToGoal = simTime;
+      if (ampProgress >= 100 && ampTimeToGoal === null) ampTimeToGoal = simTime;
+
+      // Energy (kinetic)
+      const voltEnergy = 0.5 * voltBall.mass * (voltSpeed ** 2);
+      const ampEnergy = 0.5 * ampBall.mass * (ampSpeed ** 2);
+      const totalEnergy = voltEnergy + ampEnergy;
+
+      // Update KPI DOM
+      voltProgressKpi.textContent = voltProgress.toFixed(1) + '%';
+      ampProgressKpi.textContent = ampProgress.toFixed(1) + '%';
+      voltSpeedKpi.textContent = 'v=' + voltSpeed.toFixed(1);
+      ampSpeedKpi.textContent = 'v=' + ampSpeed.toFixed(1);
+      collisionKpi.textContent = (voltCollisions + ampCollisions).toString();
+      energyKpi.textContent = totalEnergy.toFixed(2);
+
+      voltBar.style.width = Math.min(100, voltProgress) + '%';
+      ampBar.style.width = Math.min(100, ampProgress) + '%';
+
+      // Update Table
+      const totalDistVolt = voltDistance.toFixed(0);
+      const totalDistAmp = ampDistance.toFixed(0);
+      tableDistVolt.textContent = totalDistVolt;
+      tableDistAmp.textContent = totalDistAmp;
+      tableDistDelta.textContent = (voltDistance - ampDistance).toFixed(0);
+
+      tableVelVolt.textContent = voltSpeed.toFixed(1);
+      tableVelAmp.textContent = ampSpeed.toFixed(1);
+      tableVelDelta.textContent = (voltSpeed - ampSpeed).toFixed(1);
+
+      tableColVolt.textContent = voltCollisions.toString();
+      tableColAmp.textContent = ampCollisions.toString();
+      tableColDelta.textContent = (voltCollisions - ampCollisions).toString();
+
+      tableTimeVolt.textContent = voltTimeToGoal !== null ? voltTimeToGoal.toFixed(1) + 's' : '—';
+      tableTimeAmp.textContent = ampTimeToGoal !== null ? ampTimeToGoal.toFixed(1) + 's' : '—';
+      tableTimeDelta.textContent = (voltTimeToGoal !== null && ampTimeToGoal !== null) ? (voltTimeToGoal - ampTimeToGoal).toFixed(1) + 's' : '—';
+
+      const voltEff = voltProgress / Math.max(1, voltCollisions);
+      const ampEff = ampProgress / Math.max(1, ampCollisions);
+      tableEffVolt.textContent = voltEff.toFixed(1);
+      tableEffAmp.textContent = ampEff.toFixed(1);
+      tableEffDelta.textContent = (voltEff - ampEff).toFixed(1);
+
+      simTimeEl.textContent = 't=' + simTime.toFixed(1) + 's';
+    }
+
+    // --- Render Function (Canvas) ---
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Background
+      ctx.fillStyle = '#05070b';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines (subtle)
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = 0; y < H; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      // Draw walls
+      mazeWalls.forEach(wall => {
+        if (wall.label !== 'wall') return;
+        const vertices = wall.vertices;
+        ctx.beginPath();
+        ctx.moveTo(vertices[0].x, vertices[0].y);
+        for (let i = 1; i < vertices.length; i++) {
+          ctx.lineTo(vertices[i].x, vertices[i].y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // Draw goals
+      // Volt goal (bottom-right)
+      ctx.beginPath();
+      ctx.arc(voltGoal.x, voltGoal.y, 18, 0, 2 * Math.PI);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.15)';
+      ctx.fill();
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#f43f5e';
+      ctx.font = '10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('VOLT GOAL', voltGoal.x, voltGoal.y - 24);
+
+      // Amp goal (top-left)
+      ctx.beginPath();
+      ctx.arc(ampGoal.x, ampGoal.y, 18, 0, 2 * Math.PI);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('AMP GOAL', ampGoal.x, ampGoal.y - 24);
+
+      // Draw entities
+      if (voltBall) {
+        const p = voltBall.position;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 14, 0, 2 * Math.PI);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Glow
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 20;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 14, 0, 2 * Math.PI);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // Label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('V', p.x, p.y + 3);
+      }
+
+      if (ampBall) {
+        const p = ampBall.position;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 14, 0, 2 * Math.PI);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 20;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 14, 0, 2 * Math.PI);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('A', p.x, p.y + 3);
+      }
+    }
+
+    // --- Main Loop ---
+    let lastFpsTime = 0;
+    let frameCount = 0;
+
+    function loop(timestamp) {
+      animateId = requestAnimationFrame(loop);
+
+      if (isPaused) {
+        draw();
+        return;
+      }
+
+      // Fixed timestep (60 FPS)
+      const delta = 1000 / 60;
+      Engine.update(engine, delta);
+      simTime += delta / 1000;
+
+      // Apply forces
+      applyForces();
+
+      // Update telemetry
+      updateTelemetry();
+
+      // Draw
+      draw();
+
+      // FPS counter
+      frameCount++;
+      if (timestamp - lastFpsTime >= 1000) {
+        fpsDisplay.textContent = frameCount + ' FPS';
+        frameCount = 0;
+        lastFpsTime = timestamp;
+      }
+    }
+
+    // --- Reset Simulation ---
+    function resetSimulation() {
+      // Clear world
+      Composite.clear(world, false, true);
+      Engine.clear(engine);
+
+      // Reset state
+      voltCollisions = 0;
+      ampCollisions = 0;
+      voltDistance = 0;
+      ampDistance = 0;
+      voltTimeToGoal = null;
+      ampTimeToGoal = null;
+      voltProgress = 0;
+      ampProgress = 0;
+      simTime = 0;
+
+      // Re-add gravity
+      engine.gravity.y = gravityScale * 1.0;
+
+      // Generate maze
+      generateMaze(mazeComplexity);
+
+      // Create entities
+      createEntities();
+
+      // Collision tracking
+      setupCollisionTracking();
+
+      // Reset UI
+      updateTelemetry();
+      draw();
+    }
+
+    // --- Event Listeners ---
+    voltForceSlider.addEventListener('input', (e) => {
+      voltForce = parseFloat(e.target.value);
+      voltForceVal.textContent = voltForce.toFixed(2);
+    });
+
+    ampForceSlider.addEventListener('input', (e) => {
+      ampForce = parseFloat(e.target.value);
+      ampForceVal.textContent = ampForce.toFixed(2);
+    });
+
+    gravitySlider.addEventListener('input', (e) => {
+      gravityScale = parseFloat(e.target.value);
+      gravityVal.textContent = gravityScale.toFixed(2);
+      engine.gravity.y = gravityScale * 1.0;
+    });
+
+    mazeComplexitySlider.addEventListener('input', (e) => {
+      mazeComplexity = parseFloat(e.target.value);
+      mazeComplexityVal.textContent = mazeComplexity.toFixed(2);
+      // Regenerate maze immediately
+      generateMaze(mazeComplexity);
+      // Reposition balls if needed (keep in bounds)
+    });
+
+    resetBtn.addEventListener('click', () => {
+      resetSimulation();
+      isPaused = false;
+      pauseBtn.textContent = 'Pause';
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+    });
+
+    // Export CSV
+    exportCsvBtn.addEventListener('click', () => {
+      const voltSpeed = voltBall ? Math.sqrt(voltBall.velocity.x ** 2 + voltBall.velocity.y ** 2) : 0;
+      const ampSpeed = ampBall ? Math.sqrt(ampBall.velocity.x ** 2 + ampBall.velocity.y ** 2) : 0;
+
+      const rows = [
+        ['Metric', 'VOLT', 'AMP', 'Delta'],
+        ['Progress (%)', voltProgress.toFixed(1), ampProgress.toFixed(1), (voltProgress - ampProgress).toFixed(1)],
+        ['Distance (px)', voltDistance.toFixed(0), ampDistance.toFixed(0), (voltDistance - ampDistance).toFixed(0)],
+        ['Velocity (px/s)', voltSpeed.toFixed(1), ampSpeed.toFixed(1), (voltSpeed - ampSpeed).toFixed(1)],
+        ['Collisions', voltCollisions, ampCollisions, (voltCollisions - ampCollisions)],
+        ['Time to Goal (s)', voltTimeToGoal !== null ? voltTimeToGoal.toFixed(1) : '—', ampTimeToGoal !== null ? ampTimeToGoal.toFixed(1) : '—', '—'],
+        ['Efficiency (%)', (voltProgress / Math.max(1, voltCollisions)).toFixed(1), (ampProgress / Math.max(1, ampCollisions)).toFixed(1), ((voltProgress / Math.max(1, voltCollisions)) - (ampProgress / Math.max(1, ampCollisions))).toFixed(1)],
+        ['Parameter', 'Value', '', ''],
+        ['Volt Force', voltForce.toFixed(2), '', ''],
+        ['Amp Force', ampForce.toFixed(2), '', ''],
+        ['Gravity Scale', gravityScale.toFixed(2), '', ''],
+        ['Maze Complexity', mazeComplexity.toFixed(2), '', ''],
+        ['Sim Time (s)', simTime.toFixed(1), '', '']
+      ];
+
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'volt_vs_amp_telemetry.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy Scenario Link
+    copyLinkBtn.addEventListener('click', () => {
+      const params = new URLSearchParams({
+        vf: voltForce.toFixed(2),
+        af: ampForce.toFixed(2),
+        g: gravityScale.toFixed(2),
+        mc: mazeComplexity.toFixed(2)
+      });
+      const url = window.location.origin + window.location.pathname + '?' + params.toString();
+      navigator.clipboard.writeText(url).then(() => {
+        copyLinkBtn.textContent = 'Copied!';
+        setTimeout(() => { copyLinkBtn.textContent = 'Copy Scenario Link'; }, 1500);
+      }).catch(() => {
+        // Fallback
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        copyLinkBtn.textContent = 'Copied!';
+        setTimeout(() => { copyLinkBtn.textContent = 'Copy Scenario Link'; }, 1500);
+      });
+    });
+
+    // Preset buttons
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const preset = btn.dataset.preset;
+        let vf = 0.8, af = 0.8, g = 1.0, mc = 0.6;
+
+        switch (preset) {
+          case 'classic': vf = 0.8; af = 0.8; g = 1.0; mc = 0.6; break;
+          case 'voltSurge': vf = 1.8; af = 0.4; g = 1.0; mc = 0.7; break;
+          case 'ampOverdrive': vf = 0.4; af = 1.8; g = 1.0; mc = 0.7; break;
+          case 'chaos': vf = 1.2; af = 1.2; g = 1.5; mc = 1.0; break;
+          case 'balanced': vf = 1.0; af = 1.0; g = 1.0; mc = 0.5; break;
+        }
+
+        voltForce = vf;
+        ampForce = af;
+        gravityScale = g;
+        mazeComplexity = mc;
+
+        voltForceSlider.value = vf;
+        ampForceSlider.value = af;
+        gravitySlider.value = g;
+        mazeComplexitySlider.value = mc;
+
+        voltForceVal.textContent = vf.toFixed(2);
+        ampForceVal.textContent = af.toFixed(2);
+        gravityVal.textContent = g.toFixed(2);
+        mazeComplexityVal.textContent = mc.toFixed(2);
+
+        resetSimulation();
+        isPaused = false;
+        pauseBtn.textContent = 'Pause';
+      });
+    });
+
+    // --- Load parameters from URL on startup ---
+    function loadFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('vf')) {
+        voltForce = parseFloat(params.get('vf')) || 0.8;
+        voltForceSlider.value = voltForce;
+        voltForceVal.textContent = voltForce.toFixed(2);
+      }
+      if (params.has('af')) {
+        ampForce = parseFloat(params.get('af')) || 0.8;
+        ampForceSlider.value = ampForce;
+        ampForceVal.textContent = ampForce.toFixed(2);
+      }
+      if (params.has('g')) {
+        gravityScale = parseFloat(params.get('g')) || 1.0;
+        gravitySlider.value = gravityScale;
+        gravityVal.textContent = gravityScale.toFixed(2);
+      }
+      if (params.has('mc')) {
+        mazeComplexity = parseFloat(params.get('mc')) || 0.6;
+        mazeComplexitySlider.value = mazeComplexity;
+        mazeComplexityVal.textContent = mazeComplexity.toFixed(2);
+      }
+    }
+
+    // --- Initialization ---
+    function init() {
+      loadFromUrl();
+      resetSimulation();
+      animateId = requestAnimationFrame(loop);
+    }
+
+    init();
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+      if (animateId) cancelAnimationFrame(animateId);
+    });
+
+  })();
+  </script>
+</body>
+</html>
