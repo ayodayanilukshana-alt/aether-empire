@@ -21,7 +21,10 @@
     "Inside a $1K Storm Shelter vs a $500M Billionaire Bunker",
     "What If You Swallowed $1M of Gold?",
     "Your Body at 10,900m: 60 Seconds to 30 Days",
-    "Your Body If Yellowstone Erupts: Hour-by-Hour"
+    "Your Body If Yellowstone Erupts: Hour-by-Hour",
+    "What If You Invested $1,000 in Earth's Rarest Matter?",
+    "How Deep Before the Ocean Kills You?",
+    "Buried Alive: The 18-Minute Avalanche Clock"
   ],
   "used_items": [],
   "used_domains": [],
@@ -90,7 +93,13 @@
     {
       "video_id": "GK4CM0dlLY8",
       "title": "Your Body If Yellowstone Erupts: Hour-by-Hour #shorts",
-      "published_at": 1795973939
+      "published_at": 1795973939,
+      "ab_tested": true
+    },
+    {
+      "video_id": "HDV_-Pvfz8I",
+      "title": "What If You Invested $1,000 in Earth's Rarest Matter?",
+      "published_at": 1796129480
     }
   ]
 }
