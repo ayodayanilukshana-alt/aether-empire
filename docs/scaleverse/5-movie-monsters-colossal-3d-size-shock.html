@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Movie Monsters Size Shock</title>
+  <meta name="description" content="Interactive 3D scale comparison of five colossal movie monsters: King Kong, Cloverfield, Godzilla, Godzilla Earth, Cthulhu.">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      line-height: 1.5;
+      padding: 1rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app {
+      max-width: 1400px;
+      width: 100%;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid #38bdf8;
+      padding: 0.3rem 0.8rem;
+      border-radius: 2rem;
+      transition: all 0.2s;
+    }
+
+    .brand a:hover {
+      background: #38bdf8;
+      color: #05070b;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: #2d3a4f;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .btn-accent:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+      color: #05070b;
+    }
+
+    /* main grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .card h2 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.5rem;
+    }
+
+    /* sliders */
+    .slider-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 3px;
+      appearance: none;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #38bdf8;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #05070b;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    }
+
+    /* presets */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .preset-btn {
+      background: #1a2433;
+      border: 1px solid #2d3a4f;
+      color: #cbd5e1;
+      padding: 0.35rem 0.8rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .preset-btn:hover {
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .preset-btn.active {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+
+    /* canvas */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      background: #05070b;
+      border-radius: 0.75rem;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      min-height: 280px;
+    }
+
+    #sceneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 30%, #0f172a, #05070b);
+    }
+
+    .view-toggle {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      display: flex;
+      gap: 0.3rem;
+      z-index: 5;
+    }
+
+    .view-toggle button {
+      background: rgba(11, 15, 23, 0.8);
+      backdrop-filter: blur(4px);
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.4rem;
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .view-toggle button.active {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+
+    /* KPI readouts */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+
+    .kpi {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.5rem;
+      text-align: center;
+    }
+
+    .kpi .label {
+      font-size: 0.65rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .kpi .value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #38bdf8;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .kpi .value small {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    /* table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.6rem 0.5rem;
+      color: #64748b;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 0.5rem;
+      border-bottom: 1px solid #0f172a;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .monster-name {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .bar-cell {
+      width: 100px;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+    }
+
+    /* FAQ */
+    details {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 0.5rem;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.6rem;
+      cursor: pointer;
+    }
+
+    details summary {
+      font-weight: 500;
+      color: #cbd5e1;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details summary::after {
+      content: '+';
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    details[open] summary::after {
+      content: '−';
+    }
+
+    details p {
+      margin-top: 0.6rem;
+      color: #94a3b8;
+      font-size: 0.88rem;
+    }
+
+    /* video */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: #0b0f17;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .footer {
+      text-align: center;
+      color: #334155;
+      font-size: 0.7rem;
+      margin-top: 1rem;
+      padding: 0.5rem;
+      border-top: 1px solid #1e293b;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .mt-1 {
+      margin-top: 0.8rem;
+    }
+
+    .flex {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <h1>SCALEVERSE 3D</h1>
+      <a href="./index.html">← Portal</a>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="copyLinkBtn">⎘ Copy Scenario Link</button>
+      <button class="btn btn-accent" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+    </div>
+  </header>
+
+  <!-- MAIN GRID -->
+  <div class="grid-2">
+    <!-- LEFT: CONTROLS + KPIs -->
+    <div class="card">
+      <h2>Control Panel</h2>
+
+      <div class="slider-group">
+        <label>
+          <span>Human Reference Height</span>
+          <span class="mono" id="humanHeightLabel">1.80 m</span>
+        </label>
+        <input type="range" id="humanHeightSlider" min="1.0" max="2.5" step="0.01" value="1.80">
+      </div>
+
+      <div class="slider-group">
+        <label>
+          <span>Scale Factor (View)</span>
+          <span class="mono" id="scaleFactorLabel">1.00×</span>
+        </label>
+        <input type="range" id="scaleFactorSlider" min="0.5" max="3.0" step="0.05" value="1.00">
+      </div>
+
+      <div class="presets">
+        <button class="preset-btn active" data-preset="default">Default</button>
+        <button class="preset-btn" data-preset="small">Small (Kong)</button>
+        <button class="preset-btn" data-preset="mid">Mid (Godzilla)</button>
+        <button class="preset-btn" data-preset="large">Large (Earth)</button>
+        <button class="preset-btn" data-preset="cosmic">Cosmic (Cthulhu)</button>
+        <button class="preset-btn" data-preset="human">Human ×2</button>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="label">Tallest</div>
+          <div class="value" id="kpiTallest">Cthulhu</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Max Height</div>
+          <div class="value" id="kpiMax">3200 <small>m</small></div>
+        </div>
+        <div class="kpi">
+          <div class="label">Ratio vs Human</div>
+          <div class="value" id="kpiRatio">1777 <small>×</small></div>
+        </div>
+      </div>
+
+      <div class="mt-1">
+        <div class="flex" style="justify-content:space-between; font-size:0.75rem; color:#64748b; font-family:'JetBrains Mono',monospace;">
+          <span>Active items: 5</span>
+          <span id="statusMsg">Ready</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: CANVAS -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+        <h2 style="margin-bottom:0;">3D Scale View</h2>
+        <div class="view-toggle">
+          <button id="view3dBtn" class="active">3D Bars</button>
+          <button id="viewChartBtn">Chart</button>
+        </div>
+      </div>
+      <div class="canvas-container">
+        <canvas id="sceneCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card" style="margin-bottom:1rem;">
+    <h2>Analytical Breakdown</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Monster</th>
+          <th>Height (m)</th>
+          <th>Height (ft)</th>
+          <th>Vs Human</th>
+          <th class="bar-cell">Relative</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- FAQ + YOUTUBE -->
+  <div class="grid-2">
+    <div class="card">
+      <h2>FAQ</h2>
+      <details>
+        <summary>How is the human reference used?</summary>
+        <p>The slider adjusts the reference human height from 1.0 to 2.5 meters. All monster comparisons and ratios update in real time. The default is 1.80 m (about 5'11").</p>
+      </details>
+      <details>
+        <summary>Why is Cthulhu so much taller?</summary>
+        <p>Lovecraft's Cthulhu is described as a cosmic entity of immense scale. This simulation uses a commonly cited pop-culture estimate of approximately 3,200 meters (10,500 ft), dwarfing even Godzilla Earth.</p>
+      </details>
+      <details>
+        <summary>What do the preset buttons do?</summary>
+        <p>Presets quickly jump to scenarios that focus on specific size ranges: Kong (small), Godzilla (mid), Godzilla Earth (large), and Cthulhu (cosmic). "Human ×2" doubles the human reference for stress testing.</p>
+      </details>
+      <details>
+        <summary>Can I export the current view?</summary>
+        <p>Yes. The "Export CSV Telemetry" button downloads a CSV file containing all monster metrics and your current scenario settings. The "Copy Scenario Link" button copies a shareable URL with the active parameters encoded.</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Video Overview</h2>
+      <div class="video-wrapper">
+        <iframe src="https://www.youtube.com/embed/x6PY7QDktsw" title="5 Movie Monsters: Colossal 3D Size Shock!" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    SCALEVERSE 3D · Canonical: https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-movie-monsters-colossal-3d-size-shock.html
+  </div>
+
+</div>
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D · Movie Monsters Size Shock",
+  "description": "Interactive 3D scale comparison of five colossal movie monsters: King Kong, Cloverfield, Godzilla, Godzilla Earth, Cthulhu.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-movie-monsters-colossal-3d-size-shock.html",
+  "applicationCategory": "EntertainmentApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "SCALEVERSE 3D"
+  }
+}
+</script>
+
+<script>
+  // ------------------------------------------------------------------
+  // DATA
+  // ------------------------------------------------------------------
+  const DATA = [
+    { name: "King Kong (1933)", meters: 7.6, ft: 25 },
+    { name: "Cloverfield Monster", meters: 90, ft: 300 },
+    { name: "Godzilla (2014 Legendary)", meters: 108, ft: 354 },
+    { name: "Godzilla Earth", meters: 300, ft: 984 },
+    { name: "Cthulhu (Lovecraft)", meters: 3200, ft: 10500 }
+  ];
+
+  // ------------------------------------------------------------------
+  // STATE
+  // ------------------------------------------------------------------
+  const state = {
+    humanHeight: 1.80,
+    scaleFactor: 1.00,
+    viewMode: '3d' // '3d' or 'chart'
+  };
+
+  // ------------------------------------------------------------------
+  // DOM refs
+  // ------------------------------------------------------------------
+  const canvas = document.getElementById('sceneCanvas');
+  const ctx = canvas.getContext('2d');
+  const humanSlider = document.getElementById('humanHeightSlider');
+  const humanLabel = document.getElementById('humanHeightLabel');
+  const scaleSlider = document.getElementById('scaleFactorSlider');
+  const scaleLabel = document.getElementById('scaleFactorLabel');
+  const kpiTallest = document.getElementById('kpiTallest');
+  const kpiMax = document.getElementById('kpiMax');
+  const kpiRatio = document.getElementById('kpiRatio');
+  const tableBody = document.getElementById('tableBody');
+  const view3dBtn = document.getElementById('view3dBtn');
+  const viewChartBtn = document.getElementById('viewChartBtn');
+  const statusMsg = document.getElementById('statusMsg');
+
+  // ------------------------------------------------------------------
+  // CANVAS SETUP (responsive)
+  // ------------------------------------------------------------------
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * (window.devicePixelRatio || 1);
+    canvas.height = rect.height * (window.devicePixelRatio || 1);
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    draw();
+  }
+
+  // ------------------------------------------------------------------
+  // RENDER: 3D BARS
+  // ------------------------------------------------------------------
+  function drawBars3D() {
+    const W = canvas.width / (window.devicePixelRatio || 1);
+    const H = canvas.height / (window.devicePixelRatio || 1);
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Background subtle grid
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < W; i += 40) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, H);
+      ctx.stroke();
+    }
+    for (let i = 0; i < H; i += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, i);
+      ctx.lineTo(W, i);
+      ctx.stroke();
+    }
+
+    const maxMeters = 3200;
+    const baseY = H * 0.9;
+    const topMargin = 40;
+    const usableH = baseY - topMargin;
+    const barW = Math.min(80, (W - 120) / DATA.length - 12);
+    const gap = (W - 80 - barW * DATA.length) / (DATA.length + 1);
+
+    // Draw human reference line
+    const humanPx = (state.humanHeight / maxMeters) * usableH * state.scaleFactor;
+    const humanY = baseY - humanPx;
+
+    // Human reference tick
+    ctx.beginPath();
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.moveTo(60, humanY);
+    ctx.lineTo(W - 60, humanY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f472b6';
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.fillText(`Human ${state.humanHeight.toFixed(2)} m`, 64, humanY - 8);
+
+    // Draw bars
+    DATA.forEach((item, idx) => {
+      const x = 80 + gap + idx * (barW + gap);
+      const barH = (item.meters / maxMeters) * usableH * state.scaleFactor;
+      const y = baseY - barH;
+
+      // 3D effect: side face
+      const depth = 14;
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(x + barW, y);
+      ctx.lineTo(x + barW + depth, y - depth);
+      ctx.lineTo(x + barW + depth, baseY - depth);
+      ctx.lineTo(x + barW, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // top face
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + barW, y);
+      ctx.lineTo(x + barW + depth, y - depth);
+      ctx.lineTo(x + depth, y - depth);
+      ctx.closePath();
+      ctx.fill();
+
+      // front face gradient
+      const grad = ctx.createLinearGradient(x, y, x, baseY);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(1, '#1e40af');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, barW, barH);
+
+      // border
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, barW, barH);
+
+      // label
+      ctx.save();
+      ctx.translate(x + barW / 2, baseY + 18);
+      ctx.rotate(-0.35);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      const shortName = item.name.length > 22 ? item.name.slice(0, 20) + '…' : item.name;
+      ctx.fillText(shortName, 0, 0);
+      ctx.restore();
+
+      // height label
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(item.meters + ' m', x + barW / 2, y - 10);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // RENDER: CHART
+  // ------------------------------------------------------------------
+  function drawChart() {
+    const W = canvas.width / (window.devicePixelRatio || 1);
+    const H = canvas.height / (window.devicePixelRatio || 1);
+    ctx.clearRect(0, 0, W, H);
+
+    const padding = { top: 40, right: 40, bottom: 50, left: 70 };
+    const chartW = W - padding.left - padding.right;
+    const chartH = H - padding.top - padding.bottom;
+    const maxMeters = 3200;
+    const maxVal = maxMeters * state.scaleFactor;
+
+    // axes
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, padding.top);
+    ctx.lineTo(padding.left, padding.top + chartH);
+    ctx.lineTo(padding.left + chartW, padding.top + chartH);
+    ctx.stroke();
+
+    // y-axis labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 5; i++) {
+      const val = (maxVal / 5) * i;
+      const y = padding.top + chartH - (i / 5) * chartH;
+      ctx.fillText(Math.round(val) + ' m', padding.left - 8, y + 3);
+      ctx.beginPath();
+      ctx.strokeStyle = '#1e293b';
+      ctx.moveTo(padding.left, y);
+      ctx.lineTo(padding.left + chartW, y);
+      ctx.stroke();
+    }
+
+    // points and lines
+    const stepX = chartW / (DATA.length + 1);
+    const points = DATA.map((item, idx) => {
+      const x = padding.left + stepX * (idx + 1);
+      const y = padding.top + chartH - (item.meters * state.scaleFactor / maxVal) * chartH;
+      return { x, y, item };
+    });
+
+    // line
+    ctx.beginPath();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    points.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+
+    // points
+    points.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fill();
+      ctx.strokeStyle = '#05070b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // label
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      const shortName = p.item.name.length > 16 ? p.item.name.slice(0, 14) + '…' : p.item.name;
+      ctx.fillText(shortName, p.x, padding.top + chartH + 20);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillText(p.item.meters + ' m', p.x, p.y - 10);
+    });
+
+    // human reference line
+    const humanY = padding.top + chartH - (state.humanHeight * state.scaleFactor / maxVal) * chartH;
+    ctx.beginPath();
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.moveTo(padding.left, humanY);
+    ctx.lineTo(padding.left + chartW, humanY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f472b6';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Human ${state.humanHeight.toFixed(2)} m`, padding.left + 5, humanY - 6);
+  }
+
+  // ------------------------------------------------------------------
+  // MAIN DRAW
+  // ------------------------------------------------------------------
+  function draw() {
+    if (state.viewMode === '3d') drawBars3D();
+    else drawChart();
+  }
+
+  // ------------------------------------------------------------------
+  // UPDATE KPIs + TABLE
+  // ------------------------------------------------------------------
+  function updateMetrics() {
+    const sorted = [...DATA].sort((a, b) => b.meters - a.meters);
+    const tallest = sorted[0];
+    const maxM = tallest.meters;
+    const ratio = (maxM / state.humanHeight);
+
+    kpiTallest.textContent = tallest.name.split(' ')[0] + (tallest.name.includes('(') ? ' ' + tallest.name.split(' ')[1] : '');
+    kpiMax.innerHTML = maxM.toLocaleString() + ' <small>m</small>';
+    kpiRatio.innerHTML = Math.round(ratio).toLocaleString() + ' <small>×</small>';
+
+    // Table
+    let html = '';
+    DATA.forEach(item => {
+      const ratioHuman = (item.meters / state.humanHeight).toFixed(0);
+      const pct = Math.min(100, (item.meters / 3200) * 100);
+      html += `
+        <tr>
+          <td class="monster-name">${item.name}</td>
+          <td>${item.meters.toLocaleString()}</td>
+          <td>${item.ft.toLocaleString()}</td>
+          <td>${Number(ratioHuman).toLocaleString()}×</td>
+          <td class="bar-cell"><div class="bar" style="width:${pct}%;"></div></td>
+        </tr>
+      `;
+    });
+    tableBody.innerHTML = html;
+  }
+
+  // ------------------------------------------------------------------
+  // UPDATE ALL
+  // ------------------------------------------------------------------
+  function updateAll() {
+    humanLabel.textContent = state.humanHeight.toFixed(2) + ' m';
+    scaleLabel.textContent = state.scaleFactor.toFixed(2) + '×';
+    updateMetrics();
+    draw();
+  }
+
+  // ------------------------------------------------------------------
+  // EVENT LISTENERS
+  // ------------------------------------------------------------------
+  humanSlider.addEventListener('input', (e) => {
+    state.humanHeight = parseFloat(e.target.value);
+    updateAll();
+  });
+
+  scaleSlider.addEventListener('input', (e) => {
+    state.scaleFactor = parseFloat(e.target.value);
+    updateAll();
+  });
+
+  // View toggles
+  view3dBtn.addEventListener('click', () => {
+    state.viewMode = '3d';
+    view3dBtn.classList.add('active');
+    viewChartBtn.classList.remove('active');
+    draw();
+  });
+
+  viewChartBtn.addEventListener('click', () => {
+    state.viewMode = 'chart';
+    viewChartBtn.classList.add('active');
+    view3dBtn.classList.remove('active');
+    draw();
+  });
+
+  // Presets
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const preset = btn.dataset.preset;
+      switch (preset) {
+        case 'default':
+          state.humanHeight = 1.80;
+          state.scaleFactor = 1.00;
+          humanSlider.value = 1.80;
+          scaleSlider.value = 1.00;
+          break;
+        case 'small':
+          state.humanHeight = 1.80;
+          state.scaleFactor = 1.50;
+          humanSlider.value = 1.80;
+          scaleSlider.value = 1.50;
+          break;
+        case 'mid':
+          state.humanHeight = 1.80;
+          state.scaleFactor = 0.90;
+          humanSlider.value = 1.80;
+          scaleSlider.value = 0.90;
+          break;
+        case 'large':
+          state.humanHeight = 1.80;
+          state.scaleFactor = 0.60;
+          humanSlider.value = 1.80;
+          scaleSlider.value = 0.60;
+          break;
+        case 'cosmic':
+          state.humanHeight = 1.80;
+          state.scaleFactor = 0.35;
+          humanSlider.value = 1.80;
+          scaleSlider.value = 0.35;
+          break;
+        case 'human':
+          state.humanHeight = 2.40;
+          humanSlider.value = 2.40;
+          state.scaleFactor = 1.00;
+          scaleSlider.value = 1.00;
+          break;
+      }
+      updateAll();
+    });
+  });
+
+  // ------------------------------------------------------------------
+  // EXPORT CSV
+  // ------------------------------------------------------------------
+  document.getElementById('exportCsvBtn').addEventListener('click', () => {
+    const rows = [
+      ['Monster', 'Height (m)', 'Height (ft)', 'Ratio vs Human', 'Human Height (m)', 'Scale Factor']
+    ];
+
+    DATA.forEach(item => {
+      const ratio = (item.meters / state.humanHeight).toFixed(2);
+      rows.push([
+        `"${item.name}"`,
+        item.meters,
+        item.ft,
+        ratio,
+        state.humanHeight.toFixed(2),
+        state.scaleFactor.toFixed(2)
+      ]);
+    });
+
+    // Add summary row
+    rows.push([]);
+    rows.push(['TALLEST', 'Cthulhu (Lovecraft)', '', '', '', '']);
+    rows.push(['MAX HEIGHT (m)', '3200', '', '', '', '']);
+    rows.push(['EXPORT DATE', new Date().toISOString(), '', '', '', '']);
+
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `scaleverse_monsters_telemetry_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    statusMsg.textContent = 'CSV exported ✓';
+    setTimeout(() => statusMsg.textContent = 'Ready', 2000);
+  });
+
+  // ------------------------------------------------------------------
+  // COPY SCENARIO LINK
+  // ------------------------------------------------------------------
+  document.getElementById('copyLinkBtn').addEventListener('click', () => {
+    const base = window.location.origin + window.location.pathname;
+    const params = new URLSearchParams({
+      human: state.humanHeight.toFixed(2),
+      scale: state.scaleFactor.toFixed(2),
+      view: state.viewMode
+    });
+    const link = `${base}?${params.toString()}`;
+
+    navigator.clipboard.writeText(link).then(() => {
+      statusMsg.textContent = 'Link copied ✓';
+      setTimeout(() => statusMsg.textContent = 'Ready', 2000);
+    }).catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      statusMsg.textContent = 'Link copied ✓';
+      setTimeout(() => statusMsg.textContent = 'Ready', 2000);
+    });
+  });
+
+  // ------------------------------------------------------------------
+  // URL PARAMS (restore scenario)
+  // ------------------------------------------------------------------
+  function loadFromURL() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.has('human')) {
+      const v = parseFloat(p.get('human'));
+      if (!isNaN(v) && v >= 1.0 && v <= 2.5) {
+        state.humanHeight = v;
+        humanSlider.value = v;
+      }
+    }
+    if (p.has('scale')) {
+      const v = parseFloat(p.get('scale'));
+      if (!isNaN(v) && v >= 0.5 && v <= 3.0) {
+        state.scaleFactor = v;
+        scaleSlider.value = v;
+      }
+    }
+    if (p.has('view') && (p.get('view') === '3d' || p.get('view') === 'chart')) {
+      state.viewMode = p.get('view');
+      if (state.viewMode === '3d') {
+        view3dBtn.classList.add('active');
+        viewChartBtn.classList.remove('active');
+      } else {
+        viewChartBtn.classList.add('active');
+        view3dBtn.classList.remove('active');
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // INIT
+  // ------------------------------------------------------------------
+  window.addEventListener('resize', resizeCanvas);
+  loadFromURL();
+  resizeCanvas();
+  updateAll();
+
+  // set default active preset based on state
+  if (state.humanHeight === 1.80 && state.scaleFactor === 1.00) {
+    document.querySelector('[data-preset="default"]')?.classList.add('active');
+  }
+</script>
+</body>
+</html>
