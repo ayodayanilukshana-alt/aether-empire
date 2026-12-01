@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070b">
+  <title>What If You Invested $1,000 in Earth's Rarest Matter? | CAPITALGRID</title>
+  <meta name="description" content="Explore how a $1,000 investment compares across five rare materials, from 70 grams of golden spice to five micrograms of berkelium.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/what-if-you-invested-1-000-in-earth-s-rarest-matter.html">
+  <style>
+    :root{color-scheme:dark;--bg:#05070b;--card:#0b0f17;--border:#1e293b;--muted:#94a3b8;--text:#e5e7eb;--accent:#10b981;--accent-soft:rgba(16,185,129,.12);--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .wrap{width:min(1180px,calc(100% - 36px));margin:auto}
+    header{border-bottom:1px solid var(--border);background:rgba(5,7,11,.94)}
+    .nav{height:66px;display:flex;align-items:center;justify-content:space-between}
+    .brand{font-weight:800;letter-spacing:.14em;color:#f8fafc}.brand span{color:var(--accent)}
+    .nav a{font-size:13px;color:var(--muted)}
+    .hero{padding:48px 0 30px}
+    .eyebrow{font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+    h1{font-size:clamp(30px,5vw,54px);line-height:1.08;letter-spacing:-.045em;margin:12px 0 14px;max-width:850px}
+    .hero p{color:var(--muted);max-width:740px;margin:0}
+    .layout{display:grid;grid-template-columns:310px 1fr;gap:18px;align-items:start}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+    .card h2,.card h3{margin:0 0 14px;font-size:16px}
+    .control{margin:0 0 20px}
+    .control label,.label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+    .value{font:700 22px var(--mono);color:#f8fafc}
+    input[type=range]{width:100%;accent-color:var(--accent)}
+    select{width:100%;background:#080c13;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:10px}
+    .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn{border:1px solid var(--border);background:#0e1520;color:var(--text);padding:9px 11px;border-radius:7px;font-size:12px;transition:.15s}
+    .btn:hover,.btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#03130d;font-weight:800}
+    .btn.primary:hover{filter:brightness(1.08)}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+    .note{font-size:11px;color:var(--muted);margin-top:14px}
+    .maincol{display:grid;gap:16px}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+    .kpi .label{margin:0 0 8px}
+    .kpi strong{font:700 clamp(17px,2vw,23px) var(--mono);display:block;overflow-wrap:anywhere}
+    .kpi small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+    .canvas-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+    .canvas-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .legend{font:10px var(--mono);color:var(--muted);white-space:nowrap}
+    canvas{display:block;width:100%;height:330px;border:1px solid var(--border);border-radius:8px;background:#070b12}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{text-align:left;color:var(--muted);font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+    td.num{font-family:var(--mono)}
+    tr.selected{background:var(--accent-soft)}
+    .tag{display:inline-block;padding:3px 7px;border:1px solid var(--border);border-radius:99px;font-size:10px;color:var(--muted)}
+    .faq details{border-top:1px solid var(--border);padding:13px 0}
+    .faq summary{cursor:pointer;font-weight:600}
+    .faq details p{font-size:13px;color:var(--muted);margin:9px 0 0}
+    .video{position:relative;padding-top:56.25%;overflow:hidden;border:1px solid var(--border);border-radius:8px}
+    .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    footer{margin-top:34px;border-top:1px solid var(--border);padding:22px 0 30px;color:var(--muted);font-size:12px}
+    .status{min-height:17px;color:var(--accent);font-size:11px;margin-top:7px}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.hero{padding-top:35px}}
+    @media(max-width:480px){.wrap{width:min(100% - 24px,1180px)}.card{padding:15px}.canvas-head{display:block}.legend{display:block;margin-top:8px}canvas{height:290px}}
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"SoftwareApplication",
+    "name":"CAPITALGRID Rare Matter Investment Simulator",
+    "applicationCategory":"FinanceApplication",
+    "operatingSystem":"Web",
+    "description":"Interactive comparison of the reference quantities represented by a $1,000 stake across five rare materials.",
+    "url":"https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/what-if-you-invested-1-000-in-earth-s-rarest-matter.html"
+  }
+  </script>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="./index.html" aria-label="CAPITALGRID home">CAPITAL<span>GRID</span></a>
+    <a href="./index.html">← Portal</a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Capitalgrid / Rare matter workstation</div>
+    <h1>What If You Invested $1,000 in Earth's Rarest Matter?</h1>
+    <p>Adjust your hypothetical stake and compare the reference quantities across five materials. The supplied figures are treated as the quantity represented by $1,000—not as independently verified live market quotes.</p>
+  </section>
+
+  <section class="layout" aria-label="Interactive rare matter simulation">
+    <aside class="card">
+      <h2>Scenario controls</h2>
+      <div class="control">
+        <label for="investment">Hypothetical investment</label>
+        <div class="value" id="investmentLabel">$1,000</div>
+        <input id="investment" type="range" min="100" max="10000" step="100" value="1000" aria-label="Hypothetical investment amount">
+        <div style="display:flex;justify-content:space-between;color:var(--muted);font:10px var(--mono)"><span>$100</span><span>$10,000</span></div>
+      </div>
+      <div class="control">
+        <label for="material">Spotlight material</label>
+        <select id="material" aria-label="Choose spotlight material"></select>
+      </div>
+      <div class="control">
+        <span class="label">Scenario presets</span>
+        <div class="presets">
+          <button class="btn preset" data-amount="1000">Baseline · $1k</button>
+          <button class="btn preset" data-amount="500">Half stake · $500</button>
+          <button class="btn preset" data-amount="2500">Expanded · $2.5k</button>
+          <button class="btn preset" data-amount="10000">Upper bound · $10k</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="exportBtn">Export CSV Telemetry</button>
+        <button class="btn" id="copyBtn">Copy Scenario Link</button>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <p class="note">Linear scaling assumes the supplied $1,000 reference quantities scale proportionally. This is an illustrative comparison, not a quote, investment recommendation, or claim of actual availability.</p>
+    </aside>
+
+    <div class="maincol">
+      <div class="kpis" aria-live="polite">
+        <div class="kpi"><div class="label">Selected material</div><strong id="kpiName">—</strong><small id="kpiMetric">Reference quantity</small></div>
+        <div class="kpi"><div class="label">Modeled quantity</div><strong id="kpiQuantity">—</strong><small id="kpiMass">—</small></div>
+        <div class="kpi"><div class="label">Scale vs. spice</div><strong id="kpiRatio">—</strong><small>By reference mass, logarithmic comparison</small></div>
+      </div>
+
+      <section class="card">
+        <div class="canvas-head">
+          <div><h2>Quantity scale visualization</h2><p>Bars show modeled mass at the selected stake. Vertical position uses a logarithmic mass scale.</p></div>
+          <span class="legend">● SPOTLIGHT &nbsp; ● OTHER MATERIALS</span>
+        </div>
+        <canvas id="chart" aria-label="Logarithmic chart comparing modeled masses of five rare materials" role="img"></canvas>
+      </section>
+
+      <section class="card">
+        <h2>Analytical breakdown</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Material</th><th>$1,000 reference</th><th>Modeled quantity</th><th>Modeled mass</th><th>Mass vs. spice</th><th>Rank</th></tr></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Source video</h2>
+        <div class="video"><iframe src="https://www.youtube.com/embed/HDV_-Pvfz8I" title="What If You Invested $1,000 in Earth's Rarest Matter?" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="card faq" style="margin-top:18px">
+    <h2>Frequently asked questions</h2>
+    <details><summary>What does the investment slider calculate?</summary><p>It scales each supplied reference quantity linearly from a $1,000 baseline. For example, a $500 scenario displays half of each listed reference quantity.</p></details>
+    <details><summary>Are these live prices or guaranteed purchasable quantities?</summary><p>No. The figures are the exact quantities provided for this simulation. They are not live prices, independently verified market data, or a guarantee that any material can be legally or practically purchased.</p></details>
+    <details><summary>Why does the chart use a logarithmic scale?</summary><p>The reference quantities span many orders of magnitude. A logarithmic scale makes the differences visible together; the chart labels each mass and uses grams as its common unit.</p></details>
+    <details><summary>What does CSV telemetry contain?</summary><p>The export records the selected investment, spotlight material, each reference quantity, modeled quantity, modeled mass in grams, and mass ratio to the golden spice.</p></details>
+  </section>
+</main>
+<footer><div class="wrap">CAPITALGRID · Illustrative scenario tool · <a href="./index.html">Return to portal</a></div></footer>
+
+<script>
+(() => {
+  "use strict";
+  const materials = [
+    {name:"The Golden Spice", metric:"~70 GRAMS", grams:70, amount:70, unit:"grams"},
+    {name:"The Rhodium Sliver", metric:"0.2 OUNCES", grams:0.2*28.349523125, amount:0.2, unit:"ounces"},
+    {name:"The Glowing Isotope", metric:"0.03 GRAMS", grams:0.03, amount:0.03, unit:"grams"},
+    {name:"The Neutron Speck", metric:"37 MICROGRAMS", grams:37e-6, amount:37, unit:"micrograms"},
+    {name:"The Berkelium Atom", metric:"5 MICROGRAMS", grams:5e-6, amount:5, unit:"micrograms"}
+  ];
+  const investment = document.getElementById("investment");
+  const select = document.getElementById("material");
+  const canvas = document.getElementById("chart");
+  const ctx = canvas.getContext("2d");
+  const fmtMoney = n => "$" + Number(n).toLocaleString("en-US");
+  const quantity = m => m.amount * Number(investment.value) / 1000;
+  const massFor = m => m.grams * Number(investment.value) / 1000;
+  function fmtQty(m) {
+    const n=quantity(m);
+    if(m.unit==="ounces") return `${n.toLocaleString("en-US",{maximumFractionDigits:5})} oz`;
+    if(m.unit==="grams") return `${n.toLocaleString("en-US",{maximumFractionDigits:5})} g`;
+    return `${n.toLocaleString("en-US",{maximumFractionDigits:4})} µg`;
+  }
+  function fmtMass(g) {
+    if(g>=1) return `${g.toLocaleString("en-US",{maximumSignificantDigits:5})} g`;
+    if(g>=0.001) return `${(g*1000).toLocaleString("en-US",{maximumSignificantDigits:5})} mg`;
+    if(g>=1e-6) return `${(g*1e6).toLocaleString("en-US",{maximumSignificantDigits:5})} µg`;
+    return `${(g*1e9).toLocaleString("en-US",{maximumSignificantDigits:5})} ng`;
+  }
+  function updateURL(){
+    const u=new URL(location.href);
+    u.searchParams.set("investment",investment.value);
+    u.searchParams.set("material",String(select.selectedIndex));
+    history.replaceState(null,"",u);
+  }
+  function update(){
+    const amount=Number(investment.value), chosen=materials[Number(select.value)]||materials[0];
+    document.getElementById("investmentLabel").textContent=fmtMoney(amount);
+    document.getElementById("kpiName").textContent=chosen.name;
+    document.getElementById("kpiMetric").textContent=`$1,000 reference: ${chosen.metric}`;
+    document.getElementById("kpiQuantity").textContent=fmtQty(chosen);
+    document.getElementById("kpiMass").textContent=`Modeled mass: ${fmtMass(massFor(chosen))}`;
+    document.getElementById("kpiRatio").textContent=`1 : ${(materials[0].grams/chosen.grams).toLocaleString("en-US",{maximumSignificantDigits:4})}`;
+    document.getElementById("tableBody").innerHTML=materials.map((m,i)=>`<tr class="${i===Number(select.value)?"selected":""}"><td>${m.name}${i===Number(select.value)?' <span class="tag">SPOTLIGHT</span>':""}</td><td class="num">${m.metric}</td><td class="num">${fmtQty(m)}</td><td class="num">${fmtMass(massFor(m))}</td><td class="num">${(massFor(m)/massFor(materials[0])).toLocaleString("en-US",{maximumSignificantDigits:5})}×</td><td class="num">${i+1} / 5</td></tr>`).join("");
+    document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("active",Number(b.dataset.amount)===amount));
+    updateURL(); draw();
+  }
+  function draw(){
+    const rect=canvas.getBoundingClientRect(), dpr=Math.max(1,window.devicePixelRatio||1);
+    canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const w=rect.width,h=rect.height;
+    ctx.clearRect(0,0,w,h);
+    const left=57,right=14,top=18,bottom=58,plotH=h-top-bottom,plotW=w-left-right;
+    const logs=materials.map(m=>Math.log10(massFor(m)));
+    let min=Math.floor(Math.min(...logs))-0.5,max=Math.ceil(Math.max(...logs))+0.5;
+    if(max-min<2){min-=1;max+=1}
+    ctx.font="10px ui-monospace, monospace";
+    for(let i=0;i<=4;i++){
+      const y=top+plotH*i/4,log=max-(max-min)*i/4;
+      ctx.strokeStyle="#1e293b";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+      ctx.fillStyle="#94a3b8";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(`10^${log.toFixed(1)} g`,left-8,y);
+    }
+    const slot=plotW/materials.length,barW=Math.min(44,slot*.48);
+    materials.forEach((m,i)=>{
+      const val=logs[i],norm=(val-min)/(max-min),barH=Math.max(3,norm*plotH);
+      const x=left+slot*i+(slot-barW)/2,y=top+plotH-barH,active=i===Number(select.value);
+      ctx.fillStyle=active?"#10b981":"#287b66";ctx.globalAlpha=active?1:.72;
+      ctx.fillRect(x,y,barW,barH);ctx.globalAlpha=1;
+      ctx.fillStyle=active?"#d1fae5":"#cbd5e1";ctx.textAlign="center";ctx.textBaseline="bottom";
+      ctx.font="10px ui-monospace, monospace";ctx.fillText(fmtMass(massFor(m)),x+barW/2,Math.max(top+10,y-5));
+      ctx.fillStyle=active?"#10b981":"#94a3b8";ctx.textBaseline="top";ctx.font="9px ui-monospace, monospace";
+      const label=m.name.replace("The ","").split(" ");
+      ctx.fillText(label[0],x+barW/2,top+plotH+9);
+      if(label.length>1)ctx.fillText(label.slice(1).join(" "),x+barW/2,top+plotH+21);
+    });
+  }
+  materials.forEach((m,i)=>{const o=document.createElement("option");o.value=i;o.textContent=m.name;select.appendChild(o)});
+  const params=new URLSearchParams(location.search);
+  const queryAmount=Number(params.get("investment")),queryMaterial=Number(params.get("material"));
+  if(queryAmount>=100&&queryAmount<=10000)investment.value=String(Math.round(queryAmount/100)*100);
+  if(Number.isInteger(queryMaterial)&&queryMaterial>=0&&queryMaterial<materials.length)select.value=String(queryMaterial);
+  investment.addEventListener("input",update);
+  select.addEventListener("change",update);
+  document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",()=>{investment.value=b.dataset.amount;update()}));
+  document.getElementById("exportBtn").addEventListener("click",()=>{
+    const rows=[["material","reference_quantity_at_1000_usd","investment_usd","modeled_quantity","quantity_unit","modeled_mass_grams","mass_ratio_vs_golden_spice"]];
+    materials.forEach(m=>rows.push([m.name,m.metric,investment.value,quantity(m),m.unit,massFor(m),massFor(m)/massFor(materials[0])]));
+    const csv=rows.map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\r\n");
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="capitalgrid-rare-matter-telemetry.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);
+    document.getElementById("status").textContent="CSV telemetry exported.";
+  });
+  document.getElementById("copyBtn").addEventListener("click",async()=>{
+    const status=document.getElementById("status");
+    try{await navigator.clipboard.writeText(location.href);status.textContent="Scenario link copied to clipboard."}
+    catch(e){const t=document.createElement("textarea");t.value=location.href;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();status.textContent=ok?"Scenario link copied to clipboard.":"Copy unavailable; copy the URL from your address bar."}
+  });
+  window.addEventListener("resize",draw);
+  update();
+})();
+</script>
+</body>
+</html>
