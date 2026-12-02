@@ -30,7 +30,8 @@
     "Deadliest Asteroid Impacts: 5-Stage 3D Scale Shock",
     "Kong to Cthulhu: 5 Movie Monsters in 3D",
     "5 Movie Monsters: Colossal 3D Size Shock!",
-    "Deepest Caves, Mines & Boreholes: 3D Depth Shock"
+    "Deepest Caves, Mines & Boreholes: 3D Depth Shock",
+    "Deep-Sea Giants: 5 Living Ocean Creatures by Depth"
   ],
   "used_items": [
     "V-2 Rocket",
@@ -242,12 +243,19 @@
     {
       "video_id": "x6PY7QDktsw",
       "title": "5 Movie Monsters: Colossal 3D Size Shock! #shorts",
-      "published_at": 1796147090
+      "published_at": 1796147090,
+      "ab_tested": true
     },
     {
       "video_id": "up9ABQD5cCo",
       "title": "Deepest Caves, Mines & Boreholes: 3D Depth Shock #shorts",
-      "published_at": 1796175346
+      "published_at": 1796175346,
+      "ab_tested": true
+    },
+    {
+      "video_id": "EIVxzYFep9s",
+      "title": "Deep-Sea Giants: 5 Living Ocean Creatures by Depth #shorts",
+      "published_at": 1796232978
     }
   ]
 }
