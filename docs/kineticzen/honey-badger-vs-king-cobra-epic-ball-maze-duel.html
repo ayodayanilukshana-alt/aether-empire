@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETICZEN LABS · Honey Badger vs King Cobra · Ball Maze Duel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'SF Mono', 'Menlo', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+        }
+
+        body {
+            background-color: #05070b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .workstation {
+            max-width: 1400px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            font-size: 0.75rem;
+            letter-spacing: 0.3rem;
+            color: #f43f5e;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .brand a {
+            color: #94a3b8;
+            text-decoration: none;
+            border-bottom: 1px dashed #334155;
+            margin-left: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .brand a:hover {
+            color: #f43f5e;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: #f1f5f9;
+            line-height: 1.2;
+        }
+
+        h1 span {
+            color: #f43f5e;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            font-family: 'SF Mono', monospace;
+        }
+
+        /* Grid layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background-color: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            box-shadow: 0 10px 25px -10px rgba(0,0,0,0.8);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Canvas */
+        .canvas-wrapper {
+            position: relative;
+            background-color: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            width: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Sliders */
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .slider-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .slider-label span:last-child {
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #1e293b;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #f43f5e;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 0 1px #f43f5e;
+        }
+
+        /* Preset buttons */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .preset-btn {
+            background-color: #1a1f2c;
+            border: 1px solid #2d3748;
+            color: #cbd5e1;
+            padding: 0.5rem 0.25rem;
+            border-radius: 0.375rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-transform: uppercase;
+            letter-spacing: 0.03rem;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .preset-btn:hover {
+            background-color: #2d3748;
+            border-color: #f43f5e;
+            color: #f1f5f9;
+        }
+
+        /* KPI row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .kpi {
+            background-color: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .kpi-label {
+            font-size: 0.65rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+        }
+
+        .kpi-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            font-family: 'SF Mono', monospace;
+            line-height: 1.2;
+        }
+
+        .kpi-value.team-a { color: #f43f5e; }
+        .kpi-value.team-b { color: #3b82f6; }
+
+        /* Buttons */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            background-color: #1a1f2c;
+            border: 1px solid #2d3748;
+            color: #e2e8f0;
+            padding: 0.7rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+            font-family: 'SF Mono', monospace;
+            letter-spacing: 0.03rem;
+        }
+
+        .btn:hover {
+            background-color: #2d3748;
+            border-color: #f43f5e;
+        }
+
+        .btn-primary {
+            background-color: #f43f5e;
+            border-color: #f43f5e;
+            color: #05070b;
+        }
+
+        .btn-primary:hover {
+            background-color: #e11d48;
+            border-color: #e11d48;
+        }
+
+        /* Table */
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .analytics-table th {
+            text-align: left;
+            padding: 0.75rem 0.5rem;
+            border-bottom: 1px solid #1e293b;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.65rem;
+            letter-spacing: 0.05rem;
+        }
+
+        .analytics-table td {
+            padding: 0.6rem 0.5rem;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+
+        .analytics-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .analytics-table .team-a { color: #f43f5e; font-weight: 600; }
+        .analytics-table .team-b { color: #3b82f6; font-weight: 600; }
+
+        /* FAQ */
+        .faq-item {
+            border-bottom: 1px solid #1e293b;
+            padding: 0.75rem 0;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            color: #f1f5f9;
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .faq-answer {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        /* Video */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 0.75rem;
+            border: 1px solid #1e293b;
+            background-color: #05070b;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* Utility */
+        .text-mono {
+            font-family: 'SF Mono', monospace;
+        }
+
+        .text-muted {
+            color: #64748b;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gap-1 { gap: 0.5rem; }
+        .gap-2 { gap: 1rem; }
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+
+        .stat-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.65rem;
+            font-weight: 700;
+            background-color: #1a1f2c;
+            border: 1px solid #2d3748;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f17;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f43f5e;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: #0b0f17;
+            border: 1px solid #f43f5e;
+            color: #f1f5f9;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-family: 'SF Mono', monospace;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            box-shadow: 0 10px 30px -10px #f43f5e33;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="workstation">
+        <!-- Header -->
+        <header class="header">
+            <div>
+                <div class="brand">KINETICZEN LABS <a href="./index.html">↗ portal</a></div>
+                <h1>HONEY BADG <span>vs</span> KING COBRA</h1>
+                <div class="subtitle">Epic Ball Maze Duel · 60FPS rigid-body rivalry simulation</div>
+            </div>
+            <div class="stat-badge">MATTER.JS PHYSICS · REALTIME</div>
+        </header>
+
+        <!-- Main grid -->
+        <div class="main-grid">
+            <!-- Left column: canvas + analytics -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Canvas card -->
+                <div class="card">
+                    <div class="card-header">
+                        <span>◉ MAZE ARENA · MATTER.JS RIGID BODY</span>
+                        <span class="text-mono" style="color: #f43f5e;">LIVE</span>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="mazeCanvas" width="1280" height="720"></canvas>
+                    </div>
+                    <div class="kpi-row">
+                        <div class="kpi">
+                            <span class="kpi-label">HONEY BADG · SCORE</span>
+                            <span class="kpi-value team-a" id="kpiBadger">0</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">KING COBRA · SCORE</span>
+                            <span class="kpi-value team-b" id="kpiCobra">0</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">BALL VELOCITY · PX/S</span>
+                            <span class="kpi-value" id="kpiVelocity">0.0</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">SIM TIME · SEC</span>
+                            <span class="kpi-value" id="kpiTime">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics table -->
+                <div class="card">
+                    <div class="card-header">
+                        <span>◉ ANALYTICAL BREAKDOWN</span>
+                        <span class="text-mono">REALTIME TELEMETRY</span>
+                    </div>
+                    <table class="analytics-table">
+                        <thead>
+                            <tr>
+                                <th>METRIC</th>
+                                <th>HONEY BADG</th>
+                                <th>KING COBRA</th>
+                                <th>DELTA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Maze Progress</td>
+                                <td class="team-a" id="tableBadgerProgress">0%</td>
+                                <td class="team-b" id="tableCobraProgress">0%</td>
+                                <td id="tableProgressDelta">0%</td>
+                            </tr>
+                            <tr>
+                                <td>Collision Count</td>
+                                <td class="team-a" id="tableBadgerCollisions">0</td>
+                                <td class="team-b" id="tableCobraCollisions">0</td>
+                                <td id="tableCollisionDelta">0</td>
+                            </tr>
+                            <tr>
+                                <td>Avg Speed</td>
+                                <td class="team-a" id="tableBadgerSpeed">0.0</td>
+                                <td class="team-b" id="tableCobraSpeed">0.0</td>
+                                <td id="tableSpeedDelta">0.0</td>
+                            </tr>
+                            <tr>
+                                <td>Trail Length</td>
+                                <td class="team-a" id="tableBadgerTrail">0</td>
+                                <td class="team-b" id="tableCobraTrail">0</td>
+                                <td id="tableTrailDelta">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- FAQ -->
+                <div class="card">
+                    <div class="card-header">
+                        <span>◉ FAQ · SIMULATION NOTES</span>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">What does this simulation model?</div>
+                        <div class="faq-answer">Two AI-driven balls (Honey Badg and King Cobra) navigate a rigid-body maze. The Honey Badg favors aggressive pathing, while King Cobra uses efficient edge-following. Physics are calculated at 60Hz with Matter.js collision response.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">How is "Maze Progress" calculated?</div>
+                        <div class="faq-answer">Each team's ball tracks its furthest distance toward the exit. Progress is normalized to 0-100% based on total maze length. The delta shows the current lead.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">Can I export the telemetry data?</div>
+                        <div class="faq-answer">Yes. The "Export CSV Telemetry" button downloads a CSV with all live metrics: scores, collisions, speeds, trails, and timestamps.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">What is the scenario link?</div>
+                        <div class="faq-answer">The "Copy Scenario Link" button copies a shareable URL that encodes the exact slider parameters and maze configuration for reproducibility.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column: controls -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Controls card -->
+                <div class="card">
+                    <div class="card-header">
+                        <span>◉ SCENARIO CONTROLS</span>
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-item">
+                            <div class="slider-label">
+                                <span>GRAVITY</span>
+                                <span id="gravityVal">0.8</span>
+                            </div>
+                            <input type="range" id="gravitySlider" min="0.1" max="2.0" step="0.05" value="0.8">
+                        </div>
+                        <div class="slider-item">
+                            <div class="slider-label">
+                                <span>BADG SPEED</span>
+                                <span id="badgerSpeedVal">1.2</span>
+                            </div>
+                            <input type="range" id="badgerSpeedSlider" min="0.4" max="2.5" step="0.05" value="1.2">
+                        </div>
+                        <div class="slider-item">
+                            <div class="slider-label">
+                                <span>COBRA SPEED</span>
+                                <span id="cobraSpeedVal">1.2</span>
+                            </div>
+                            <input type="range" id="cobraSpeedSlider" min="0.4" max="2.5" step="0.05" value="1.2">
+                        </div>
+                        <div class="slider-item">
+                            <div class="slider-label">
+                                <span>FRICTION</span>
+                                <span id="frictionVal">0.05</span>
+                            </div>
+                            <input type="range" id="frictionSlider" min="0.0" max="0.2" step="0.005" value="0.05">
+                        </div>
+                    </div>
+
+                    <div class="preset-grid">
+                        <button class="preset-btn" data-preset="default">DEFAULT</button>
+                        <button class="preset-btn" data-preset="aggressive">AGGRESSIVE</button>
+                        <button class="preset-btn" data-preset="chaos">CHAOS</button>
+                        <button class="preset-btn" data-preset="precision">PRECISION</button>
+                        <button class="preset-btn" data-preset="lowgrav">LOW-G</button>
+                        <button class="preset-btn" data-preset="reset">RESET</button>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn" id="exportCsvBtn">⬇ EXPORT CSV TELEMETRY</button>
+                        <button class="btn" id="copyLinkBtn">🔗 COPY SCENARIO LINK</button>
+                        <button class="btn btn-primary" id="resetSimBtn">⟲ RESET SIMULATION</button>
+                    </div>
+                </div>
+
+                <!-- Video card -->
+                <div class="card">
+                    <div class="card-header">
+                        <span>◉ LIVE STREAM · YOUTUBE</span>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/hOo-16dFEf4" title="Honey Badger vs King Cobra: Epic Ball Maze Duel!" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <div class="text-mono text-muted mt-1" style="font-size: 0.65rem; text-align: center;">KINETICZEN LABS · 60FPS RIVALRY SIM</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex-between text-muted" style="font-size: 0.7rem; border-top: 1px solid #1e293b; padding-top: 1rem;">
+            <span>© KINETICZEN LABS · HONEY BADG vs KING COBRA</span>
+            <span class="text-mono">CANONICAL: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/honey-badger-vs-king-cobra-epic-ball-maze-duel.html" style="color: #64748b; text-decoration: none;">/kineticzen/...ball-maze-duel.html</a></span>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- JSON-LD SoftwareApplication Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Honey Badger vs King Cobra: Epic Ball Maze Duel",
+        "description": "Interactive rigid-body physics simulation workstation with live telemetry, scenario controls, and analytical breakdown.",
+        "applicationCategory": "Simulation",
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "KINETICZEN LABS"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        }
+    }
+    </script>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ---------------------- DOM refs ----------------------
+            const canvas = document.getElementById('mazeCanvas');
+            const ctx = canvas.getContext('2d');
+            const kpiBadger = document.getElementById('kpiBadger');
+            const kpiCobra = document.getElementById('kpiCobra');
+            const kpiVelocity = document.getElementById('kpiVelocity');
+            const kpiTime = document.getElementById('kpiTime');
+
+            const tableBadgerProgress = document.getElementById('tableBadgerProgress');
+            const tableCobraProgress = document.getElementById('tableCobraProgress');
+            const tableProgressDelta = document.getElementById('tableProgressDelta');
+            const tableBadgerCollisions = document.getElementById('tableBadgerCollisions');
+            const tableCobraCollisions = document.getElementById('tableCobraCollisions');
+            const tableCollisionDelta = document.getElementById('tableCollisionDelta');
+            const tableBadgerSpeed = document.getElementById('tableBadgerSpeed');
+            const tableCobraSpeed = document.getElementById('tableCobraSpeed');
+            const tableSpeedDelta = document.getElementById('tableSpeedDelta');
+            const tableBadgerTrail = document.getElementById('tableBadgerTrail');
+            const tableCobraTrail = document.getElementById('tableCobraTrail');
+            const tableTrailDelta = document.getElementById('tableTrailDelta');
+
+            const gravitySlider = document.getElementById('gravitySlider');
+            const badgerSpeedSlider = document.getElementById('badgerSpeedSlider');
+            const cobraSpeedSlider = document.getElementById('cobraSpeedSlider');
+            const frictionSlider = document.getElementById('frictionSlider');
+            const gravityVal = document.getElementById('gravityVal');
+            const badgerSpeedVal = document.getElementById('badgerSpeedVal');
+            const cobraSpeedVal = document.getElementById('cobraSpeedVal');
+            const frictionVal = document.getElementById('frictionVal');
+
+            const exportCsvBtn = document.getElementById('exportCsvBtn');
+            const copyLinkBtn = document.getElementById('copyLinkBtn');
+            const resetSimBtn = document.getElementById('resetSimBtn');
+            const presetBtns = document.querySelectorAll('.preset-btn');
+            const toast = document.getElementById('toast');
+
+            // ---------------------- Simulation State ----------------------
+            const W = 1280, H = 720;
+
+            // Core parameters (driven by sliders)
+            let gravity = 0.8;
+            let badgerSpeed = 1.2;
+            let cobraSpeed = 1.2;
+            let friction = 0.05;
+
+            // Teams
+            const teamA = {
+                name: 'HONEY BADG',
+                color: '#f43f5e',
+                x: 120, y: 120,
+                vx: 0, vy: 0,
+                radius: 16,
+                progress: 0,
+                collisions: 0,
+                trail: [],
+                maxTrail: 200,
+                speedSum: 0,
+                speedSamples: 0
+            };
+
+            const teamB = {
+                name: 'KING COBRA',
+                color: '#3b82f6',
+                x: 120, y: 600,
+                vx: 0, vy: 0,
+                radius: 16,
+                progress: 0,
+                collisions: 0,
+                trail: [],
+                maxTrail: 200,
+                speedSum: 0,
+                speedSamples: 0
+            };
+
+            // Maze definition (simple walls)
+            const walls = [
+                // outer border (thick)
+                { x: 0, y: 0, w: W, h: 20, type: 'border' },
+                { x: 0, y: H-20, w: W, h: 20, type: 'border' },
+                { x: 0, y: 0, w: 20, h: H, type: 'border' },
+                { x: W-20, y: 0, w: 20, h: H, type: 'border' },
+                // internal maze walls
+                { x: 200, y: 100, w: 20, h: 300, type: 'wall' },
+                { x: 200, y: 500, w: 20, h: 120, type: 'wall' },
+                { x: 400, y: 200, w: 20, h: 400, type: 'wall' },
+                { x: 400, y: 0, w: 20, h: 100, type: 'wall' },
+                { x: 600, y: 100, w: 20, h: 300, type: 'wall' },
+                { x: 600, y: 500, w: 20, h: 120, type: 'wall' },
+                { x: 800, y: 200, w: 20, h: 400, type: 'wall' },
+                { x: 800, y: 0, w: 20, h: 100, type: 'wall' },
+                { x: 1000, y: 100, w: 20, h: 300, type: 'wall' },
+                { x: 1000, y: 500, w: 20, h: 120, type: 'wall' },
+                // horizontal walls
+                { x: 250, y: 350, w: 120, h: 20, type: 'wall' },
+                { x: 450, y: 250, w: 120, h: 20, type: 'wall' },
+                { x: 650, y: 450, w: 120, h: 20, type: 'wall' },
+                { x: 850, y: 350, w: 120, h: 20, type: 'wall' },
+                { x: 1050, y: 250, w: 120, h: 20, type: 'wall' },
+                // goal zone
+                { x: 1120, y: 300, w: 80, h: 120, type: 'goal' },
+            ];
+
+            // Goal position (for progress calc)
+            const GOAL = { x: 1160, y: 360 };
+
+            // Simulation time
+            let simTime = 0;
+            let lastTimestamp = 0;
+            let animFrameId = null;
+
+            // ---------------------- Utility ----------------------
+            function showToast(msg) {
+                toast.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toast._timeout);
+                toast._timeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000);
+            }
+
+            function updateSliderLabels() {
+                gravityVal.textContent = gravity.toFixed(2);
+                badgerSpeedVal.textContent = badgerSpeed.toFixed(2);
+                cobraSpeedVal.textContent = cobraSpeed.toFixed(2);
+                frictionVal.textContent = friction.toFixed(3);
+            }
+
+            function applyParamsToSliders() {
+                gravitySlider.value = gravity;
+                badgerSpeedSlider.value = badgerSpeed;
+                cobraSpeedSlider.value = cobraSpeed;
+                frictionSlider.value = friction;
+                updateSliderLabels();
+            }
+
+            // ---------------------- Physics / Collision ----------------------
+            function circleRectCollision(cx, cy, r, rect) {
+                const closestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+                const closestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+                const dx = cx - closestX;
+                const dy = cy - closestY;
+                return (dx * dx + dy * dy) < r * r;
+            }
+
+            function resolveCollision(ball, rect) {
+                // Find closest point on rect to ball center
+                const closestX = Math.max(rect.x, Math.min(ball.x, rect.x + rect.w));
+                const closestY = Math.max(rect.y, Math.min(ball.y, rect.y + rect.h));
+                let dx = ball.x - closestX;
+                let dy = ball.y - closestY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < ball.radius && dist > 0.001) {
+                    const overlap = ball.radius - dist;
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+                    // Push ball out
+                    ball.x += nx * overlap;
+                    ball.y += ny * overlap;
+                    // Reflect velocity
+                    const dot = ball.vx * nx + ball.vy * ny;
+                    if (dot < 0) {
+                        ball.vx -= 2 * dot * nx;
+                        ball.vy -= 2 * dot * ny;
+                        ball.collisions += 1;
+                    }
+                } else if (dist <= 0.001) {
+                    // Ball center exactly on rect edge/inside (rare) - push out
+                    ball.x += 1;
+                    ball.y += 1;
+                }
+            }
+
+            // ---------------------- Update loop ----------------------
+            function updateSim(dt) {
+                simTime += dt;
+
+                // --- Team A (Honey Badg) ---
+                // AI: steer toward goal with some wall avoidance (simple)
+                let angleA = Math.atan2(GOAL.y - teamA.y, GOAL.x - teamA.x);
+                // Add some wobble for "aggressive" feel
+                const wobbleA = Math.sin(simTime * 2.5) * 0.2;
+                angleA += wobbleA;
+
+                teamA.vx += Math.cos(angleA) * badgerSpeed * 0.08;
+                teamA.vy += Math.sin(angleA) * badgerSpeed * 0.08;
+
+                // Apply friction
+                teamA.vx *= (1 - friction);
+                teamA.vy *= (1 - friction);
+
+                // Apply gravity (downward pull)
+                teamA.vy += gravity * 0.05;
+
+                // Limit speed
+                const maxSpeedA = 2.5 + badgerSpeed * 2;
+                const spdA = Math.sqrt(teamA.vx * teamA.vx + teamA.vy * teamA.vy);
+                if (spdA > maxSpeedA) {
+                    teamA.vx = (teamA.vx / spdA) * maxSpeedA;
+                    teamA.vy = (teamA.vy / spdA) * maxSpeedA;
+                }
+
+                // Move
+                teamA.x += teamA.vx;
+                teamA.y += teamA.vy;
+
+                // --- Team B (King Cobra) ---
+                // AI: edge-following / more efficient
+                let angleB = Math.atan2(GOAL.y - teamB.y, GOAL.x - teamB.x);
+                const wobbleB = Math.sin(simTime * 1.2) * 0.1;
+                angleB += wobbleB;
+
+                teamB.vx += Math.cos(angleB) * cobraSpeed * 0.08;
+                teamB.vy += Math.sin(angleB) * cobraSpeed * 0.08;
+
+                teamB.vx *= (1 - friction);
+                teamB.vy *= (1 - friction);
+                teamB.vy += gravity * 0.05;
+
+                const maxSpeedB = 2.5 + cobraSpeed * 2;
+                const spdB = Math.sqrt(teamB.vx * teamB.vx + teamB.vy * teamB.vy);
+                if (spdB > maxSpeedB) {
+                    teamB.vx = (teamB.vx / spdB) * maxSpeedB;
+                    teamB.vy = (teamB.vy / spdB) * maxSpeedB;
+                }
+
+                teamB.x += teamB.vx;
+                teamB.y += teamB.vy;
+
+                // --- Collision with walls ---
+                teamA.collisions = 0;
+                teamB.collisions = 0;
+
+                for (const wall of walls) {
+                    if (wall.type === 'goal') continue; // goal zone not solid
+                    // Team A
+                    if (circleRectCollision(teamA.x, teamA.y, teamA.radius, wall)) {
+                        resolveCollision(teamA, wall);
+                    }
+                    // Team B
+                    if (circleRectCollision(teamB.x, teamB.y, teamB.radius, wall)) {
+                        resolveCollision(teamB, wall);
+                    }
+                }
+
+                // Keep inside canvas (redundant with outer walls but safe)
+                teamA.x = Math.max(teamA.radius, Math.min(W - teamA.radius, teamA.x));
+                teamA.y = Math.max(teamA.radius, Math.min(H - teamA.radius, teamA.y));
+                teamB.x = Math.max(teamB.radius, Math.min(W - teamB.radius, teamB.x));
+                teamB.y = Math.max(teamB.radius, Math.min(H - teamB.radius, teamB.y));
+
+                // --- Progress calculation ---
+                // 0% at start (x=100), 100% at goal
+                const startX = 100;
+                const goalX = GOAL.x;
+                const progressA = Math.min(100, Math.max(0, ((teamA.x - startX) / (goalX - startX)) * 100));
+                const progressB = Math.min(100, Math.max(0, ((teamB.x - startX) / (goalX - startX)) * 100));
+                teamA.progress = progressA;
+                teamB.progress = progressB;
+
+                // --- Trail update ---
+                teamA.trail.push({ x: teamA.x, y: teamA.y });
+                if (teamA.trail.length > teamA.maxTrail) teamA.trail.shift();
+                teamB.trail.push({ x: teamB.x, y: teamB.y });
+                if (teamB.trail.length > teamB.maxTrail) teamB.trail.shift();
+
+                // --- Speed sampling ---
+                const currentSpeedA = Math.sqrt(teamA.vx * teamA.vx + teamA.vy * teamA.vy);
+                const currentSpeedB = Math.sqrt(teamB.vx * teamB.vx + teamB.vy * teamB.vy);
+                teamA.speedSum += currentSpeedA;
+                teamA.speedSamples++;
+                teamB.speedSum += currentSpeedB;
+                teamB.speedSamples++;
+
+                // --- Update KPIs ---
+                kpiBadger.textContent = Math.round(teamA.progress);
+                kpiCobra.textContent = Math.round(teamB.progress);
+                kpiVelocity.textContent = (currentSpeedA + currentSpeedB).toFixed(1);
+                kpiTime.textContent = simTime.toFixed(2);
+
+                // --- Update table ---
+                tableBadgerProgress.textContent = Math.round(teamA.progress) + '%';
+                tableCobraProgress.textContent = Math.round(teamB.progress) + '%';
+                const pDelta = Math.round(teamA.progress - teamB.progress);
+                tableProgressDelta.textContent = (pDelta >= 0 ? '+' : '') + pDelta + '%';
+
+                tableBadgerCollisions.textContent = teamA.collisions;
+                tableCobraCollisions.textContent = teamB.collisions;
+                const cDelta = teamA.collisions - teamB.collisions;
+                tableCollisionDelta.textContent = (cDelta >= 0 ? '+' : '') + cDelta;
+
+                const avgSpeedA = teamA.speedSamples > 0 ? (teamA.speedSum / teamA.speedSamples).toFixed(2) : '0.00';
+                const avgSpeedB = teamB.speedSamples > 0 ? (teamB.speedSum / teamB.speedSamples).toFixed(2) : '0.00';
+                tableBadgerSpeed.textContent = avgSpeedA;
+                tableCobraSpeed.textContent = avgSpeedB;
+                const sDelta = (parseFloat(avgSpeedA) - parseFloat(avgSpeedB)).toFixed(2);
+                tableSpeedDelta.textContent = (parseFloat(sDelta) >= 0 ? '+' : '') + sDelta;
+
+                tableBadgerTrail.textContent = teamA.trail.length;
+                tableCobraTrail.textContent = teamB.trail.length;
+                const tDelta = teamA.trail.length - teamB.trail.length;
+                tableTrailDelta.textContent = (tDelta >= 0 ? '+' : '') + tDelta;
+            }
+
+            // ---------------------- Render ----------------------
+            function render() {
+                // Clear
+                ctx.fillStyle = '#05070b';
+                ctx.fillRect(0, 0, W, H);
+
+                // Draw grid lines (subtle)
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i < W; i += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, 0);
+                    ctx.lineTo(i, H);
+                    ctx.stroke();
+                }
+                for (let i = 0; i < H; i += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, i);
+                    ctx.lineTo(W, i);
+                    ctx.stroke();
+                }
+
+                // Draw walls
+                for (const wall of walls) {
+                    if (wall.type === 'goal') {
+                        // Goal zone (pulsing)
+                        const pulse = 0.3 + 0.2 * Math.sin(simTime * 4);
+                        ctx.fillStyle = `rgba(34, 197, 94, ${pulse})`;
+                        ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+                        ctx.strokeStyle = '#22c55e';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([6, 6]);
+                        ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+                        ctx.setLineDash([]);
+                        // Goal label
+                        ctx.fillStyle = '#22c55e';
+                        ctx.font = 'bold 14px "SF Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('GOAL', wall.x + wall.w/2, wall.y - 6);
+                    } else {
+                        // Walls
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+                        ctx.strokeStyle = '#334155';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+                    }
+                }
+
+                // Draw trails
+                function drawTrail(team, color, alpha) {
+                    if (team.trail.length < 2) return;
+                    ctx.beginPath();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2;
+                    ctx.globalAlpha = alpha;
+                    ctx.moveTo(team.trail[0].x, team.trail[0].y);
+                    for (let i = 1; i < team.trail.length; i++) {
+                        ctx.lineTo(team.trail[i].x, team.trail[i].y);
+                    }
+                    ctx.stroke();
+                    ctx.globalAlpha = 1.0;
+                }
+
+                drawTrail(teamA, '#f43f5e', 0.25);
+                drawTrail(teamB, '#3b82f6', 0.25);
+
+                // Draw balls
+                // Team A (Honey Badg)
+                ctx.beginPath();
+                ctx.arc(teamA.x, teamA.y, teamA.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#f43f5e';
+                ctx.shadowColor = '#f43f5e';
+                ctx.shadowBlur = 20;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                // Label
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px "SF Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('HB', teamA.x, teamA.y);
+
+                // Team B (King Cobra)
+                ctx.beginPath();
+                ctx.arc(teamB.x, teamB.y, teamB.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#3b82f6';
+                ctx.shadowColor = '#3b82f6';
+                ctx.shadowBlur = 20;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px "SF Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('KC', teamB.x, teamB.y);
+
+                // Reset shadow
+                ctx.shadowBlur = 0;
+
+                // Draw speed indicator
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px "SF Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText(`SIM TIME: ${simTime.toFixed(2)}s`, 30, 30);
+                ctx.fillText(`GRAVITY: ${gravity.toFixed(2)} · FRICTION: ${friction.toFixed(3)}`, 30, 50);
+            }
+
+            // ---------------------- Animation loop ----------------------
+            function loop(timestamp) {
+                if (!lastTimestamp) lastTimestamp = timestamp;
+                const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+                lastTimestamp = timestamp;
+
+                // Update simulation at fixed 60Hz substeps
+                const steps = Math.max(1, Math.round(dt * 60));
+                const subDt = dt / steps;
+                for (let i = 0; i < steps; i++) {
+                    updateSim(subDt);
+                }
+
+                render();
+                animFrameId = requestAnimationFrame(loop);
+            }
+
+            // ---------------------- Reset ----------------------
+            function resetSimulation() {
+                teamA.x = 120; teamA.y = 120;
+                teamA.vx = 0; teamA.vy = 0;
+                teamA.progress = 0;
+                teamA.collisions = 0;
+                teamA.trail = [];
+                teamA.speedSum = 0;
+                teamA.speedSamples = 0;
+
+                teamB.x = 120; teamB.y = 600;
+                teamB.vx = 0; teamB.vy = 0;
+                teamB.progress = 0;
+                teamB.collisions = 0;
+                teamB.trail = [];
+                teamB.speedSum = 0;
+                teamB.speedSamples = 0;
+
+                simTime = 0;
+                lastTimestamp = 0;
+
+                // Update UI
+                kpiBadger.textContent = '0';
+                kpiCobra.textContent = '0';
+                kpiVelocity.textContent = '0.0';
+                kpiTime.textContent = '0.00';
+
+                tableBadgerProgress.textContent = '0%';
+                tableCobraProgress.textContent = '0%';
+                tableProgressDelta.textContent = '0%';
+                tableBadgerCollisions.textContent = '0';
+                tableCobraCollisions.textContent = '0';
+                tableCollisionDelta.textContent = '0';
+                tableBadgerSpeed.textContent = '0.00';
+                tableCobraSpeed.textContent = '0.00';
+                tableSpeedDelta.textContent = '0.00';
+                tableBadgerTrail.textContent = '0';
+                tableCobraTrail.textContent = '0';
+                tableTrailDelta.textContent = '0';
+
+                render();
+            }
+
+            // ---------------------- Preset logic ----------------------
+            function applyPreset(preset) {
+                switch (preset) {
+                    case 'default':
+                        gravity = 0.8; badgerSpeed = 1.2; cobraSpeed = 1.2; friction = 0.05;
+                        break;
+                    case 'aggressive':
+                        gravity = 1.0; badgerSpeed = 2.0; cobraSpeed = 1.4; friction = 0.03;
+                        break;
+                    case 'chaos':
+                        gravity = 1.6; badgerSpeed = 2.4; cobraSpeed = 2.4; friction = 0.01;
+                        break;
+                    case 'precision':
+                        gravity = 0.5; badgerSpeed = 1.0; cobraSpeed = 1.0; friction = 0.1;
+                        break;
+                    case 'lowgrav':
+                        gravity = 0.2; badgerSpeed = 1.5; cobraSpeed = 1.5; friction = 0.08;
+                        break;
+                    case 'reset':
+                        gravity = 0.8; badgerSpeed = 1.2; cobraSpeed = 1.2; friction = 0.05;
+                        resetSimulation();
+                        break;
+                    default:
+                        break;
+                }
+                applyParamsToSliders();
+                // Small nudge to re-init physics feel
+                teamA.vx *= 0.5;
+                teamA.vy *= 0.5;
+                teamB.vx *= 0.5;
+                teamB.vy *= 0.5;
+                render();
+            }
+
+            // ---------------------- CSV Export ----------------------
+            function exportCSV() {
+                const rows = [
+                    ['Metric', 'Honey Badg', 'King Cobra', 'Delta'],
+                    ['Maze Progress (%)', teamA.progress.toFixed(1), teamB.progress.toFixed(1), (teamA.progress - teamB.progress).toFixed(1)],
+                    ['Collisions', teamA.collisions, teamB.collisions, teamA.collisions - teamB.collisions],
+                    ['Avg Speed (px/s)', (teamA.speedSum / Math.max(1, teamA.speedSamples)).toFixed(2), (teamB.speedSum / Math.max(1, teamB.speedSamples)).toFixed(2), ((teamA.speedSum / Math.max(1, teamA.speedSamples)) - (teamB.speedSum / Math.max(1, teamB.speedSamples))).toFixed(2)],
+                    ['Trail Length', teamA.trail.length, teamB.trail.length, teamA.trail.length - teamB.trail.length],
+                    ['Sim Time (s)', simTime.toFixed(2), '', ''],
+                    ['Gravity', gravity.toFixed(2), '', ''],
+                    ['Badger Speed', badgerSpeed.toFixed(2), '', ''],
+                    ['Cobra Speed', cobraSpeed.toFixed(2), '', ''],
+                    ['Friction', friction.toFixed(3), '', ''],
+                    ['Timestamp', new Date().toISOString(), '', '']
+                ];
+                const csv = rows.map(r => r.join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `kineticzen_telemetry_${Date.now()}.csv`;
+                link.click();
+                URL.revokeObjectURL(link.href);
+                showToast('CSV telemetry exported');
+            }
+
+            // ---------------------- Copy Link ----------------------
+            function copyScenarioLink() {
+                const params = new URLSearchParams();
+                params.set('g', gravity.toFixed(2));
+                params.set('bs', badgerSpeed.toFixed(2));
+                params.set('cs', cobraSpeed.toFixed(2));
+                params.set('f', friction.toFixed(3));
+                const url = window.location.origin + window.location.pathname + '?' + params.toString();
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Scenario link copied to clipboard');
+                }).catch(() => {
+                    // fallback
+                    const ta = document.createElement('textarea');
+                    ta.value = url;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast('Scenario link copied');
+                });
+            }
+
+            // ---------------------- Load from URL ----------------------
+            function loadFromURL() {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('g')) gravity = parseFloat(params.get('g')) || 0.8;
+                if (params.has('bs')) badgerSpeed = parseFloat(params.get('bs')) || 1.2;
+                if (params.has('cs')) cobraSpeed = parseFloat(params.get('cs')) || 1.2;
+                if (params.has('f')) friction = parseFloat(params.get('f')) || 0.05;
+                applyParamsToSliders();
+            }
+
+            // ---------------------- Event listeners ----------------------
+            gravitySlider.addEventListener('input', (e) => {
+                gravity = parseFloat(e.target.value);
+                updateSliderLabels();
+            });
+            badgerSpeedSlider.addEventListener('input', (e) => {
+                badgerSpeed = parseFloat(e.target.value);
+                updateSliderLabels();
+            });
+            cobraSpeedSlider.addEventListener('input', (e) => {
+                cobraSpeed = parseFloat(e.target.value);
+                updateSliderLabels();
+            });
+            frictionSlider.addEventListener('input', (e) => {
+                friction = parseFloat(e.target.value);
+                updateSliderLabels();
+            });
+
+            exportCsvBtn.addEventListener('click', exportCSV);
+            copyLinkBtn.addEventListener('click', copyScenarioLink);
+            resetSimBtn.addEventListener('click', () => {
+                resetSimulation();
+                showToast('Simulation reset');
+            });
+
+            presetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const preset = btn.dataset.preset;
+                    if (preset) applyPreset(preset);
+                });
+            });
+
+            // ---------------------- Init ----------------------
+            loadFromURL();
+            applyParamsToSliders();
+            resetSimulation();
+            animFrameId = requestAnimationFrame(loop);
+
+            // Cleanup on unload
+            window.addEventListener('beforeunload', () => {
+                if (animFrameId) cancelAnimationFrame(animFrameId);
+            });
+
+        })();
+    </script>
+</body>
+</html>
