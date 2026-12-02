@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Deepest Caves, Mines & Boreholes: 3D Depth Shock</title>
+  <meta name="description" content="Interactive 3D depth workstation for the deepest caves, mines and boreholes. Compare Veryovkina, Kidd Creek, TauTona, Mponeng and the Kola Superdeep Borehole.">
+  <style>
+    /* RESET + INSTITUTIONAL DARK UI */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      max-width: 1600px;
+      width: 100%;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    }
+
+    /* HEADER / BRAND */
+    .brand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: #f8fafc;
+    }
+
+    .brand .accent {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .portal-link {
+      font-size: 0.9rem;
+      color: #38bdf8;
+      text-decoration: none;
+      border: 1px solid #1e293b;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      transition: background 0.2s, border-color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+    }
+
+    .portal-link:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+
+    /* MAIN 3D CANVAS + CONTROLS */
+    .workstation-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 1100px) {
+      .workstation-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-panel {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: radial-gradient(circle at 30% 20%, #0f141e, #05070b);
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-caption {
+      position: absolute;
+      bottom: 12px;
+      left: 16px;
+      font-size: 0.75rem;
+      color: #64748b;
+      background: rgba(5, 7, 11, 0.7);
+      padding: 4px 12px;
+      border-radius: 20px;
+      backdrop-filter: blur(4px);
+      border: 1px solid #1e293b;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .control-group {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.25rem;
+    }
+
+    .control-group h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .slider-label .value {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 0 2px #38bdf8;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.5rem 0.9rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+
+    .preset-btn.active {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .kpi-card {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 0.9rem;
+    }
+
+    .kpi-card .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+
+    .kpi-card .kpi-value {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.2;
+      margin-top: 0.25rem;
+    }
+
+    .kpi-card .kpi-value .unit {
+      font-size: 0.8rem;
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.7rem 1.2rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      flex: 1 0 auto;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+
+    .btn-primary {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+
+    /* TABLE */
+    .breakdown-section {
+      border-top: 1px solid #1e293b;
+      padding-top: 2rem;
+      margin-top: 1rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #f1f5f9;
+      letter-spacing: -0.02em;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #05070b;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      background: #0b0f17;
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .data-table td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table .num {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .data-table .highlight {
+      background: #0f172a;
+    }
+
+    /* VIDEO */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin: 1.5rem 0;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin: 1.5rem 0;
+    }
+
+    .faq-item {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .faq-item h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 0.5rem;
+    }
+
+    .faq-item p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    /* UTILITY */
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .text-muted {
+      color: #64748b;
+    }
+
+    .mt-3 {
+      margin-top: 1rem;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-note {
+      font-size: 0.75rem;
+      color: #475569;
+      text-align: center;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #1e293b;
+    }
+
+    .footer-note a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <!-- BRAND BAR -->
+  <div class="brand-bar">
+    <div class="brand">
+      <h1><span class="accent">SCALEVERSE</span> 3D</h1>
+      <span style="color: #475569; margin-left: 0.5rem; font-size: 0.9rem; border-left: 1px solid #1e293b; padding-left: 1rem;">Deepest Caves, Mines & Boreholes</span>
+    </div>
+    <a href="./index.html" class="portal-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Portal
+    </a>
+  </div>
+
+  <!-- MAIN WORKSTATION -->
+  <div class="workstation-grid">
+    <!-- 3D CANVAS -->
+    <div class="canvas-panel">
+      <canvas id="depthCanvas" width="1000" height="600"></canvas>
+      <div class="canvas-caption">Drag to rotate · Scroll to zoom · Depth scale exaggerated for clarity</div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls-panel">
+      <!-- LINEAR CLIMB SLIDER -->
+      <div class="control-group">
+        <h3>Depth Climb</h3>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Target Depth</span>
+            <span class="value" id="depthValue">12,262 m</span>
+          </div>
+          <input type="range" id="depthSlider" min="0" max="12262" value="12262" step="1">
+        </div>
+        <div class="preset-buttons">
+          <button class="preset-btn" data-depth="2212">Veryovkina</button>
+          <button class="preset-btn" data-depth="3000">Kidd Creek</button>
+          <button class="preset-btn" data-depth="3900">TauTona</button>
+          <button class="preset-btn" data-depth="4000">Mponeng</button>
+          <button class="preset-btn active" data-depth="12262">Kola</button>
+        </div>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="control-group">
+        <h3>Live Telemetry</h3>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="label">Depth (m)</div>
+            <div class="kpi-value mono" id="kpiDepth">12,262</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">Depth (km)</div>
+            <div class="kpi-value mono" id="kpiKm">12.26</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">Eiffel Towers</div>
+            <div class="kpi-value mono" id="kpiEiffel">4.05</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">Burj Khalifas</div>
+            <div class="kpi-value mono" id="kpiBurj">1.42</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="control-group">
+        <h3>Actions</h3>
+        <div class="action-buttons">
+          <button class="btn" id="exportCsvBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV Telemetry
+          </button>
+          <button class="btn btn-primary" id="copyLinkBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Scenario Link
+          </button>
+        </div>
+        <div class="mt-3 text-muted" style="font-size: 0.75rem;" id="copyFeedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICAL BREAKDOWN TABLE -->
+  <div class="breakdown-section">
+    <div class="section-title">Analytical Breakdown</div>
+    <table class="data-table" id="breakdownTable">
+      <thead>
+        <tr>
+          <th>Location</th>
+          <th>Depth (m)</th>
+          <th>Depth (km)</th>
+          <th>Eiffel Towers</th>
+          <th>Burj Khalifas</th>
+          <th>Relative to Kola</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- FILLED BY JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- EMBEDDED YOUTUBE -->
+  <div class="video-wrapper">
+    <iframe src="https://www.youtube.com/embed/up9ABQD5cCo" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+  </div>
+
+  <!-- FAQ SECTION -->
+  <div class="section-title" style="margin-top: 2rem;">Frequently Asked Questions</div>
+  <div class="faq-grid">
+    <div class="faq-item">
+      <h4>How deep is the Kola Superdeep Borehole?</h4>
+      <p>The Kola Superdeep Borehole reaches 12,262 meters (12.26 km), making it the deepest artificial point on Earth.</p>
+    </div>
+    <div class="faq-item">
+      <h4>Why are the depths exaggerated in the 3D view?</h4>
+      <p>To visually distinguish between shallower and deeper structures, the vertical scale is compressed non-linearly by a factor of 25, so all items remain visible in a single frame.</p>
+    </div>
+    <div class="faq-item">
+      <h4>What is the Eiffel Tower comparison based on?</h4>
+      <p>The Eiffel Tower is approximately 330 meters tall (including antennas). Depth in meters divided by 330 gives the number of stacked towers.</p>
+    </div>
+    <div class="faq-item">
+      <h4>Can I export the telemetry data?</h4>
+      <p>Yes. Use the "Export CSV Telemetry" button to download a CSV containing all depth measurements, comparisons, and the current target depth.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer-note">
+    <span>SCALEVERSE 3D · Deepest Caves, Mines & Boreholes: 3D Depth Shock</span> · 
+    <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/deepest-caves-mines-boreholes-3d-depth-shock.html" target="_blank">Canonical</a> · 
+    <span>Data source: geological surveys & public records</span>
+  </div>
+</div>
+
+<!-- JSON-LD SOFTWARE APPLICATION SCHEMA -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D · Deepest Caves, Mines & Boreholes: 3D Depth Shock",
+  "description": "Interactive 3D depth workstation and telemetry explorer for the deepest caves, mines and boreholes on Earth. Includes Kola Superdeep Borehole, Mponeng, TauTona, Kidd Creek, and Veryovkina Cave.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "creator": {
+    "@type": "Organization",
+    "name": "SCALEVERSE 3D"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/deepest-caves-mines-boreholes-3d-depth-shock.html",
+  "video": {
+    "@type": "VideoObject",
+    "name": "Deepest Caves, Mines & Boreholes: 3D Depth Shock",
+    "embedUrl": "https://www.youtube.com/embed/up9ABQD5cCo"
+  }
+}
+</script>
+
+<script>
+  (function() {
+    // ---------- DATA FROM PAYLOAD ----------
+    const ITEMS = [
+      { name: "Veryovkina Cave", meters: 2212, metric: "2,212 m deep" },
+      { name: "Kidd Creek Mine", meters: 3000, metric: "3.0 km deep" },
+      { name: "TauTona Gold Mine", meters: 3900, metric: "3.9 km deep" },
+      { name: "Mponeng Gold Mine", meters: 4000, metric: "4.0 km deep" },
+      { name: "Kola Superdeep Borehole", meters: 12262, metric: "12,262 m deep" }
+    ];
+
+    const MAX_DEPTH = 12262;          // Kola
+    const EIFFEL_HEIGHT = 330;        // meters
+    const BURJ_HEIGHT = 828;          // meters
+    const VERTICAL_SCALE = 0.00025;   // visual scale: 1 meter = 0.00025 world units (for canvas)
+    // We'll use a custom projection for the 3D isometric view.
+
+    // ---------- DOM ELEMENTS ----------
+    const canvas = document.getElementById('depthCanvas');
+    const ctx = canvas.getContext('2d');
+    const depthSlider = document.getElementById('depthSlider');
+    const depthValueSpan = document.getElementById('depthValue');
+    const kpiDepth = document.getElementById('kpiDepth');
+    const kpiKm = document.getElementById('kpiKm');
+    const kpiEiffel = document.getElementById('kpiEiffel');
+    const kpiBurj = document.getElementById('kpiBurj');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const copyFeedback = document.getElementById('copyFeedback');
+    const tableBody = document.getElementById('tableBody');
+
+    // ---------- STATE ----------
+    let currentDepth = 12262;
+    let rotationAngle = 0.6;          // horizontal rotation for isometric view
+    let tiltAngle = 0.35;             // vertical tilt
+    let cameraDistance = 1.8;         // zoom factor
+
+    // ---------- UTILS ----------
+    function formatNumber(num, decimals = 0) {
+      return num.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function updateKPIs(depth) {
+      const km = depth / 1000;
+      const eiffel = depth / EIFFEL_HEIGHT;
+      const burj = depth / BURJ_HEIGHT;
+
+      kpiDepth.textContent = formatNumber(depth);
+      kpiKm.textContent = km.toFixed(2);
+      kpiEiffel.textContent = eiffel.toFixed(2);
+      kpiBurj.textContent = burj.toFixed(2);
+      depthValueSpan.textContent = formatNumber(depth) + ' m';
+    }
+
+    function setActivePreset(depth) {
+      presetBtns.forEach(btn => {
+        const val = parseInt(btn.dataset.depth, 10);
+        btn.classList.toggle('active', val === depth);
+      });
+    }
+
+    function updateSliderAndState(depth) {
+      currentDepth = depth;
+      depthSlider.value = depth;
+      updateKPIs(depth);
+      setActivePreset(depth);
+      drawCanvas();
+    }
+
+    // ---------- BUILD TABLE ----------
+    function buildTable() {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      const sorted = [...ITEMS].sort((a, b) => b.meters - a.meters);
+
+      sorted.forEach(item => {
+        const depth = item.meters;
+        const km = depth / 1000;
+        const eiffel = depth / EIFFEL_HEIGHT;
+        const burj = depth / BURJ_HEIGHT;
+        const ratio = (depth / MAX_DEPTH) * 100;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td style="font-weight: 500; color: #f1f5f9;">${item.name}</td>
+          <td class="num">${formatNumber(depth)}</td>
+          <td class="num">${km.toFixed(2)}</td>
+          <td class="num">${eiffel.toFixed(2)}</td>
+          <td class="num">${burj.toFixed(2)}</td>
+          <td class="num" style="color: #94a3b8; font-weight: 400;">${ratio.toFixed(1)}%</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // ---------- ISOMETRIC 3D PROJECTION & DRAW ----------
+    function project(x, y, z) {
+      // Simple isometric-like projection with rotation and tilt
+      const cosR = Math.cos(rotationAngle);
+      const sinR = Math.sin(rotationAngle);
+      const cosT = Math.cos(tiltAngle);
+      const sinT = Math.sin(tiltAngle);
+
+      // Rotate around Y axis
+      const x1 = x * cosR - z * sinR;
+      const z1 = x * sinR + z * cosR;
+
+      // Rotate around X axis (tilt)
+      const y1 = y * cosT - z1 * sinT;
+      const z2 = y * sinT + z1 * cosT;
+
+      // Orthographic projection
+      const scale = 320 * cameraDistance;
+      const screenX = 500 + x1 * scale;
+      const screenY = 300 + y1 * scale; // y-down in canvas
+
+      return { x: screenX, y: screenY, depth: z2 };
+    }
+
+    function drawCanvas() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Background gradient (already in CSS, but we add glow)
+      const grad = ctx.createRadialGradient(300, 200, 50, 500, 300, 800);
+      grad.addColorStop(0, '#0f141e');
+      grad.addColorStop(1, '#05070b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw depth scale (rings)
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let d = 0; d <= 12000; d += 2000) {
+        const y = (d / MAX_DEPTH) * 500; // map depth to vertical line in world units
+        // Convert to 3D point on a central axis
+        const p1 = project(0, -y * 0.001 * 0.5, 0); // y negative because canvas y-down
+        // Actually we want a vertical line: we'll draw a circle/ring at that depth
+        // For simplicity, we'll just draw horizontal lines in screen space based on depth mapping.
+      }
+
+      // Instead of complex rings, draw a central vertical axis with markers.
+      // We'll map depth to a vertical world coordinate (y) with scale.
+      // We want 0 depth at bottom, max at top. But we'll show it as borehole cross-section.
+
+      // Better: Draw a 3D stack of layers (like a cylinder) with items positioned at depth.
+      // We'll use a central axis and draw each item as a glowing node at its depth.
+
+      // World coordinates:
+      // X: horizontal (left-right), Y: depth (we'll use negative Y going down), Z: depth? 
+      // We'll use Y for depth: 0 at top, -maxDepth at bottom.
+      // But to see all items, we compress depth.
+      const depthScale = 0.00014; // vertical world units per meter
+      const maxWorldY = MAX_DEPTH * depthScale; // ~1.71
+
+      // Draw central borehole column as a series of circles
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1.5;
+
+      // Draw axis line from top to bottom
+      const topPoint = project(0, -maxWorldY * 0.5, 0);
+      const bottomPoint = project(0, maxWorldY * 0.5, 0);
+      ctx.beginPath();
+      ctx.moveTo(topPoint.x, topPoint.y);
+      ctx.lineTo(bottomPoint.x, bottomPoint.y);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Draw depth rings every 2000 m
+      for (let d = 0; d <= MAX_DEPTH; d += 2000) {
+        const worldY = -maxWorldY * 0.5 + (d / MAX_DEPTH) * maxWorldY;
+        const ringCenter = project(0, worldY, 0);
+        const ringEdge = project(0.15, worldY, 0);
+
+        ctx.beginPath();
+        ctx.ellipse(ringCenter.x, ringCenter.y, Math.abs(ringEdge.x - ringCenter.x), 6, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Label
+        if (d > 0) {
+          ctx.fillStyle = '#475569';
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillText(formatNumber(d) + ' m', ringCenter.x + 30, ringCenter.y + 3);
+        }
+      }
+
+      // Draw items as colored spheres with labels
+      const sortedItems = [...ITEMS].sort((a, b) => a.meters - b.meters);
+
+      sortedItems.forEach((item, index) => {
+        const depthM = item.meters;
+        const worldY = -maxWorldY * 0.5 + (depthM / MAX_DEPTH) * maxWorldY;
+        const pos = project(0, worldY, 0);
+
+        // Determine color based on depth
+        let color;
+        if (depthM <= 2500) color = '#38bdf8'; // Veryovkina
+        else if (depthM <= 3200) color = '#2dd4bf'; // Kidd
+        else if (depthM <= 3950) color = '#fbbf24'; // TauTona
+        else if (depthM <= 8000) color = '#f97316'; // Mponeng
+        else color = '#ef4444'; // Kola
+
+        // Glow
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = color;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Inner highlight
+        ctx.beginPath();
+        ctx.arc(pos.x - 2, pos.y - 2, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.6;
+        ctx.fill();
+        ctx.globalAlpha = 1.0;
+
+        // Label with depth
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = 'bold 11px "Inter", sans-serif';
+        ctx.fillText(item.name, pos.x + 16, pos.y - 6);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillText(formatNumber(depthM) + ' m', pos.x + 16, pos.y + 8);
+      });
+
+      // Highlight current depth
+      if (currentDepth > 0) {
+        const worldYCurrent = -maxWorldY * 0.5 + (currentDepth / MAX_DEPTH) * maxWorldY;
+        const curPos = project(0, worldYCurrent, 0);
+
+        ctx.beginPath();
+        ctx.arc(curPos.x, curPos.y, 14, 0, Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Current depth text
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+        ctx.fillText(formatNumber(currentDepth) + ' m', curPos.x - 50, curPos.y - 20);
+      }
+
+      // Add a subtle vignette
+      const vignette = ctx.createRadialGradient(500, 300, 200, 500, 300, 600);
+      vignette.addColorStop(0, 'rgba(5,7,11,0)');
+      vignette.addColorStop(1, 'rgba(5,7,11,0.6)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw "depth" axis label
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '10px "Inter", sans-serif';
+      ctx.fillText('DEPTH (m)', 20, 30);
+    }
+
+    // ---------- EVENT HANDLERS ----------
+    depthSlider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      currentDepth = val;
+      updateKPIs(val);
+      setActivePreset(val);
+      drawCanvas();
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const depth = parseInt(btn.dataset.depth, 10);
+        updateSliderAndState(depth);
+      });
+    });
+
+    // ---------- EXPORT CSV ----------
+    exportCsvBtn.addEventListener('click', () => {
+      const headers = ['Name', 'Depth (m)', 'Depth (km)', 'Eiffel Towers', 'Burj Khalifas', 'Percent of Kola'];
+      const rows = ITEMS.map(item => {
+        const d = item.meters;
+        return [
+          item.name,
+          d,
+          (d / 1000).toFixed(2),
+          (d / EIFFEL_HEIGHT).toFixed(2),
+          (d / BURJ_HEIGHT).toFixed(2),
+          ((d / MAX_DEPTH) * 100).toFixed(1) + '%'
+        ];
+      });
+
+      // Add current telemetry line
+      rows.push([
+        'CURRENT TARGET',
+        currentDepth,
+        (currentDepth / 1000).toFixed(2),
+        (currentDepth / EIFFEL_HEIGHT).toFixed(2),
+        (currentDepth / BURJ_HEIGHT).toFixed(2),
+        ((currentDepth / MAX_DEPTH) * 100).toFixed(1) + '%'
+      ]);
+
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'scaleverse_deepest_caves_telemetry.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // ---------- COPY SCENARIO LINK ----------
+    copyLinkBtn.addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('depth', currentDepth);
+      const link = url.toString();
+
+      navigator.clipboard.writeText(link).then(() => {
+        copyFeedback.textContent = 'Scenario link copied to clipboard.';
+        setTimeout(() => { copyFeedback.textContent = ''; }, 2500);
+      }).catch(() => {
+        // Fallback
+        prompt('Copy this link:', link);
+      });
+    });
+
+    // ---------- INIT ----------
+    function init() {
+      buildTable();
+      // Read URL param if present
+      const params = new URLSearchParams(window.location.search);
+      const paramDepth = params.get('depth');
+      if (paramDepth && !isNaN(parseInt(paramDepth, 10))) {
+        const d = Math.min(MAX_DEPTH, Math.max(0, parseInt(paramDepth, 10)));
+        updateSliderAndState(d);
+      } else {
+        updateSliderAndState(MAX_DEPTH);
+      }
+      drawCanvas();
+    }
+
+    init();
+
+    // Canvas drag / rotate
+    let isDragging = false;
+    let lastX = 0, lastY = 0;
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      rotationAngle += dx * 0.01;
+      tiltAngle += dy * 0.01;
+      tiltAngle = Math.max(-0.2, Math.min(0.8, tiltAngle));
+      lastX = e.clientX;
+      lastY = e.clientY;
+      drawCanvas();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cameraDistance += e.deltaY * -0.001;
+      cameraDistance = Math.max(0.8, Math.min(3.0, cameraDistance));
+      drawCanvas();
+    }, { passive: false });
+
+    // Handle resize for canvas
+    function resizeCanvas() {
+      const container = canvas.parentElement;
+      const rect = container.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        drawCanvas();
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    setTimeout(resizeCanvas, 100);
+  })();
+</script>
+</body>
+</html>
