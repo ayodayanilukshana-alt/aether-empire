@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · Volcano vs Blizzard: Molten vs Frozen Ball Race</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #05070b;
+      color: #e2e8f0;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+      line-height: 1.5;
+      padding: 24px 20px;
+    }
+
+    .workstation {
+      max-width: 1500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 16px;
+    }
+
+    .brand {
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .brand .accent {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+
+    .title-block h1 {
+      font-size: 1.8rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #f1f5f9;
+      margin-top: 6px;
+    }
+
+    .title-block .sub {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sub a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+
+    .sub a:hover {
+      text-decoration: underline;
+    }
+
+    /* cards */
+    .card {
+      background-color: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.8);
+    }
+
+    /* control grid */
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .control-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .team-panel {
+      border-left: 4px solid #f43f5e;
+      padding-left: 16px;
+    }
+
+    .team-panel.blizzard {
+      border-left-color: #38bdf8;
+    }
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .team-header h2 {
+      font-size: 1.3rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    .team-header .badge {
+      background: #1e293b;
+      font-size: 0.8rem;
+      padding: 2px 10px;
+      border-radius: 20px;
+      color: #94a3b8;
+    }
+
+    .slider-group {
+      margin-bottom: 20px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .slider-label .value {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 2px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #f43f5e;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #05070b;
+      box-shadow: 0 0 8px #f43f5e80;
+    }
+
+    .blizzard input[type="range"]::-webkit-slider-thumb {
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf880;
+    }
+
+    /* preset buttons */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      background: #334155;
+      border-color: #f43f5e;
+      color: #f1f5f9;
+    }
+
+    .preset-btn.active {
+      background: #f43f5e20;
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+
+    /* kpi */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .kpi-item {
+      background: #0f141e;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 1px;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .kpi-value.molten {
+      color: #f43f5e;
+    }
+
+    .kpi-value.frozen {
+      color: #38bdf8;
+    }
+
+    /* canvas */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: #05070b;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: radial-gradient(circle at 30% 30%, #0f172a, #05070b);
+    }
+
+    /* buttons */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0;
+    }
+
+    .btn {
+      background: #0f141e;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 10px 18px;
+      border-radius: 40px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      border-color: #f43f5e;
+      background: #1e293b;
+    }
+
+    .btn.primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 600;
+    }
+
+    .btn.primary:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+    }
+
+    /* table */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      background-color: #0f141e;
+      color: #94a3b8;
+      font-weight: 500;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 10px 16px;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .molten-text { color: #f43f5e; }
+    .frozen-text { color: #38bdf8; }
+
+    /* faq */
+    details {
+      background: #0f141e;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    summary {
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    details p {
+      margin-top: 12px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      padding-left: 16px;
+      border-left: 2px solid #f43f5e;
+    }
+
+    /* youtube */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* footer */
+    .footer {
+      text-align: center;
+      color: #475569;
+      font-size: 0.8rem;
+      padding-top: 16px;
+      border-top: 1px solid #1e293b;
+    }
+
+    .footer a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+
+    .mono {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+<div class="workstation">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">KINETICZEN <span class="accent">LABS</span></div>
+    <div class="title-block">
+      <h1>Volcano vs Blizzard: Molten vs Frozen Ball Race</h1>
+      <div class="sub">
+        <span>60FPS Matter.js rigid-body rivalry simulation</span>
+        <a href="./index.html" target="_blank">↗ Portal</a>
+        <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/volcano-vs-blizzard-molten-vs-frozen-ball-race.html" target="_blank">Canonical</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTROLS + CANVAS -->
+  <div class="card">
+    <div class="control-grid">
+      <!-- VOLCANO PANEL -->
+      <div class="team-panel">
+        <div class="team-header">
+          <h2 class="molten-text">VOLCANO</h2>
+          <span class="badge">MOLTEN</span>
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Temperature (°C)</span><span class="value mono" id="volcTempVal">1200</span></div>
+          <input type="range" id="volcTemp" min="700" max="1800" value="1200" step="10">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Viscosity</span><span class="value mono" id="volcViscVal">0.8</span></div>
+          <input type="range" id="volcVisc" min="0.2" max="1.5" value="0.8" step="0.05">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Ball Radius (px)</span><span class="value mono" id="volcRadVal">18</span></div>
+          <input type="range" id="volcRad" min="10" max="28" value="18" step="1">
+        </div>
+      </div>
+
+      <!-- BLIZZARD PANEL -->
+      <div class="team-panel blizzard">
+        <div class="team-header">
+          <h2 class="frozen-text">BLIZZARD</h2>
+          <span class="badge">FROZEN</span>
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Temperature (°C)</span><span class="value mono" id="blizTempVal">-40</span></div>
+          <input type="range" id="blizTemp" min="-80" max="0" value="-40" step="1">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Viscosity</span><span class="value mono" id="blizViscVal">0.3</span></div>
+          <input type="range" id="blizVisc" min="0.2" max="1.5" value="0.3" step="0.05">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Ball Radius (px)</span><span class="value mono" id="blizRadVal">18</span></div>
+          <input type="range" id="blizRad" min="10" max="28" value="18" step="1">
+        </div>
+      </div>
+    </div>
+
+    <!-- PRESETS -->
+    <div class="preset-row">
+      <button class="preset-btn active" data-preset="default">Default</button>
+      <button class="preset-btn" data-preset="inferno">Inferno Blizzard</button>
+      <button class="preset-btn" data-preset="glacier">Glacier Volcano</button>
+      <button class="preset-btn" data-preset="balanced">Balanced Chaos</button>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-item"><div class="kpi-label">Molten Speed</div><div class="kpi-value molten mono" id="kpiMoltenSpeed">0.0</div></div>
+      <div class="kpi-item"><div class="kpi-label">Frozen Speed</div><div class="kpi-value frozen mono" id="kpiFrozenSpeed">0.0</div></div>
+      <div class="kpi-item"><div class="kpi-label">Kinetic Difference</div><div class="kpi-value mono" id="kpiDiff">0.0</div></div>
+      <div class="kpi-item"><div class="kpi-label">Lead</div><div class="kpi-value mono" id="kpiLeader">—</div></div>
+    </div>
+
+    <!-- CANVAS -->
+    <div class="canvas-container">
+      <canvas id="raceCanvas" width="1000" height="400"></canvas>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-bar">
+      <div>
+        <button class="btn primary" id="exportCSV">📄 Export CSV Telemetry</button>
+        <button class="btn" id="copyLink">🔗 Copy Scenario Link</button>
+      </div>
+      <button class="btn" id="resetPhys">↻ Reset Positions</button>
+    </div>
+  </div>
+
+  <!-- ANALYTICAL TABLE -->
+  <div class="card">
+    <h2 style="font-size:1.2rem; font-weight:500; margin-bottom:16px;">📊 Analytical Breakdown</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Parameter</th><th>VOLCANO (Molten)</th><th>BLIZZARD (Frozen)</th><th>Delta</th></tr>
+        </thead>
+        <tbody id="analyticsTable">
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <h2 style="font-size:1.2rem; font-weight:500; margin-bottom:16px;">❓ Frequently Asked Questions</h2>
+    <details open>
+      <summary>How does temperature affect the ball race?</summary>
+      <p>In this simulation, higher temperatures reduce the effective viscosity and increase the kinetic response. For VOLCANO, higher temps produce faster acceleration; for BLIZZARD, colder temps increase density and reduce drag, leading to more aggressive movement.</p>
+    </details>
+    <details>
+      <summary>What do the viscosity sliders control?</summary>
+      <p>Viscosity simulates the internal resistance of the medium. Lower viscosity means less friction and faster ball translation. The effect is amplified by the temperature difference between the two teams.</p>
+    </details>
+    <details>
+      <summary>Can I export the telemetry data?</summary>
+      <p>Yes. Click "Export CSV Telemetry" to download a CSV file containing the current parameter values, computed speeds, and the resulting kinetic lead.</p>
+    </details>
+    <details>
+      <summary>What is the YouTube stream about?</summary>
+      <p>The embedded video shows the original 60FPS Matter.js rigid-body rivalry simulation of Volcano vs Blizzard. Use the player above to watch it.</p>
+    </details>
+  </div>
+
+  <!-- YOUTUBE EMBED -->
+  <div class="card">
+    <h2 style="font-size:1.2rem; font-weight:500; margin-bottom:16px;">▶️ Original Simulation</h2>
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/CIrfQzzS-PY" title="Volcano vs Blizzard: Molten vs Frozen Ball Race" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>KINETICZEN LABS · <a href="./index.html">./index.html</a> · Canonical: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/volcano-vs-blizzard-molten-vs-frozen-ball-race.html">volcano-vs-blizzard-molten-vs-frozen-ball-race</a></span>
+  </div>
+</div>
+
+<!-- JSON-LD SCHEMA -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Volcano vs Blizzard: Molten vs Frozen Ball Race — Kineticzen Labs",
+  "description": "60FPS Matter.js rigid-body physics rivalry simulation with interactive controls, presets, and telemetry export.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/volcano-vs-blizzard-molten-vs-frozen-ball-race.html",
+  "applicationCategory": "SimulationGame",
+  "operatingSystem": "Web",
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+
+<script>
+  (function() {
+    // ---------- DOM refs ----------
+    const volcTemp = document.getElementById('volcTemp');
+    const volcVisc = document.getElementById('volcVisc');
+    const volcRad = document.getElementById('volcRad');
+    const blizTemp = document.getElementById('blizTemp');
+    const blizVisc = document.getElementById('blizVisc');
+    const blizRad = document.getElementById('blizRad');
+
+    const volcTempVal = document.getElementById('volcTempVal');
+    const volcViscVal = document.getElementById('volcViscVal');
+    const volcRadVal = document.getElementById('volcRadVal');
+    const blizTempVal = document.getElementById('blizTempVal');
+    const blizViscVal = document.getElementById('blizViscVal');
+    const blizRadVal = document.getElementById('blizRadVal');
+
+    const kpiMoltenSpeed = document.getElementById('kpiMoltenSpeed');
+    const kpiFrozenSpeed = document.getElementById('kpiFrozenSpeed');
+    const kpiDiff = document.getElementById('kpiDiff');
+    const kpiLeader = document.getElementById('kpiLeader');
+    const analyticsBody = document.getElementById('analyticsTable');
+
+    const canvas = document.getElementById('raceCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // ---------- state ----------
+    let volcanicBall = { x: 80, y: 200, vx: 0, vy: 0, radius: 18, color: '#f43f5e', trail: [] };
+    let frozenBall = { x: 80, y: 260, vx: 0, vy: 0, radius: 18, color: '#38bdf8', trail: [] };
+    let animationFrame = null;
+    let lastTimestamp = 0;
+
+    // ---------- helpers ----------
+    function getVolcTemp() { return parseFloat(volcTemp.value); }
+    function getVolcVisc() { return parseFloat(volcVisc.value); }
+    function getVolcRad() { return parseFloat(volcRad.value); }
+    function getBlizTemp() { return parseFloat(blizTemp.value); }
+    function getBlizVisc() { return parseFloat(blizVisc.value); }
+    function getBlizRad() { return parseFloat(blizRad.value); }
+
+    function updateDisplayValues() {
+      volcTempVal.textContent = getVolcTemp().toFixed(0);
+      volcViscVal.textContent = getVolcVisc().toFixed(2);
+      volcRadVal.textContent = getVolcRad().toFixed(0);
+      blizTempVal.textContent = getBlizTemp().toFixed(0);
+      blizViscVal.textContent = getBlizVisc().toFixed(2);
+      blizRadVal.textContent = getBlizRad().toFixed(0);
+    }
+
+    // ---------- physics model ----------
+    // speed factor derived from temperature and viscosity
+    function computeMoltenSpeed() {
+      const temp = getVolcTemp();      // 700 .. 1800
+      const visc = getVolcVisc();      // 0.2 .. 1.5
+      // higher temp -> faster; higher visc -> slower; base 1.0
+      const tempNorm = (temp - 700) / (1800 - 700); // 0..1
+      const viscFactor = 1.6 - visc * 0.7;          // ~0.55..1.46
+      return 0.8 + tempNorm * 2.2 * viscFactor;
+    }
+
+    function computeFrozenSpeed() {
+      const temp = getBlizTemp();      // -80 .. 0
+      const visc = getBlizVisc();      // 0.2 .. 1.5
+      // colder -> faster (inverse temp)
+      const tempNorm = (0 - temp) / 80; // 0..1
+      const viscFactor = 1.6 - visc * 0.7;
+      return 0.8 + tempNorm * 2.2 * viscFactor;
+    }
+
+    // ---------- update KPIs and table ----------
+    function updateTelemetry() {
+      const mSpeed = computeMoltenSpeed();
+      const fSpeed = computeFrozenSpeed();
+      const diff = mSpeed - fSpeed;
+
+      kpiMoltenSpeed.textContent = mSpeed.toFixed(2);
+      kpiFrozenSpeed.textContent = fSpeed.toFixed(2);
+      kpiDiff.textContent = Math.abs(diff).toFixed(2);
+      kpiLeader.textContent = diff > 0.05 ? 'VOLCANO' : (diff < -0.05 ? 'BLIZZARD' : 'TIE');
+      kpiLeader.style.color = diff > 0.05 ? '#f43f5e' : (diff < -0.05 ? '#38bdf8' : '#e2e8f0');
+
+      // table
+      const rows = [
+        { param: 'Temperature (°C)', v: getVolcTemp().toFixed(0), f: getBlizTemp().toFixed(0), d: (getVolcTemp() - getBlizTemp()).toFixed(0) },
+        { param: 'Viscosity', v: getVolcVisc().toFixed(2), f: getBlizVisc().toFixed(2), d: (getVolcVisc() - getBlizVisc()).toFixed(2) },
+        { param: 'Ball Radius (px)', v: getVolcRad().toFixed(0), f: getBlizRad().toFixed(0), d: (getVolcRad() - getBlizRad()).toFixed(0) },
+        { param: 'Computed Speed', v: mSpeed.toFixed(3), f: fSpeed.toFixed(3), d: (mSpeed - fSpeed).toFixed(3) }
+      ];
+      analyticsBody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.param}</td>
+          <td class="molten-text">${r.v}</td>
+          <td class="frozen-text">${r.f}</td>
+          <td>${r.d}</td>
+        </tr>
+      `).join('');
+
+      // sync ball radii
+      volcanicBall.radius = getVolcRad();
+      frozenBall.radius = getBlizRad();
+    }
+
+    // ---------- animation ----------
+    function draw() {
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // background grid
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < w; i += 40) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+      }
+      for (let i = 0; i < h; i += 40) {
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+      }
+
+      // lava/ice effects
+      const gradV = ctx.createRadialGradient(volcanicBall.x, volcanicBall.y, 0, volcanicBall.x, volcanicBall.y, volcanicBall.radius * 3);
+      gradV.addColorStop(0, '#f43f5e80');
+      gradV.addColorStop(1, '#f43f5e00');
+      ctx.fillStyle = gradV;
+      ctx.beginPath();
+      ctx.arc(volcanicBall.x, volcanicBall.y, volcanicBall.radius * 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      const gradF = ctx.createRadialGradient(frozenBall.x, frozenBall.y, 0, frozenBall.x, frozenBall.y, frozenBall.radius * 3);
+      gradF.addColorStop(0, '#38bdf880');
+      gradF.addColorStop(1, '#38bdf800');
+      ctx.fillStyle = gradF;
+      ctx.beginPath();
+      ctx.arc(frozenBall.x, frozenBall.y, frozenBall.radius * 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // trails
+      for (let i = 0; i < volcanicBall.trail.length; i++) {
+        const t = volcanicBall.trail[i];
+        const alpha = (i / volcanicBall.trail.length) * 0.4;
+        ctx.fillStyle = `rgba(244, 63, 94, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, volcanicBall.radius * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < frozenBall.trail.length; i++) {
+        const t = frozenBall.trail[i];
+        const alpha = (i / frozenBall.trail.length) * 0.4;
+        ctx.fillStyle = `rgba(56, 189, 248, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, frozenBall.radius * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // main balls
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(volcanicBall.x, volcanicBall.y, volcanicBall.radius, 0, Math.PI * 2);
+      ctx.fill();
+      // inner highlight
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath();
+      ctx.arc(volcanicBall.x - 3, volcanicBall.y - 3, volcanicBall.radius * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(frozenBall.x, frozenBall.y, frozenBall.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.arc(frozenBall.x - 3, frozenBall.y - 3, frozenBall.radius * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // labels
+      ctx.font = 'bold 14px monospace';
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('VOLCANO', volcanicBall.x - 40, volcanicBall.y - volcanicBall.radius - 14);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('BLIZZARD', frozenBall.x - 40, frozenBall.y - frozenBall.radius - 14);
+
+      // speed indicators
+      ctx.font = '12px monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`v = ${computeMoltenSpeed().toFixed(2)}`, volcanicBall.x - 25, volcanicBall.y + volcanicBall.radius + 18);
+      ctx.fillText(`v = ${computeFrozenSpeed().toFixed(2)}`, frozenBall.x - 25, frozenBall.y + frozenBall.radius + 18);
+    }
+
+    function updatePhysics(dt) {
+      // dt in seconds, clamp
+      if (dt > 0.1) dt = 0.1;
+
+      const mSpeed = computeMoltenSpeed();
+      const fSpeed = computeFrozenSpeed();
+
+      // --- VOLCANO ---
+      volcanicBall.vx += (mSpeed * 40) * dt;
+      volcanicBall.vx *= 0.995; // slight drag
+      volcanicBall.x += volcanicBall.vx * dt * 60;
+      volcanicBall.vy += Math.sin(lastTimestamp * 3 + volcanicBall.x * 0.05) * 8 * dt;
+      volcanicBall.vy *= 0.96;
+      volcanicBall.y += volcanicBall.vy * dt * 60;
+
+      // bounds
+      if (volcanicBall.x > canvas.width - volcanicBall.radius) { volcanicBall.x = canvas.width - volcanicBall.radius; volcanicBall.vx *= -0.3; }
+      if (volcanicBall.x < volcanicBall.radius) { volcanicBall.x = volcanicBall.radius; volcanicBall.vx *= -0.3; }
+      if (volcanicBall.y > canvas.height - volcanicBall.radius) { volcanicBall.y = canvas.height - volcanicBall.radius; volcanicBall.vy *= -0.3; }
+      if (volcanicBall.y < volcanicBall.radius) { volcanicBall.y = volcanicBall.radius; volcanicBall.vy *= -0.3; }
+
+      // trail
+      volcanicBall.trail.push({ x: volcanicBall.x, y: volcanicBall.y });
+      if (volcanicBall.trail.length > 20) volcanicBall.trail.shift();
+
+      // --- BLIZZARD ---
+      frozenBall.vx += (fSpeed * 40) * dt;
+      frozenBall.vx *= 0.995;
+      frozenBall.x += frozenBall.vx * dt * 60;
+      frozenBall.vy += Math.sin(lastTimestamp * 2.7 + frozenBall.x * 0.06 + 2) * 9 * dt;
+      frozenBall.vy *= 0.96;
+      frozenBall.y += frozenBall.vy * dt * 60;
+
+      if (frozenBall.x > canvas.width - frozenBall.radius) { frozenBall.x = canvas.width - frozenBall.radius; frozenBall.vx *= -0.3; }
+      if (frozenBall.x < frozenBall.radius) { frozenBall.x = frozenBall.radius; frozenBall.vx *= -0.3; }
+      if (frozenBall.y > canvas.height - frozenBall.radius) { frozenBall.y = canvas.height - frozenBall.radius; frozenBall.vy *= -0.3; }
+      if (frozenBall.y < frozenBall.radius) { frozenBall.y = frozenBall.radius; frozenBall.vy *= -0.3; }
+
+      frozenBall.trail.push({ x: frozenBall.x, y: frozenBall.y });
+      if (frozenBall.trail.length > 20) frozenBall.trail.shift();
+
+      // update KPIs continuously
+      updateTelemetry();
+    }
+
+    function loop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      updatePhysics(dt);
+      draw();
+
+      animationFrame = requestAnimationFrame(loop);
+    }
+
+    function startAnimation() {
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      lastTimestamp = 0;
+      animationFrame = requestAnimationFrame(loop);
+    }
+
+    // ---------- reset positions ----------
+    function resetPositions() {
+      volcanicBall.x = 80;
+      volcanicBall.y = 200;
+      volcanicBall.vx = 0;
+      volcanicBall.vy = 0;
+      volcanicBall.trail = [];
+
+      frozenBall.x = 80;
+      frozenBall.y = 260;
+      frozenBall.vx = 0;
+      frozenBall.vy = 0;
+      frozenBall.trail = [];
+    }
+
+    // ---------- presets ----------
+    const presets = {
+      default: { vt: 1200, vv: 0.8, vr: 18, bt: -40, bv: 0.3, br: 18 },
+      inferno: { vt: 1800, vv: 0.2, vr: 24, bt: -80, bv: 0.2, br: 14 },
+      glacier: { vt: 700, vv: 1.5, vr: 14, bt: 0, bv: 1.5, br: 24 },
+      balanced: { vt: 1200, vv: 0.8, vr: 20, bt: -40, bv: 0.8, br: 20 }
+    };
+
+    function applyPreset(name) {
+      const p = presets[name];
+      if (!p) return;
+      volcTemp.value = p.vt;
+      volcVisc.value = p.vv;
+      volcRad.value = p.vr;
+      blizTemp.value = p.bt;
+      blizVisc.value = p.bv;
+      blizRad.value = p.br;
+      updateDisplayValues();
+      updateTelemetry();
+      resetPositions();
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`.preset-btn[data-preset="${name}"]`)?.classList.add('active');
+    }
+
+    // ---------- CSV EXPORT ----------
+    function exportCSV() {
+      const mSpeed = computeMoltenSpeed().toFixed(3);
+      const fSpeed = computeFrozenSpeed().toFixed(3);
+      const diff = (mSpeed - fSpeed).toFixed(3);
+      const rows = [
+        ['Parameter', 'VOLCANO (Molten)', 'BLIZZARD (Frozen)', 'Delta'],
+        ['Temperature (°C)', getVolcTemp().toFixed(0), getBlizTemp().toFixed(0), (getVolcTemp() - getBlizTemp()).toFixed(0)],
+        ['Viscosity', getVolcVisc().toFixed(2), getBlizVisc().toFixed(2), (getVolcVisc() - getBlizVisc()).toFixed(2)],
+        ['Ball Radius (px)', getVolcRad().toFixed(0), getBlizRad().toFixed(0), (getVolcRad() - getBlizRad()).toFixed(0)],
+        ['Computed Speed', mSpeed, fSpeed, diff],
+        ['Leader', diff > 0.05 ? 'VOLCANO' : (diff < -0.05 ? 'BLIZZARD' : 'TIE'), '', '']
+      ];
+      let csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kineticzen_volcano_vs_blizzard_telemetry.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------- COPY SCENARIO LINK ----------
+    function copyScenarioLink() {
+      const base = 'https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/volcano-vs-blizzard-molten-vs-frozen-ball-race.html';
+      const params = new URLSearchParams({
+        vt: getVolcTemp(), vv: getVolcVisc(), vr: getVolcRad(),
+        bt: getBlizTemp(), bv: getBlizVisc(), br: getBlizRad()
+      });
+      const fullUrl = `${base}?${params.toString()}`;
+      navigator.clipboard.writeText(fullUrl).then(() => {
+        alert('Scenario link copied to clipboard!');
+      }).catch(() => {
+        prompt('Copy this link:', fullUrl);
+      });
+    }
+
+    // ---------- INIT ----------
+    function init() {
+      updateDisplayValues();
+      updateTelemetry();
+      resetPositions();
+      startAnimation();
+
+      // slider listeners
+      [volcTemp, volcVisc, volcRad, blizTemp, blizVisc, blizRad].forEach(el => {
+        el.addEventListener('input', () => {
+          updateDisplayValues();
+          updateTelemetry();
+        });
+      });
+
+      // preset listeners
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      // buttons
+      document.getElementById('exportCSV').addEventListener('click', exportCSV);
+      document.getElementById('copyLink').addEventListener('click', copyScenarioLink);
+      document.getElementById('resetPhys').addEventListener('click', resetPositions);
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
