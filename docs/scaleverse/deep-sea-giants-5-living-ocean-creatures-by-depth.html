@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCALEVERSE 3D // Deep-Sea Giants Workstation</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: #05070b;
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.5;
+    padding: 1.5rem;
+  }
+  h1, h2, h3, h4 {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .card {
+    background: #0b0f17;
+    border: 1px solid #1e293b;
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .accent {
+    color: #38bdf8;
+  }
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #e2e8f0;
+  }
+  .brand span {
+    color: #38bdf8;
+  }
+  .nav-links {
+    display: flex;
+    gap: 1.25rem;
+  }
+  .nav-links a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover {
+    color: #38bdf8;
+  }
+  .main-grid {
+    grid-template-columns: 1.2fr 0.8fr;
+  }
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .canvas-container {
+    position: relative;
+    width: 100%;
+    background: #03050a;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: crosshair;
+  }
+  .controls-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #1e293b;
+    border-radius: 3px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: #38bdf8;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .preset-btn {
+    background: #111827;
+    border: 1px solid #1e293b;
+    color: #cbd5e1;
+    padding: 0.4rem 0.9rem;
+    border-radius: 2rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .preset-btn:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+  }
+  .preset-btn.active {
+    background: #38bdf8;
+    color: #05070b;
+    border-color: #38bdf8;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+  .kpi-item {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    text-align: center;
+  }
+  .kpi-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin-bottom: 0.25rem;
+  }
+  .kpi-value {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #f1f5f9;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .action-buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: #111827;
+    border: 1px solid #1e293b;
+    color: #e2e8f0;
+    padding: 0.6rem 1.2rem;
+    border-radius: 0.375rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .btn-primary {
+    background: #38bdf8;
+    border-color: #38bdf8;
+    color: #05070b;
+  }
+  .btn-primary:hover {
+    background: #7dd3fc;
+    border-color: #7dd3fc;
+  }
+  .btn-outline:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th {
+    text-align: left;
+    padding: 0.75rem 0.5rem;
+    color: #94a3b8;
+    font-weight: 500;
+    border-bottom: 1px solid #1e293b;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  td {
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid #1e293b;
+    color: #cbd5e1;
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  .badge {
+    background: #1e293b;
+    padding: 0.2rem 0.5rem;
+    border-radius: 1rem;
+    font-size: 0.7rem;
+    color: #94a3b8;
+  }
+  .faq-item {
+    border-bottom: 1px solid #1e293b;
+    padding: 0.9rem 0;
+  }
+  .faq-item:last-child {
+    border-bottom: none;
+  }
+  .faq-q {
+    font-weight: 500;
+    color: #e2e8f0;
+    margin-bottom: 0.3rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+  }
+  .faq-a {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .faq-a.open {
+    display: block;
+  }
+  .embed-container {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    border: 1px solid #1e293b;
+    background: #000;
+  }
+  .embed-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+  .section-title::before {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 18px;
+    background: #38bdf8;
+    border-radius: 2px;
+  }
+  .footer {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #1e293b;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #475569;
+  }
+  .footer a {
+    color: #38bdf8;
+    text-decoration: none;
+  }
+  .spacer {
+    height: 1.5rem;
+  }
+  #speciesLabel {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #38bdf8;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed #1e293b;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="./index.html" class="brand">SCALEVERSE <span>3D</span></a>
+  <div class="nav-links">
+    <a href="./index.html">Portal</a>
+    <a href="#" id="copyLinkNav">Share</a>
+  </div>
+</header>
+
+<h1 style="font-size: 1.8rem; margin-bottom: 0.25rem;">Deep-Sea Giants: 5 Living Ocean Creatures by Depth</h1>
+<p style="color: #94a3b8; margin-bottom: 1.5rem; font-size: 0.95rem;">Interactive workstation — drag sliders, select species, and explore depth-scale telemetry.</p>
+
+<div class="grid main-grid">
+  <!-- Left column: Canvas + Controls -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <div class="card">
+      <div class="section-title">Live Visualization</div>
+      <div class="canvas-container">
+        <canvas id="depthCanvas" width="800" height="400"></canvas>
+      </div>
+      <div class="spacer"></div>
+      <div class="controls-panel">
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Depth Position (m)</span>
+            <span id="depthVal" class="mono">200</span>
+          </div>
+          <input type="range" id="depthSlider" min="0" max="11000" value="200" step="10">
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Scale Factor</span>
+            <span id="scaleVal" class="mono">1.0x</span>
+          </div>
+          <input type="range" id="scaleSlider" min="0.5" max="3.0" value="1.0" step="0.1">
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Ambient Light</span>
+            <span id="lightVal" class="mono">100%</span>
+          </div>
+          <input type="range" id="lightSlider" min="0" max="100" value="100" step="1">
+        </div>
+        <div class="preset-row" id="presetRow">
+          <button class="preset-btn active" data-depth="200">Sunlight Zone</button>
+          <button class="preset-btn" data-depth="1500">Twilight Zone</button>
+          <button class="preset-btn" data-depth="4000">Midnight Zone</button>
+          <button class="preset-btn" data-depth="8000">Abyssal</button>
+          <button class="preset-btn" data-depth="11000">Hadal</button>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <div class="kpi-label">Selected Species</div>
+          <div class="kpi-value" id="kpiSpecies" style="font-size: 0.95rem;">Barreleye</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">Body Length</div>
+          <div class="kpi-value" id="kpiLength">0.15 m</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">Depth Range</div>
+          <div class="kpi-value" id="kpiDepthRange">0–800 m</div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="exportCsvBtn">Export CSV Telemetry</button>
+        <button class="btn btn-outline" id="copyScenarioBtn">Copy Scenario Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column: Species list + details -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <div class="card">
+      <div class="section-title">Species Explorer</div>
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;" id="speciesList">
+        <!-- filled by JS -->
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Analytical Breakdown</div>
+      <table id="breakdownTable">
+        <thead>
+          <tr><th>Species</th><th>Length (m)</th><th>Metric</th><th>Zone</th></tr>
+        </thead>
+        <tbody id="breakdownBody">
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- YouTube Embed -->
+<div class="card">
+  <div class="section-title">Deep-Sea Giants — Video Stream</div>
+  <div class="embed-container">
+    <iframe src="https://www.youtube.com/embed/EIVxzYFep9s" title="Deep-Sea Giants" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- FAQ -->
+<div class="card" style="max-width: 900px;">
+  <div class="section-title">Frequently Asked Questions</div>
+  <div class="faq-item">
+    <div class="faq-q">How do depth zones affect these creatures? <span>+</span></div>
+    <div class="faq-a">Depth zones determine light, pressure, and temperature. Barreleye fish often inhabit the twilight zone (200–800 m), while Hadal snailfish are found in the hadal zone (6,000–11,000 m). The workstation sliders let you explore the relationship between depth and species distribution.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">What does the "Scale Factor" slider do? <span>+</span></div>
+    <div class="faq-a">It magnifies the visual representation of each creature on the canvas so you can compare relative sizes more easily. The underlying data (body length in meters) remains accurate.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Can I export the current visualization data? <span>+</span></div>
+    <div class="faq-a">Yes. The "Export CSV Telemetry" button downloads a CSV containing the current selected species, its dimensions, your slider settings, and timestamps.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">How is this connected to SCALEVERSE 3D? <span>+</span></div>
+    <div class="faq-a">This workstation is part of the SCALEVERSE 3D portal. You can copy scenario links to share specific configurations (depth, scale, light, and selected species) with others.</div>
+  </div>
+</div>
+
+<div class="footer">
+  SCALEVERSE 3D — Deep-Sea Giants Workstation &middot; <a href="./index.html">Portal</a> &middot; <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/deep-sea-giants-5-living-ocean-creatures-by-depth.html">Canonical</a>
+</div>
+
+<!-- JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D Deep-Sea Giants Workstation",
+  "description": "Interactive simulation workstation for exploring five deep-sea creatures by depth, scale, and ambient light.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/deep-sea-giants-5-living-ocean-creatures-by-depth.html",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+
+<script>
+(function() {
+  // ---------- Data ----------
+  const speciesData = [
+    { name: "Barreleye", meters: 0.15, metric: "15 cm (6 in) long", zone: "Twilight" },
+    { name: "Hadal Snailfish", meters: 0.28, metric: "28 cm (11 in) long", zone: "Hadal" },
+    { name: "Vampire Squid", meters: 0.30, metric: "0.3 m (1 ft) body", zone: "Midnight" },
+    { name: "Giant Isopod", meters: 0.50, metric: "0.5 m (1.6 ft) long", zone: "Abyssal" },
+    { name: "Dumbo Octopus", meters: 0.60, metric: "0.6 m (2 ft) across", zone: "Abyssal" }
+  ];
+
+  // ---------- State ----------
+  let state = {
+    selectedIndex: 0,
+    depth: 200,
+    scale: 1.0,
+    light: 100
+  };
+
+  // ---------- DOM refs ----------
+  const canvas = document.getElementById('depthCanvas');
+  const ctx = canvas.getContext('2d');
+  const depthSlider = document.getElementById('depthSlider');
+  const scaleSlider = document.getElementById('scaleSlider');
+  const lightSlider = document.getElementById('lightSlider');
+  const depthVal = document.getElementById('depthVal');
+  const scaleVal = document.getElementById('scaleVal');
+  const lightVal = document.getElementById('lightVal');
+  const presetBtns = document.querySelectorAll('.preset-btn');
+  const speciesList = document.getElementById('speciesList');
+  const breakdownBody = document.getElementById('breakdownBody');
+  const kpiSpecies = document.getElementById('kpiSpecies');
+  const kpiLength = document.getElementById('kpiLength');
+  const kpiDepthRange = document.getElementById('kpiDepthRange');
+  const exportBtn = document.getElementById('exportCsvBtn');
+  const copyBtn = document.getElementById('copyScenarioBtn');
+  const copyLinkNav = document.getElementById('copyLinkNav');
+
+  // ---------- Helpers ----------
+  function getSpecies() {
+    return speciesData[state.selectedIndex];
+  }
+
+  function getDepthRangeLabel(meters) {
+    if (meters < 0.2) return "0–800 m";
+    if (meters < 0.3) return "6,000–11,000 m";
+    if (meters < 0.4) return "600–1,200 m";
+    if (meters < 0.5) return "1,000–5,000 m";
+    return "1,000–4,000 m";
+  }
+
+  function getZoneName(depth) {
+    if (depth < 200) return "Sunlight";
+    if (depth < 1000) return "Twilight";
+    if (depth < 4000) return "Midnight";
+    if (depth < 6000) return "Abyssal";
+    return "Hadal";
+  }
+
+  // ---------- UI Builders ----------
+  function buildSpeciesList() {
+    speciesList.innerHTML = '';
+    speciesData.forEach((sp, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'preset-btn' + (i === state.selectedIndex ? ' active' : '');
+      btn.style.textAlign = 'left';
+      btn.style.justifyContent = 'space-between';
+      btn.style.display = 'flex';
+      btn.style.width = '100%';
+      btn.innerHTML = `<span>${sp.name}</span><span class="mono" style="font-size:0.75rem;opacity:0.7">${sp.meters.toFixed(2)} m</span>`;
+      btn.addEventListener('click', () => {
+        state.selectedIndex = i;
+        updateUI();
+      });
+      speciesList.appendChild(btn);
+    });
+  }
+
+  function buildBreakdownTable() {
+    breakdownBody.innerHTML = '';
+    speciesData.forEach(sp => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${sp.name}</td>
+        <td class="mono">${sp.meters.toFixed(2)}</td>
+        <td>${sp.metric}</td>
+        <td><span class="badge">${sp.zone}</span></td>
+      `;
+      breakdownBody.appendChild(tr);
+    });
+  }
+
+  // ---------- Canvas Drawing ----------
+  function drawCanvas() {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Background gradient based on depth
+    const depthRatio = Math.min(state.depth / 11000, 1);
+    const topColor = `rgb(${Math.round(10 + 20 * (1 - depthRatio))}, ${Math.round(20 + 40 * (1 - depthRatio))}, ${Math.round(50 + 70 * (1 - depthRatio))})`;
+    const botColor = `rgb(${Math.round(2 + 5 * (1 - depthRatio))}, ${Math.round(5 + 10 * (1 - depthRatio))}, ${Math.round(15 + 20 * (1 - depthRatio))})`;
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, topColor);
+    grad.addColorStop(1, botColor);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Ambient light overlay
+    const lightAlpha = state.light / 100;
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.03 * lightAlpha})`;
+    ctx.fillRect(0, 0, w, h);
+
+    // Draw depth zone lines
+    const zones = [
+      { label: 'Sunlight', y: 30, depth: 200 },
+      { label: 'Twilight', y: 90, depth: 1000 },
+      { label: 'Midnight', y: 170, depth: 4000 },
+      { label: 'Abyssal', y: 250, depth: 6000 },
+      { label: 'Hadal', y: 340, depth: 11000 }
+    ];
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.4)';
+    zones.forEach(z => {
+      ctx.beginPath();
+      ctx.setLineDash([4, 6]);
+      ctx.moveTo(60, z.y);
+      ctx.lineTo(w - 20, z.y);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillText(z.label, 8, z.y - 4);
+    });
+
+    // Depth indicator line
+    const depthY = 30 + (state.depth / 11000) * (h - 80);
+    ctx.beginPath();
+    ctx.moveTo(60, depthY);
+    ctx.lineTo(w - 20, depthY);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+    ctx.fillText(`${state.depth} m`, w - 80, depthY - 6);
+
+    // Draw creatures
+    speciesData.forEach((sp, i) => {
+      const baseX = 120 + i * 130;
+      const baseY = 30 + (sp.meters * 100 / 0.6) * (h - 80) * 0.6 + 40;
+      const scaleFactor = state.scale * (sp.meters / 0.6) * 2.5;
+      const radius = 6 + scaleFactor * 12;
+
+      const isSelected = i === state.selectedIndex;
+      ctx.globalAlpha = isSelected ? 1 : 0.5;
+
+      // Glow
+      if (isSelected) {
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 20;
+      }
+
+      // Body
+      ctx.beginPath();
+      ctx.arc(baseX, baseY, radius, 0, Math.PI * 2);
+      ctx.fillStyle = isSelected ? '#38bdf8' : '#475569';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Eye
+      ctx.beginPath();
+      ctx.arc(baseX + radius * 0.3, baseY - radius * 0.3, radius * 0.15, 0, Math.PI * 2);
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fill();
+
+      // Label
+      ctx.fillStyle = isSelected ? '#f1f5f9' : '#64748b';
+      ctx.font = `${isSelected ? 'bold ' : ''}10px "Inter", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(sp.name, baseX, baseY + radius + 14);
+      ctx.globalAlpha = 1;
+    });
+
+    // Reset text align
+    ctx.textAlign = 'left';
+  }
+
+  // ---------- UI Update ----------
+  function updateUI() {
+    const sp = getSpecies();
+    kpiSpecies.textContent = sp.name;
+    kpiLength.textContent = sp.meters.toFixed(2) + ' m';
+    kpiDepthRange.textContent = getDepthRangeLabel(sp.meters);
+
+    // Update sliders display
+    depthSlider.value = state.depth;
+    depthVal.textContent = state.depth;
+    scaleSlider.value = state.scale;
+    scaleVal.textContent = state.scale.toFixed(1) + 'x';
+    lightSlider.value = state.light;
+    lightVal.textContent = state.light + '%';
+
+    // Update preset active
+    presetBtns.forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.depth) === state.depth);
+    });
+
+    // Rebuild species list highlight
+    speciesList.querySelectorAll('.preset-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', i === state.selectedIndex);
+    });
+
+    drawCanvas();
+  }
+
+  // ---------- Event Handlers ----------
+  depthSlider.addEventListener('input', (e) => {
+    state.depth = Number(e.target.value);
+    updateUI();
+  });
+
+  scaleSlider.addEventListener('input', (e) => {
+    state.scale = Number(e.target.value);
+    updateUI();
+  });
+
+  lightSlider.addEventListener('input', (e) => {
+    state.light = Number(e.target.value);
+    updateUI();
+  });
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.depth = Number(btn.dataset.depth);
+      updateUI();
+    });
+  });
+
+  // ---------- Export CSV ----------
+  exportBtn.addEventListener('click', () => {
+    const sp = getSpecies();
+    const rows = [
+      ['Field', 'Value'],
+      ['Timestamp', new Date().toISOString()],
+      ['Selected Species', sp.name],
+      ['Body Length (m)', sp.meters.toFixed(4)],
+      ['Metric', sp.metric],
+      ['Depth Setting (m)', state.depth],
+      ['Scale Factor', state.scale.toFixed(2)],
+      ['Ambient Light (%)', state.light],
+      ['Zone', getZoneName(state.depth)],
+      ['Depth Range', getDepthRangeLabel(sp.meters)]
+    ];
+    let csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `scaleverse_deep_sea_telemetry_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // ---------- Copy Scenario Link ----------
+  function buildScenarioLink() {
+    const sp = getSpecies();
+    const params = new URLSearchParams({
+      species: sp.name,
+      depth: state.depth,
+      scale: state.scale.toFixed(2),
+      light: state.light
+    });
+    return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+  }
+
+  copyBtn.addEventListener('click', () => {
+    const link = buildScenarioLink();
+    navigator.clipboard.writeText(link).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy Scenario Link'; }, 2000);
+    }).catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy Scenario Link'; }, 2000);
+    });
+  });
+
+  copyLinkNav.addEventListener('click', (e) => {
+    e.preventDefault();
+    const link = buildScenarioLink();
+    navigator.clipboard.writeText(link).then(() => {
+      copyLinkNav.textContent = 'Copied!';
+      setTimeout(() => { copyLinkNav.textContent = 'Share'; }, 2000);
+    });
+  });
+
+  // ---------- Parse URL Params ----------
+  function parseUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('species')) {
+      const name = params.get('species');
+      const idx = speciesData.findIndex(s => s.name === name);
+      if (idx !== -1) state.selectedIndex = idx;
+    }
+    if (params.has('depth')) state.depth = Number(params.get('depth')) || 200;
+    if (params.has('scale')) state.scale = Number(params.get('scale')) || 1.0;
+    if (params.has('light')) state.light = Number(params.get('light')) || 100;
+  }
+
+  // ---------- FAQ Toggle ----------
+  document.querySelectorAll('.faq-q').forEach(el => {
+    el.addEventListener('click', function() {
+      const answer = this.nextElementSibling;
+      answer.classList.toggle('open');
+      this.querySelector('span').textContent = answer.classList.contains('open') ? '−' : '+';
+    });
+  });
+
+  // ---------- Resize Canvas ----------
+  function resizeCanvas() {
+    const container = canvas.parentElement;
+    const rect = container.getBoundingClientRect();
+    canvas.width = Math.min(800, rect.width);
+    canvas.height = 400;
+    drawCanvas();
+  }
+
+  // ---------- Init ----------
+  function init() {
+    parseUrlParams();
+    buildSpeciesList();
+    buildBreakdownTable();
+    resizeCanvas();
+    updateUI();
+    window.addEventListener('resize', resizeCanvas);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
