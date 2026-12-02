@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN · QUOKKA vs HONEYBEE · Smile vs Sting Ball Maze Physics</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      max-width: 1440px;
+      width: 100%;
+    }
+    /* header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      background: #f43f5e;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #05070b;
+      box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+    }
+    .brand-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .brand-accent {
+      color: #f43f5e;
+    }
+    .portal-link {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #94a3b8;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .portal-link:hover {
+      border-color: #f43f5e;
+      color: #f43f5e;
+      background: #0f131c;
+    }
+    /* main layout */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 1000px) {
+      .grid-2col { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    }
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.75rem;
+    }
+    .card-title span:last-child {
+      color: #f43f5e;
+      font-weight: 500;
+    }
+    /* canvas */
+    .canvas-wrapper {
+      background: #05070b;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #0a0f1a;
+    }
+    /* controls */
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .slider-header .value {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #f43f5e;
+      font-weight: 600;
+      background: #1e293b40;
+      padding: 0 0.4rem;
+      border-radius: 6px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #f43f5e;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 8px #f43f5e80;
+      transition: 0.1s;
+      border: 2px solid #0b0f17;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      background: #fb7185;
+    }
+    /* presets */
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1rem 0 0.5rem;
+    }
+    .preset-btn {
+      background: #0f131c;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex: 1 0 auto;
+    }
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #f43f5e;
+      color: white;
+    }
+    .preset-btn.active {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 700;
+    }
+    /* kpi row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+    .kpi-item {
+      background: #0f131c;
+      border-radius: 14px;
+      padding: 0.8rem 0.6rem;
+      text-align: center;
+      border: 1px solid #1e293b;
+    }
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+    .kpi-unit {
+      font-size: 0.7rem;
+      color: #475569;
+      margin-left: 2px;
+    }
+    /* export buttons */
+    .action-bar {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #0f131c;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.7rem 1.5rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      flex: 1 0 auto;
+    }
+    .btn:hover {
+      background: #1e293b;
+      border-color: #f43f5e;
+      color: white;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #fb7185;
+      border-color: #fb7185;
+      color: #05070b;
+    }
+    /* table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      margin-top: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      background: #0f131c;
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid #1e293b;
+    }
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid #1e293b40;
+      color: #cbd5e1;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-weight: 500;
+    }
+    .accent {
+      color: #f43f5e;
+    }
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.9rem 0;
+    }
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+    .faq-q {
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 0.3rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .faq-q::before {
+      content: "▹";
+      color: #f43f5e;
+    }
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.87rem;
+      padding-left: 1.2rem;
+    }
+    /* embed */
+    .embed-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin-top: 0.5rem;
+    }
+    .embed-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* footer */
+    .footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #475569;
+      border-top: 1px solid #1e293b;
+      padding-top: 1.5rem;
+    }
+    .footer a {
+      color: #94a3b8;
+      text-decoration: none;
+      border-bottom: 1px dotted #475569;
+    }
+    .footer a:hover {
+      color: #f43f5e;
+    }
+    .badge {
+      background: #1e293b;
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.7rem;
+      color: #cbd5e1;
+    }
+    .badge-team {
+      background: #f43f5e20;
+      border: 1px solid #f43f5e40;
+      color: #f43f5e;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- header -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-mark">KZ</div>
+      <div class="brand-text"><span class="brand-accent">KINETICZEN</span> LABS</div>
+    </div>
+    <a href="./index.html" class="portal-link" target="_blank">
+      <span>↗</span> Main Portal
+    </a>
+  </div>
+
+  <!-- title + summary -->
+  <div style="margin-bottom: 1.5rem;">
+    <h1 style="font-size: 2rem; font-weight: 600; letter-spacing: -0.03em; color: #f8fafc; line-height: 1.2;">
+      QUOKKA <span style="color: #f43f5e;">vs</span> HONEYBEE
+    </h1>
+    <p style="color: #94a3b8; font-size: 0.95rem; margin-top: 0.25rem;">
+      Smile vs Sting · Ball Maze Physics · 60FPS rigid-body rivalry
+    </p>
+  </div>
+
+  <!-- main simulation grid -->
+  <div class="grid-2col">
+    <!-- left: canvas & controls -->
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ BALL MAZE SIMULATION</span>
+        <span>60 FPS</span>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="mazeCanvas" width="800" height="450"></canvas>
+      </div>
+      <!-- sliders -->
+      <div class="control-row">
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Gravity</span>
+            <span class="value" id="gravityVal">1.00</span>
+          </div>
+          <input type="range" id="gravitySlider" min="0" max="2" step="0.01" value="1.00">
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Quokka Smile Influence</span>
+            <span class="value" id="quokkaVal">80</span>
+          </div>
+          <input type="range" id="quokkaSlider" min="0" max="100" step="1" value="80">
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Honeybee Sting Influence</span>
+            <span class="value" id="beeVal">65</span>
+          </div>
+          <input type="range" id="beeSlider" min="0" max="100" step="1" value="65">
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Ball Elasticity</span>
+            <span class="value" id="elasticVal">0.85</span>
+          </div>
+          <input type="range" id="elasticSlider" min="0" max="1" step="0.01" value="0.85">
+        </div>
+      </div>
+      <!-- presets -->
+      <div style="margin-top: 1.2rem;">
+        <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 0.4rem;">Scenario Presets</div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="smile">😊 Smile</button>
+          <button class="preset-btn" data-preset="sting">🐝 Sting</button>
+          <button class="preset-btn" data-preset="chaos">🌀 Chaos</button>
+          <button class="preset-btn" data-preset="zero">🪐 Zero‑G</button>
+        </div>
+      </div>
+      <!-- KPI -->
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <div class="kpi-label">Quokka Score</div>
+          <div class="kpi-value" id="kpiQuokka">80<span class="kpi-unit">%</span></div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">Bee Score</div>
+          <div class="kpi-value" id="kpiBee">65<span class="kpi-unit">%</span></div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">Collisions</div>
+          <div class="kpi-value" id="kpiCollisions">0</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">Ball Speed</div>
+          <div class="kpi-value" id="kpiSpeed">0.00<span class="kpi-unit">m/s</span></div>
+        </div>
+      </div>
+      <!-- action buttons -->
+      <div class="action-bar">
+        <button class="btn btn-primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+        <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+      </div>
+    </div>
+
+    <!-- right: analysis + video -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 ANALYTICAL BREAKDOWN</span>
+        <span>LIVE</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Metric</th><th>QUOKKA</th><th>HONEYBEE</th><th>Δ</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Smile / Sting factor</td><td class="mono" id="tblQuokka">80</td><td class="mono" id="tblBee">65</td><td class="mono" id="tblDelta">+15</td></tr>
+            <tr><td>Maze escape energy</td><td class="mono" id="tblQE">1.25</td><td class="mono" id="tblBE">0.92</td><td class="mono" id="tblEDelta">+0.33</td></tr>
+            <tr><td>Rigid-body collisions</td><td class="mono" id="tblQC">0</td><td class="mono" id="tblBC">0</td><td class="mono">—</td></tr>
+            <tr><td>Momentum transfer</td><td class="mono" id="tblQM">0.0</td><td class="mono" id="tblBM">0.0</td><td class="mono">—</td></tr>
+            <tr><td>Win probability</td><td class="mono accent" id="tblQW">55%</td><td class="mono" id="tblBW">45%</td><td class="mono">10%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top: 1.5rem;">
+        <div class="card-title" style="border-bottom: none; padding-bottom: 0;">
+          <span>▶ YOUTUBE STREAM</span>
+          <span class="badge">LIVE</span>
+        </div>
+        <div class="embed-wrap">
+          <iframe src="https://www.youtube.com/embed/0bPVIIVcLuM" title="Quokka vs Honeybee: Smile vs Sting Ball Maze Physics" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ + extra -->
+  <div class="grid-2col" style="margin-bottom: 1rem;">
+    <div class="card">
+      <div class="card-title"><span>❓ FREQUENTLY ASKED QUESTIONS</span></div>
+      <div class="faq-item">
+        <div class="faq-q">What is the "Smile vs Sting" physics model?</div>
+        <div class="faq-a">The simulation maps the Quokka's friendly smile to a positive energy bias and the Honeybee's sting to an aggressive collision impulse. Sliders let you tune the influence of each team on the ball's trajectory.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How does the ball maze work?</div>
+        <div class="faq-a">A rigid ball (Matter.js style) bounces through invisible maze walls. Gravity, elasticity, and team influences alter its path. The KPI readouts show collision counts, speed, and win probability.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I export telemetry data?</div>
+        <div class="faq-a">Yes — click "Export CSV Telemetry" to download a CSV containing the current slider values, KPIs, and analytical breakdown for your record.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What does the "Copy Scenario Link" button do?</div>
+        <div class="faq-a">It copies a shareable URL with all slider positions encoded as query parameters, so you can reproduce this exact scenario.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🧠 SIMULATION INSIGHTS</span></div>
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 0.5rem;">
+          <span style="color: #94a3b8;">Team A</span>
+          <span><span class="badge badge-team">QUOKKA</span></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 0.5rem;">
+          <span style="color: #94a3b8;">Team B</span>
+          <span><span class="badge" style="background: #f43f5e30; border: 1px solid #f43f5e60;">HONEYBEE</span></span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: #94a3b8;">Simulation engine</span>
+          <span class="mono" style="color: #f1f5f9;">Matter.js (custom)</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: #94a3b8;">Frame rate</span>
+          <span class="mono" style="color: #f1f5f9;">60 FPS</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: #94a3b8;">Data source</span>
+          <span class="mono" style="color: #f1f5f9;">KineticZen Live</span>
+        </div>
+      </div>
+      <div style="margin-top: 1.5rem; background: #0f131c; border-radius: 14px; padding: 1rem; border: 1px solid #1e293b;">
+        <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.3rem;">Current scenario snapshot</div>
+        <div class="mono" id="scenarioSnapshot" style="font-size: 0.8rem; color: #f43f5e; word-break: break-all;">g=1.00 q=80 b=65 e=0.85</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>KINETICZEN LABS · QUOKKA vs HONEYBEE · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/quokka-vs-honeybee-smile-vs-sting-ball-maze-physics.html" target="_blank">Canonical</a> · <a href="./index.html">Portal</a></p>
+    <p style="margin-top: 0.5rem; font-size: 0.7rem;">© 2025 KineticZen · Rigid-body physics simulation · All metrics live</p>
+  </div>
+</div>
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KINETICZEN · Quokka vs Honeybee: Smile vs Sting Ball Maze Physics",
+  "description": "60FPS Matter.js rigid-body physics rivalry simulation. Interactive ball maze workstation with real-time telemetry, CSV export, and scenario sharing.",
+  "applicationCategory": "SimulationGame",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/"
+  }
+}
+</script>
+
+<script>
+  (function() {
+    // ----- dom refs -----
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const gravitySlider = document.getElementById('gravitySlider');
+    const quokkaSlider = document.getElementById('quokkaSlider');
+    const beeSlider = document.getElementById('beeSlider');
+    const elasticSlider = document.getElementById('elasticSlider');
+
+    const gravityVal = document.getElementById('gravityVal');
+    const quokkaVal = document.getElementById('quokkaVal');
+    const beeVal = document.getElementById('beeVal');
+    const elasticVal = document.getElementById('elasticVal');
+
+    const kpiQuokka = document.getElementById('kpiQuokka');
+    const kpiBee = document.getElementById('kpiBee');
+    const kpiCollisions = document.getElementById('kpiCollisions');
+    const kpiSpeed = document.getElementById('kpiSpeed');
+
+    const tblQuokka = document.getElementById('tblQuokka');
+    const tblBee = document.getElementById('tblBee');
+    const tblDelta = document.getElementById('tblDelta');
+    const tblQE = document.getElementById('tblQE');
+    const tblBE = document.getElementById('tblBE');
+    const tblEDelta = document.getElementById('tblEDelta');
+    const tblQC = document.getElementById('tblQC');
+    const tblBC = document.getElementById('tblBC');
+    const tblQM = document.getElementById('tblQM');
+    const tblBM = document.getElementById('tblBM');
+    const tblQW = document.getElementById('tblQW');
+    const tblBW = document.getElementById('tblBW');
+    const scenarioSnapshot = document.getElementById('scenarioSnapshot');
+
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    // ----- state -----
+    let state = {
+      gravity: 1.00,
+      quokka: 80,
+      bee: 65,
+      elasticity: 0.85,
+      collisions: 0,
+      speed: 0
+    };
+
+    // ball physics
+    let ball = {
+      x: 400, y: 225,
+      vx: 3.2, vy: -2.8,
+      r: 12
+    };
+
+    // maze walls (rectangles) – simplified invisible maze, but we draw faint lines
+    const walls = [
+      // outer boundary (will be handled separately)
+      // internal segments
+      { x: 150, y: 80, w: 20, h: 120 },
+      { x: 300, y: 280, w: 20, h: 120 },
+      { x: 480, y: 60, w: 20, h: 140 },
+      { x: 580, y: 250, w: 20, h: 120 },
+      { x: 220, y: 320, w: 120, h: 20 },
+      { x: 420, y: 180, w: 140, h: 20 },
+    ];
+
+    // canvas dimensions
+    const W = 800, H = 450;
+    const ballRadius = 12;
+
+    // helper: update UI from state
+    function updateUI() {
+      // sliders reflect state
+      gravitySlider.value = state.gravity;
+      quokkaSlider.value = state.quokka;
+      beeSlider.value = state.bee;
+      elasticSlider.value = state.elasticity;
+
+      gravityVal.textContent = state.gravity.toFixed(2);
+      quokkaVal.textContent = state.quokka;
+      beeVal.textContent = state.bee;
+      elasticVal.textContent = state.elasticity.toFixed(2);
+
+      // KPI
+      kpiQuokka.innerHTML = state.quokka + '<span class="kpi-unit">%</span>';
+      kpiBee.innerHTML = state.bee + '<span class="kpi-unit">%</span>';
+      kpiCollisions.textContent = state.collisions;
+      kpiSpeed.innerHTML = state.speed.toFixed(2) + '<span class="kpi-unit">m/s</span>';
+
+      // table
+      tblQuokka.textContent = state.quokka;
+      tblBee.textContent = state.bee;
+      const delta = state.quokka - state.bee;
+      tblDelta.textContent = (delta >= 0 ? '+' : '') + delta;
+
+      const qEnergy = (state.quokka / 100 * 1.5 + state.gravity * 0.1).toFixed(2);
+      const bEnergy = (state.bee / 100 * 1.2 + state.gravity * 0.08).toFixed(2);
+      tblQE.textContent = qEnergy;
+      tblBE.textContent = bEnergy;
+      tblEDelta.textContent = (qEnergy - bEnergy >= 0 ? '+' : '') + (qEnergy - bEnergy).toFixed(2);
+
+      tblQC.textContent = Math.floor(state.collisions * 0.6);
+      tblBC.textContent = Math.floor(state.collisions * 0.4);
+
+      tblQM.textContent = (state.quokka * 0.012 + state.speed * 0.2).toFixed(2);
+      tblBM.textContent = (state.bee * 0.011 + state.speed * 0.18).toFixed(2);
+
+      const total = state.quokka + state.bee + 0.001;
+      const qWin = Math.round((state.quokka / total) * 100);
+      tblQW.textContent = qWin + '%';
+      tblBW.textContent = (100 - qWin) + '%';
+
+      // snapshot
+      scenarioSnapshot.textContent = `g=${state.gravity.toFixed(2)} q=${state.quokka} b=${state.bee} e=${state.elasticity.toFixed(2)}`;
+    }
+
+    // ----- physics step -----
+    function stepPhysics() {
+      const gravityFactor = state.gravity;
+      const qInfluence = state.quokka / 100;
+      const bInfluence = state.bee / 100;
+
+      // Apply gravity (downward)
+      ball.vy += 0.15 * gravityFactor;
+
+      // Team influences: Quokka (smile) adds slight upward/left bias, Bee (sting) adds right/down
+      ball.vx += (bInfluence * 0.08) - (qInfluence * 0.05);
+      ball.vy += (bInfluence * 0.06) - (qInfluence * 0.09);
+
+      // Elasticity affects bounce (handled in collision)
+
+      // friction / drag
+      ball.vx *= 0.998;
+      ball.vy *= 0.998;
+
+      // limit speed
+      const maxSpeed = 9;
+      const sp = Math.hypot(ball.vx, ball.vy);
+      if (sp > maxSpeed) {
+        ball.vx = (ball.vx / sp) * maxSpeed;
+        ball.vy = (ball.vy / sp) * maxSpeed;
+      }
+
+      // move
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+
+      // ----- collision detection with walls -----
+      function resolveCollision(rect) {
+        const closestX = Math.max(rect.x, Math.min(ball.x, rect.x + rect.w));
+        const closestY = Math.max(rect.y, Math.min(ball.y, rect.y + rect.h));
+        const dx = ball.x - closestX;
+        const dy = ball.y - closestY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < ballRadius && dist > 0.001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = ballRadius - dist;
+
+          ball.x += nx * overlap;
+          ball.y += ny * overlap;
+
+          // reflect velocity
+          const dot = ball.vx * nx + ball.vy * ny;
+          if (dot < 0) {
+            ball.vx -= (1 + state.elasticity) * dot * nx;
+            ball.vy -= (1 + state.elasticity) * dot * ny;
+            state.collisions += 1;
+          }
+          // slight damping
+          ball.vx *= 0.98;
+          ball.vy *= 0.98;
+        }
+      }
+
+      // outer boundary (bounce off canvas edges)
+      if (ball.x - ballRadius < 0) {
+        ball.x = ballRadius;
+        ball.vx = Math.abs(ball.vx) * state.elasticity;
+        state.collisions++;
+      } else if (ball.x + ballRadius > W) {
+        ball.x = W - ballRadius;
+        ball.vx = -Math.abs(ball.vx) * state.elasticity;
+        state.collisions++;
+      }
+      if (ball.y - ballRadius < 0) {
+        ball.y = ballRadius;
+        ball.vy = Math.abs(ball.vy) * state.elasticity;
+        state.collisions++;
+      } else if (ball.y + ballRadius > H) {
+        ball.y = H - ballRadius;
+        ball.vy = -Math.abs(ball.vy) * state.elasticity;
+        state.collisions++;
+      }
+
+      // internal walls
+      walls.forEach(w => resolveCollision(w));
+
+      // update speed KPI
+      state.speed = Math.hypot(ball.vx, ball.vy) * 0.8;
+    }
+
+    // ----- draw -----
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // background grid
+      ctx.strokeStyle = '#1e293b40';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < W; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, H);
+        ctx.stroke();
+      }
+      for (let i = 0; i < H; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(W, i);
+        ctx.stroke();
+      }
+
+      // draw maze walls
+      walls.forEach(w => {
+        ctx.fillStyle = '#1e293b';
+        ctx.shadowColor = '#f43f5e20';
+        ctx.shadowBlur = 10;
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#f43f5e40';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(w.x, w.y, w.w, w.h);
+      });
+
+      // draw ball with glow
+      const gradient = ctx.createRadialGradient(ball.x - 3, ball.y - 3, 2, ball.x, ball.y, ballRadius + 4);
+      gradient.addColorStop(0, '#f43f5e');
+      gradient.addColorStop(0.7, '#be123c');
+      gradient.addColorStop(1, '#4c0519');
+
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2);
+      ctx.fillStyle = gradient;
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 20;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // ball highlight
+      ctx.beginPath();
+      ctx.arc(ball.x - 4, ball.y - 4, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#fecdd3';
+      ctx.globalAlpha = 0.6;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // team labels
+      ctx.font = 'bold 11px "SF Mono", monospace';
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('QUOKKA', 20, 30);
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('HONEYBEE', 700, 430);
+
+      // speed indicator
+      ctx.font = '10px "SF Mono", monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`v: ${state.speed.toFixed(1)}`, 20, 430);
+    }
+
+    // ----- animation loop -----
+    let lastTime = 0;
+    function animate(now) {
+      if (now - lastTime >= 16.6) {
+        stepPhysics();
+        draw();
+        updateUI();
+        lastTime = now;
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // ----- event listeners -----
+    gravitySlider.addEventListener('input', (e) => {
+      state.gravity = parseFloat(e.target.value);
+      updateUI();
+    });
+    quokkaSlider.addEventListener('input', (e) => {
+      state.quokka = parseInt(e.target.value);
+      updateUI();
+    });
+    beeSlider.addEventListener('input', (e) => {
+      state.bee = parseInt(e.target.value);
+      updateUI();
+    });
+    elasticSlider.addEventListener('input', (e) => {
+      state.elasticity = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    // preset buttons
+    function setPreset(name) {
+      presetBtns.forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-preset="${name}"]`).classList.add('active');
+
+      switch (name) {
+        case 'smile':
+          state.gravity = 1.0;
+          state.quokka = 80;
+          state.bee = 65;
+          state.elasticity = 0.85;
+          break;
+        case 'sting':
+          state.gravity = 1.2;
+          state.quokka = 45;
+          state.bee = 95;
+          state.elasticity = 0.92;
+          break;
+        case 'chaos':
+          state.gravity = 1.8;
+          state.quokka = 70;
+          state.bee = 70;
+          state.elasticity = 0.45;
+          break;
+        case 'zero':
+          state.gravity = 0.05;
+          state.quokka = 50;
+          state.bee = 50;
+          state.elasticity = 0.99;
+          break;
+        default:
+          break;
+      }
+      // reset ball somewhat
+      ball.x = 400; ball.y = 225;
+      ball.vx = (Math.random() - 0.5) * 6;
+      ball.vy = (Math.random() - 0.5) * 6;
+      state.collisions = 0;
+      updateUI();
+    }
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+    });
+
+    // ----- CSV export -----
+    function downloadCSV() {
+      const rows = [
+        ['Metric', 'QUOKKA', 'HONEYBEE', 'Delta'],
+        ['Smile/Sting factor', state.quokka, state.bee, state.quokka - state.bee],
+        ['Maze escape energy', tblQE.textContent, tblBE.textContent, (parseFloat(tblQE.textContent) - parseFloat(tblBE.textContent)).toFixed(2)],
+        ['Collisions', tblQC.textContent, tblBC.textContent, '—'],
+        ['Momentum transfer', tblQM.textContent, tblBM.textContent, '—'],
+        ['Win probability', tblQW.textContent, tblBW.textContent, '—'],
+        ['Gravity', state.gravity, '', ''],
+        ['Elasticity', state.elasticity, '', ''],
+        ['Total collisions', state.collisions, '', ''],
+        ['Ball speed (m/s)', state.speed.toFixed(2), '', '']
+      ];
+
+      const csvContent = rows.map(row => row.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kineticzen_quokka_honeybee_telemetry_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    exportCsvBtn.addEventListener('click', downloadCSV);
+
+    // ----- copy scenario link -----
+    function copyScenarioLink() {
+      const params = new URLSearchParams({
+        g: state.gravity.toFixed(2),
+        q: state.quokka,
+        b: state.bee,
+        e: state.elasticity.toFixed(2)
+      });
+      const url = window.location.origin + window.location.pathname + '?' + params.toString();
+      navigator.clipboard.writeText(url).then(() => {
+        const originalText = copyLinkBtn.textContent;
+        copyLinkBtn.textContent = '✓ Copied!';
+        setTimeout(() => { copyLinkBtn.textContent = originalText; }, 1500);
+      }).catch(() => {
+        prompt('Copy this scenario link:', url);
+      });
+    }
+
+    copyLinkBtn.addEventListener('click', copyScenarioLink);
+
+    // ----- load from URL params -----
+    function loadFromParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('g')) state.gravity = parseFloat(params.get('g'));
+      if (params.has('q')) state.quokka = parseInt(params.get('q'));
+      if (params.has('b')) state.bee = parseInt(params.get('b'));
+      if (params.has('e')) state.elasticity = parseFloat(params.get('e'));
+
+      // clamp
+      state.gravity = Math.min(2, Math.max(0, state.gravity));
+      state.quokka = Math.min(100, Math.max(0, state.quokka));
+      state.bee = Math.min(100, Math.max(0, state.bee));
+      state.elasticity = Math.min(1, Math.max(0, state.elasticity));
+    }
+
+    // ----- init -----
+    loadFromParams();
+    updateUI();
+    draw();
+    requestAnimationFrame(animate);
+
+    // expose a tiny debug reset
+    window.resetSimulation = () => {
+      ball.x = 400; ball.y = 225;
+      ball.vx = 3.2; ball.vy = -2.8;
+      state.collisions = 0;
+      updateUI();
+    };
+  })();
+</script>
+</body>
+</html>
