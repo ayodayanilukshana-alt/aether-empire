@@ -24,7 +24,10 @@
     "Your Body If Yellowstone Erupts: Hour-by-Hour",
     "What If You Invested $1,000 in Earth's Rarest Matter?",
     "How Deep Before the Ocean Kills You?",
-    "Buried Alive: The 18-Minute Avalanche Clock"
+    "Buried Alive: The 18-Minute Avalanche Clock",
+    "Inside the World's Most Secure Places: Can You Break In?",
+    "The $62 Trillion Gram: Earth's Most Expensive Matter",
+    "What If You Fell Into a Sinkhole?"
   ],
   "used_items": [],
   "used_domains": [],
@@ -99,7 +102,13 @@
     {
       "video_id": "HDV_-Pvfz8I",
       "title": "What If You Invested $1,000 in Earth's Rarest Matter?",
-      "published_at": 1796129480
+      "published_at": 1796129480,
+      "ab_tested": true
+    },
+    {
+      "video_id": "25kpN8Do7uY",
+      "title": "Inside the World's Most Secure Places: Can You Break In?",
+      "published_at": 1796301990
     }
   ]
 }
