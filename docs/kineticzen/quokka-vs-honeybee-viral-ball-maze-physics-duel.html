@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETICZEN LABS · Quokka vs Honeybee Ball Maze Duel</title>
+    <meta name="description" content="Interactive rigid-body physics simulation: Quokka vs Honeybee viral ball maze duel. Tune gravity, bounce, friction, and export telemetry.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #05070b;
+            color: #e2e8f0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            line-height: 1.5;
+            padding: 24px 20px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .workstation {
+            max-width: 1440px;
+            width: 100%;
+        }
+
+        /* header / branding */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-dot {
+            width: 12px;
+            height: 12px;
+            background: #f43f5e;
+            border-radius: 2px;
+            box-shadow: 0 0 12px #f43f5e99;
+        }
+
+        .brand h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #f8fafc;
+        }
+
+        .brand h1 span {
+            color: #f43f5e;
+            font-weight: 400;
+        }
+
+        .badge-arcade {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            color: #94a3b8;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-arcade .accent {
+            color: #f43f5e;
+            font-weight: 700;
+        }
+
+        /* main grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 22px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* cards & panels */
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 18px;
+            padding: 18px 20px;
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.6);
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #64748b;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title .mono {
+            font-family: 'JetBrains Mono', monospace;
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+
+        /* canvas container */
+        .canvas-wrapper {
+            background: #05070b;
+            border-radius: 14px;
+            border: 1px solid #1e293b;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16 / 9;
+            width: 100%;
+        }
+
+        canvas#simCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #05070b;
+            object-fit: contain;
+        }
+
+        /* controls */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .slider-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-row label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .slider-row label span:last-child {
+            color: #f43f5e;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f43f5e;
+            border: 2px solid #05070b;
+            box-shadow: 0 0 10px #f43f5e80;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* buttons */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 14px 0 6px;
+        }
+
+        .btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.2px;
+        }
+
+        .btn:hover {
+            background: #1e293b;
+            border-color: #f43f5e;
+            color: #f8fafc;
+        }
+
+        .btn-accent {
+            background: #f43f5e;
+            border-color: #f43f5e;
+            color: #05070b;
+            font-weight: 700;
+        }
+
+        .btn-accent:hover {
+            background: #fb5f7a;
+            border-color: #fb5f7a;
+            color: #05070b;
+        }
+
+        .btn-outline-accent {
+            border-color: #f43f5e;
+            color: #f43f5e;
+        }
+
+        .btn-outline-accent:hover {
+            background: #f43f5e20;
+            border-color: #f43f5e;
+            color: #f43f5e;
+        }
+
+        /* KPI row */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .kpi-item {
+            background: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kpi-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            line-height: 1.2;
+        }
+
+        .kpi-value.accent {
+            color: #f43f5e;
+        }
+
+        .kpi-sub {
+            font-size: 0.7rem;
+            color: #475569;
+            font-family: monospace;
+        }
+
+        /* table */
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 4px;
+        }
+
+        .analytics-table th {
+            text-align: left;
+            color: #64748b;
+            font-weight: 500;
+            padding: 8px 6px 8px 0;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .analytics-table td {
+            padding: 9px 6px 9px 0;
+            border-bottom: 1px solid #131c2b;
+            color: #cbd5e1;
+        }
+
+        .analytics-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .analytics-table .highlight {
+            color: #f43f5e;
+            font-weight: 600;
+        }
+
+        .team-a { color: #38bdf8; }
+        .team-b { color: #fbbf24; }
+
+        /* youtube */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 14px;
+            border: 1px solid #1e293b;
+            margin-top: 8px;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* FAQ */
+        .faq-item {
+            border-bottom: 1px solid #1e293b;
+            padding: 14px 0;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-q {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .faq-q .q-mark {
+            color: #f43f5e;
+            font-family: monospace;
+        }
+
+        .faq-a {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            padding-left: 20px;
+        }
+
+        /* footer */
+        .footer-note {
+            margin-top: 40px;
+            font-size: 0.75rem;
+            color: #475569;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .footer-note a {
+            color: #f43f5e;
+            text-decoration: none;
+        }
+
+        .footer-note a:hover {
+            text-decoration: underline;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body>
+<div class="workstation">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="brand">
+            <div class="brand-dot"></div>
+            <h1>KINETICZEN <span>LABS</span></h1>
+        </div>
+        <div class="badge-arcade">
+            <span class="accent">● LIVE</span>
+            <span>QUOKKA vs HONEYBEE · BALL MAZE DUEL</span>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD: CANVAS + CONTROLS -->
+    <div class="dashboard">
+
+        <!-- LEFT: CANVAS & PRESETS -->
+        <div class="card" style="display: flex; flex-direction: column;">
+            <div class="card-title">
+                <span>⚡ BALL MAZE RIGID-BODY SIMULATION</span>
+                <span class="mono">60 FPS · MATTER.JS STYLE</span>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="simCanvas" width="960" height="540"></canvas>
+            </div>
+
+            <!-- PRESETS -->
+            <div class="button-group" style="margin-top: 16px;">
+                <button class="btn" data-preset="classic">🌀 CLASSIC DUEL</button>
+                <button class="btn" data-preset="chaos">💥 CHAOS MAZE</button>
+                <button class="btn" data-preset="lowgrav">🌙 LOW GRAVITY</button>
+                <button class="btn" data-preset="hyper">⚡ HYPER BOUNCE</button>
+                <button class="btn" data-preset="reset">⟲ RESET</button>
+            </div>
+        </div>
+
+        <!-- RIGHT: CONTROLS & KPI -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="card-title">
+                <span>⚙️ PARAMETER CONTROL</span>
+                <span class="mono">TELEMETRY</span>
+            </div>
+
+            <div class="control-group">
+                <div class="slider-row">
+                    <label>GRAVITY <span id="gravityVal">1.00</span></label>
+                    <input type="range" id="gravitySlider" min="0.2" max="2.2" step="0.01" value="1.00">
+                </div>
+                <div class="slider-row">
+                    <label>BOUNCE (RESTITUTION) <span id="bounceVal">0.72</span></label>
+                    <input type="range" id="bounceSlider" min="0.1" max="0.98" step="0.01" value="0.72">
+                </div>
+                <div class="slider-row">
+                    <label>FRICTION <span id="frictionVal">0.08</span></label>
+                    <input type="range" id="frictionSlider" min="0.01" max="0.5" step="0.01" value="0.08">
+                </div>
+                <div class="slider-row">
+                    <label>MAZE COMPLEXITY <span id="complexityVal">3</span></label>
+                    <input type="range" id="complexitySlider" min="1" max="6" step="1" value="3">
+                </div>
+            </div>
+
+            <!-- KPI -->
+            <div class="kpi-grid">
+                <div class="kpi-item">
+                    <div class="kpi-label">QUOKKA POS</div>
+                    <div class="kpi-value team-a" id="kpiQuokka">X: 0 Y: 0</div>
+                    <div class="kpi-sub" id="kpiQuokkaVel">v: 0.0</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">HONEYBEE POS</div>
+                    <div class="kpi-value team-b" id="kpiHoneybee">X: 0 Y: 0</div>
+                    <div class="kpi-sub" id="kpiHoneybeeVel">v: 0.0</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">COLLISIONS</div>
+                    <div class="kpi-value accent" id="kpiCollisions">0</div>
+                    <div class="kpi-sub">total impacts</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">SIM TIME</div>
+                    <div class="kpi-value" id="kpiTime">0.0s</div>
+                    <div class="kpi-sub">elapsed</div>
+                </div>
+            </div>
+
+            <!-- EXPORT -->
+            <div class="button-group" style="margin-top: 6px;">
+                <button class="btn btn-accent" id="exportCsvBtn">📥 EXPORT CSV TELEMETRY</button>
+                <button class="btn btn-outline-accent" id="copyLinkBtn">🔗 COPY SCENARIO LINK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANALYTICS TABLE -->
+    <div class="card" style="margin-bottom: 22px;">
+        <div class="card-title">
+            <span>📊 ANALYTICAL BREAKDOWN · RUN METRICS</span>
+            <span class="mono">LIVE UPDATES</span>
+        </div>
+        <table class="analytics-table" id="analyticsTable">
+            <thead>
+                <tr>
+                    <th>METRIC</th>
+                    <th>QUOKKA</th>
+                    <th>HONEYBEE</th>
+                    <th>DELTA / SHARED</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td>Avg. Speed</td><td class="team-a" id="avgSpeedA">0.00</td><td class="team-b" id="avgSpeedB">0.00</td><td id="avgSpeedDelta">—</td></tr>
+                <tr><td>Max Displacement</td><td class="team-a" id="maxDispA">0.00</td><td class="team-b" id="maxDispB">0.00</td><td id="maxDispDelta">—</td></tr>
+                <tr><td>Bounce Count</td><td class="team-a" id="bounceCountA">0</td><td class="team-b" id="bounceCountB">0</td><td id="bounceCountTotal">0 total</td></tr>
+                <tr><td>Energy Transfer</td><td class="team-a" id="energyA">0.00</td><td class="team-b" id="energyB">0.00</td><td id="energyDelta">—</td></tr>
+            </tbody>
+        </table>
+        <div style="margin-top: 12px; font-size: 0.7rem; color: #475569; font-family: monospace; text-align: right;">
+            Data sampled every 250ms · Simulation state: <span id="simStateLabel" style="color:#f43f5e;">ACTIVE</span>
+        </div>
+    </div>
+
+    <!-- YOUTUBE + FAQ row -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 22px;">
+        <div class="card">
+            <div class="card-title">
+                <span>▶️ YOUTUBE STREAM · VIRAL DUEL</span>
+                <span class="mono">TLOgiXyJXQ4</span>
+            </div>
+            <div class="video-wrapper">
+                <iframe src="https://www.youtube.com/embed/TLOgiXyJXQ4" title="Quokka vs Honeybee Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span>❓ FREQUENTLY ASKED QUESTIONS</span>
+                <span class="mono">KINETICZEN</span>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q"><span class="q-mark">Q:</span> What physics engine powers this simulation?</div>
+                <div class="faq-a">A custom rigid-body integrator inspired by Matter.js — runs at 60 FPS with velocity, restitution, and friction.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q"><span class="q-mark">Q:</span> Can I change the maze complexity?</div>
+                <div class="faq-a">Yes. Use the "MAZE COMPLEXITY" slider (1–6). Higher values add more walls and bounce surfaces.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q"><span class="q-mark">Q:</span> How do I export telemetry?</div>
+                <div class="faq-a">Click "EXPORT CSV TELEMETRY" — it downloads a snapshot of all KPIs, positions, and parameter values.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q"><span class="q-mark">Q:</span> What does "COPY SCENARIO LINK" do?</div>
+                <div class="faq-a">Copies a permalink with the current slider values and preset encoded in the URL hash.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer-note">
+        <span>© KINETICZEN LABS · <a href="./index.html">PORTAL</a> · CANONICAL: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/quokka-vs-honeybee-viral-ball-maze-physics-duel.html" target="_blank">QUOKKA vs HONEYBEE</a></span>
+        <span>QUOKKA vs HONEYBEE · 60 FPS RIGID-BODY RIVALRY</span>
+    </div>
+</div>
+
+<!-- JSON-LD SCHEMA -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Quokka vs Honeybee Ball Maze Physics Duel",
+    "description": "Interactive rigid-body physics simulation workstation with telemetry, presets, and CSV export.",
+    "applicationCategory": "SimulationGame",
+    "operatingSystem": "Web",
+    "author": {
+        "@type": "Organization",
+        "name": "KINETICZEN LABS"
+    },
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/quokka-vs-honeybee-viral-ball-maze-physics-duel.html"
+}
+</script>
+
+<script>
+    (function() {
+        // ----- CANVAS SETUP -----
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 960, H = 540;
+
+        // ----- STATE -----
+        let gravity = 1.0;
+        let restitution = 0.72;
+        let friction = 0.08;
+        let complexity = 3; // 1-6
+
+        // Entities
+        const quokka = {
+            x: 200, y: 150, vx: 2.2, vy: 1.8, r: 16,
+            color: '#38bdf8', name: 'QUOKKA',
+            totalSpeed: 0, samples: 0, maxDisp: 0,
+            bounces: 0, energy: 0
+        };
+        const honeybee = {
+            x: 760, y: 380, vx: -2.0, vy: -1.6, r: 14,
+            color: '#fbbf24', name: 'HONEYBEE',
+            totalSpeed: 0, samples: 0, maxDisp: 0,
+            bounces: 0, energy: 0
+        };
+
+        let walls = [];
+        let collisions = 0;
+        let simTime = 0;
+        let animId = null;
+        let lastTimestamp = 0;
+        let accumulator = 0;
+        const FIXED_DT = 1 / 60;
+
+        // Telemetry sampling
+        let sampleTimer = 0;
+        const SAMPLE_INTERVAL = 0.25;
+
+        // ----- MAZE GENERATION -----
+        function generateWalls(level) {
+            const w = [];
+            // border
+            w.push({ x: 0, y: 0, w: W, h: 18, type: 'border' });
+            w.push({ x: 0, y: H - 18, w: W, h: 18, type: 'border' });
+            w.push({ x: 0, y: 0, w: 18, h: H, type: 'border' });
+            w.push({ x: W - 18, y: 0, w: 18, h: H, type: 'border' });
+
+            // maze obstacles based on complexity
+            const innerW = W - 80;
+            const innerH = H - 80;
+            const count = Math.min(level * 3, 18);
+            for (let i = 0; i < count; i++) {
+                const bw = 30 + Math.random() * 60;
+                const bh = 18 + Math.random() * 40;
+                const bx = 50 + Math.random() * (innerW - bw);
+                const by = 50 + Math.random() * (innerH - bh);
+                // avoid spawning directly on entities (rough)
+                const distToQ = Math.hypot(bx + bw/2 - quokka.x, by + bh/2 - quokka.y);
+                const distToB = Math.hypot(bx + bw/2 - honeybee.x, by + bh/2 - honeybee.y);
+                if (distToQ > 90 && distToB > 90) {
+                    w.push({ x: bx, y: by, w: bw, h: bh, type: 'obstacle' });
+                }
+            }
+            // add a central special wall for higher levels
+            if (level >= 4) {
+                w.push({ x: W/2 - 70, y: H/2 - 12, w: 140, h: 24, type: 'obstacle' });
+                w.push({ x: W/2 - 30, y: H/2 - 70, w: 60, h: 140, type: 'obstacle' });
+            }
+            if (level >= 6) {
+                w.push({ x: 100, y: 100, w: 100, h: 20, type: 'obstacle' });
+                w.push({ x: W - 200, y: H - 120, w: 100, h: 20, type: 'obstacle' });
+            }
+            return w;
+        }
+
+        // ----- PHYSICS RESOLUTION -----
+        function resolveCircleWall(ent, wall) {
+            // closest point on AABB
+            const closestX = Math.max(wall.x, Math.min(ent.x, wall.x + wall.w));
+            const closestY = Math.max(wall.y, Math.min(ent.y, wall.y + wall.h));
+            const dx = ent.x - closestX;
+            const dy = ent.y - closestY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < ent.r && dist > 0.0001) {
+                // collision push
+                const overlap = ent.r - dist;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                ent.x += nx * overlap;
+                ent.y += ny * overlap;
+
+                // reflect velocity
+                const vn = ent.vx * nx + ent.vy * ny;
+                if (vn < 0) {
+                    ent.vx -= (1 + restitution) * vn * nx;
+                    ent.vy -= (1 + restitution) * vn * ny;
+                    ent.bounces++;
+                    collisions++;
+                    // friction damping
+                    ent.vx *= (1 - friction);
+                    ent.vy *= (1 - friction);
+                }
+                // avoid NaN
+                if (isNaN(ent.vx)) ent.vx = 0;
+                if (isNaN(ent.vy)) ent.vy = 0;
+            } else if (dist <= 0.0001) {
+                // center inside wall: push out
+                const cx = wall.x + wall.w/2;
+                const cy = wall.y + wall.h/2;
+                const dirx = ent.x - cx || 1;
+                const diry = ent.y - cy || 1;
+                const len = Math.hypot(dirx, diry) || 1;
+                ent.x = cx + (dirx/len) * (wall.w/2 + ent.r + 2);
+                ent.y = cy + (diry/len) * (wall.h/2 + ent.r + 2);
+                ent.vx *= -restitution;
+                ent.vy *= -restitution;
+            }
+        }
+
+        function updatePhysics(dt) {
+            // Apply gravity
+            quokka.vy += gravity * 0.15;
+            honeybee.vy += gravity * 0.15;
+
+            // Air friction
+            quokka.vx *= (1 - friction * 0.2);
+            quokka.vy *= (1 - friction * 0.2);
+            honeybee.vx *= (1 - friction * 0.2);
+            honeybee.vy *= (1 - friction * 0.2);
+
+            // Move
+            quokka.x += quokka.vx;
+            quokka.y += quokka.vy;
+            honeybee.x += honeybee.vx;
+            honeybee.y += honeybee.vy;
+
+            // Collisions with walls
+            for (const wall of walls) {
+                resolveCircleWall(quokka, wall);
+                resolveCircleWall(honeybee, wall);
+            }
+
+            // Clamp to canvas (extra safety)
+            for (const ent of [quokka, honeybee]) {
+                if (ent.x < ent.r) { ent.x = ent.r; ent.vx *= -restitution; }
+                if (ent.x > W - ent.r) { ent.x = W - ent.r; ent.vx *= -restitution; }
+                if (ent.y < ent.r) { ent.y = ent.r; ent.vy *= -restitution; }
+                if (ent.y > H - ent.r) { ent.y = H - ent.r; ent.vy *= -restitution; }
+            }
+
+            // Entity-entity collision (elastic)
+            const dx = honeybee.x - quokka.x;
+            const dy = honeybee.y - quokka.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = quokka.r + honeybee.r;
+            if (dist < minDist && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = minDist - dist;
+                quokka.x -= nx * overlap * 0.5;
+                quokka.y -= ny * overlap * 0.5;
+                honeybee.x += nx * overlap * 0.5;
+                honeybee.y += ny * overlap * 0.5;
+
+                // relative velocity
+                const rvx = honeybee.vx - quokka.vx;
+                const rvy = honeybee.vy - quokka.vy;
+                const vn = rvx * nx + rvy * ny;
+                if (vn < 0) {
+                    const e = restitution * 0.9;
+                    const j = -(1 + e) * vn / 2;
+                    quokka.vx -= j * nx;
+                    quokka.vy -= j * ny;
+                    honeybee.vx += j * nx;
+                    honeybee.vy += j * ny;
+                    collisions += 2;
+                    quokka.bounces++;
+                    honeybee.bounces++;
+                }
+            }
+
+            // telemetry sample
+            sampleTimer += dt;
+            if (sampleTimer >= SAMPLE_INTERVAL) {
+                sampleTimer -= SAMPLE_INTERVAL;
+                // quokka
+                const spdQ = Math.hypot(quokka.vx, quokka.vy);
+                quokka.totalSpeed += spdQ;
+                quokka.samples++;
+                quokka.maxDisp = Math.max(quokka.maxDisp, Math.hypot(quokka.x - W/2, quokka.y - H/2));
+                quokka.energy = 0.5 * spdQ * spdQ;
+                // honeybee
+                const spdB = Math.hypot(honeybee.vx, honeybee.vy);
+                honeybee.totalSpeed += spdB;
+                honeybee.samples++;
+                honeybee.maxDisp = Math.max(honeybee.maxDisp, Math.hypot(honeybee.x - W/2, honeybee.y - H/2));
+                honeybee.energy = 0.5 * spdB * spdB;
+            }
+        }
+
+        // ----- RENDER -----
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+
+            // grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < W; i += 40) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+            }
+            for (let i = 0; i < H; i += 40) {
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+            }
+
+            // walls
+            for (const wall of walls) {
+                ctx.fillStyle = wall.type === 'border' ? '#0b0f17' : '#111827';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+                ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+            }
+
+            // entities
+            // quokka (circle with glow)
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 22;
+            ctx.beginPath();
+            ctx.arc(quokka.x, quokka.y, quokka.r, 0, 2 * Math.PI);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#bae6fd';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // honeybee
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 22;
+            ctx.beginPath();
+            ctx.arc(honeybee.x, honeybee.y, honeybee.r, 0, 2 * Math.PI);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // labels
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('Q', quokka.x - 6, quokka.y - 22);
+            ctx.fillText('B', honeybee.x - 6, honeybee.y - 22);
+
+            // collisions counter overlay
+            ctx.font = '11px monospace';
+            ctx.fillStyle = '#475569';
+            ctx.fillText('COLLISIONS: ' + collisions, 20, 30);
+        }
+
+        // ----- KPI & TABLE UPDATE -----
+        function updateUI() {
+            document.getElementById('kpiQuokka').textContent = 'X:' + Math.round(quokka.x) + ' Y:' + Math.round(quokka.y);
+            document.getElementById('kpiHoneybee').textContent = 'X:' + Math.round(honeybee.x) + ' Y:' + Math.round(honeybee.y);
+            document.getElementById('kpiQuokkaVel').textContent = 'v: ' + Math.hypot(quokka.vx, quokka.vy).toFixed(1);
+            document.getElementById('kpiHoneybeeVel').textContent = 'v: ' + Math.hypot(honeybee.vx, honeybee.vy).toFixed(1);
+            document.getElementById('kpiCollisions').textContent = collisions;
+            document.getElementById('kpiTime').textContent = simTime.toFixed(1) + 's';
+
+            const avgA = quokka.samples ? (quokka.totalSpeed / quokka.samples) : 0;
+            const avgB = honeybee.samples ? (honeybee.totalSpeed / honeybee.samples) : 0;
+            document.getElementById('avgSpeedA').textContent = avgA.toFixed(2);
+            document.getElementById('avgSpeedB').textContent = avgB.toFixed(2);
+            document.getElementById('avgSpeedDelta').textContent = (avgA - avgB).toFixed(2);
+
+            document.getElementById('maxDispA').textContent = quokka.maxDisp.toFixed(1);
+            document.getElementById('maxDispB').textContent = honeybee.maxDisp.toFixed(1);
+            document.getElementById('maxDispDelta').textContent = (quokka.maxDisp - honeybee.maxDisp).toFixed(1);
+
+            document.getElementById('bounceCountA').textContent = quokka.bounces;
+            document.getElementById('bounceCountB').textContent = honeybee.bounces;
+            document.getElementById('bounceCountTotal').textContent = (quokka.bounces + honeybee.bounces) + ' total';
+
+            document.getElementById('energyA').textContent = quokka.energy.toFixed(2);
+            document.getElementById('energyB').textContent = honeybee.energy.toFixed(2);
+            document.getElementById('energyDelta').textContent = (quokka.energy - honeybee.energy).toFixed(2);
+
+            // update slider labels (already done in event listeners, but ensure)
+        }
+
+        // ----- ANIMATION LOOP -----
+        function loop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            let delta = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+            if (delta > 0.1) delta = 0.1; // prevent huge jumps
+
+            simTime += delta;
+            accumulator += delta;
+            while (accumulator >= FIXED_DT) {
+                updatePhysics(FIXED_DT);
+                accumulator -= FIXED_DT;
+            }
+            draw();
+            updateUI();
+            animId = requestAnimationFrame(loop);
+        }
+
+        // ----- PRESETS -----
+        function applyPreset(name) {
+            if (name === 'classic') {
+                gravity = 1.0; restitution = 0.72; friction = 0.08; complexity = 3;
+            } else if (name === 'chaos') {
+                gravity = 1.6; restitution = 0.9; friction = 0.03; complexity = 6;
+            } else if (name === 'lowgrav') {
+                gravity = 0.35; restitution = 0.65; friction = 0.05; complexity = 2;
+            } else if (name === 'hyper') {
+                gravity = 2.0; restitution = 0.97; friction = 0.01; complexity = 5;
+            } else if (name === 'reset') {
+                gravity = 1.0; restitution = 0.72; friction = 0.08; complexity = 3;
+                // reset entities
+                quokka.x = 200; quokka.y = 150; quokka.vx = 2.2; quokka.vy = 1.8;
+                quokka.totalSpeed = 0; quokka.samples = 0; quokka.maxDisp = 0; quokka.bounces = 0; quokka.energy = 0;
+                honeybee.x = 760; honeybee.y = 380; honeybee.vx = -2.0; honeybee.vy = -1.6;
+                honeybee.totalSpeed = 0; honeybee.samples = 0; honeybee.maxDisp = 0; honeybee.bounces = 0; honeybee.energy = 0;
+                collisions = 0; simTime = 0; sampleTimer = 0;
+            }
+            // update sliders
+            document.getElementById('gravitySlider').value = gravity;
+            document.getElementById('bounceSlider').value = restitution;
+            document.getElementById('frictionSlider').value = friction;
+            document.getElementById('complexitySlider').value = complexity;
+            document.getElementById('gravityVal').textContent = gravity.toFixed(2);
+            document.getElementById('bounceVal').textContent = restitution.toFixed(2);
+            document.getElementById('frictionVal').textContent = friction.toFixed(2);
+            document.getElementById('complexityVal').textContent = complexity;
+            // regenerate walls
+            walls = generateWalls(complexity);
+            // reset some telemetry? keep but walls changed.
+            draw();
+        }
+
+        // ----- INIT -----
+        function init() {
+            walls = generateWalls(complexity);
+            // reset telemetry
+            quokka.totalSpeed = 0; quokka.samples = 0; quokka.maxDisp = 0; quokka.bounces = 0;
+            honeybee.totalSpeed = 0; honeybee.samples = 0; honeybee.maxDisp = 0; honeybee.bounces = 0;
+            collisions = 0; simTime = 0; sampleTimer = 0;
+            lastTimestamp = 0;
+            if (animId) cancelAnimationFrame(animId);
+            animId = requestAnimationFrame(loop);
+        }
+
+        // ----- EVENT LISTENERS -----
+        document.getElementById('gravitySlider').addEventListener('input', (e) => {
+            gravity = parseFloat(e.target.value);
+            document.getElementById('gravityVal').textContent = gravity.toFixed(2);
+        });
+        document.getElementById('bounceSlider').addEventListener('input', (e) => {
+            restitution = parseFloat(e.target.value);
+            document.getElementById('bounceVal').textContent = restitution.toFixed(2);
+        });
+        document.getElementById('frictionSlider').addEventListener('input', (e) => {
+            friction = parseFloat(e.target.value);
+            document.getElementById('frictionVal').textContent = friction.toFixed(2);
+        });
+        document.getElementById('complexitySlider').addEventListener('input', (e) => {
+            complexity = parseInt(e.target.value, 10);
+            document.getElementById('complexityVal').textContent = complexity;
+            walls = generateWalls(complexity);
+        });
+
+        // preset buttons
+        document.querySelectorAll('[data-preset]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyPreset(btn.dataset.preset);
+                // if reset, restart animation to clear
+                if (btn.dataset.preset === 'reset') {
+                    init();
+                }
+            });
+        });
+
+        // Export CSV
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            const avgA = quokka.samples ? (quokka.totalSpeed / quokka.samples) : 0;
+            const avgB = honeybee.samples ? (honeybee.totalSpeed / honeybee.samples) : 0;
+            const rows = [
+                ['metric','quokka','honeybee','shared'],
+                ['gravity', gravity, '', ''],
+                ['restitution', restitution, '', ''],
+                ['friction', friction, '', ''],
+                ['complexity', complexity, '', ''],
+                ['pos_x', quokka.x.toFixed(2), honeybee.x.toFixed(2), ''],
+                ['pos_y', quokka.y.toFixed(2), honeybee.y.toFixed(2), ''],
+                ['vel_x', quokka.vx.toFixed(2), honeybee.vx.toFixed(2), ''],
+                ['vel_y', quokka.vy.toFixed(2), honeybee.vy.toFixed(2), ''],
+                ['avg_speed', avgA.toFixed(4), avgB.toFixed(4), ''],
+                ['max_displacement', quokka.maxDisp.toFixed(2), honeybee.maxDisp.toFixed(2), ''],
+                ['bounces', quokka.bounces, honeybee.bounces, quokka.bounces + honeybee.bounces],
+                ['energy', quokka.energy.toFixed(2), honeybee.energy.toFixed(2), ''],
+                ['collisions_total', collisions, '', ''],
+                ['sim_time', simTime.toFixed(2), '', '']
+            ];
+            const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `kineticzen_quokka_honeybee_${Date.now()}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        });
+
+        // Copy Scenario Link
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+            const base = window.location.origin + window.location.pathname;
+            const hash = `#gravity=${gravity.toFixed(2)}&bounce=${restitution.toFixed(2)}&friction=${friction.toFixed(2)}&complexity=${complexity}`;
+            const url = base + hash;
+            navigator.clipboard.writeText(url).then(() => {
+                const btn = document.getElementById('copyLinkBtn');
+                const orig = btn.textContent;
+                btn.textContent = '✅ COPIED!';
+                setTimeout(() => { btn.textContent = orig; }, 1200);
+            }).catch(() => {
+                prompt('Copy scenario link:', url);
+            });
+        });
+
+        // parse hash on load
+        function parseHash() {
+            const h = window.location.hash.substring(1);
+            if (!h) return;
+            const p = new URLSearchParams(h);
+            if (p.has('gravity')) {
+                gravity = parseFloat(p.get('gravity'));
+                document.getElementById('gravitySlider').value = gravity;
+                document.getElementById('gravityVal').textContent = gravity.toFixed(2);
+            }
+            if (p.has('bounce')) {
+                restitution = parseFloat(p.get('bounce'));
+                document.getElementById('bounceSlider').value = restitution;
+                document.getElementById('bounceVal').textContent = restitution.toFixed(2);
+            }
+            if (p.has('friction')) {
+                friction = parseFloat(p.get('friction'));
+                document.getElementById('frictionSlider').value = friction;
+                document.getElementById('frictionVal').textContent = friction.toFixed(2);
+            }
+            if (p.has('complexity')) {
+                complexity = parseInt(p.get('complexity'), 10);
+                document.getElementById('complexitySlider').value = complexity;
+                document.getElementById('complexityVal').textContent = complexity;
+            }
+        }
+
+        // start
+        parseHash();
+        walls = generateWalls(complexity);
+        init();
+
+        // ensure canvas is sized properly in CSS
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+    })();
+</script>
+</body>
+</html>
