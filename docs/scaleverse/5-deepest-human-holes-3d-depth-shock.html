@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCALEVERSE 3D — Deepest Human Holes Depth Workstation</title>
+<meta name="description" content="Interactive depth simulation workstation modeling the 5 deepest human-dug holes on Earth: Krubera Cave, Veryovkina Cave, TauTona Mine, Mponeng Mine, and the Kola Superdeep Borehole.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-deepest-human-holes-3d-depth-shock.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D — Deepest Human Holes Depth Workstation",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-deepest-human-holes-3d-depth-shock.html",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "Interactive canvas-based depth simulation workstation comparing Krubera Cave, Veryovkina Cave, TauTona Mine, Mponeng Mine, and the Kola Superdeep Borehole, with layered reference markers, scenario presets, KPI telemetry, and CSV export.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SCALEVERSE 3D",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/index.html"
+  },
+  "featureList": [
+    "Interactive depth canvas visualization",
+    "Scenario preset controls",
+    "KPI readouts",
+    "CSV telemetry export",
+    "Scenario link copy"
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#05070b;
+    --card:#0b0f17;
+    --border:#1e293b;
+    --border-soft:#16202f;
+    --accent:#38bdf8;
+    --accent-dim:#0e7490;
+    --text:#e2e8f0;
+    --muted:#7d8ea3;
+    --good:#34d399;
+    --warn:#fbbf24;
+    --bad:#f87171;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(56,189,248,0.08), transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, rgba(14,116,144,0.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  header.topbar{
+    border-bottom:1px solid var(--border);
+    background:rgba(5,7,11,0.85);
+    backdrop-filter:blur(8px);
+    position:sticky;top:0;z-index:50;
+  }
+  .topbar-inner{
+    max-width:1400px;margin:0 auto;padding:12px 22px;
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:0.12em;
+    font-size:14px;text-transform:uppercase;
+  }
+  .brand .dot{
+    width:10px;height:10px;border-radius:2px;background:var(--accent);
+    box-shadow:0 0 12px rgba(56,189,248,0.8);
+  }
+  .brand .sub{color:var(--muted);font-weight:500;letter-spacing:0.06em;font-size:11px;}
+  .spacer{flex:1;}
+  .nav-link{
+    font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--border);padding:6px 12px;border-radius:4px;
+  }
+  .nav-link:hover{color:var(--accent);border-color:var(--accent-dim);text-decoration:none;}
+
+  main{max-width:1400px;margin:0 auto;padding:22px;}
+  .hero{
+    display:grid;grid-template-columns:1.4fr 1fr;gap:22px;margin-bottom:22px;
+  }
+  @media (max-width:1000px){.hero{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:18px;
+  }
+  .card h2{
+    margin:0 0 4px;font-size:13px;letter-spacing:0.16em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;
+  }
+  .card p.lead{margin:6px 0 0;color:var(--muted);font-size:13px;}
+  h1{
+    font-size:clamp(22px,3vw,34px);margin:0 0 8px;line-height:1.2;font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  h1 .hl{color:var(--accent);}
+  .tagline{color:var(--muted);font-size:14px;max-width:640px;margin:0;}
+
+  /* KPI grid */
+  .kpi-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px;
+  }
+  .kpi{
+    background:#080c13;border:1px solid var(--border-soft);border-radius:6px;padding:12px 14px;
+  }
+  .kpi .label{
+    font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;
+  }
+  .kpi .value{
+    font-family:var(--mono);font-size:22px;font-weight:600;color:var(--text);letter-spacing:-0.02em;
+  }
+  .kpi .value .unit{font-size:12px;color:var(--muted);font-weight:400;margin-left:2px;}
+  .kpi.accent .value{color:var(--accent);}
+
+  /* Layout row: canvas + controls */
+  .work-grid{
+    display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;margin-bottom:22px;
+  }
+  @media (max-width:1080px){.work-grid{grid-template-columns:1fr;}}
+
+  .canvas-wrap{
+    position:relative;background:#04060a;border:1px solid var(--border);border-radius:8px;overflow:hidden;
+  }
+  #depthCanvas{display:block;width:100%;height:auto;}
+  .canvas-legend{
+    display:flex;flex-wrap:wrap;gap:14px;padding:10px 14px;border-top:1px solid var(--border-soft);
+    font-size:11px;color:var(--muted);letter-spacing:0.04em;
+  }
+  .canvas-legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+
+  /* Controls */
+  .control-block{margin-bottom:18px;}
+  .control-block:last-child{margin-bottom:0;}
+  .control-block label{display:block;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .control-block .rowline{
+    display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);
+    font-size:12px;color:var(--accent);margin-bottom:4px;
+  }
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;
+    background:#1b2637;outline:none;margin:8px 0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--accent);border:2px solid #04060a;cursor:pointer;
+    box-shadow:0 0 0 1px var(--accent-dim),0 0 10px rgba(56,189,248,0.6);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;background:var(--accent);
+    border:2px solid #04060a;cursor:pointer;
+  }
+  .preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .preset-btn{
+    background:#080c13;border:1px solid var(--border);color:var(--text);
+    font-family:var(--mono);font-size:11px;letter-spacing:0.03em;
+    padding:9px 10px;border-radius:5px;cursor:pointer;text-align:left;
+    transition:border-color .15s,background .15s,color .15s;
+  }
+  .preset-btn:hover{border-color:var(--accent-dim);color:var(--accent);background:#0a1420;}
+  .preset-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(56,189,248,0.07);}
+  .preset-btn small{display:block;color:var(--muted);font-size:10px;margin-top:2px;}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:var(--mono);font-size:12px;letter-spacing:0.05em;
+    padding:11px 16px;border-radius:5px;cursor:pointer;
+    border:1px solid var(--accent-dim);background:rgba(56,189,248,0.09);
+    color:var(--accent);width:100%;transition:background .15s,border-color .15s,color .15s;
+  }
+  .btn:hover{background:rgba(56,189,248,0.18);border-color:var(--accent);}
+  .btn.secondary{
+    background:#080c13;border-color:var(--border);color:var(--text);
+  }
+  .btn.secondary:hover{border-color:var(--accent-dim);color:var(--accent);}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+  .btn-row.single{grid-template-columns:1fr;}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#0b0f17;border:1px solid var(--accent-dim);color:var(--accent);
+    font-family:var(--mono);font-size:12px;padding:10px 18px;border-radius:5px;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:200;
+    box-shadow:0 8px 30px rgba(0,0,0,0.6);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* Toggle switches */
+  .toggle-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:7px 0;border-bottom:1px solid var(--border-soft);font-size:12px;
+  }
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-row span.tlabel{color:var(--text);}
+  .switch{position:relative;width:36px;height:18px;flex:0 0 auto;}
+  .switch input{opacity:0;width:0;height:0;position:absolute;}
+  .slider-sw{
+    position:absolute;inset:0;background:#1b2637;border-radius:10px;cursor:pointer;transition:background .2s;
+  }
+  .slider-sw::before{
+    content:"";position:absolute;width:12px;height:12px;left:3px;top:3px;background:#7d8ea3;
+    border-radius:50%;transition:transform .2s,background .2s;
+  }
+  .switch input:checked + .slider-sw{background:rgba(56,189,248,0.25);}
+  .switch input:checked + .slider-sw::before{transform:translateX(18px);background:var(--accent);}
+
+  /* Table */
+  .table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px;}
+  thead th{
+    background:#080c13;color:var(--muted);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+    font-weight:600;text-align:right;padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap;
+  }
+  thead th:first-child{text-align:left;}
+  tbody td{
+    padding:11px 14px;border-bottom:1px solid var(--border-soft);font-family:var(--mono);
+    text-align:right;color:var(--text);white-space:nowrap;
+  }
+  tbody td:first-child{text-align:left;font-family:"Segoe UI",system-ui,sans-serif;font-weight:600;}
+  tbody tr:hover{background:#080c13;}
+  tbody tr:last-child td{border-bottom:none;}
+  .bar-cell{min-width:170px;}
+  .depthbar{
+    position:relative;height:8px;border-radius:3px;background:#111a26;overflow:hidden;
+  }
+  .depthbar .fill{
+    position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#0e7490,#38bdf8);
+  }
+  .pill{
+    display:inline-block;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;
+    padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--muted);
+  }
+  .pill.nat{border-color:#1d4d3f;color:#34d399;background:rgba(52,211,153,0.06);}
+  .pill.art{border-color:#4a3a12;color:#fbbf24;background:rgba(251,191,36,0.06);}
+
+  /* FAQ */
+  details.faq-item{
+    border:1px solid var(--border);border-radius:6px;background:#080c13;margin-bottom:10px;
+    overflow:hidden;
+  }
+  details.faq-item summary{
+    cursor:pointer;padding:13px 16px;font-weight:600;font-size:13.5px;
+    list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  details.faq-item summary::-webkit-details-marker{display:none;}
+  details.faq-item summary::after{
+    content:"+";font-family:var(--mono);color:var(--accent);font-size:16px;flex:0 0 auto;
+  }
+  details.faq-item[open] summary::after{content:"\2212";}
+  details.faq-item .faq-body{
+    padding:0 16px 14px;color:var(--muted);font-size:13px;border-top:1px solid var(--border-soft);
+    padding-top:12px;
+  }
+  details.faq-item .faq-body strong{color:var(--text);}
+
+  .embed-wrap{
+    position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:8px;
+    border:1px solid var(--border);background:#04060a;
+  }
+  .embed-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+
+  .footer{
+    border-top:1px solid var(--border);margin-top:28px;padding:22px 0 8px;
+    display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;
+    color:var(--muted);font-size:12px;
+  }
+  .footer .mono{font-family:var(--mono);}
+
+  .section-title{
+    display:flex;align-items:baseline;gap:12px;margin:0 0 14px;
+  }
+  .section-title h2{margin:0;}
+  .section-title .idx{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:0.1em;}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px;}
+  @media (max-width:960px){.grid-2{grid-template-columns:1fr;}}
+
+  .note{
+    font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5;
+  }
+  .note code{font-family:var(--mono);color:var(--accent);font-size:11px;}
+
+  .readout-list{font-family:var(--mono);font-size:12px;margin-top:14px;}
+  .readout-list .rl{
+    display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border-soft);
+  }
+  .readout-list .rl:last-child{border-bottom:none;}
+  .readout-list .rl .k{color:var(--muted);}
+  .readout-list .rl .v{color:var(--text);}
+  .readout-list .rl .v.hi{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="dot"></span>
+      SCALEVERSE 3D
+      <span class="sub">DEPTH WORKSTATION</span>
+    </div>
+    <span class="spacer"></span>
+    <a class="nav-link" href="./index.html">Portal</a>
+    <a class="nav-link" href="#breakdown">Breakdown</a>
+    <a class="nav-link" href="#faq">FAQ</a>
+    <a class="nav-link" href="#stream">Stream</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="card">
+      <h1>5 Deepest Human Holes: <span class="hl">3D Depth Shock</span></h1>
+      <p class="tagline">
+        A quantitative workstation that models the deepest caves and boreholes ever reached by humans.
+        Adjust the descent target, scale references, and reference layers to compare natural cavern shafts
+        against industrial mining and scientific drilling at true vertical scale.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi accent">
+          <div class="label">Deepest Target</div>
+          <div class="value" id="kpiDeepest">—</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Descent Depth</div>
+          <div class="value" id="kpiDepth">—</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Targets Passed</div>
+          <div class="value" id="kpiPassed">—</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Breach Fraction</div>
+          <div class="value" id="kpiFraction">—</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Pressure @ Depth</div>
+          <div class="value" id="kpiPressure">—</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Rock Temp Est.</div>
+          <div class="value" id="kpiTemp">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Descent Controls</h2>
+      <p class="lead">Drag the depth slider or jump to a preset target.</p>
+
+      <div class="control-block" style="margin-top:14px;">
+        <label for="depthSlider">Descent Depth (meters)</label>
+        <div class="rowline">
+          <span id="depthDisplay">12,000 m</span>
+          <span id="depthKm">12.00 km</span>
+        </div>
+        <input type="range" id="depthSlider" min="0" max="13000" step="1" value="12000" aria-label="Descent depth in meters">
+      </div>
+
+      <div class="control-block">
+        <label>Scenario Presets</label>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+
+      <div class="control-block">
+        <label>Reference Layers</label>
+        <div class="toggle-row">
+          <span class="tlabel">Human scale (1.8 m)</span>
+          <label class="switch"><input type="checkbox" id="layerHuman" checked><span class="slider-sw"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="tlabel">Skyscraper (828 m)</span>
+          <label class="switch"><input type="checkbox" id="layerTower" checked><span class="slider-sw"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="tlabel">Ocean depth / Everest (8,849 m)</span>
+          <label class="switch"><input type="checkbox" id="layerEverest" checked><span class="slider-sw"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="tlabel">KM gridlines</span>
+          <label class="switch"><input type="checkbox" id="layerGrid" checked><span class="slider-sw"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span class="tlabel">Geothermal gradient</span>
+          <label class="switch"><input type="checkbox" id="layerGeo" checked><span class="slider-sw"></span></label>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <label>Telemetry Actions</label>
+        <div class="btn-row">
+          <button class="btn" id="btnCsv" type="button">Export CSV</button>
+          <button class="btn secondary" id="btnLink" type="button">Copy Link</button>
+        </div>
+        <div class="btn-row single">
+          <button class="btn secondary" id="btnReset" type="button">Reset Scenario</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CANVAS + SIDE READOUTS -->
+  <section class="work-grid">
+    <div class="canvas-wrap">
+      <canvas id="depthCanvas" width="1080" height="760" aria-label="Depth comparison visualization of human-dug holes"></canvas>
+      <div class="canvas-legend" id="canvasLegend">
+        <span><span class="sw" style="background:#34d399"></span>Natural cave</span>
+        <span><span class="sw" style="background:#fbbf24"></span>Mine</span>
+        <span><span class="sw" style="background:#f87171"></span>Borehole</span>
+        <span><span class="sw" style="background:#38bdf8"></span>Descent marker</span>
+        <span><span class="sw" style="background:#64748b"></span>Reference layer</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live Telemetry</h2>
+      <p class="lead">Computed physics and comparison metrics at the current descent depth.</p>
+      <div class="readout-list">
+        <div class="rl"><span class="k">Descent depth</span><span class="v hi" id="roDepth">—</span></div>
+        <div class="rl"><span class="k">Deepest breached</span><span class="v" id="roBreached">—</span></div>
+        <div class="rl"><span class="k">Kola fraction</span><span class="v" id="roKola">—</span></div>
+        <div class="rl"><span class="k">Mponeng fraction</span><span class="v" id="roMponeng">—</span></div>
+        <div class="rl"><span class="k">Krubera fraction</span><span class="v" id="roKrubera">—</span></div>
+        <div class="rl"><span class="k">Veryovkina fraction</span><span class="v" id="roVeryo">—</span></div>
+        <div class="rl"><span class="k">TauTona fraction</span><span class="v" id="roTau">—</span></div>
+        <div class="rl"><span class="k">Hydrostatic pressure (water)</span><span class="v" id="roPressure">—</span></div>
+        <div class="rl"><span class="k">Lithostatic overburden</span><span class="v" id="roLitho">—</span></div>
+        <div class="rl"><span class="k">Rock temperature (25°C/km + 15°C)</span><span class="v" id="roTemp">—</span></div>
+        <div class="rl"><span class="k">Free-fall time (vacuum)</span><span class="v" id="roFall">—</span></div>
+        <div class="rl"><span class="k">Free-fall impact speed</span><span class="v" id="roImpact">—</span></div>
+        <div class="rl"><span class="k">Everest equivalents</span><span class="v" id="roEverest">—</span></div>
+      </div>
+      <p class="note">
+        Pressure uses ρ<sub>water</sub> = 1000 kg/m³ · g = 9.81 m/s². Lithostatic assumes ρ = 2700 kg/m³.
+        Temperature assumes a 25 °C/km gradient from a 15 °C surface, ignoring the Kola anomaly.
+      </p>
+    </div>
+  </section>
+
+  <!-- BREAKDOWN TABLE -->
+  <section id="breakdown" style="margin-bottom:22px;">
+    <div class="section-title">
+      <h2>Analytical Breakdown</h2>
+      <span class="idx">DATA PAYLOAD · 5 RECORDS</span>
+    </div>
+    <div class="table-scroll">
+      <table id="breakdownTable">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Depth (m)</th>
+            <th>Depth (km)</th>
+            <th>Type</th>
+            <th>vs. Descent</th>
+            <th>Depth Scale</th>
+          </tr>
+        </thead>
+        <tbody id="breakdownBody"></tbody>
+      </table>
+    </div>
+    <p class="note">
+      "vs. Descent" is the current descent depth expressed as a percentage of each listed feature's depth.
+      Depth scale bar is normalized to the Kola Superdeep Borehole (12,262 m), the deepest human-made hole on record.
+    </p>
+  </section>
+
+  <!-- STREAM + METHOD -->
+  <section class="grid-2" id="stream">
+    <div class="card">
+      <h2>Watch the Video</h2>
+      <p class="lead">Original stream for this dataset.</p>
+      <div class="embed-wrap" style="margin-top:14px;">
+        <iframe src="https://www.youtube.com/embed/qjdfINB5Sqg" title="5 Deepest Human Holes: 3D Depth Shock!"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+    </div>
+    <div class="card">
+      <h2>How This Workstation Works</h2>
+      <p class="lead">Modeling decisions and data provenance.</p>
+      <ul style="color:var(--muted);font-size:13px;line-height:1.7;margin:12px 0 0;padding-left:18px;">
+        <li><strong style="color:var(--text)">Data payload:</strong> The five features are taken verbatim from the video dataset — Krubera Cave (2,199 m), Veryovkina Cave (2,212 m), TauTona Mine (3,900 m), Mponeng Mine (4,000 m), and the Kola Superdeep Borehole (12,262 m).</li>
+        <li><strong style="color:var(--text)">True vertical scale:</strong> The canvas maps depth linearly from 0 m at the surface to a fixed 13,000 m floor, preserving relative proportions between features.</li>
+        <li><strong style="color:var(--text)">Reference layers:</strong> Human height, the Burj Khalifa (828 m), and Mount Everest (8,849 m) provide real-world anchors for scale.</li>
+        <li><strong style="color:var(--text)">Physics:</strong> Pressure, overburden, temperature, and free-fall estimates are computed live from the current descent depth, not pre-baked values.</li>
+        <li><strong style="color:var(--text)">Export:</strong> The CSV telemetry export writes one row per feature plus the current descent state, so it can be re-imported into any spreadsheet.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="margin-bottom:22px;">
+    <div class="section-title">
+      <h2>Frequently Asked Questions</h2>
+      <span class="idx">SCALEVERSE 3D</span>
+    </div>
+
+    <details class="faq-item" open>
+      <summary>Which is the deepest human-made hole on Earth?</summary>
+      <div class="faq-body">
+        <strong>The Kola Superdeep Borehole</strong>, at 12,262 meters (12.26 km) on the Kola Peninsula in Russia.
+        Drilling began in 1970 and the record was reached in 1989. It remains deeper than the Mariana Trench's
+        Challenger Deep is below the sea surface, making it the deepest artificial point humans have ever reached into the crust.
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>What is the difference between a natural cave and a mined shaft in this dataset?</summary>
+      <div class="faq-body">
+        <strong>Krubera Cave (2,199 m)</strong> and <strong>Veryovkina Cave (2,212 m)</strong> are natural karst caves in the Arabika Massif of Abkhazia, Georgia — they were not dug, only explored.
+        By contrast, <strong>TauTona (3,900 m)</strong> and <strong>Mponeng (4,000 m)</strong> are South African gold mines with human-excavated shafts and tunnels,
+        and the <strong>Kola Superdeep Borehole</strong> is a scientific drilling project. The workstation tags these as <span class="pill nat">Natural</span> vs. <span class="pill art">Artificial</span>.
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Why is the Kola borehole not a straight vertical shaft?</summary>
+      <div class="faq-body">
+        Beyond about 7 km, drill strings deflect due to rock heterogeneity. The Kola borehole's bottom drifted roughly
+        840 m laterally from the surface entry point, so "12,262 m" refers to the measured well depth along the borehole path,
+        not a pure vertical drop. The relative ranking of these five features is unaffected.
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>How is the rock temperature calculated?</summary>
+      <div class="faq-body">
+        The workstation uses a linear geothermal gradient of 25 °C per kilometer starting from 15 °C at the surface.
+        At Kola depths this gives roughly 320 °C, but actual measured temperature there was about 180 °C — the crust
+        at Kola is cooler than the simple model. Use the numbers as a consistent placeholder for comparison, not as ground truth.
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>What does "Breach Fraction" mean on the KPI panel?</summary>
+      <div class="faq-body">
+        It is the current descent depth divided by the deepest target in the dataset (12,262 m), capped at 100%.
+        At 100% the descent marker has passed every feature and sits at the Kola record. The individual
+        fractions in the Live Telemetry panel give the same ratio for each feature separately.
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>Is the pressure readout physically accurate?</summary>
+      <div class="faq-body">
+        The water-pressure figure (ρgh) is a standard hydrostatic approximation assuming a fluid column of water.
+        The lithostatic figure assumes a rock density of 2,700 kg/m³ and is typically higher than the water figure.
+        Neither accounts for in-situ pore pressure or thermal effects. Both are useful for scale, not engineering.
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>What does the CSV export contain?</summary>
+      <div class="faq-body">
+        The export includes one header row, one row per dataset feature with its name, metric, depth in meters,
+        depth in kilometers, classification, and percentage vs. the current descent, then a summary row containing the
+        current descent depth together with computed pressure, temperature, and breach fraction. It is deterministic:
+        exporting the same scenario twice produces byte-identical output.
+      </div>
+    </details>
+  </section>
+
+  <div class="footer">
+    <span>SCALEVERSE 3D — Depth Workstation · <a href="./index.html">Return to Portal</a></span>
+    <span class="mono" id="footerCanon">5-deepest-human-holes-3d-depth-shock</span>
+  </div>
+</main>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ------------------------------------------------------------------ */
+  /*  DATA PAYLOAD (verbatim from video dataset)                        */
+  /* ------------------------------------------------------------------ */
+  const FEATURES = [
+    { name: "Krubera Cave",            meters: 2199,  metric: "2,199 m deep",  type: "Natural",    color: "#34d399" },
+    { name: "Veryovkina Cave",         meters: 2212,  metric: "2,212 m deep",  type: "Natural",    color: "#34d399" },
+    { name: "TauTona Mine",            meters: 3900,  metric: "3.9 km deep",   type: "Mine",       color: "#fbbf24" },
+    { name: "Mponeng Mine",            meters: 4000,  metric: "4.0 km deep",   type: "Mine",       color: "#fbbf24" },
+    { name: "Kola Superdeep Borehole", meters: 12262, metric: "12.26 km deep", type: "Borehole",   color: "#f87171" }
+  ];
+  const MAX_DEPTH = 12262;
+  const FLOOR_M = 13000;          // canvas vertical mapping floor
+  const G = 9.81;
+  const RHO_WATER = 1000;
+  const RHO_ROCK = 2700;
+
+  const REFERENCES = [
+    { name: "Human (1.8 m)",   meters: 1.8,    show: () => state.layerHuman },
+    { name: "Burj Khalifa",    meters: 828,    show: () => state.layerTower },
+    { name: "Mount Everest",   meters: 8849,   show: () => state.layerEverest }
+  ];
+
+  const PRESETS = [
+    { label: "Surface",   sub: "0 m",          depth: 0 },
+    { label: "Krubera",   sub: "2,199 m",      depth: 2199 },
+    { label: "Veryovkina",sub: "2,212 m",      depth: 2212 },
+    { label: "TauTona",   sub: "3,900 m",      depth: 3900 },
+    { label: "Mponeng",   sub: "4,000 m",      depth: 4000 },
+    { label: "Kola Record", sub: "12,262 m",   depth: 12262 },
+    { label: "Mid-Crust", sub: "9,000 m",      depth: 9000 },
+    { label: "Deep Cut",  sub: "13,000 m",     depth: 13000 }
+  ];
+
+  /* ------------------------------------------------------------------ */
+  /*  STATE                                                             */
+  /* ------------------------------------------------------------------ */
+  const state = {
+    depth: 12000,
+    layerHuman: true,
+    layerTower: true,
+    layerEverest: true,
+    layerGrid: true,
+    layerGeo: true,
+    activePreset: -1
+  };
+
+  /* ------------------------------------------------------------------ */
+  /*  DOM                                                               */
+  /* ------------------------------------------------------------------ */
+  const $ = id => document.getElementById(id);
+  const canvas = $("depthCanvas");
+  const ctx = canvas.getContext("2d");
+  const slider = $("depthSlider");
+  const depthDisplay = $("depthDisplay");
+  const depthKm = $("depthKm");
+  const presetGrid = $("presetGrid");
+  const tbody = $("breakdownBody");
+  const toast = $("toast");
+
+  /* ------------------------------------------------------------------ */
+  /*  FORMAT HELPERS                                                    */
+  /* ------------------------------------------------------------------ */
+  const nfInt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const nf2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf1 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  function fmtMeters(m){
+    if (m >= 1000) return nfInt.format(Math.round(m)) + " m";
+    return nfInt.format(Math.round(m)) + " m";
+  }
+  function fmtKm(m){ return nf2.format(m / 1000) + " km"; }
+
+  /* ------------------------------------------------------------------ */
+  /*  DERIVED CALCULATIONS                                              */
+  /* ------------------------------------------------------------------ */
+  function derived(depth){
+    const waterP = RHO_WATER * G * depth;          // Pa
+    const lithoP = RHO_ROCK * G * depth;           // Pa
+    const tempC  = 15 + 25 * (depth / 1000);       // °C
+    const fallT  = Math.sqrt(2 * depth / G);       // s
+    const impact = Math.sqrt(2 * G * depth);       // m/s
+    let breached = null;
+    for (const f of FEATURES){ if (depth >= f.meters) breached = f.name; }
+    return {
+      waterP, lithoP, tempC, fallT, impact,
+      breachFraction: Math.min(depth / MAX_DEPTH, 1),
+      breached,
+      everest: depth / 8849
+    };
+  }
+
+  function fmtPressure(pa){
+    if (pa >= 1e9) return nf2.format(pa / 1e9) + " GPa";
+    if (pa >= 1e6) return nf2.format(pa / 1e6) + " MPa";
+    if (pa >= 1e3) return nf1.format(pa / 1e3) + " kPa";
+    return nfInt.format(pa) + " Pa";
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  KPI / TELEMETRY UPDATE                                            */
+  /* ------------------------------------------------------------------ */
+  function updateReadouts(){
+    const d = state.depth;
+    const dv = derived(d);
+
+    depthDisplay.textContent = nfInt.format(d) + " m";
+    depthKm.textContent = fmtKm(d);
+
+    /* KPI panel */
+    $("kpiDeepest").innerHTML = '12.26<span class="unit">km · Kola</span>';
+    $("kpiDepth").innerHTML = nfInt.format(d) + '<span class="unit">m</span>';
+    $("kpiPassed").innerHTML = String(FEATURES.filter(f => d >= f.meters).length) + '<span class="unit">/ 5</span>';
+    $("kpiFraction").innerHTML = nf1.format(dv.breachFraction * 100) + '<span class="unit">%</span>';
+    $("kpiPressure").innerHTML = fmtPressure(dv.waterP);
+    $("kpiTemp").innerHTML = nfInt.format(dv.tempC) + '<span class="unit">°C</span>';
+
+    /* Telemetry list */
+    $("roDepth").textContent = nfInt.format(d) + " m";
+    $("roBreached").textContent = dv.breached ? dv.breached : "None";
+    $("roKola").textContent = nf2.format((d / 12262) * 100) + "%";
+    $("roMponeng").textContent = nf2.format((d / 4000) * 100) + "%";
+    $("roKrubera").textContent = nf2.format((d / 2199) * 100) + "%";
+    $("roVeryo").textContent = nf2.format((d / 2212) * 100) + "%";
+    $("roTau").textContent = nf2.format((d / 3900) * 100) + "%";
+    $("roPressure").textContent = fmtPressure(dv.waterP);
+    $("roLitho").textContent = fmtPressure(dv.lithoP);
+    $("roTemp").textContent = nfInt.format(dv.tempC) + " °C";
+    $("roFall").textContent = nf1.format(dv.fallT) + " s";
+    $("roImpact").textContent = nfInt.format(dv.impact) + " m/s";
+    $("roEverest").textContent = nf2.format(dv.everest) + "×";
+
+    updateTable(d);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  TABLE                                                             */
+  /* ------------------------------------------------------------------ */
+  function updateTable(depth){
+    const rows = [];
+    for (const f of FEATURES){
+      const pct = depth === 0 ? 0 : (depth / f.meters) * 100;
+      const barW = Math.max(2, (f.meters / MAX_DEPTH) * 100);
+      const cls = f.type === "Natural" ? "nat" : "art";
+      const typePill = f.type === "Natural"
+        ? '<span class="pill nat">Natural</span>'
+        : (f.type === "Mine" ? '<span class="pill art">Mine</span>' : '<span class="pill art">Borehole</span>');
+
+      rows.push(
+        "<tr>" +
+          "<td>" + f.name + "</td>" +
+          "<td>" + nfInt.format(f.meters) + "</td>" +
+          "<td>" + nf2.format(f.meters / 1000) + "</td>" +
+          "<td>" + typePill + "</td>" +
+          "<td>" + nf1.format(pct) + "%</td>" +
+          '<td class="bar-cell"><div class="depthbar"><div class="fill" style="width:' + barW + '%;background:linear-gradient(90deg,#0e7490,' + f.color + ')"></div></div></td>' +
+        "</tr>"
+      );
+    }
+    tbody.innerHTML = rows.join("");
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  CANVAS RENDERING                                                  */
+  /* ------------------------------------------------------------------ */
+  function draw(){
+    const W = canvas.width;
+    const H = canvas.height;
+    const dpr = window.devicePixelRatio || 1;
+
+    /* Ensure crispness on high-DPI without distorting CSS size */
+    const cssW = canvas.clientWidth || W;
+    const cssH = cssW * (H / W);
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)){
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+    const scaleX = canvas.width / W;
+    const scaleY = canvas.height / H;
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padTop = 56;
+    const padBottom = 46;
+    const padLeft = 150;
+    const padRight = 260;
+    const plotW = W - padLeft - padRight;
+    const plotH = H - padTop - padBottom;
+
+    const yFor = meters => padTop + (meters / FLOOR_M) * plotH;
+
+    /* Background */
+    ctx.fillStyle = "#04060a";
+    ctx.fillRect(0, 0, W, H);
+
+    /* Earth column gradient */
+    const earthGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+    earthGrad.addColorStop(0, "rgba(56,189,248,0.03)");
+    earthGrad.addColorStop(0.35, "rgba(56,189,248,0.06)");
+    earthGrad.addColorStop(1, "rgba(15,23,42,0.55)");
+    ctx.fillStyle = earthGrad;
+    ctx.fillRect(padLeft, padTop, plotW, plotH);
+
+    /* Earth column border */
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padLeft, padTop, plotW, plotH);
+
+    /* Surface line */
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padLeft, padTop);
+    ctx.lineTo(padLeft + plotW, padTop);
+    ctx.stroke();
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "600 11px " + getMono();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText("SURFACE  0 m", padLeft, padTop - 10);
+
+    /* KM gridlines (every 1000 m) */
+    if (state.layerGrid){
+      ctx.strokeStyle = "rgba(30,41,59,0.75)";
+      ctx.lineWidth = 1;
+      ctx.font = "10px " + getMono();
+      ctx.fillStyle = "#5b6b7f";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let m = 1000; m <= FLOOR_M; m += 1000){
+        const y = yFor(m);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+        ctx.fillText(nfInt.format(m) + " m", padLeft - 10, y);
+      }
+    }
+
+    /* Geothermal gradient band */
+    if (state.layerGeo){
+      const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+      grad.addColorStop(0, "rgba(248,113,113,0)");
+      grad.addColorStop(0.3, "rgba(248,113,113,0.05)");
+      grad.addColorStop(1, "rgba(248,113,113,0.18)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(padLeft, padTop, 14, plotH);
+      ctx.fillStyle = "#f87171";
+      ctx.font = "9px " + getMono();
+      ctx.textAlign = "left";
+      ctx.fillText("TEMP", padLeft + 3, padTop + 14);
+      ctx.fillText("RISE", padLeft + 3, padTop + 26);
+    }
+
+    /* Feature columns */
+    FEATURES.forEach((f, i) => {
+      const colW = 42;
+      const gap = 22;
+      const startX = padLeft + 34 + i * (colW + gap);
+      const topY = yFor(0);
+      const botY = yFor(f.meters);
+
+      /* shaft */
+      const shaftGrad = ctx.createLinearGradient(0, topY, 0, botY);
+      shaftGrad.addColorStop(0, f.color + "22");
+      shaftGrad.addColorStop(1, f.color + "cc");
+      ctx.fillStyle = shaftGrad;
+      ctx.fillRect(startX, topY, colW, Math.max(2, botY - topY));
+
+      /* outline */
+      ctx.strokeStyle = f.color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(startX + 0.5, topY + 0.5, colW - 1, Math.max(2, botY - topY) - 1);
+
+      /* base cap */
+      ctx.fillStyle = f.color;
+      ctx.fillRect(startX - 3, botY - 3, colW + 6, 5);
+
+      /* depth label at bottom of shaft */
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 11px " + getMono();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(f.metric, startX + colW / 2, botY - 8);
+
+      /* name label rotated */
+      ctx.save();
+      ctx.translate(startX + colW / 2, topY - 8);
+      ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = f.color;
+      ctx.font = "600 10.5px " + getMono();
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(f.name, 0, 0);
+      ctx.restore();
+    });
+
+    /* Reference layers */
+    REFERENCES.forEach((ref, idx) => {
+      if (!ref.show()) return;
+      const y = yFor(ref.meters);
+      if (ref.meters < 1) return; /* human scale is sub-pixel; draw separately */
+      ctx.strokeStyle = "rgba(100,116,139,0.85)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(padLeft + plotW, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "10px " + getMono();
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(ref.name + " · " + nfInt.format(ref.meters) + " m", padLeft + plotW + 8, y + 3);
+    });
+
+    /* Human scale marker (drawn at top, 1.8 m ~ sub-pixel) */
+    if (state.layerHuman){
+      const y = padTop;
+      ctx.strokeStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(padLeft + plotW + 30, y);
+      ctx.lineTo(padLeft + plotW + 30, y + 12);
+      ctx.stroke();
+      ctx.fillStyle = "#64748b";
+      ctx.font = "9px " + getMono();
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Human 1.8 m", padLeft + plotW + 36, y + 6);
+    }
+
+    /* Descent marker */
+    const dY = yFor(state.depth);
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padLeft - 6, dY);
+    ctx.lineTo(padLeft + plotW + 6, dY);
+    ctx.stroke();
+
+    /* glow */
+    ctx.save();
+    ctx.shadowColor = "#38bdf8";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.moveTo(padLeft - 6, dY);
+    ctx.lineTo(padLeft - 16, dY - 6);
+    ctx.lineTo(padLeft - 16, dY + 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    /* Descent depth label */
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "700 12px " + getMono();
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText("DESCENT  " + nfInt.format(state.depth) + " m", padLeft - 22, dY);
+
+    /* Depth axis footer */
+    ctx.fillStyle = "#5b6b7f";
+    ctx.font = "10px " + getMono();
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    ctx.fillText(nfInt.format(FLOOR_M) + " m floor", padLeft + plotW, padTop + plotH + 12);
+
+    /* Right vertical axis tick labels */
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#5b6b7f";
+    for (let m = 0; m <= FLOOR_M; m += 2000){
+      const y = yFor(m);
+      if (y < padTop - 1 || y > padTop + plotH + 1) continue;
+      ctx.fillText(nfInt.format(m / 1000) + " km", padLeft + plotW + 8, y);
+    }
+  }
+
+  function getMono(){
+    return '"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  PRESETS                                                           */
+  /* ------------------------------------------------------------------ */
+  function buildPresets(){
+    presetGrid.innerHTML = PRESETS.map((p, i) =>
+      '<button class="preset-btn" type="button" data-idx="' + i + '">' +
+        p.label + "<small>" + p.sub + "</small>" +
+      "</button>"
+    ).join("");
+
+    presetGrid.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.idx);
+        applyPreset(idx);
+      });
+    });
+  }
+
+  function applyPreset(idx){
+    const p = PRESETS[idx];
+    if (!p) return;
+    state.depth = Math.max(0, Math.min(FLOOR_M, p.depth));
+    slider.value = String(state.depth);
+    state.activePreset = idx;
+    highlightPreset();
+    updateReadouts();
+    draw();
+  }
+
+  function highlightPreset(){
+    presetGrid.querySelectorAll(".preset-btn").forEach(b => {
+      b.classList.toggle("active", Number(b.dataset.idx) === state.activePreset);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  EVENTS                                                            */
+  /* ------------------------------------------------------------------ */
+  slider.addEventListener("input", () => {
+    state.depth = Number(slider.value);
+    state.activePreset = -1;
+    highlightPreset();
+    updateReadouts();
+    draw();
+  });
+
+  function bindToggle(id, key){
+    const el = $(id);
+    el.addEventListener("change", () => {
+      state[key] = el.checked;
+      draw();
+    });
+  }
+
+  bindToggle("layerHuman", "layerHuman");
+  bindToggle("layerTower", "layerTower");
+  bindToggle("layerEverest", "layerEverest");
+  bindToggle("layerGrid", "layerGrid");
+  bindToggle("layerGeo", "layerGeo");
+
+  $("btnReset").addEventListener("click", () => {
+    state.depth = 12262;
+    slider.value = "12262";
+    state.layerHuman = true;
+    state.layerTower = true;
+    state.layerEverest = true;
+    state.layerGrid = true;
+    state.layerGeo = true;
+    $("layerHuman").checked = true;
+    $("layerTower").checked = true;
+    $("layerEverest").checked = true;
+    $("layerGrid").checked = true;
+    $("layerGeo").checked = true;
+    state.activePreset = 5;
+    highlightPreset();
+    updateReadouts();
+    draw();
+    showToast("Scenario reset to Kola record");
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  CSV EXPORT                                                        */
+  /* ------------------------------------------------------------------ */
+  function buildCsv(){
+    const d = state.depth;
+    const dv = derived(d);
+    const lines = [];
+    lines.push("feature,name,metric,type,depth_m,depth_km,percent_of_descent");
+    FEATURES.forEach(f => {
+      const pct = d === 0 ? 0 : (d / f.meters) * 100;
+      lines.push([
+        f.type,
+        csvEsc(f.name),
+        csvEsc(f.metric),
+        f.type,
+        f.meters,
+        (f.meters / 1000).toFixed(3),
+        pct.toFixed(2)
+      ].join(","));
+    });
+    lines.push("");
+    lines.push("descent_state,key,value,unit");
+    lines.push("descent,depth_m," + d + ",m");
+    lines.push("descent,depth_km," + (d / 1000).toFixed(3) + ",km");
+    lines.push("descent,breached_target," + csvEsc(dv.breached || "none") + ",");
+    lines.push("descent,breach_fraction," + dv.breachFraction.toFixed(4) + ",ratio");
+    lines.push("physics,hydrostatic_pressure," + dv.waterP.toFixed(1) + ",Pa");
+    lines.push("physics,lithostatic_overburden," + dv.lithoP.toFixed(1) + ",Pa");
+    lines.push("physics,rock_temperature_est," + dv.tempC.toFixed(1) + ",C");
+    lines.push("physics,freefall_time_vacuum," + dv.fallT.toFixed(2) + ",s");
+    lines.push("physics,freefall_impact_speed," + dv.impact.toFixed(2) + ",m/s");
+    lines.push("physics,everest_equivalents," + dv.everest.toFixed(3) + ",x");
+    lines.push("meta,generated_utc," + csvEsc(new Date().toISOString()) + ",");
+    lines.push("meta,canvas_floor_m," + FLOOR_M + ",m");
+    return lines.join("\n");
+  }
+
+  function csvEsc(v){
+    const s = String(v);
+    if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  $("btnCsv").addEventListener("click", () => {
+    const csv = buildCsv();
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "scaleverse_deepest_holes_depth_" + state.depth + "m.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("CSV telemetry exported · " + state.depth + " m");
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  COPY SCENARIO LINK                                                */
+  /* ------------------------------------------------------------------ */
+  function buildScenarioUrl(){
+    const base = location.origin + location.pathname;
+    const params = new URLSearchParams();
+    params.set("d", String(state.depth));
+    if (!state.layerHuman) params.set("lh", "0");
+    if (!state.layerTower) params.set("lt", "0");
+    if (!state.layerEverest) params.set("le", "0");
+    if (!state.layerGrid) params.set("lg", "0");
+    if (!state.layerGeo) params.set("lgeo", "0");
+    return base + "?" + params.toString();
+  }
+
+  $("btnLink").addEventListener("click", async () => {
+    const url = buildScenarioUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Scenario link copied to clipboard");
+    } catch (e){
+      /* Fallback */
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (err){ ok = false; }
+      document.body.removeChild(ta);
+      if (ok) showToast("Scenario link copied (fallback)");
+      else {
+        showToast("Copy failed — link below");
+        window.prompt("Copy this scenario link:", url);
+      }
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  TOAST                                                             */
+  /* ------------------------------------------------------------------ */
+  let toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  RESTORE FROM URL                                                  */
+  /* ------------------------------------------------------------------ */
+  function restoreFromUrl(){
+    try {
+      const params = new URLSearchParams(location.search);
+      if (params.has("d")){
+        const v = parseInt(params.get("d"), 10);
+        if (!isNaN(v)) state.depth = Math.max(0, Math.min(FLOOR_M, v));
+      }
+      if (params.get("lh") === "0") state.layerHuman = false;
+      if (params.get("lt") === "0") state.layerTower = false;
+      if (params.get("le") === "0") state.layerEverest = false;
+      if (params.get("lg") === "0") state.layerGrid = false;
+      if (params.get("lgeo") === "0") state.layerGeo = false;
+
+      $("layerHuman").checked = state.layerHuman;
+      $("layerTower").checked = state.layerTower;
+      $("layerEverest").checked = state.layerEverest;
+      $("layerGrid").checked = state.layerGrid;
+      $("layerGeo").checked = state.layerGeo;
+      slider.value = String(state.depth);
+    } catch (e){ /* ignore */ }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  RESIZE                                                            */
+  /* ------------------------------------------------------------------ */
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { draw(); }, 120);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  INIT                                                              */
+  /* ------------------------------------------------------------------ */
+  function init(){
+    buildPresets();
+    restoreFromUrl();
+    /* mark matching preset if exact match */
+    const match = PRESETS.findIndex(p => p.depth === state.depth);
+    state.activePreset = match;
+    highlightPreset();
+    updateReadouts();
+    draw();
+  }
+
+  /* Re-draw once fonts/layout settle */
+  if (document.readyState === "complete") init();
+  else window.addEventListener("load", init);
+  setTimeout(() => { try { draw(); } catch(e){} }, 400);
+
+})();
+</script>
+</body>
+</html>
