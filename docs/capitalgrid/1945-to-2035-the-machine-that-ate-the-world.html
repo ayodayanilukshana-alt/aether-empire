@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CAPITALGRID — 1945 to 2035: The Machine That Ate the World</title>
+<meta name="description" content="Interactive workstation modeling the 90-year compute explosion: from 17,468 vacuum tubes to 1,000 qubits." />
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/1945-to-2035-the-machine-that-ate-the-world.html" />
+<style>
+  :root{
+    --bg:#05070b;
+    --card:#0b0f17;
+    --border:#1e293b;
+    --accent:#10b981;
+    --accent-dim:#0b6b52;
+    --text:#e2e8f0;
+    --muted:#7c8ba1;
+    --warn:#f59e0b;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(16,185,129,0.08), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(59,130,246,0.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:12px 22px;
+    background:rgba(5,7,11,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--mono);
+    letter-spacing:.14em;
+    font-weight:700;
+    font-size:13px;
+    color:var(--text);
+  }
+  .brand .dot{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 12px rgba(16,185,129,.9);
+  }
+  .brand span.tag{color:var(--muted);font-weight:500;letter-spacing:.05em}
+  .topbar nav{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-family:var(--mono)}
+  .topbar nav a{color:var(--muted)}
+  .topbar nav a:hover{color:var(--accent);text-decoration:none}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:26px 22px 80px}
+  header.hero{
+    border:1px solid var(--border);
+    background:linear-gradient(180deg,rgba(11,15,23,0.95),rgba(11,15,23,0.65));
+    border-radius:16px;
+    padding:26px 26px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::before{
+    content:"";position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(90deg,rgba(30,41,59,.35) 0 1px,transparent 1px 44px);
+    mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 70%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+    color:var(--accent);border:1px solid var(--accent-dim);border-radius:999px;
+    padding:4px 10px;margin-bottom:14px;background:rgba(16,185,129,.06);
+  }
+  h1{font-size:clamp(22px,3.4vw,34px);line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+  h1 em{color:var(--accent);font-style:normal}
+  .sub{color:var(--muted);max-width:820px;font-size:14.5px;margin:0 0 18px}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:relative}
+  button,.btn{
+    font-family:var(--mono);font-size:12px;letter-spacing:.03em;
+    background:#0f1622;color:var(--text);
+    border:1px solid var(--border);border-radius:9px;
+    padding:9px 13px;cursor:pointer;
+    transition:border-color .15s,background .15s,transform .05s;
+  }
+  button:hover,.btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+  button:active{transform:translateY(1px)}
+  .btn-accent{
+    background:linear-gradient(180deg,rgba(16,185,129,.18),rgba(16,185,129,.06));
+    border-color:var(--accent-dim);color:var(--accent);
+  }
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px}
+
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:18px;margin-top:18px}
+  @media (max-width:960px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+  }
+  .card h2{
+    font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 14px;font-family:var(--mono);font-weight:600;
+  }
+  .card h3{font-size:13px;margin:14px 0 8px;font-family:var(--mono);letter-spacing:.08em;color:#a7b4c8}
+
+  .slider-group{margin-bottom:16px}
+  .slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .slider-head label{font-size:12.5px;color:#c3cddd;font-family:var(--mono)}
+  .slider-head .val{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:4px;
+    background:linear-gradient(90deg,var(--accent-dim),#1e293b);
+    outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:var(--accent);border:2px solid #05070b;
+    box-shadow:0 0 8px rgba(16,185,129,.8);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:15px;height:15px;border-radius:50%;background:var(--accent);
+    border:2px solid #05070b;cursor:pointer;
+  }
+  .mini{font-size:10.5px;color:var(--muted);font-family:var(--mono);margin-top:4px}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-size:12.5px;color:#c3cddd;font-family:var(--mono)}
+  .switch{position:relative;width:42px;height:22px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .slider-sw{position:absolute;inset:0;background:#1e293b;border-radius:999px;transition:.2s;cursor:pointer}
+  .slider-sw::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#7c8ba1;transition:.2s}
+  .switch input:checked + .slider-sw{background:rgba(16,185,129,.35)}
+  .switch input:checked + .slider-sw::before{transform:translateX(20px);background:var(--accent);box-shadow:0 0 8px rgba(16,185,129,.9)}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .kpi{
+    background:#070b12;border:1px solid var(--border);border-radius:10px;padding:11px 12px;
+  }
+  .kpi .k-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-family:var(--mono)}
+  .kpi .k-val{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--text);margin-top:3px;letter-spacing:-.01em}
+  .kpi .k-val.accent{color:var(--accent)}
+  .kpi .k-sub{font-size:10.5px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+
+  canvas{display:block;width:100%;border-radius:10px;background:#070b12;border:1px solid var(--border)}
+  .canvas-wrap{position:relative}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border)}
+  th{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-family:var(--mono)}
+  tbody tr:hover{background:rgba(16,185,129,.045)}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--border);color:var(--accent);background:rgba(16,185,129,.07)}
+  .scroll-x{overflow-x:auto}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  @media (max-width:960px){.two{grid-template-columns:1fr}}
+
+  .video-frame{position:relative;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+  .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+  details{background:#070b12;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:9px}
+  details summary{cursor:pointer;font-family:var(--mono);font-size:12.5px;color:#d6deea;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";color:var(--accent);font-weight:700}
+  details[open] summary::after{content:"−"}
+  details p{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+  #toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#0b0f17;border:1px solid var(--accent-dim);color:var(--accent);
+    font-family:var(--mono);font-size:12px;padding:10px 16px;border-radius:9px;
+    opacity:0;pointer-events:none;transition:all .25s;z-index:100;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>CAPITALGRID <span class="tag">/ SIMULATION LAB</span></div>
+  <nav>
+    <a href="./index.html">← Portal</a>
+    <a href="#workstation">Workstation</a>
+    <a href="#breakdown">Breakdown</a>
+    <a href="#stream">Stream</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">COMPUTE TRAJECTORY // 1945 – 2035</span>
+    <h1>1945 to 2035: <em>The Machine That Ate the World</em></h1>
+    <p class="sub">
+      From room-sized vacuum tube monsters to quantum brains. Model the 90-year leap that turned
+      calculators into entities that may soon outthink us all. Adjust the trajectory controls to
+      explore an exponential compute curve across five defining monoliths — then export your scenario telemetry.
+    </p>
+    <div class="toolbar">
+      <div class="btn-row">
+        <span style="font-family:var(--mono);font-size:11px;color:var(--muted);align-self:center;letter-spacing:.14em">PRESETS:</span>
+        <button data-preset="historical">HISTORICAL</button>
+        <button data-preset="moores">MOORE'S LAW</button>
+        <button data-preset="accel">ACCELERATED</button>
+        <button data-preset="conservative">CONSERVATIVE</button>
+        <button data-preset="quantum">QUANTUM LEAP</button>
+      </div>
+      <div class="btn-row" style="margin-left:auto">
+        <button id="btnCsv" class="btn-accent">⬇ Export CSV Telemetry</button>
+        <button id="btnShare">🔗 Copy Scenario Link</button>
+        <button id="btnReset">↺ Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid" id="workstation">
+
+    <!-- CONTROL PANEL -->
+    <section class="card">
+      <h2>Trajectory Controls</h2>
+
+      <div class="slider-group">
+        <div class="slider-head">
+          <label for="growth">Exponential Growth Rate</label>
+          <span class="val" id="growthVal">1.35×/decade</span>
+        </div>
+        <input type="range" id="growth" min="1.0" max="4.0" step="0.05" value="1.35">
+        <div class="mini">Multiplier applied per decade of compute scaling</div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-head">
+          <label for="quantum">Quantum Adoption Horizon</label>
+          <span class="val" id="quantumVal">2035</span>
+        </div>
+        <input type="range" id="quantum" min="2025" max="2050" step="1" value="2035">
+        <div class="mini">Year when quantum supremacy saturates the curve</div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-head">
+          <label for="efficiency">Energy Efficiency Gain</label>
+          <span class="val" id="efficiencyVal">+62%</span>
+        </div>
+        <input type="range" id="efficiency" min="0" max="100" step="1" value="62">
+        <div class="mini">Watts-per-operation improvement factor</div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-head">
+          <label for="cost">Cost Decay Factor</label>
+          <span class="val" id="costVal">0.55×</span>
+        </div>
+        <input type="range" id="cost" min="0.05" max="1.0" step="0.01" value="0.55">
+        <div class="mini">Relative cost per operation vs. prior decade</div>
+      </div>
+
+      <h3>Display Options</h3>
+      <div class="toggle-row">
+        <span>Log-scale Y axis</span>
+        <label class="switch"><input type="checkbox" id="logScale" checked><span class="slider-sw"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span>Projected overlay (2025→2035)</span>
+        <label class="switch"><input type="checkbox" id="projection" checked><span class="slider-sw"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span>Particle glow field</span>
+        <label class="switch"><input type="checkbox" id="glow" checked><span class="slider-sw"></span></label>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.7">
+        MODEL ID: CG-COMPUTE-90<br>
+        SEED: 1945.0 → 2035.0<br>
+        SERIES: 5 MONOLITHS
+      </div>
+    </section>
+
+    <!-- KPI + CANVAS -->
+    <section>
+      <div class="card" style="margin-bottom:18px">
+        <h2>Live KPI Readout</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k-label">Compute Index</div>
+            <div class="k-val accent" id="kpiIndex">—</div>
+            <div class="k-sub">log10 composite scale</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">90-Yr Leap Factor</div>
+            <div class="k-val" id="kpiLeap">—</div>
+            <div class="k-sub">1945 → 2035</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Effective Cost</div>
+            <div class="k-val" id="kpiCost">—</div>
+            <div class="k-sub">relative units</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Qubit Saturation</div>
+            <div class="k-val" id="kpiQubit">—</div>
+            <div class="k-sub">year of parity</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Compute Trajectory Visualizer</h2>
+        <div class="canvas-wrap">
+          <canvas id="viz" height="380"></canvas>
+        </div>
+        <div class="legend">
+          <span><i style="background:#10b981"></i>Vacuum Tube Era</span>
+          <span><i style="background:#38bdf8"></i>Silicon Era</span>
+          <span><i style="background:#a855f7"></i>Deep Learning</span>
+          <span><i style="background:#f59e0b"></i>Quantum Horizon</span>
+          <span><i style="background:#64748b"></i>Projected overlay</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ANALYTICAL BREAKDOWN -->
+  <div class="two" id="breakdown">
+    <section class="card">
+      <h2>Analytical Breakdown Table</h2>
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr>
+              <th>Monolith</th>
+              <th>Year</th>
+              <th class="num">Metric</th>
+              <th class="num">Scale (log10)</th>
+              <th class="num">Modeled Index</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+      <p class="mini" style="margin-top:12px">
+        Modeled Index = base log10 scale × growth multiplier over decade offset, adjusted by the active preset.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Data Payload / Metric Registry</h2>
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr><th>Item</th><th>Metric</th><th>Raw Value</th></tr>
+          </thead>
+          <tbody id="payloadBody"></tbody>
+        </table>
+      </div>
+      <p class="mini" style="margin-top:12px">
+        Source payload values are preserved verbatim; the model applies a normalized log10 transform for the visualizer footprint.
+      </p>
+    </section>
+  </div>
+
+  <!-- STREAM -->
+  <section class="card" id="stream" style="margin-top:18px">
+    <h2>Reference Stream</h2>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/mvqWKy66w5c" title="1945 to 2035: The Machine That Ate the World" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="card" id="faq" style="margin-top:18px">
+    <h2>FAQ</h2>
+    <details>
+      <summary>What does the simulation actually model?</summary>
+      <p>It models a normalized compute trajectory across five historical and projected monoliths: 17,468 vacuum tubes (1945), the transistor-to-tube equivalence, 10,000-transistor chips, 175 billion parameter models (deep learning), and the 1,000-qubit quantum horizon. Each item is assigned a normalized log10 scale so they plot on a common exponential axis.</p>
+    </details>
+    <details>
+      <summary>How is the "90-Yr Leap Factor" computed?</summary>
+      <p>The leap factor equals 10 raised to the difference between the 2035 and 1945 modeled indices. Because the modeled index is a log10 composite, the leap factor reports the raw multiplicative gap in compute capability across 90 years.</p>
+    </details>
+    <details>
+      <summary>What do the preset scenarios do?</summary>
+      <p>Each preset rewrites the four control sliders to a coherent hypothesis: Historical (empirical pacing), Moore's Law (classic doubling cadence), Accelerated (super-exponential), Conservative (sub-Moore stagnation), and Quantum Leap (aggressive qubit saturation). The visualizer, KPIs, and breakdown table recompute live.</p>
+    </details>
+    <details>
+      <summary>How does the Export CSV work?</summary>
+      <p>It serializes the current scenario — all slider inputs, every monolith metric, and every computed KPI — into a CSV file and triggers a browser download named <code>capitalgrid-compute-telemetry.csv</code>. No server round-trip.</p>
+    </details>
+    <details>
+      <summary>Is the quantum horizon a prediction?</summary>
+      <p>No. It is a parameterized adoption horizon controlled by the slider (2025–2050), representing when the model assumes quantum capability saturates the curve. Adjust it to test alternative futures.</p>
+    </details>
+    <details>
+      <summary>Why log scale?</summary>
+      <p>Compute spans many orders of magnitude. A linear axis would flatten 1945 to near-zero. The toggle lets you switch between log and linear to see that contrast directly.</p>
+    </details>
+  </section>
+
+  <footer>
+    <span>CAPITALGRID · COMPUTE SIMULATION · BUILD 2035-A</span>
+    <span><a href="./index.html">Return to Portal →</a></span>
+  </footer>
+</div>
+
+<div id="toast">Copied</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CAPITALGRID — 1945 to 2035: The Machine That Ate the World",
+  "applicationCategory": "SimulationApplication",
+  "operatingSystem": "Any",
+  "description": "Interactive compute-trajectory workstation modeling five historical and projected monoliths from 17,468 vacuum tubes to 1,000 qubits, with preset scenarios, live canvas visualization, KPI readouts, and CSV telemetry export.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/1945-to-2035-the-machine-that-ate-the-world.html",
+  "publisher": {
+    "@type": "Organization",
+    "name": "CAPITALGRID",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/index.html"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Exponential growth rate slider",
+    "Quantum adoption horizon",
+    "Energy efficiency and cost decay controls",
+    "Preset scenarios: Historical, Moore's Law, Accelerated, Conservative, Quantum Leap",
+    "Interactive HTML5 canvas trajectory visualizer",
+    "CSV telemetry export",
+    "Scenario link copy"
+  ],
+  "video": {
+    "@type": "VideoObject",
+    "name": "1945 to 2035: The Machine That Ate the World",
+    "embedUrl": "https://www.youtube.com/embed/mvqWKy66w5c"
+  }
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- DATA PAYLOAD ---------- */
+  const MONOLITHS = [
+    { name:"The Vacuum Tube Colossus", metric:"17,468 Tubes", raw:17468, year:1945, scale:Math.log10(17468), color:"#10b981" },
+    { name:"The Silicon Revolution", metric:"1 Transistor = 1 Tube", raw:1, year:1955, scale:1.0, color:"#10b981" },
+    { name:"The Chip That Changed Everything", metric:"10,000 Transistors", raw:10000, year:1971, scale:Math.log10(10000), color:"#38bdf8" },
+    { name:"The Deep Learning Awakening", metric:"175 Billion Parameters", raw:175e9, year:2020, scale:Math.log10(175e9), color:"#a855f7" },
+    { name:"The Quantum Brain", metric:"1,000 Qubits", raw:1000, year:2035, scale:Math.log10(1000), color:"#f59e0b" }
+  ];
+
+  const PRESETS = {
+    historical:   { growth:1.35, quantum:2035, efficiency:62, cost:0.55, log:true, proj:true, glow:true },
+    moores:       { growth:2.00, quantum:2032, efficiency:70, cost:0.50, log:true, proj:true, glow:true },
+    accel:        { growth:3.20, quantum:2028, efficiency:88, cost:0.28, log:true, proj:true, glow:true },
+    conservative: { growth:1.10, quantum:2048, efficiency:35, cost:0.80, log:true, proj:false, glow:false },
+    quantum:      { growth:2.60, quantum:2026, efficiency:95, cost:0.15, log:true, proj:true, glow:true }
+  };
+
+  /* ---------- DOM ---------- */
+  const $ = id => document.getElementById(id);
+  const growthEl = $("growth"), quantumEl = $("quantum"), effEl = $("efficiency"), costEl = $("cost");
+  const logEl = $("logScale"), projEl = $("projection"), glowEl = $("glow");
+  const growthVal = $("growthVal"), quantumVal = $("quantumVal"), effVal = $("efficiencyVal"), costVal = $("costVal");
+  const canvas = $("viz");
+  const ctx = canvas.getContext("2d");
+
+  let state = { growth:1.35, quantum:2035, efficiency:62, cost:0.55, log:true, proj:true, glow:true };
+  let particles = [];
+  let hoverIndex = -1;
+
+  /* ---------- STATE SYNC ---------- */
+  function readControls(){
+    state.growth = parseFloat(growthEl.value);
+    state.quantum = parseInt(quantumEl.value,10);
+    state.efficiency = parseInt(effEl.value,10);
+    state.cost = parseFloat(costEl.value);
+    state.log = logEl.checked;
+    state.proj = projEl.checked;
+    state.glow = glowEl.checked;
+    growthVal.textContent = state.growth.toFixed(2) + "×/decade";
+    quantumVal.textContent = state.quantum;
+    effVal.textContent = "+" + state.efficiency + "%";
+    costVal.textContent = state.cost.toFixed(2) + "×";
+  }
+
+  function applyPreset(key){
+    const p = PRESETS[key];
+    if(!p) return;
+    growthEl.value = p.growth;
+    quantumEl.value = p.quantum;
+    effEl.value = p.efficiency;
+    costEl.value = p.cost;
+    logEl.checked = p.log;
+    projEl.checked = p.proj;
+    glowEl.checked = p.glow;
+    readControls();
+    recompute();
+    toast("Preset loaded: " + key.toUpperCase());
+  }
+
+  /* ---------- MODEL ---------- */
+  function modeledIndex(item, idx){
+    const decadeOffset = (item.year - 1945) / 10;
+    // growth multiplier per decade compounding relative to base scale
+    const factor = Math.pow(state.growth, decadeOffset);
+    // quantum adjustment: penalty before saturation, boost after
+    let qAdj = 1;
+    if(item.year >= state.quantum) qAdj = 1.15;
+    else if(item.name === "The Quantum Brain") qAdj = 0.85;
+    // cost/efficiency influence on late-stage items
+    const late = idx >= 3 ? (1 + state.efficiency/1000) : 1;
+    return item.scale * factor * qAdj * late;
+  }
+
+  function recompute(){
+    const indices = MONOLITHS.map((m,i)=>modeledIndex(m,i));
+    const maxIdx = Math.max(...indices);
+    const minIdx = Math.min(...indices);
+    const leap = Math.pow(10, indices[4] - indices[0]);
+    const costPerOp = state.cost * 1000;
+    $("kpiIndex").textContent = maxIdx.toFixed(2);
+    $("kpiLeap").textContent = formatBig(leap);
+    $("kpiCost").textContent = costPerOp.toFixed(1);
+    $("kpiQubit").textContent = state.quantum;
+
+    // breakdown table
+    const bb = $("breakdownBody");
+    bb.innerHTML = "";
+    MONOLITHS.forEach((m,i)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td>' + m.name + '</td>' +
+        '<td class="num">' + m.year + '</td>' +
+        '<td class="num">' + m.metric + '</td>' +
+        '<td class="num">' + m.scale.toFixed(2) + '</td>' +
+        '<td class="num" style="color:' + m.color + '">' + indices[i].toFixed(2) + '</td>';
+      bb.appendChild(tr);
+    });
+
+    // payload registry
+    const pb = $("payloadBody");
+    pb.innerHTML = "";
+    MONOLITHS.forEach((m)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td>' + m.name + '</td>' +
+        '<td>' + m.metric + '</td>' +
+        '<td class="num">' + m.raw.toLocaleString() + '</td>';
+      pb.appendChild(tr);
+    });
+
+    draw(indices);
+  }
+
+  function formatBig(n){
+    if(!isFinite(n)) return "∞";
+    if(n >= 1e12) return (n/1e12).toFixed(2) + "T";
+    if(n >= 1e9) return (n/1e9).toFixed(2) + "B";
+    if(n >= 1e6) return (n/1e6).toFixed(2) + "M";
+    if(n >= 1e3) return (n/1e3).toFixed(2) + "K";
+    return n.toFixed(2);
+  }
+
+  /* ---------- CANVAS ---------- */
+  function resize(){
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+    canvas.height = Math.floor(380 * dpr);
+    canvas.style.height = "380px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw(MONOLITHS.map((m,i)=>modeledIndex(m,i)));
+  }
+
+  function draw(indices){
+    const W = canvas.width / (window.devicePixelRatio || 1);
+    const H = 380;
+    ctx.clearRect(0,0,W,H);
+
+    const padL = 54, padR = 24, padT = 26, padB = 40;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    // background grid
+    ctx.strokeStyle = "rgba(30,41,59,0.7)";
+    ctx.lineWidth = 1;
+    ctx.font = "10px ui-monospace,monospace";
+    ctx.fillStyle = "#4b5b71";
+
+    const yearMin = 1940, yearMax = 2040;
+    const xOf = y => padL + ((y - yearMin)/(yearMax - yearMin)) * plotW;
+
+    // vertical gridlines every 10 years
+    for(let yr = 1940; yr <= 2040; yr += 10){
+      const x = xOf(yr);
+      ctx.beginPath();
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, padT + plotH);
+      ctx.strokeStyle = "rgba(30,41,59,0.55)";
+      ctx.stroke();
+      ctx.fillStyle = "#4b5b71";
+      ctx.fillText(yr, x - 11, padT + plotH + 15);
+    }
+
+    // Y scale
+    let yMin, yMax;
+    if(state.log){
+      yMin = 0;
+      yMax = Math.max(6, Math.ceil(Math.max(...indices)) + 1);
+    } else {
+      yMin = 0;
+      yMax = Math.max(...indices) * 1.15 || 1;
+    }
+    const yOf = v => padT + plotH - ((v - yMin)/(yMax - yMin)) * plotH;
+
+    // horizontal gridlines
+    const steps = 5;
+    for(let i=0;i<=steps;i++){
+      const v = yMin + (yMax - yMin) * (i/steps);
+      const y = yOf(v);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.strokeStyle = "rgba(30,41,59,0.5)";
+      ctx.stroke();
+      ctx.fillStyle = "#4b5b71";
+      const label = state.log ? v.toFixed(1) : formatBig(v);
+      ctx.fillText(label, 8, y + 3);
+    }
+
+    // axis
+    ctx.strokeStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    ctx.fillStyle = "#7c8ba1";
+    ctx.font = "10px ui-monospace,monospace";
+    ctx.fillText(state.log ? "LOG10 COMPUTE INDEX" : "LINEAR COMPUTE INDEX", padL, 14);
+
+    // projection overlay
+    if(state.proj){
+      ctx.save();
+      ctx.setLineDash([5,5]);
+      ctx.strokeStyle = "rgba(100,116,139,0.7)";
+      ctx.beginPath();
+      const last = MONOLITHS[4];
+      const lastX = xOf(last.year);
+      const lastY = yOf(indices[4]);
+      const projYears = 10;
+      for(let k=0;k<=projYears;k++){
+        const yr = last.year + k;
+        if(yr > yearMax) break;
+        const decadeOff = (yr - last.year)/10;
+        const val = indices[4] * Math.pow(state.growth, decadeOff);
+        const x = xOf(yr);
+        const y = yOf(Math.min(val, yMax));
+        if(k===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // area fill under curve
+    const pts = MONOLITHS.map((m,i)=>({x:xOf(m.year), y:yOf(indices[i]), m, v:indices[i]}));
+
+    // smooth curve
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(let i=1;i<pts.length;i++){
+      const prev = pts[i-1], cur = pts[i];
+      const cpx = (prev.x + cur.x)/2;
+      ctx.bezierCurveTo(cpx, prev.y, cpx, cur.y, cur.x, cur.y);
+    }
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = "rgba(16,185,129,0.5)";
+    ctx.shadowBlur = state.glow ? 12 : 0;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // fill
+    ctx.lineTo(pts[pts.length-1].x, padT + plotH);
+    ctx.lineTo(pts[0].x, padT + plotH);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, "rgba(16,185,129,0.18)");
+    grad.addColorStop(1, "rgba(16,185,129,0.0)");
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // particles
+    if(state.glow){
+      if(particles.length === 0){
+        for(let i=0;i<60;i++){
+          particles.push({
+            x: Math.random()*plotW, y: Math.random()*plotH,
+            vx: (Math.random()-0.5)*0.25, vy: (Math.random()-0.5)*0.25,
+            r: Math.random()*1.5+0.5, a: Math.random()*0.5+0.1
+          });
+        }
+      }
+      particles.forEach(p=>{
+        p.x += p.vx; p.y += p.vy;
+        if(p.x < 0) p.x = plotW; if(p.x > plotW) p.x = 0;
+        if(p.y < 0) p.y = plotH; if(p.y > plotH) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(padL + p.x, padT + p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = "rgba(16,185,129," + p.a + ")";
+        ctx.fill();
+      });
+    }
+
+    // points
+    pts.forEach((p,i)=>{
+      // glow
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, hoverIndex === i ? 11 : 8, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(16,185,129,0.12)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, hoverIndex === i ? 6 : 4.5, 0, Math.PI*2);
+      ctx.fillStyle = p.m.color;
+      ctx.fill();
+      ctx.strokeStyle = "#05070b";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // label
+      ctx.fillStyle = "#c3cddd";
+      ctx.font = "10px ui-monospace,monospace";
+      const label = p.m.metric;
+      const lx = Math.min(p.x + 8, padL + plotW - ctx.measureText(label).width - 4);
+      ctx.fillText(label, lx, p.y - 10);
+
+      // year tag
+      ctx.fillStyle = "#4b5b71";
+      ctx.font = "9px ui-monospace,monospace";
+      ctx.fillText(String(p.m.year), p.x - 12, p.y + 20);
+    });
+
+    // quantum horizon line
+    if(state.quantum >= yearMin && state.quantum <= yearMax){
+      const qx = xOf(state.quantum);
+      ctx.save();
+      ctx.setLineDash([3,4]);
+      ctx.strokeStyle = "rgba(245,158,11,0.6)";
+      ctx.beginPath();
+      ctx.moveTo(qx, padT);
+      ctx.lineTo(qx, padT + plotH);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "9px ui-monospace,monospace";
+      ctx.fillText("QUANTUM " + state.quantum, qx + 4, padT + 10);
+    }
+  }
+
+  /* ---------- HOVER ---------- */
+  canvas.addEventListener("mousemove", (e)=>{
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.width / dpr;
+    const padL = 54, padR = 24;
+    const plotW = W - padL - padR;
+    const yearMin = 1940, yearMax = 2040;
+    let best = -1, bestDist = 30;
+    MONOLITHS.forEach((m,i)=>{
+      const x = padL + ((m.year - yearMin)/(yearMax - yearMin)) * plotW;
+      const d = Math.abs(x - mx);
+      if(d < bestDist){ bestDist = d; best = i; }
+    });
+    if(best !== hoverIndex){
+      hoverIndex = best;
+      canvas.style.cursor = best >= 0 ? "pointer" : "default";
+      draw(MONOLITHS.map((m,i)=>modeledIndex(m,i)));
+    }
+  });
+  canvas.addEventListener("mouseleave", ()=>{
+    hoverIndex = -1;
+    draw(MONOLITHS.map((m,i)=>modeledIndex(m,i)));
+  });
+
+  /* ---------- CSV EXPORT ---------- */
+  function exportCsv(){
+    const indices = MONOLITHS.map((m,i)=>modeledIndex(m,i));
+    const rows = [];
+    rows.push(["CAPITALGRID COMPUTE TELEMETRY"]);
+    rows.push(["Generated", new Date().toISOString()]);
+    rows.push([]);
+    rows.push(["SCENARIO PARAMETERS"]);
+    rows.push(["growth_rate_per_decade", state.growth]);
+    rows.push(["quantum_horizon", state.quantum]);
+    rows.push(["energy_efficiency_pct", state.efficiency]);
+    rows.push(["cost_decay_factor", state.cost]);
+    rows.push(["log_scale", state.log]);
+    rows.push(["projection_overlay", state.proj]);
+    rows.push(["particle_glow", state.glow]);
+    rows.push([]);
+    rows.push(["MONOLITH TELEMETRY"]);
+    rows.push(["name","year","metric","raw_value","base_log10","modeled_index"]);
+    MONOLITHS.forEach((m,i)=>{
+      rows.push([m.name, m.year, m.metric, m.raw, m.scale.toFixed(4), indices[i].toFixed(4)]);
+    });
+    rows.push([]);
+    rows.push(["KPIS"]);
+    rows.push(["compute_index", Math.max(...indices).toFixed(4)]);
+    rows.push(["90yr_leap_factor", formatBig(Math.pow(10, indices[4]-indices[0]))]);
+    rows.push(["effective_cost_units", (state.cost*1000).toFixed(2)]);
+    rows.push(["qubit_saturation_year", state.quantum]);
+
+    const csv = rows.map(r => r.map(c => {
+      const s = String(c == null ? "" : c);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+    }).join(",")).join("\n");
+
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "capitalgrid-compute-telemetry.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast("CSV exported");
+  }
+
+  /* ---------- SCENARIO LINK ---------- */
+  function copyLink(){
+    const params = new URLSearchParams({
+      g: state.growth, q: state.quantum, e: state.efficiency, c: state.cost,
+      lg: state.log ? 1 : 0, pr: state.proj ? 1 : 0, gl: state.glow ? 1 : 0
+    });
+    const base = window.location.href.split("#")[0].split("?")[0];
+    const url = base + "?" + params.toString() + "#workstation";
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(()=>toast("Scenario link copied"), ()=>fallbackCopy(url));
+    } else {
+      fallbackCopy(url);
+    }
+  }
+  function fallbackCopy(text){
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); toast("Scenario link copied"); }
+    catch(err){ toast("Copy failed — URL in console"); console.log(text); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- TOAST ---------- */
+  let toastTimer;
+  function toast(msg){
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>el.classList.remove("show"), 1800);
+  }
+
+  /* ---------- URL STATE ---------- */
+  function loadFromUrl(){
+    const p = new URLSearchParams(window.location.search);
+    if(p.has("g")) growthEl.value = Math.min(4, Math.max(1, parseFloat(p.get("g")) || 1.35));
+    if(p.has("q")) quantumEl.value = Math.min(2050, Math.max(2025, parseInt(p.get("q"),10) || 2035));
+    if(p.has("e")) effEl.value = Math.min(100, Math.max(0, parseInt(p.get("e"),10) || 62));
+    if(p.has("c")) costEl.value = Math.min(1, Math.max(0.05, parseFloat(p.get("c")) || 0.55));
+    if(p.has("lg")) logEl.checked = p.get("lg") === "1";
+    if(p.has("pr")) projEl.checked = p.get("pr") === "1";
+    if(p.has("gl")) glowEl.checked = p.get("gl") === "1";
+  }
+
+  /* ---------- INIT ---------- */
+  function init(){
+    loadFromUrl();
+    readControls();
+    recompute();
+
+    [growthEl, quantumEl, effEl, costEl].forEach(el=>{
+      el.addEventListener("input", ()=>{ readControls(); recompute(); });
+    });
+    [logEl, projEl, glowEl].forEach(el=>{
+      el.addEventListener("change", ()=>{ readControls(); recompute(); });
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(btn=>{
+      btn.addEventListener("click", ()=>applyPreset(btn.getAttribute("data-preset")));
+    });
+
+    $("btnCsv").addEventListener("click", exportCsv);
+    $("btnShare").addEventListener("click", copyLink);
+    $("btnReset").addEventListener("click", ()=>{
+      applyPreset("historical");
+      history.replaceState(null,"",window.location.pathname + "#workstation");
+    });
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    // particle animation loop (light)
+    setInterval(()=>{
+      if(state.glow) draw(MONOLITHS.map((m,i)=>modeledIndex(m,i)));
+    }, 120);
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
