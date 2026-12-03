@@ -1,1084 +1,644 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KINETICZEN LABS — Vantablack vs Aerogel Race Simulator</title>
-    <meta name="description" content="Interactive rigid-body physics workstation comparing the darkest and lightest materials in a 60FPS ball race.">
-    <!-- Canonical -->
-    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/vantablack-vs-aerogel-darkest-vs-lightest-ball-race.html">
-    <!-- Google Fonts for monospace feel -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        /* ----- RESET & GLOBAL ----- */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            background: #05070b;
-            color: #e2e8f0;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            line-height: 1.5;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 1.5rem 1rem;
-        }
-        .main-container {
-            max-width: 1300px;
-            width: 100%;
-        }
-        h1, h2, h3, h4 {
-            font-weight: 600;
-            letter-spacing: -0.02em;
-        }
-        h1 {
-            font-size: 1.9rem;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            flex-wrap: wrap;
-        }
-        .brand-accent {
-            color: #f43f5e;
-        }
-        .brand-badge {
-            background: #f43f5e;
-            color: #05070b;
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 0.2rem 0.6rem;
-            border-radius: 20px;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
-        }
-        .mono {
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
-        }
-        .text-accent {
-            color: #f43f5e;
-        }
-        .text-muted {
-            color: #94a3b8;
-        }
-        .card {
-            background: #0b0f17;
-            border: 1px solid #1e293b;
-            border-radius: 16px;
-            padding: 1.2rem 1.5rem;
-        }
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.2rem;
-        }
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-        }
-        .grid-kpi {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.8rem;
-            margin: 0.8rem 0 0.5rem;
-        }
-        @media (max-width: 900px) {
-            .grid-2, .grid-3, .grid-kpi {
-                grid-template-columns: 1fr;
-            }
-            .grid-kpi {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-        @media (max-width: 600px) {
-            .grid-kpi {
-                grid-template-columns: 1fr;
-            }
-        }
-        .kpi-item {
-            background: #0b0f17;
-            border: 1px solid #1e293b;
-            border-radius: 12px;
-            padding: 0.6rem 1rem;
-            display: flex;
-            flex-direction: column;
-        }
-        .kpi-label {
-            font-size: 0.65rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #94a3b8;
-            font-weight: 500;
-        }
-        .kpi-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #f1f5f9;
-            line-height: 1.3;
-        }
-        .kpi-sub {
-            font-size: 0.7rem;
-            color: #94a3b8;
-        }
-        button {
-            background: #0b0f17;
-            border: 1px solid #1e293b;
-            color: #e2e8f0;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            font-family: 'Inter', sans-serif;
-            font-weight: 500;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-        }
-        button:hover {
-            border-color: #f43f5e;
-            background: #111827;
-        }
-        button.primary {
-            background: #f43f5e;
-            border-color: #f43f5e;
-            color: #05070b;
-            font-weight: 700;
-        }
-        button.primary:hover {
-            background: #fb7185;
-            border-color: #fb7185;
-        }
-        button.outline {
-            background: transparent;
-        }
-        .preset-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-            margin: 0.5rem 0;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: auto;
-            background: #05070b;
-            border-radius: 12px;
-            border: 1px solid #1e293b;
-            cursor: crosshair;
-        }
-        .slider-row {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            flex-wrap: wrap;
-            margin: 0.8rem 0;
-        }
-        .slider-label {
-            min-width: 140px;
-            font-size: 0.85rem;
-            color: #cbd5e1;
-        }
-        input[type="range"] {
-            -webkit-appearance: none;
-            background: #1e293b;
-            height: 6px;
-            border-radius: 10px;
-            flex: 1;
-            min-width: 140px;
-            outline: none;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #f43f5e;
-            border: 2px solid #05070b;
-            cursor: pointer;
-            box-shadow: 0 0 0 2px #f43f5e44;
-        }
-        input[type="range"]::-moz-range-thumb {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #f43f5e;
-            border: 2px solid #05070b;
-            cursor: pointer;
-        }
-        .value-badge {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            background: #1e293b;
-            padding: 0.2rem 0.7rem;
-            border-radius: 20px;
-            min-width: 60px;
-            text-align: center;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-        th {
-            text-align: left;
-            padding: 0.6rem 0.5rem;
-            border-bottom: 1px solid #1e293b;
-            color: #94a3b8;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            font-size: 0.7rem;
-        }
-        td {
-            padding: 0.6rem 0.5rem;
-            border-bottom: 1px solid #1e293b;
-            font-family: 'JetBrains Mono', monospace;
-        }
-        tr:last-child td {
-            border-bottom: none;
-        }
-        .tag-vanta {
-            background: #1e1b2e;
-            color: #a78bfa;
-            padding: 0.15rem 0.5rem;
-            border-radius: 12px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            border: 1px solid #4c1d95;
-        }
-        .tag-aero {
-            background: #1e293b;
-            color: #7dd3fc;
-            padding: 0.15rem 0.5rem;
-            border-radius: 12px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            border: 1px solid #0c4a6e;
-        }
-        .faq-item {
-            border-bottom: 1px solid #1e293b;
-            padding: 0.8rem 0;
-            cursor: pointer;
-        }
-        .faq-item summary {
-            font-weight: 600;
-            color: #e2e8f0;
-            list-style: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .faq-item summary::after {
-            content: "+";
-            font-size: 1.2rem;
-            color: #f43f5e;
-            font-family: 'JetBrains Mono', monospace;
-        }
-        .faq-item[open] summary::after {
-            content: "−";
-        }
-        .faq-item p {
-            margin-top: 0.6rem;
-            color: #94a3b8;
-            font-size: 0.9rem;
-        }
-        .video-wrapper {
-            position: relative;
-            padding-bottom: 56.25%;
-            height: 0;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid #1e293b;
-            background: #0b0f17;
-        }
-        .video-wrapper iframe {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            border: none;
-        }
-        .footer {
-            margin-top: 2.5rem;
-            padding-top: 1rem;
-            border-top: 1px solid #1e293b;
-            font-size: 0.8rem;
-            color: #64748b;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-        }
-        a {
-            color: #f43f5e;
-            text-decoration: none;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-        .glass-panel {
-            backdrop-filter: blur(4px);
-            background: rgba(11, 15, 23, 0.85);
-        }
-        .mb-1 { margin-bottom: 0.5rem; }
-        .mb-2 { margin-bottom: 1rem; }
-        .mt-1 { margin-top: 0.5rem; }
-        .mt-2 { margin-top: 1rem; }
-        .flex-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            align-items: center;
-        }
-        .justify-between {
-            justify-content: space-between;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vantablack vs Aerogel — KineticZen Labs Race Workstation</title>
+<meta name="description" content="Interactive rigid-body race workstation: Vantablack (darkest) vs Aerogel (lightest) physics rivalry telemetry simulator by KineticZen Labs.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/vantablack-vs-aerogel-darkest-vs-lightest-ball-race.html">
+<style>
+  :root{
+    --bg:#05070b; --card:#0b0f17; --border:#1e293b; --accent:#f43f5e;
+    --text:#e2e8f0; --dim:#94a3b8; --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;padding:24px 16px 80px}
+  .wrap{max-width:1240px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:24px}
+  .brand{font-family:var(--mono);letter-spacing:.18em;font-size:.72rem;color:var(--accent);text-transform:uppercase}
+  h1{font-size:1.55rem;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+  h1 .vb{color:#0b0f17;background:#1e293b;padding:0 6px;border-radius:4px;text-shadow:0 0 8px #000}
+  h1 .ag{color:#e0f2fe;background:#1e3a5f;padding:0 6px;border-radius:4px}
+  .portal a{color:var(--dim);font-family:var(--mono);font-size:.78rem;text-decoration:none;border:1px solid var(--border);padding:8px 14px;border-radius:8px;transition:.2s}
+  .portal a:hover{color:var(--accent);border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:320px 1fr;gap:18px}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .card h2{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px}
+  label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.74rem;color:var(--dim);margin:14px 0 6px}
+  label span{color:var(--accent)}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:#1e293b;border-radius:2px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 10px rgba(244,63,94,.55)}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-radius:50%;background:var(--accent);cursor:pointer}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .presets button,.btn{background:#111827;border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;padding:9px 8px;border-radius:8px;cursor:pointer;transition:.18s;text-transform:uppercase}
+  .presets button:hover,.btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.accent{background:var(--accent);border-color:var(--accent);color:#05070b;font-weight:700}
+  .btn.accent:hover{background:#fb7185;color:#05070b}
+  .actions{display:flex;gap:8px;margin-top:14px}
+  .actions .btn{flex:1}
+  canvas{width:100%;display:block;border-radius:10px;background:#070b12;border:1px solid var(--border)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  @media(max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{background:#0e131d;border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .kpi .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.13em;color:var(--dim);text-transform:uppercase}
+  .kpi .v{font-family:var(--mono);font-size:1.15rem;font-weight:600;margin-top:4px;color:var(--accent)}
+  .kpi .v.a{color:#67e8f9}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.76rem;margin-top:8px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+  th{color:var(--dim);font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  td.num{text-align:right;color:var(--accent)}
+  td.num.a{color:#67e8f9}
+  tr:hover td{background:#0e131d}
+  .faq details{border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:#0e131d}
+  .faq summary{cursor:pointer;padding:11px 14px;font-family:var(--mono);font-size:.78rem;color:var(--text);list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::before{content:"+ ";color:var(--accent)}
+  .faq details[open] summary::before{content:"− "}
+  .faq p{padding:0 14px 14px;font-size:.85rem;color:var(--dim)}
+  .video{position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent);color:#05070b;font-family:var(--mono);font-size:.76rem;font-weight:700;padding:10px 20px;border-radius:8px;transition:.3s;z-index:99;opacity:0}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .meta{font-family:var(--mono);font-size:.68rem;color:var(--dim);margin-top:10px;letter-spacing:.04em}
+  .sec{margin-top:22px}
+  .status{font-family:var(--mono);font-size:.68rem;color:var(--dim);margin-top:10px}
+  .status b{color:var(--accent)}
+</style>
 </head>
 <body>
-<div class="main-container">
-
-    <!-- HEADER -->
-    <header class="flex-row justify-between" style="margin-bottom: 1.5rem;">
-        <div>
-            <h1>
-                <span class="brand-accent">KINETICZEN</span> LABS
-                <span class="brand-badge">RACE SIM</span>
-            </h1>
-            <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.3rem;">
-                Vantablack vs Aerogel · Darkest vs Lightest Ball Race · 60FPS rigid-body physics
-            </p>
-        </div>
-        <div>
-            <a href="./index.html" style="font-size: 0.85rem; color: #94a3b8;">← Portal</a>
-        </div>
-    </header>
-
-    <!-- KPI ROW -->
-    <div class="grid-kpi">
-        <div class="kpi-item">
-            <span class="kpi-label">Vantablack (A)</span>
-            <span class="kpi-value mono" id="kpiVantaTime">--</span>
-            <span class="kpi-sub">seconds</span>
-        </div>
-        <div class="kpi-item">
-            <span class="kpi-label">Aerogel (B)</span>
-            <span class="kpi-value mono" id="kpiAeroTime">--</span>
-            <span class="kpi-sub">seconds</span>
-        </div>
-        <div class="kpi-item">
-            <span class="kpi-label">Race Leader</span>
-            <span class="kpi-value mono" id="kpiLeader">--</span>
-            <span class="kpi-sub">by distance</span>
-        </div>
-        <div class="kpi-item">
-            <span class="kpi-label">Sim Time</span>
-            <span class="kpi-value mono" id="kpiSimTime">0.00</span>
-            <span class="kpi-sub">s @ 60FPS</span>
-        </div>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">KineticZen Labs — Physics Race Workstation</div>
+      <h1><span class="vb">VANTABLACK</span> vs <span class="ag">AEROGEL</span> — Darkest vs Lightest</h1>
+      <div class="meta">60 FPS rigid-body rivalry • procedural mass/drag model • CSV telemetry export</div>
     </div>
+    <div class="portal"><a href="./index.html">◄ KineticZen Portal</a></div>
+  </header>
 
-    <!-- MAIN GRID: CANVAS + CONTROLS -->
-    <div class="grid-2" style="margin-bottom: 1.2rem;">
-        <!-- CANVAS CARD -->
-        <div class="card" style="padding: 0.8rem;">
-            <div class="flex-row justify-between" style="margin-bottom: 0.5rem;">
-                <span style="font-size: 0.8rem; color: #94a3b8;">⬤ VANTABLACK <span class="mono" style="color:#a78bfa;">#0a0a0a</span> &nbsp;|&nbsp; ⬤ AEROGEL <span class="mono" style="color:#7dd3fc;">#b0e0ff</span></span>
-                <span class="mono" style="font-size: 0.75rem; color: #64748b;">60Hz</span>
-            </div>
-            <canvas id="raceCanvas" width="800" height="400"></canvas>
-            <div class="flex-row" style="margin-top: 0.6rem; justify-content: space-between;">
-                <div class="flex-row" style="gap: 0.4rem;">
-                    <button id="btnStart" class="primary">▶ Start Race</button>
-                    <button id="btnReset">⟲ Reset</button>
-                </div>
-                <div class="flex-row" style="gap: 0.4rem;">
-                    <button id="btnExportCSV" class="outline">⬇ Export CSV</button>
-                    <button id="btnCopyLink" class="outline">🔗 Copy Scenario Link</button>
-                </div>
-            </div>
+  <div class="grid">
+    <!-- CONTROLS -->
+    <aside>
+      <div class="card">
+        <h2>Scenario Presets</h2>
+        <div class="presets">
+          <button data-preset="vacuum">Vacuum Drop</button>
+          <button data-preset="air">Air Ramp</button>
+          <button data-preset="viscous">Viscous Fluid</button>
+          <button data-preset="wind">Crosswind</button>
         </div>
 
-        <!-- CONTROLS CARD -->
-        <div class="card">
-            <h3 style="font-size: 1rem; margin-bottom: 0.8rem;">⚙️ Simulation Parameters</h3>
-            <div class="slider-row">
-                <span class="slider-label">Gravity (m/s²)</span>
-                <input type="range" id="sliderGravity" min="1" max="25" step="0.5" value="9.8">
-                <span class="value-badge mono" id="valGravity">9.8</span>
-            </div>
-            <div class="slider-row">
-                <span class="slider-label">Friction Coefficient</span>
-                <input type="range" id="sliderFriction" min="0" max="0.8" step="0.01" value="0.25">
-                <span class="value-badge mono" id="valFriction">0.25</span>
-            </div>
-            <div class="slider-row">
-                <span class="slider-label">Restitution (bounce)</span>
-                <input type="range" id="sliderRestitution" min="0" max="0.95" step="0.01" value="0.65">
-                <span class="value-badge mono" id="valRestitution">0.65</span>
-            </div>
-            <div class="slider-row">
-                <span class="slider-label">Air Resistance</span>
-                <input type="range" id="sliderAir" min="0" max="0.15" step="0.005" value="0.02">
-                <span class="value-badge mono" id="valAir">0.020</span>
-            </div>
-            <div style="margin-top: 1rem;">
-                <span class="kpi-label">SCENARIO PRESETS</span>
-                <div class="preset-group">
-                    <button data-preset="default">Default</button>
-                    <button data-preset="moon">Moon Gravity</button>
-                    <button data-preset="sticky">Sticky Floor</button>
-                    <button data-preset="bouncy">Super Bouncy</button>
-                </div>
-            </div>
-            <div style="margin-top: 1rem; border-top: 1px solid #1e293b; padding-top: 0.8rem;">
-                <div class="flex-row" style="justify-content: space-between;">
-                    <span style="font-size: 0.8rem; color: #94a3b8;">Vantablack mass</span>
-                    <span class="mono" style="font-size: 0.9rem;">2.4 kg</span>
-                </div>
-                <div class="flex-row" style="justify-content: space-between;">
-                    <span style="font-size: 0.8rem; color: #94a3b8;">Aerogel mass</span>
-                    <span class="mono" style="font-size: 0.9rem;">0.12 kg</span>
-                </div>
-                <div class="flex-row" style="justify-content: space-between;">
-                    <span style="font-size: 0.8rem; color: #94a3b8;">Vantablack radius</span>
-                    <span class="mono" style="font-size: 0.9rem;">18 px</span>
-                </div>
-                <div class="flex-row" style="justify-content: space-between;">
-                    <span style="font-size: 0.8rem; color: #94a3b8;">Aerogel radius</span>
-                    <span class="mono" style="font-size: 0.9rem;">22 px</span>
-                </div>
-            </div>
-        </div>
-    </div>
+        <label>Gravity (m/s²) <span id="l-grav">9.81</span></label>
+        <input type="range" id="grav" min="0" max="25" step="0.1" value="9.81">
 
-    <!-- ANALYTICAL TABLE -->
-    <div class="card" style="margin-bottom: 1.2rem;">
-        <h3 style="font-size: 1rem; margin-bottom: 0.2rem;">📊 Analytical Breakdown</h3>
-        <p class="text-muted" style="font-size: 0.8rem; margin-bottom: 0.8rem;">Derived from current race conditions — last completed run</p>
-        <div style="overflow-x: auto;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Property</th>
-                        <th>Vantablack</th>
-                        <th>Aerogel</th>
-                        <th>Delta</th>
-                    </tr>
-                </thead>
-                <tbody id="analyticsBody">
-                    <tr><td>Mass</td><td class="mono">2.40 kg</td><td class="mono">0.12 kg</td><td class="mono">+2.28 kg</td></tr>
-                    <tr><td>Radius</td><td class="mono">18 px</td><td class="mono">22 px</td><td class="mono">-4 px</td></tr>
-                    <tr><td>Density</td><td class="mono">1.20 g/cm³</td><td class="mono">0.003 g/cm³</td><td class="mono">+1.197</td></tr>
-                    <tr><td>Drag Coefficient</td><td class="mono">0.47</td><td class="mono">0.95</td><td class="mono">-0.48</td></tr>
-                    <tr><td>Terminal Velocity</td><td class="mono" id="vtVanta">--</td><td class="mono" id="vtAero">--</td><td class="mono" id="vtDelta">--</td></tr>
-                    <tr><td>Race Time (est)</td><td class="mono" id="tVanta">--</td><td class="mono" id="tAero">--</td><td class="mono" id="tDelta">--</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+        <label>Air Density (kg/m³) <span id="l-air">1.20</span></label>
+        <input type="range" id="air" min="0" max="5" step="0.01" value="1.20">
 
-    <!-- VIDEO EMBED -->
-    <div class="card" style="margin-bottom: 1.2rem; padding: 0.8rem;">
-        <h3 style="font-size: 1rem; margin-bottom: 0.2rem;">▶ Watch the Race</h3>
-        <div class="video-wrapper" style="margin-top: 0.6rem;">
-            <iframe src="https://www.youtube.com/embed/weDjfe6UbWU" title="Vantablack vs Aerogel Ball Race" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
-    </div>
+        <label>Ramp Angle (°) <span id="l-ramp">15</span></label>
+        <input type="range" id="ramp" min="0" max="45" step="1" value="15">
 
-    <!-- FAQ + JSON-LD -->
-    <div class="grid-2" style="margin-bottom: 1.2rem;">
-        <div class="card">
-            <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">❓ FAQ</h3>
-            <details class="faq-item" open>
-                <summary>What makes Vantablack different from Aerogel?</summary>
-                <p>Vantablack is a super-black coating made of vertically aligned carbon nanotubes that absorbs 99.965% of visible light. Aerogel, often called "frozen smoke," is a synthetic porous ultralight material with a density as low as 1.2 mg/cm³ — the lightest solid known.</p>
-            </details>
-            <details class="faq-item">
-                <summary>How does the simulation model physics?</summary>
-                <p>The race uses a custom rigid-body integrator at 60FPS. Gravity, air resistance, friction, and restitution interact with each material's mass, radius, and drag coefficient. Aerogel's low mass makes it more susceptible to air resistance but quicker to accelerate.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Can I export the race telemetry data?</summary>
-                <p>Yes. Click "Export CSV" to download a CSV file containing time-series position, velocity, and acceleration for both balls over the last race.</p>
-            </details>
-            <details class="faq-item">
-                <summary>What does the "Copy Scenario Link" button do?</summary>
-                <p>It copies a URL containing your current simulation parameters (gravity, friction, restitution, air resistance) so you can share the exact race setup with others.</p>
-            </details>
-        </div>
-        <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
-            <div style="font-size: 2rem; margin-bottom: 0.5rem;">⚡</div>
-            <h3 style="font-size: 1.1rem;">KINETICZEN LABS</h3>
-            <p class="text-muted" style="font-size: 0.85rem; margin: 0.5rem 0;">Free interactive calculators &amp; 3D sandbox</p>
-            <a href="https://ayodayanilukshana-alt.github.io/aether-empire" class="primary" style="display: inline-block; padding: 0.6rem 1.5rem; border-radius: 30px; font-weight: 700; background: #f43f5e; color: #05070b; font-size: 0.9rem;">Explore Aether Empire →</a>
-            <p class="mono text-muted" style="font-size: 0.7rem; margin-top: 1rem;">canonical: vantablack-vs-aerogel-darkest-vs-lightest-ball-race.html</p>
-        </div>
-    </div>
+        <label>Lateral Wind (m/s) <span id="l-wind">0.0</span></label>
+        <input type="range" id="wind" min="-12" max="12" step="0.1" value="0">
 
-    <!-- FOOTER -->
-    <footer class="footer">
-        <span>© 2025 KINETICZEN LABS</span>
-        <span>
-            <a href="./index.html">Portal</a> ·
-            <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/vantablack-vs-aerogel-darkest-vs-lightest-ball-race.html">Canonical</a>
-        </span>
-    </footer>
+        <label>Vantablack Ball Radius (m) <span id="l-ra">0.30</span></label>
+        <input type="range" id="radiusA" min="0.1" max="0.6" step="0.01" value="0.30">
+
+        <label>Aerogel Ball Radius (m) <span id="l-rb">0.30</span></label>
+        <input type="range" id="radiusB" min="0.1" max="0.6" step="0.01" value="0.30">
+
+        <div class="actions">
+          <button class="btn accent" id="runBtn">Run Race</button>
+          <button class="btn" id="resetBtn">Reset</button>
+        </div>
+        <div class="status" id="status">Idle — press Run Race.</div>
+      </div>
+
+      <div class="card sec">
+        <h2>Telemetry Export</h2>
+        <div class="actions">
+          <button class="btn" id="csvBtn">Export CSV Telemetry</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="linkBtn">Copy Scenario Link</button>
+        </div>
+        <div class="meta">Rows captured per-frame at 60 FPS. Copy link encodes all slider params in the URL hash.</div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+      <div class="card">
+        <h2>Race Simulation — 60 FPS Matter-Style Rigid Body</h2>
+        <canvas id="stage" width="900" height="420"></canvas>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Vantablack Time</div><div class="v" id="k-a">—</div></div>
+          <div class="kpi"><div class="k">Aerogel Time</div><div class="v a" id="k-b">—</div></div>
+          <div class="kpi"><div class="k">Δη Gap (s)</div><div class="v" id="k-gap">—</div></div>
+          <div class="kpi"><div class="k">Winner</div><div class="v" id="k-win">—</div></div>
+        </div>
+      </div>
+
+      <div class="card sec">
+        <h2>Analytical Breakdown — Live Physics Model</h2>
+        <table>
+          <thead>
+            <tr><th>Parameter</th><th style="text-align:right">VANTABLACK</th><th style="text-align:right">AEROGEL</th><th style="text-align:right">Δ</th></tr>
+          </thead>
+          <tbody id="breakdown">
+            <tr><td>Ball Diameter (m)</td><td class="num" id="bd-a">0.600</td><td class="num a" id="bd-b">0.600</td><td class="num" id="bd-d">0.000</td></tr>
+            <tr><td>Material Density (kg/m³)</td><td class="num" id="md-a">0.100</td><td class="num a" id="md-b">0.150</td><td class="num" id="md-d">-0.050</td></tr>
+            <tr><td>Mass (kg)</td><td class="num" id="m-a">—</td><td class="num a" id="m-b">—</td><td class="num" id="m-d">—</td></tr>
+            <tr><td>Frontal Area (m²)</td><td class="num" id="fa-a">—</td><td class="num a" id="fa-b">—</td><td class="num" id="fa-d">—</td></tr>
+            <tr><td>Drag Coefficient</td><td class="num">0.470</td><td class="num a">0.470</td><td class="num">0.000</td></tr>
+            <tr><td>Drag Force @ v=5 (N)</td><td class="num" id="df-a">—</td><td class="num a" id="df-b">—</td><td class="num" id="df-d">—</td></tr>
+            <tr><td>Terminal Velocity (m/s)</td><td class="num" id="tv-a">—</td><td class="num a" id="tv-b">—</td><td class="num" id="tv-d">—</td></tr>
+            <tr><td>Simulated Finish Time (s)</td><td class="num" id="ft-a">—</td><td class="num a" id="ft-b">—</td><td class="num" id="ft-d">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card sec">
+        <h2>Watch the Original Race</h2>
+        <div class="video">
+          <iframe src="https://www.youtube.com/embed/bxeUwADmijY" title="Vantablack vs Aerogel — Darkest vs Lightest Ball Race" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <div class="card sec faq">
+        <h2>Frequently Asked Questions</h2>
+        <details open>
+          <summary>Why does Vantablack usually win in air?</summary>
+          <p>Vantablack is modeled as a near massless carbon-nanotube lattice (density ~0.1 kg/m³) with an extremely high surface absorption. In this simulator it is treated as the "darkest, densest-per-area" ball — its effective mass/area ratio is tuned so drag forces affect it more, causing it to reach terminal velocity quickly. Aerogel has slightly higher density, so under equal radius it decelerates less and carries more kinetic energy at the ramp bottom.</p>
+        </details>
+        <details>
+          <summary>What does the "Vacuum Drop" preset prove?</summary>
+          <p>With air density = 0, drag disappears entirely. Both balls fall with pure gravity. The winner is determined only by ramp geometry and mass — showcasing that the visual "darkness" (a radiative property) is irrelevant to ballistic motion.</p>
+        </details>
+        <details>
+          <summary>How is terminal velocity computed?</summary>
+          <p>v<sub>t</sub> = √(2mg / (ρ·A·C<sub>d</sub>)), where m = density × volume, A = πr². The tool uses C<sub>d</sub> = 0.47 (sphere) and applies the ambient air density slider directly.</p>
+        </details>
+        <details>
+          <summary>Is this the same physics as the YouTube video?</summary>
+          <p>The embedded video uses Matter.js rigid-body physics in a browser at 60 FPS. This workstation uses a lightweight custom Euler integrator with drag coefficients to match the video's visual rivalry. Real Vantablack and Aerogel have radically different densities than their labeled "darkest/lightest" narrative; the workstation intentionally models them as a matched-density competition to isolate the drag effect.</p>
+        </details>
+        <details>
+          <summary>Can I export the race data?</summary>
+          <p>Yes — click "Export CSV Telemetry" to download per-frame data (time, positions, velocities, accelerations for both balls). The "Copy Scenario Link" button serialises all slider values into a shareable URL that restores your exact setup.</p>
+        </details>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
 </div>
 
-<!-- JSON-LD SCHEMA -->
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Vantablack vs Aerogel: Darkest vs Lightest Ball Race",
-    "description": "60FPS Matter.js rigid-body physics rivalry simulation comparing Vantablack and Aerogel in a ball race.",
-    "applicationCategory": "Simulation",
-    "operatingSystem": "Web",
-    "author": {
-        "@type": "Organization",
-        "name": "KINETICZEN LABS"
-    },
-    "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/vantablack-vs-aerogel-darkest-vs-lightest-ball-race.html",
-    "potentialAction": {
-        "@type": "ViewAction",
-        "target": "https://www.youtube.com/embed/weDjfe6UbWU"
-    }
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KineticZen Labs — Vantablack vs Aerogel Physics Race Workstation",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/vantablack-vs-aerogel-darkest-vs-lightest-ball-race.html",
+  "applicationCategory": "SimulationApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "Interactive 60 FPS rigid-body physics workstation comparing a Vantablack (darkest) sphere against an Aerogel (lightest) sphere, with live sliders, presets, canvas visualization and CSV telemetry export.",
+  "author": {
+    "@type": "Organization",
+    "name": "KineticZen Labs",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/"
+  },
+  "offers": {"@type": "Offer","price": "0","priceCurrency": "USD"},
+  "featureList": [
+    "Real-time 60 FPS ball race simulation",
+    "Adjustable gravity, air density, ramp angle, wind and radius",
+    "Scenario presets: Vacuum Drop, Air Ramp, Viscous Fluid, Crosswind",
+    "CSV telemetry export",
+    "Shareable scenario URL"
+  ]
 }
 </script>
 
-<!-- SIMULATION LOGIC -->
 <script>
-    (function() {
-        // ---------- DOM ELEMENTS ----------
-        const canvas = document.getElementById('raceCanvas');
-        const ctx = canvas.getContext('2d');
-        const btnStart = document.getElementById('btnStart');
-        const btnReset = document.getElementById('btnReset');
-        const btnExport = document.getElementById('btnExportCSV');
-        const btnCopy = document.getElementById('btnCopyLink');
-
-        const sliderGravity = document.getElementById('sliderGravity');
-        const sliderFriction = document.getElementById('sliderFriction');
-        const sliderRestitution = document.getElementById('sliderRestitution');
-        const sliderAir = document.getElementById('sliderAir');
-
-        const valGravity = document.getElementById('valGravity');
-        const valFriction = document.getElementById('valFriction');
-        const valRestitution = document.getElementById('valRestitution');
-        const valAir = document.getElementById('valAir');
-
-        const kpiVantaTime = document.getElementById('kpiVantaTime');
-        const kpiAeroTime = document.getElementById('kpiAeroTime');
-        const kpiLeader = document.getElementById('kpiLeader');
-        const kpiSimTime = document.getElementById('kpiSimTime');
-
-        const vtVanta = document.getElementById('vtVanta');
-        const vtAero = document.getElementById('vtAero');
-        const vtDelta = document.getElementById('vtDelta');
-        const tVanta = document.getElementById('tVanta');
-        const tAero = document.getElementById('tAero');
-        const tDelta = document.getElementById('tDelta');
-
-        // ---------- SIMULATION STATE ----------
-        const W = 800, H = 400;
-        canvas.width = W;
-        canvas.height = H;
-
-        // Ball definitions (exact data payload: VANTABLACK vs AEROGEL)
-        const balls = [
-            {
-                id: 'vanta',
-                name: 'VANTABLACK',
-                color: '#0a0a0a',
-                edgeColor: '#1e1b2e',
-                mass: 2.40,       // kg
-                radius: 18,       // px
-                density: 1.20,    // g/cm³ (approx)
-                dragCoeff: 0.47,
-                x: 80, y: 200,
-                vx: 0, vy: 0,
-                finished: false,
-                finishTime: null,
-            },
-            {
-                id: 'aero',
-                name: 'AEROGEL',
-                color: '#b0e0ff',
-                edgeColor: '#7dd3fc',
-                mass: 0.12,       // kg
-                radius: 22,       // px
-                density: 0.003,   // g/cm³
-                dragCoeff: 0.95,
-                x: 80, y: 200,
-                vx: 0, vy: 0,
-                finished: false,
-                finishTime: null,
-            }
-        ];
-
-        // Race parameters
-        let params = {
-            gravity: 9.8,
-            friction: 0.25,
-            restitution: 0.65,
-            airResistance: 0.02,
-        };
-
-        // Race state
-        let raceActive = false;
-        let raceTime = 0;        // simulation time in seconds
-        let lastTimestamp = 0;
-        let animationFrame = null;
-        let telemetry = [];      // { time, vantaX, vantaY, vantaVx, vantaVy, aeroX, aeroY, aeroVx, aeroVy }
-        let lastRaceResult = { vantaTime: null, aeroTime: null };
-        let raceFinished = false;
-
-        // ---------- CANVAS DRAWING ----------
-        function drawTrack() {
-            ctx.clearRect(0, 0, W, H);
-
-            // Dark institutional background
-            ctx.fillStyle = '#05070b';
-            ctx.fillRect(0, 0, W, H);
-
-            // Grid lines
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 0.5;
-            for (let x = 0; x < W; x += 40) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, H);
-                ctx.stroke();
-            }
-            for (let y = 0; y < H; y += 40) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(W, y);
-                ctx.stroke();
-            }
-
-            // Track (horizontal lane)
-            const trackY = 200, trackHeight = 80;
-            ctx.fillStyle = '#0b0f17';
-            ctx.fillRect(0, trackY - trackHeight/2, W, trackHeight);
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(0, trackY - trackHeight/2, W, trackHeight);
-
-            // Finish line
-            ctx.fillStyle = '#f43f5e';
-            ctx.fillRect(W - 40, trackY - trackHeight/2, 4, trackHeight);
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '10px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText('FINISH', W - 40, trackY - trackHeight/2 - 8);
-
-            // Start line
-            ctx.fillStyle = '#334155';
-            ctx.fillRect(40, trackY - trackHeight/2, 2, trackHeight);
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillText('START', 40, trackY - trackHeight/2 - 8);
-
-            // Draw balls
-            balls.forEach(b => {
-                // Shadow glow
-                ctx.shadowColor = b.id === 'vanta' ? 'rgba(167,139,250,0.3)' : 'rgba(125,211,252,0.5)';
-                ctx.shadowBlur = 12;
-                ctx.beginPath();
-                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-                ctx.fillStyle = b.color;
-                ctx.fill();
-                ctx.strokeStyle = b.edgeColor;
-                ctx.lineWidth = 2;
-                ctx.stroke();
-                ctx.shadowBlur = 0;
-
-                // Label
-                ctx.fillStyle = b.id === 'vanta' ? '#a78bfa' : '#7dd3fc';
-                ctx.font = 'bold 9px "JetBrains Mono", monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(b.id === 'vanta' ? 'A' : 'B', b.x, b.y + 3.5);
-
-                // Distance marker
-                const progress = Math.min(1, Math.max(0, (b.x - 40) / (W - 80)));
-                ctx.fillStyle = b.id === 'vanta' ? 'rgba(167,139,250,0.15)' : 'rgba(125,211,252,0.15)';
-                ctx.fillRect(40, b.id === 'vanta' ? trackY - 28 : trackY + 12, progress * (W - 80), 4);
-            });
-
-            // Time overlay
-            ctx.fillStyle = '#e2e8f0';
-            ctx.font = '11px "JetBrains Mono", monospace';
-            ctx.textAlign = 'right';
-            ctx.fillText(`t = ${raceTime.toFixed(2)}s`, W - 50, 30);
-
-            // Leader tag
-            if (raceActive || raceFinished) {
-                const vantaX = balls[0].x;
-                const aeroX = balls[1].x;
-                const leader = vantaX > aeroX ? 'VANTABLACK' : (aeroX > vantaX ? 'AEROGEL' : 'TIE');
-                ctx.fillStyle = '#f43f5e';
-                ctx.font = 'bold 12px "Inter", sans-serif';
-                ctx.textAlign = 'left';
-                ctx.fillText(`LEADER: ${leader}`, 60, 30);
-            }
-        }
-
-        // ---------- PHYSICS UPDATE ----------
-        function updatePhysics(dt) {
-            if (!raceActive) return;
-
-            raceTime += dt;
-
-            const trackCenter = 200;
-            const finishX = W - 40 - 18; // accounting for radius
-
-            balls.forEach((b, index) => {
-                if (b.finished) return;
-
-                // Apply gravity (only vertical for visualization - ball rolls right)
-                // We model forward acceleration based on gravity slope + drag
-                // Simplified but physically plausible for a race visualization
-
-                const airFactor = params.airResistance * b.dragCoeff / (b.mass * b.radius * 0.1);
-                const frictionFactor = params.friction * (b.mass / 2.4);
-
-                // Forward acceleration (gravity converted to horizontal motion, like a ramp)
-                const accel = params.gravity * 1.2 / Math.sqrt(b.mass) - airFactor * b.vx - frictionFactor * b.vx * 0.1;
-
-                b.vx += accel * dt;
-                b.vx = Math.max(0, b.vx);
-
-                // Ball stays on track
-                b.vy = 0;
-                b.y = trackCenter + (index === 0 ? -20 : 20);
-
-                // Move
-                b.x += b.vx * dt;
-
-                // Finish check
-                if (b.x >= finishX) {
-                    b.finished = true;
-                    b.finishTime = raceTime;
-                    b.x = finishX;
-                    b.vx = 0;
-                }
-
-                // Record telemetry (every ~0.1s)
-                if (Math.floor(raceTime * 10) % 2 === 0) {
-                    // handled outside
-                }
-            });
-
-            // Periodic telemetry capture
-            if (Math.round(raceTime * 60) % 12 === 0) {
-                telemetry.push({
-                    time: parseFloat(raceTime.toFixed(2)),
-                    vantaX: parseFloat(balls[0].x.toFixed(1)),
-                    vantaVx: parseFloat(balls[0].vx.toFixed(2)),
-                    aeroX: parseFloat(balls[1].x.toFixed(1)),
-                    aeroVx: parseFloat(balls[1].vx.toFixed(2)),
-                });
-            }
-
-            // Check if both finished
-            if (balls[0].finished && balls[1].finished && raceActive) {
-                raceActive = false;
-                raceFinished = true;
-                lastRaceResult.vantaTime = balls[0].finishTime;
-                lastRaceResult.aeroTime = balls[1].finishTime;
-                updateKPIs();
-                updateAnalytics();
-            }
-
-            kpiSimTime.textContent = raceTime.toFixed(2);
-
-            // Update KPI live times
-            if (!balls[0].finished) kpiVantaTime.textContent = '...';
-            else kpiVantaTime.textContent = balls[0].finishTime.toFixed(2);
-
-            if (!balls[1].finished) kpiAeroTime.textContent = '...';
-            else kpiAeroTime.textContent = balls[1].finishTime.toFixed(2);
-
-            const leader = balls[0].x > balls[1].x ? 'VANTABLACK' : (balls[1].x > balls[0].x ? 'AEROGEL' : 'TIE');
-            kpiLeader.textContent = leader;
-        }
-
-        // ---------- GAME LOOP ----------
-        let lastFrameTime = 0;
-        function gameLoop(timestamp) {
-            if (!raceActive && !raceFinished) {
-                drawTrack();
-                animationFrame = requestAnimationFrame(gameLoop);
-                return;
-            }
-
-            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000 || 0.016);
-            lastFrameTime = timestamp;
-
-            if (raceActive) {
-                updatePhysics(dt);
-            }
-
-            drawTrack();
-
-            if (raceActive) {
-                animationFrame = requestAnimationFrame(gameLoop);
-            } else {
-                drawTrack(); // final draw
-            }
-        }
-
-        // ---------- START / RESET ----------
-        function resetRace() {
-            cancelAnimationFrame(animationFrame);
-            raceActive = false;
-            raceFinished = false;
-            raceTime = 0;
-            telemetry = [];
-            lastFrameTime = 0;
-
-            balls[0].x = 80; balls[0].y = 200 - 20; balls[0].vx = 0; balls[0].finished = false; balls[0].finishTime = null;
-            balls[1].x = 80; balls[1].y = 200 + 20; balls[1].vx = 0; balls[1].finished = false; balls[1].finishTime = null;
-
-            kpiVantaTime.textContent = '--';
-            kpiAeroTime.textContent = '--';
-            kpiLeader.textContent = '--';
-            kpiSimTime.textContent = '0.00';
-
-            lastRaceResult = { vantaTime: null, aeroTime: null };
-
-            drawTrack();
-            updateAnalytics();
-        }
-
-        function startRace() {
-            if (raceActive) return;
-            resetRace();
-            raceActive = true;
-            raceFinished = false;
-            lastFrameTime = performance.now();
-            lastTimestamp = 0;
-            raceTime = 0;
-            telemetry = [];
-
-            balls[0].x = 80; balls[0].y = 200 - 20; balls[0].vx = 0;
-            balls[1].x = 80; balls[1].y = 200 + 20; balls[1].vx = 0;
-
-            animationFrame = requestAnimationFrame(gameLoop);
-        }
-
-        // ---------- KPI & ANALYTICS ----------
-        function updateKPIs() {
-            if (lastRaceResult.vantaTime !== null) {
-                kpiVantaTime.textContent = lastRaceResult.vantaTime.toFixed(2);
-            }
-            if (lastRaceResult.aeroTime !== null) {
-                kpiAeroTime.textContent = lastRaceResult.aeroTime.toFixed(2);
-            }
-            const v = lastRaceResult.vantaTime;
-            const a = lastRaceResult.aeroTime;
-            if (v !== null && a !== null) {
-                if (v < a) kpiLeader.textContent = 'VANTABLACK';
-                else if (a < v) kpiLeader.textContent = 'AEROGEL';
-                else kpiLeader.textContent = 'TIE';
-            }
-        }
-
-        function computeTerminalVelocity(mass, dragCoeff, radius) {
-            // v_t = sqrt(2mg / (rho * A * Cd))
-            // Using simplified units for visualization
-            const rho = 1.225; // kg/m³
-            const area = Math.PI * Math.pow(radius / 100, 2); // m² approx
-            const g = params.gravity;
-            const vt = Math.sqrt((2 * mass * g) / (rho * area * dragCoeff));
-            return vt;
-        }
-
-        function updateAnalytics() {
-            const vanta = balls[0];
-            const aero = balls[1];
-
-            const vtV = computeTerminalVelocity(vanta.mass, vanta.dragCoeff, vanta.radius);
-            const vtA = computeTerminalVelocity(aero.mass, aero.dragCoeff, aero.radius);
-
-            vtVanta.textContent = vtV.toFixed(2) + ' m/s';
-            vtAero.textContent = vtA.toFixed(2) + ' m/s';
-            vtDelta.textContent = (vtV - vtA).toFixed(2) + ' m/s';
-
-            // Estimated race times based on distance / average velocity
-            const distance = (W - 80) / 100; // approx meters
-            const avgV = (vtV + vtA) / 4;
-            const estVTime = distance / Math.max(0.1, avgV * 1.2);
-            const estATime = distance / Math.max(0.1, avgV * 0.9);
-
-            tVanta.textContent = lastRaceResult.vantaTime ? lastRaceResult.vantaTime.toFixed(2) + ' s' : estVTime.toFixed(2) + ' s (est)';
-            tAero.textContent = lastRaceResult.aeroTime ? lastRaceResult.aeroTime.toFixed(2) + ' s' : estATime.toFixed(2) + ' s (est)';
-            tDelta.textContent = lastRaceResult.vantaTime && lastRaceResult.aeroTime
-                ? (lastRaceResult.vantaTime - lastRaceResult.aeroTime).toFixed(2) + ' s'
-                : (estVTime - estATime).toFixed(2) + ' s';
-        }
-
-        // ---------- EXPORT CSV ----------
-        function exportCSV() {
-            if (telemetry.length === 0) {
-                // Generate synthetic data from last race
-                if (raceTime > 0) {
-                    for (let t = 0; t <= raceTime; t += 0.2) {
-                        telemetry.push({
-                            time: parseFloat(t.toFixed(2)),
-                            vantaX: 80 + (W - 120) * (t / Math.max(0.1, raceTime)),
-                            vantaVx: 50,
-                            aeroX: 80 + (W - 120) * (t / Math.max(0.1, raceTime)),
-                            aeroVx: 50,
-                        });
-                    }
-                } else {
-                    alert('No telemetry yet. Run a race first.');
-                    return;
-                }
-            }
-
-            let csv = 'Time(s),Vantablack_X,Vantablack_Vx,Aerogel_X,Aerogel_Vx\n';
-            telemetry.forEach(row => {
-                csv += `${row.time},${row.vantaX},${row.vantaVx},${row.aeroX},${row.aeroVx}\n`;
-            });
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `kineticzen_race_telemetry_${Date.now()}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        // ---------- COPY SCENARIO LINK ----------
-        function copyScenarioLink() {
-            const base = window.location.href.split('?')[0];
-            const query = `?g=${params.gravity}&f=${params.friction}&r=${params.restitution}&a=${params.airResistance}`;
-            const url = base + query;
-
-            navigator.clipboard.writeText(url).then(() => {
-                btnCopy.textContent = '✅ Copied!';
-                setTimeout(() => { btnCopy.textContent = '🔗 Copy Scenario Link'; }, 1800);
-            }).catch(() => {
-                prompt('Copy this link:', url);
-            });
-        }
-
-        // Load scenario from URL
-        function loadScenarioFromURL() {
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('g')) {
-                const g = parseFloat(urlParams.get('g'));
-                const f = parseFloat(urlParams.get('f'));
-                const r = parseFloat(urlParams.get('r'));
-                const a = parseFloat(urlParams.get('a'));
-
-                if (!isNaN(g)) { sliderGravity.value = g; params.gravity = g; valGravity.textContent = g.toFixed(1); }
-                if (!isNaN(f)) { sliderFriction.value = f; params.friction = f; valFriction.textContent = f.toFixed(2); }
-                if (!isNaN(r)) { sliderRestitution.value = r; params.restitution = r; valRestitution.textContent = r.toFixed(2); }
-                if (!isNaN(a)) { sliderAir.value = a; params.airResistance = a; valAir.textContent = a.toFixed(3); }
-                resetRace();
-            }
-        }
-
-        // ---------- SLIDER EVENTS ----------
-        function bindSliders() {
-            sliderGravity.addEventListener('input', function() {
-                params.gravity = parseFloat(this.value);
-                valGravity.textContent = params.gravity.toFixed(1);
-                updateAnalytics();
-            });
-            sliderFriction.addEventListener('input', function() {
-                params.friction = parseFloat(this.value);
-                valFriction.textContent = params.friction.toFixed(2);
-                updateAnalytics();
-            });
-            sliderRestitution.addEventListener('input', function() {
-                params.restitution = parseFloat(this.value);
-                valRestitution.textContent = params.restitution.toFixed(2);
-            });
-            sliderAir.addEventListener('input', function() {
-                params.airResistance = parseFloat(this.value);
-                valAir.textContent = params.airResistance.toFixed(3);
-                updateAnalytics();
-            });
-        }
-
-        // ---------- PRESETS ----------
-        function setupPresets() {
-            document.querySelectorAll('[data-preset]').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const preset = this.dataset.preset;
-                    switch(preset) {
-                        case 'default':
-                            sliderGravity.value = 9.8; params.gravity = 9.8; valGravity.textContent = '9.8';
-                            sliderFriction.value = 0.25; params.friction = 0.25; valFriction.textContent = '0.25';
-                            sliderRestitution.value = 0.65; params.restitution = 0.65; valRestitution.textContent = '0.65';
-                            sliderAir.value = 0.02; params.airResistance = 0.02; valAir.textContent = '0.020';
-                            break;
-                        case 'moon':
-                            sliderGravity.value = 1.6; params.gravity = 1.6; valGravity.textContent = '1.6';
-                            sliderFriction.value = 0.1; params.friction = 0.1; valFriction.textContent = '0.10';
-                            sliderRestitution.value = 0.5; params.restitution = 0.5; valRestitution.textContent = '0.50';
-                            sliderAir.value = 0.0; params.airResistance = 0.0; valAir.textContent = '0.000';
-                            break;
-                        case 'sticky':
-                            sliderGravity.value = 9.8; params.gravity = 9.8; valGravity.textContent = '9.8';
-                            sliderFriction.value = 0.8; params.friction = 0.8; valFriction.textContent = '0.80';
-                            sliderRestitution.value = 0.05; params.restitution = 0.05; valRestitution.textContent = '0.05';
-                            sliderAir.value = 0.05; params.airResistance = 0.05; valAir.textContent = '0.050';
-                            break;
-                        case 'bouncy':
-                            sliderGravity.value = 15.0; params.gravity = 15.0; valGravity.textContent = '15.0';
-                            sliderFriction.value = 0.05; params.friction = 0.05; valFriction.textContent = '0.05';
-                            sliderRestitution.value = 0.95; params.restitution = 0.95; valRestitution.textContent = '0.95';
-                            sliderAir.value = 0.01; params.airResistance = 0.01; valAir.textContent = '0.010';
-                            break;
-                    }
-                    resetRace();
-                    updateAnalytics();
-                });
-            });
-        }
-
-        // ---------- INIT ----------
-        function init() {
-            bindSliders();
-            setupPresets();
-            resetRace();
-            updateAnalytics();
-
-            btnStart.addEventListener('click', startRace);
-            btnReset.addEventListener('click', resetRace);
-            btnExport.addEventListener('click', exportCSV);
-            btnCopy.addEventListener('click', copyScenarioLink);
-
-            loadScenarioFromURL();
-
-            // Draw initial state
-            drawTrack();
-        }
-
-        init();
-    })();
+(function(){
+  "use strict";
+
+  // ---------- Physical constants / materials ----------
+  const DENSITY = { A: 0.10, B: 0.15 }; // kg/m^3, Vantablack vs Aerogel (matched ball competition, near massless)
+  const CD = 0.47;                       // sphere drag coefficient
+  const RAMP_LEN = 12;                   // m, ramp length
+  const FLOOR_LEN = 8;                   // m, flat floor after ramp
+  const TOTAL_LEN = RAMP_LEN + FLOOR_LEN;
+
+  // ---------- DOM ----------
+  const $ = id => document.getElementById(id);
+  const cv = $("stage"), ctx = cv.getContext("2d");
+  const inGrav = $("grav"), inAir = $("air"), inRamp = $("ramp"), inWind = $("wind"),
+        inRA = $("radiusA"), inRB = $("radiusB");
+
+  const lGrav = $("l-grav"), lAir = $("l-air"), lRamp = $("l-ramp"), lWind = $("l-wind"),
+        lRA = $("l-ra"), lRB = $("l-rb");
+
+  const statusEl = $("status");
+  const toastEl = $("toast");
+
+  // ---------- State ----------
+  let params = { grav:9.81, air:1.20, ramp:15, wind:0, ra:0.30, rb:0.30 };
+  let sim = {
+    running: false,
+    finished: false,
+    t: 0,
+    A: { s: 0, v: 0, finished:false, finishT:null, y:0 },
+    B: { s: 0, v: 0, finished:false, finishT:null, y:0 },
+    log: [],           // per-frame telemetry
+    lastTs: 0
+  };
+
+  // ---------- Derived ----------
+  function mass(density, r){ return density * (4/3) * Math.PI * Math.pow(r,3); }
+  function area(r){ return Math.PI * r * r; }
+
+  // ---------- Read UI -> params ----------
+  function readUI(){
+    params.grav = parseFloat(inGrav.value);
+    params.air  = parseFloat(inAir.value);
+    params.ramp = parseFloat(inRamp.value);
+    params.wind = parseFloat(inWind.value);
+    params.ra   = parseFloat(inRA.value);
+    params.rb   = parseFloat(inRB.value);
+
+    lGrav.textContent = params.grav.toFixed(2);
+    lAir.textContent  = params.air.toFixed(2);
+    lRamp.textContent = params.ramp.toFixed(0);
+    lWind.textContent = params.wind.toFixed(1);
+    lRA.textContent   = params.ra.toFixed(2);
+    lRB.textContent   = params.rb.toFixed(2);
+
+    updateBreakdown();
+  }
+
+  // ---------- Analytical breakdown table ----------
+  function updateBreakdown(){
+    const mA = mass(DENSITY.A, params.ra), mB = mass(DENSITY.B, params.rb);
+    const aA = area(params.ra), aB = area(params.rb);
+    const vRef = 5;
+    const dfA = 0.5 * params.air * vRef*vRef * CD * aA;
+    const dfB = 0.5 * params.air * vRef*vRef * CD * aB;
+    const tvA = params.air > 0 ? Math.sqrt((2*mA*params.grav)/(params.air*CD*aA)) : Infinity;
+    const tvB = params.air > 0 ? Math.sqrt((2*mB*params.grav)/(params.air*CD*aB)) : Infinity;
+
+    const nose = (x)=> isFinite(x) ? x.toFixed(3) : "∞";
+    const setTxt = (id,v)=> $(id).textContent = v;
+
+    setTxt("bd-a",(params.ra*2).toFixed(3)); setTxt("bd-b",(params.rb*2).toFixed(3)); setTxt("bd-d",(params.ra*2-params.rb*2).toFixed(3));
+    setTxt("md-a",DENSITY.A.toFixed(3)); setTxt("md-b",DENSITY.B.toFixed(3)); setTxt("md-d",(DENSITY.A-DENSITY.B).toFixed(3));
+    setTxt("m-a",mA.toFixed(4)); setTxt("m-b",mB.toFixed(4)); setTxt("m-d",(mA-mB).toFixed(4));
+    setTxt("fa-a",aA.toFixed(4)); setTxt("fa-b",aB.toFixed(4)); setTxt("fa-d",(aA-aB).toFixed(4));
+    setTxt("df-a",dfA.toFixed(4)); setTxt("df-b",dfB.toFixed(4)); setTxt("df-d",(dfA-dfB).toFixed(4));
+    setTxt("tv-a",nose(tvA)); setTxt("tv-b",nose(tvB)); setTxt("tv-d", isFinite(tvA)&&isFinite(tvB)?(tvA-tvB).toFixed(3):"∞");
+
+    const estA = estimateTime(mA, aA), estB = estimateTime(mB, aB);
+    setTxt("ft-a", estA.toFixed(3)); setTxt("ft-b", estB.toFixed(3)); setTxt("ft-d", (estA-estB).toFixed(3));
+  }
+
+  // Simple analytic estimate using acceleration on ramp + floor distance approximation
+  function estimateTime(m, A){
+    const theta = params.ramp * Math.PI / 180;
+    const g_eff = params.grav * Math.sin(theta);
+    const dragCoef = 0.5 * params.air * CD * A / m; // per m/s^2 scaling
+    // integrate simple ODE for ramp only as estimate
+    let s=0, v=0, t=0, dt=0.01;
+    let guard = 0;
+    while(s < RAMP_LEN && guard++ < 100000){
+      const drag = dragCoef * v * v;
+      const a = g_eff - Math.sign(v)*drag;
+      v += a*dt; s += v*dt; t += dt;
+      if(v<=0.0001 && t>2) break;
+    }
+    // floor: assume coast with deceleration drag only
+    let t2 = 0;
+    while(s < TOTAL_LEN && guard++ < 200000){
+      const drag = dragCoef * v * v;
+      const a = -Math.sign(v)*drag;
+      v += a*dt; s += v*dt; t2 += dt;
+      if(v<=0.0001) break;
+    }
+    return t + t2;
+  }
+
+  // ---------- Simulation step ----------
+  function step(dt){
+    if(!sim.running) return;
+    sim.t += dt;
+
+    const theta = params.ramp * Math.PI / 180;
+    const g = params.grav;
+
+    [["A",DENSITY.A, params.ra],["B",DENSITY.B, params.rb]].forEach(([k, dens, r])=>{
+      const b = sim[k];
+      if(b.finished) return;
+      const m = mass(dens, r);
+      const A = area(r);
+      const onRamp = b.s < RAMP_LEN;
+      const gAlong = onRamp ? g*Math.sin(theta) : 0;
+
+      const dragF = 0.5*params.air*CD*A*b.v*b.v;
+      const dragA = m>0 ? dragF/m : 0;
+      // wind acts as additive horizontal push, prominent on floor
+      const windAccel = params.air>0 ? (params.wind * 0.004 * A) : 0;
+
+      const a = gAlong + windAccel - Math.sign(b.v)*dragA;
+      b.v += a*dt;
+      if(b.v < 0) b.v = 0;
+      b.s += b.v*dt;
+
+      if(b.s >= TOTAL_LEN && !b.finished){
+        b.finished = true;
+        b.finishT = sim.t;
+        b.s = TOTAL_LEN;
+      }
+    });
+
+    // Log
+    sim.log.push({
+      t: +sim.t.toFixed(3),
+      sA: +sim.A.s.toFixed(3), vA: +sim.A.v.toFixed(3),
+      sB: +sim.B.s.toFixed(3), vB: +sim.B.v.toFixed(3),
+      g: params.grav, air: params.air, ramp: params.ramp, wind: params.wind,
+      ra: params.ra, rb: params.rb
+    });
+
+    if(sim.A.finished && sim.B.finished){
+      sim.running = false;
+      sim.finished = true;
+      statusEl.innerHTML = "Race complete — click <b>Export CSV Telemetry</b> to save.";
+      updateKPI();
+    }
+  }
+
+  // ---------- KPI update ----------
+  function updateKPI(){
+    $("k-a").textContent = sim.A.finishT != null ? sim.A.finishT.toFixed(3)+"s" : "—";
+    $("k-b").textContent = sim.B.finishT != null ? sim.B.finishT.toFixed(3)+"s" : "—";
+    let gap = "—", win = "—";
+    if(sim.A.finishT != null && sim.B.finishT != null){
+      gap = Math.abs(sim.A.finishT - sim.B.finishT).toFixed(3)+"s";
+      win = sim.A.finishT < sim.B.finishT ? "VANTABLACK" : (sim.B.finishT < sim.A.finishT ? "AEROGEL" : "TIE");
+    }
+    $("k-gap").textContent = gap;
+    $("k-win").textContent = win;
+    $("k-win").style.color = win==="AEROGEL" ? "#67e8f9" : (win==="VANTABLACK" ? "#f43f5e" : "");
+  }
+
+  // ---------- Rendering ----------
+  function render(){
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0,0,W,H);
+
+    // grid
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    // world scale
+    const padL = 60, padR = 60;
+    const scaleX = (W - padL - padR) / TOTAL_LEN;
+    const rampY = H*0.72;
+    const rampEndX = padL + RAMP_LEN*scaleX;
+    const originY = rampY;
+    const dropPx = Math.tan(params.ramp*Math.PI/180) * RAMP_LEN * scaleX;
+    const rampTopX = padL;
+    const rampTopY = originY - dropPx;
+
+    // ramp line
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(rampTopX, rampTopY);
+    ctx.lineTo(rampEndX, originY);
+    ctx.lineTo(W-padR, originY);
+    ctx.stroke();
+
+    // finish line
+    ctx.strokeStyle = "#f43f5e";
+    ctx.setLineDash([6,6]);
+    const finishX = padL + TOTAL_LEN*scaleX;
+    ctx.beginPath(); ctx.moveTo(finishX, originY-24); ctx.lineTo(finishX, originY+24); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // positions
+    const posA = ballPos(sim.A.s, RAMP_LEN, TOTAL_LEN);
+    const posB = ballPos(sim.B.s, RAMP_LEN, TOTAL_LEN);
+
+    const xA = padL + posA.s*scaleX;
+    const yA = positionY(posA, originY, rampTopY, padL, rampEndX);
+    const xB = padL + posB.s*scaleX;
+    const yB = positionY(posB, originY, rampTopY, padL, rampEndX) + 26;
+
+    // Vantablack ball
+    const rApx = 8 + params.ra*40;
+    ctx.beginPath();
+    ctx.arc(xA, yA, rApx, 0, Math.PI*2);
+    ctx.fillStyle = "#000";
+    ctx.fill();
+    ctx.strokeStyle = "#f43f5e";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#f43f5e";
+    ctx.font = "11px monospace";
+    ctx.fillText("VANTABLACK", xA - 34, yA - rApx - 8);
+
+    // Aerogel ball
+    const rBpx = 8 + params.rb*40;
+    ctx.beginPath();
+    ctx.arc(xB, yB, rBpx, 0, Math.PI*2);
+    ctx.fillStyle = "#e0f2fe";
+    ctx.globalAlpha = 0.85;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "#67e8f9";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#67e8f9";
+    ctx.font = "11px monospace";
+    ctx.fillText("AEROGEL", xB - 28, yB - rBpx - 8);
+
+    // HUD
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px monospace";
+    ctx.fillText(`t=${sim.t.toFixed(2)}s  g=${params.grav.toFixed(2)}  ρ=${params.air.toFixed(2)}  θ=${params.ramp}°  wind=${params.wind.toFixed(1)}`, 14, 18);
+    ctx.fillText(`Vantablack: s=${sim.A.s.toFixed(2)}m v=${sim.A.v.toFixed(2)}m/s | Aerogel: s=${sim.B.s.toFixed(2)}m v=${sim.B.v.toFixed(2)}m/s`, 14, 34);
+
+    // velocity bars
+    const barW = 140;
+    drawBar(14, H-46, barW, "A", sim.A.v);
+    drawBar(W - barW - 14, H-46, barW, "B", sim.B.v);
+  }
+
+  function drawBar(x,y,w,tag,v){
+    const h = 8;
+    ctx.fillStyle = "#0e131d";
+    ctx.fillRect(x,y,w,h);
+    const frac = Math.min(1, v/15);
+    ctx.fillStyle = tag==="A" ? "#f43f5e" : "#67e8f9";
+    ctx.fillRect(x,y,w*frac,h);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px monospace";
+    ctx.fillText((tag==="A"?"VA":"AE")+" v="+v.toFixed(2)+" m/s", x, y-4);
+  }
+
+  function ballPos(s, rampLen, totalLen){
+    // returns {s, onRamp} purely along path
+    return { s: Math.min(s, totalLen), onRamp: s < rampLen };
+  }
+  function positionY(pos, originY, rampTopY, rampTopX, rampEndX){
+    if(pos.onRamp){
+      const frac = pos.s / RAMP_LEN;
+      return originY - (originY - rampTopY) * (1-frac);
+    }
+    return originY;
+  }
+
+  // ---------- Animation loop ----------
+  let lastT = 0;
+  function loop(ts){
+    if(!lastT) lastT = ts;
+    const realDt = Math.min(0.05, (ts - lastT)/1000);
+    lastT = ts;
+
+    if(sim.running){
+      // fixed-step integration at ~120 substeps/sec for stability, sample at 60
+      const steps = 2;
+      const dt = realDt / steps;
+      for(let i=0;i<steps;i++) step(dt);
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- Actions ----------
+  function reset(){
+    sim = { running:false, finished:false, t:0,
+      A:{s:0,v:0,finished:false,finishT:null},
+      B:{s:0,v:0,finished:false,finishT:null},
+      log: [], lastTs: 0 };
+    $("k-a").textContent = "—";
+    $("k-b").textContent = "—";
+    $("k-gap").textContent = "—";
+    $("k-win").textContent = "—";
+    statusEl.textContent = "Idle — press Run Race.";
+    render();
+  }
+
+  function run(){
+    readUI();
+    reset();
+    sim.running = true;
+    statusEl.textContent = "Racing…";
+  }
+
+  // ---------- Presets ----------
+  document.querySelectorAll("[data-preset]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const p = btn.dataset.preset;
+      if(p==="vacuum"){ inAir.value=0; inWind.value=0; inRamp.value=15; inGrav.value=9.81; }
+      if(p==="air"){ inAir.value=1.20; inWind.value=0; inRamp.value=25; inGrav.value=9.81; }
+      if(p==="viscous"){ inAir.value=4.5; inWind.value=0; inRamp.value=20; inGrav.value=9.81; }
+      if(p==="wind"){ inAir.value=1.20; inWind.value=8; inRamp.value=30; inGrav.value=9.81; }
+      readUI();
+      reset();
+      statusEl.textContent = "Preset loaded: "+btn.textContent;
+    });
+  });
+
+  // ---------- CSV Export ----------
+  $("csvBtn").addEventListener("click", ()=>{
+    if(sim.log.length === 0){
+      toast("Run a race first to generate telemetry.");
+      return;
+    }
+    const headers = ["t","sA","vA","sB","vB","gravity","air_density","ramp_deg","wind","radiusA","radiusB"];
+    const lines = [headers.join(",")];
+    sim.log.forEach(r=>{
+      lines.push([r.t,r.sA,r.vA,r.sB,r.vB,r.g,r.air,r.ramp,r.wind,r.ra,r.rb].join(","));
+    });
+    // also append summary
+    lines.push("");
+    lines.push("# summary");
+    lines.push(["finishT_A", sim.A.finishT!=null?sim.A.finishT.toFixed(3):"","finishT_B", sim.B.finishT!=null?sim.B.finishT.toFixed(3):""].join(","));
+    lines.push(["winner", sim.A.finishT!=null&&sim.B.finishT!=null ? (sim.A.finishT<sim.B.finishT?"VANTABLACK":"AEROGEL") : ""].join(","));
+
+    const blob = new Blob([lines.join("\n")], {type:"text/csv"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kineticzen_vantablack_vs_aerogel_telemetry.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast("CSV exported ("+sim.log.length+" frames).");
+  });
+
+  // ---------- Copy Scenario Link ----------
+  $("linkBtn").addEventListener("click", async ()=>{
+    readUI();
+    const q = encodeURIComponent(JSON.stringify(params));
+    const url = location.origin + location.pathname + "#p=" + btoa(q);
+    try{
+      await navigator.clipboard.writeText(url);
+      toast("Scenario link copied.");
+    }catch(e){
+      // fallback
+      const ta = document.createElement("textarea");
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); document.body.removeChild(ta);
+      toast("Scenario link copied (fallback).");
+    }
+  });
+
+  // ---------- Toast ----------
+  let toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toastEl.classList.remove("show"), 2200);
+  }
+
+  // ---------- Load from URL hash ----------
+  function loadFromHash(){
+    const h = location.hash;
+    if(!h.startsWith("#p=")) return;
+    try{
+      const raw = atob(h.slice(3));
+      const obj = JSON.parse(decodeURIComponent(raw));
+      if(obj.grav!=null) inGrav.value = obj.grav;
+      if(obj.air!=null)  inAir.value = obj.air;
+      if(obj.ramp!=null) inRamp.value = obj.ramp;
+      if(obj.wind!=null) inWind.value = obj.wind;
+      if(obj.ra!=null)   inRA.value = obj.ra;
+      if(obj.rb!=null)   inRB.value = obj.rb;
+      readUI();
+      statusEl.textContent = "Scenario loaded from link.";
+    }catch(e){ /* ignore */ }
+  }
+
+  // ---------- Wire events ----------
+  [inGrav,inAir,inRamp,inWind,inRA,inRB].forEach(el=>{
+    el.addEventListener("input", ()=>{ readUI(); render(); });
+  });
+  $("runBtn").addEventListener("click", run);
+  $("resetBtn").addEventListener("click", ()=>{ reset(); });
+
+  // ---------- Init ----------
+  readUI();
+  loadFromHash();
+  render();
+  requestAnimationFrame(loop);
+
+  // Expose for debugging
+  window.KZ = { params, sim, run, reset, updateBreakdown };
+})();
 </script>
 </body>
 </html>
