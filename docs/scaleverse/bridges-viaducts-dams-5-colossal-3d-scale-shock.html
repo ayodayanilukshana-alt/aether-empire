@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Bridges, Viaducts & Dams — Colossal Scale Shock</title>
+  <meta name="description" content="Interactive 3D scale workstation modeling five engineering titans: Skara Brae Culvert, Moche Huaca del Sol Ramp, New River Gorge Bridge, Millau Viaduct, Three Gorges Dam.">
+  <style>
+    :root {
+      --bg: #05070b;
+      --card: #0b0f17;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: #0ea5e9;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Roboto Mono', monospace;
+      line-height: 1.55;
+      padding: 20px;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; }
+    h1 { font-size: 1.6rem; margin-bottom: 4px; color: #f8fafc; }
+    .brand-accent { color: var(--accent); }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .grid { display: grid; gap: 18px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .kpi-row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .kpi {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      min-width: 140px;
+      flex: 1;
+    }
+    .kpi-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .kpi-unit { font-size: 0.75rem; color: var(--muted); margin-left: 3px; }
+
+    .slider-group { margin-bottom: 14px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; }
+    .slider-label .val { color: var(--accent); font-weight: 600; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      background: #0f172a;
+      height: 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
+    button {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.78rem;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      text-align: left;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); background: #111b28; }
+    button.active { border-color: var(--accent); background: #0c1f2e; color: var(--accent); }
+    .btn-accent {
+      background: var(--accent);
+      color: #03111c;
+      font-weight: 700;
+      border: none;
+      text-align: center;
+    }
+    .btn-accent:hover { background: #7dd3fc; color: #03111c; }
+
+    canvas { width: 100%; display: block; border-radius: 8px; background: #05070b; border: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.07em; }
+    td.num { color: var(--accent); font-weight: 600; text-align: right; }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight td { background: #0c1f2e; }
+
+    .faq-item { border-bottom: 1px solid var(--border); padding: 11px 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q { font-weight: 600; color: #f1f5f9; font-size: 0.86rem; cursor: pointer; }
+    .faq-a { color: var(--muted); font-size: 0.8rem; margin-top: 5px; display: none; }
+    .faq-item.open .faq-a { display: block; }
+
+    .yt-wrap { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .yt-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    .flex { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+    .tag { display: inline-block; font-size: 0.65rem; padding: 2px 7px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:18px;">
+    <div class="flex" style="justify-content:space-between;">
+      <div>
+        <h1><span class="brand-accent">SCALEVERSE 3D</span> · Colossal Scale Shock</h1>
+        <p class="muted">Bridges, Viaducts &amp; Dams — five engineering titans from 1.5 m to 2,309 m. Drag the scale slider or pick a preset to compare mass, span and height instantly.</p>
+      </div>
+      <a href="./index.html" class="tag" style="font-size:0.7rem;">← Portal</a>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="card">
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Selected Structure</div>
+        <div class="kpi-value" id="kpiName" style="font-size:1.05rem; color:#f8fafc;">New River Gorge Bridge</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Primary Metric</div>
+        <div class="kpi-value"><span id="kpiMeters">267</span><span class="kpi-unit" id="kpiMetricLabel">m arch span</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Scale vs. Culvert</div>
+        <div class="kpi-value"><span id="kpiRatio">178</span><span class="kpi-unit">×</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Human Equivalents (1.8 m)</div>
+        <div class="kpi-value"><span id="kpiHumans">148</span><span class="kpi-unit">people</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID: CONTROLS + CANVAS -->
+  <div class="grid grid-2">
+    <!-- CONTROLS -->
+    <div class="card">
+      <h2 style="font-size:1rem; margin-bottom:12px;">Scale Presets</h2>
+      <div class="preset-grid" id="presetGrid"></div>
+
+      <div class="divider"></div>
+
+      <h2 style="font-size:1rem; margin-bottom:12px;">Custom Scale Control</h2>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Target scale (meters)</span>
+          <span class="val" id="scaleVal">267 m</span>
+        </div>
+        <input type="range" id="scaleSlider" min="1" max="2500" step="1" value="267">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Visual exaggeration ×</span>
+          <span class="val" id="exagVal">1.0×</span>
+        </div>
+        <input type="range" id="exagSlider" min="1" max="5" step="0.1" value="1">
+      </div>
+
+      <div class="flex" style="margin-top:14px;">
+        <button class="btn-accent" id="exportCSV">⬇ Export CSV Telemetry</button>
+        <button id="copyLink">🔗 Copy Scenario Link</button>
+      </div>
+      <div id="copyStatus" class="muted" style="margin-top:8px; min-height:1.2em;"></div>
+    </div>
+
+    <!-- CANVAS -->
+    <div class="card">
+      <h2 style="font-size:1rem; margin-bottom:12px;">Proportional Silhouette View</h2>
+      <canvas id="scaleCanvas" width="720" height="420"></canvas>
+      <p class="muted" style="margin-top:8px; font-size:0.72rem;">Logarithmic horizontal axis · bars scaled to true relative height. Hover a bar label to inspect.</p>
+    </div>
+  </div>
+
+  <!-- ANALYTICAL TABLE -->
+  <div class="card">
+    <h2 style="font-size:1rem; margin-bottom:12px;">Analytical Breakdown</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Structure</th>
+          <th>Metric</th>
+          <th style="text-align:right;">Meters</th>
+          <th style="text-align:right;">× Culvert</th>
+          <th style="text-align:right;">Human Heights</th>
+          <th style="text-align:right;">Log₁₀</th>
+        </tr>
+      </thead>
+      <tbody id="dataTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- YOUTUBE -->
+  <div class="card">
+    <h2 style="font-size:1rem; margin-bottom:12px;">Video Reference · Colossal Scale Shock</h2>
+    <div class="yt-wrap">
+      <iframe src="https://www.youtube.com/embed/EUHkw8K1bgw" title="Bridges, Viaducts &amp; Dams: 5 Colossal 3D Scale Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <h2 style="font-size:1rem; margin-bottom:12px;">FAQ — Scale Interpretation</h2>
+    <div id="faqContainer"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="muted" style="font-size:0.72rem; text-align:center; padding:8px 0 24px;">
+    SCALEVERSE 3D · Canonical: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/bridges-viaducts-dams-5-colossal-3d-scale-shock.html">bridges-viaducts-dams-5-colossal-3d-scale-shock</a>
+  </div>
+
+</div>
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D · Bridges, Viaducts & Dams",
+  "applicationCategory": "Engineering",
+  "operatingSystem": "Web",
+  "description": "Interactive scale workstation modeling five engineering titans: Skara Brae Culvert, Moche Huaca del Sol Ramp, New River Gorge Bridge, Millau Viaduct and Three Gorges Dam.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/bridges-viaducts-dams-5-colossal-3d-scale-shock.html",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "creator": {
+    "@type": "Organization",
+    "name": "SCALEVERSE 3D",
+    "url": "./index.html"
+  }
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== EXACT DATA PAYLOAD =====
+  const DATA = {
+    title: "Bridges, Viaducts & Dams: 5 Colossal 3D Scale Shock",
+    items: [
+      { name: "Skara Brae Culvert", meters: 1.5, metric: "1.5 m span" },
+      { name: "Moche Huaca del Sol Mud-Brick Ramp", meters: 12, metric: "12 m wide ramp" },
+      { name: "New River Gorge Bridge", meters: 267, metric: "267 m arch span" },
+      { name: "Millau Viaduct", meters: 343, metric: "343 m tall pier" },
+      { name: "Three Gorges Dam", meters: 2309, metric: "2,309 m long" }
+    ]
+  };
+
+  const HUMAN_HEIGHT = 1.8;
+  const BASE = DATA.items[0].meters; // 1.5 m culvert as base unit
+
+  // ===== STATE =====
+  let selectedIndex = 2; // default New River Gorge
+  let exaggeration = 1.0;
+
+  // ===== DOM REFS =====
+  const presetGrid = document.getElementById('presetGrid');
+  const scaleSlider = document.getElementById('scaleSlider');
+  const scaleVal = document.getElementById('scaleVal');
+  const exagSlider = document.getElementById('exagSlider');
+  const exagVal = document.getElementById('exagVal');
+  const kpiName = document.getElementById('kpiName');
+  const kpiMeters = document.getElementById('kpiMeters');
+  const kpiMetricLabel = document.getElementById('kpiMetricLabel');
+  const kpiRatio = document.getElementById('kpiRatio');
+  const kpiHumans = document.getElementById('kpiHumans');
+  const canvas = document.getElementById('scaleCanvas');
+  const ctx = canvas.getContext('2d');
+  const copyStatus = document.getElementById('copyStatus');
+
+  // ===== PRESETS =====
+  function buildPresets() {
+    presetGrid.innerHTML = '';
+    DATA.items.forEach((item, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = item.name;
+      btn.dataset.idx = i;
+      btn.addEventListener('click', () => {
+        selectedIndex = i;
+        const m = DATA.items[i].meters;
+        scaleSlider.value = Math.min(Math.max(Math.round(m), 1), 2500);
+        syncUI();
+      });
+      presetGrid.appendChild(btn);
+    });
+  }
+
+  // ===== SYNC UI =====
+  function syncUI() {
+    // Highlight active preset
+    const allBtns = presetGrid.querySelectorAll('button');
+    allBtns.forEach((b, i) => b.classList.toggle('active', i === selectedIndex));
+
+    const item = DATA.items[selectedIndex];
+    kpiName.textContent = item.name;
+    kpiMeters.textContent = item.meters.toLocaleString('en-US');
+    kpiMetricLabel.textContent = item.metric.replace(/^[\d,\.]+\s*/, '');
+    kpiRatio.textContent = (item.meters / BASE).toFixed(item.meters < 10 ? 1 : 0);
+    kpiHumans.textContent = Math.round(item.meters / HUMAN_HEIGHT).toLocaleString('en-US');
+
+    // Slider label
+    scaleVal.textContent = Math.round(scaleSlider.value) + ' m';
+    exagVal.textContent = parseFloat(exagSlider.value).toFixed(1) + '×';
+
+    drawCanvas();
+    updateTableHighlight();
+    updateURLFromState();
+  }
+
+  // ===== TABLE =====
+  function buildTable() {
+    const tbody = document.getElementById('dataTableBody');
+    tbody.innerHTML = '';
+    DATA.items.forEach((item, i) => {
+      const tr = document.createElement('tr');
+      tr.dataset.idx = i;
+      tr.innerHTML = `
+        <td>${item.name}</td>
+        <td class="muted">${item.metric}</td>
+        <td class="num">${item.meters.toLocaleString('en-US')}</td>
+        <td class="num">${(item.meters / BASE).toLocaleString('en-US', {maximumFractionDigits: 1})}×</td>
+        <td class="num">${Math.round(item.meters / HUMAN_HEIGHT).toLocaleString('en-US')}</td>
+        <td class="num">${Math.log10(item.meters).toFixed(2)}</td>
+      `;
+      tr.style.cursor = 'pointer';
+      tr.addEventListener('click', () => {
+        selectedIndex = i;
+        scaleSlider.value = Math.min(Math.max(Math.round(item.meters), 1), 2500);
+        syncUI();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateTableHighlight() {
+    document.querySelectorAll('#dataTableBody tr').forEach((tr, i) => {
+      tr.classList.toggle('highlight', i === selectedIndex);
+    });
+  }
+
+  // ===== CANVAS DRAW =====
+  function drawCanvas() {
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Background grid
+    ctx.strokeStyle = '#111c2b';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 60) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y < H; y += 60) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    const padLeft = 60, padRight = 30, padTop = 30, padBottom = 70;
+    const chartW = W - padLeft - padRight;
+    const chartH = H - padTop - padBottom;
+
+    // Logarithmic x-axis from 1 to 2500
+    const minLog = Math.log10(1);
+    const maxLog = Math.log10(2500);
+    const logRange = maxLog - minLog;
+
+    function xPos(meters) {
+      const l = Math.log10(Math.max(meters, 1));
+      return padLeft + ((l - minLog) / logRange) * chartW;
+    }
+
+    // Bars: each item, height proportional, sorted order preserved
+    const items = DATA.items;
+    const n = items.length;
+    const slotW = chartW / n;
+    const barW = Math.min(70, slotW * 0.55);
+
+    // Max meters for y-scale
+    const maxMeters = Math.max(...items.map(it => it.meters));
+    const yScaleH = chartH * 0.88;
+
+    // Draw axis labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px monospace';
+    ctx.textAlign = 'center';
+    for (let step = 0; step <= 3; step++) {
+      const val = Math.pow(10, minLog + (logRange * step / 3));
+      const x = padLeft + (chartW * step / 3);
+      ctx.fillText(val < 10 ? val.toFixed(1) : Math.round(val).toLocaleString(), x, H - 12);
+    }
+    ctx.fillText('METERS (log scale)', W / 2, H - 2);
+
+    // Draw bars
+    items.forEach((item, i) => {
+      const x = xPos(item.meters);
+      const h = (item.meters / maxMeters) * yScaleH * exaggeration;
+      const clampedH = Math.min(h, chartH);
+      const bx = x - barW / 2;
+      const by = padTop + (chartH - clampedH);
+
+      // Bar fill
+      if (i === selectedIndex) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+      } else {
+        ctx.fillStyle = '#1e3a5f';
+        ctx.shadowBlur = 0;
+      }
+      ctx.fillRect(bx, by, barW, clampedH);
+      ctx.shadowBlur = 0;
+
+      // Bar outline
+      ctx.strokeStyle = i === selectedIndex ? '#7dd3fc' : '#334155';
+      ctx.lineWidth = i === selectedIndex ? 2 : 1;
+      ctx.strokeRect(bx, by, barW, clampedH);
+
+      // Meter label on top
+      ctx.fillStyle = i === selectedIndex ? '#e0f2fe' : '#94a3b8';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      const label = item.meters >= 1000 ? (item.meters/1000).toFixed(1)+'k' : item.meters;
+      ctx.fillText(label, x, by - 5);
+
+      // Short name
+      ctx.fillStyle = i === selectedIndex ? '#38bdf8' : '#64748b';
+      ctx.font = '9px monospace';
+      const shortName = item.name.split(' ').slice(0, 2).join(' ');
+      // wrap text
+      const maxWidth = slotW - 6;
+      const words = shortName.split(' ');
+      let line = '';
+      let lineY = H - padBottom + 14;
+      for (let w = 0; w < words.length; w++) {
+        const test = line ? line + ' ' + words[w] : words[w];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, lineY);
+          line = words[w];
+          lineY += 11;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, lineY);
+    });
+
+    // Baseline
+    ctx.strokeStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(padLeft, padTop + chartH);
+    ctx.lineTo(W - padRight, padTop + chartH);
+    ctx.stroke();
+
+    // Title
+    ctx.fillStyle = '#475569';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('RELATIVE HEIGHT · EXAGGERATION ×' + exaggeration.toFixed(1), padLeft, 16);
+  }
+
+  // ===== SLIDER EVENTS =====
+  scaleSlider.addEventListener('input', () => {
+    const m = parseFloat(scaleSlider.value);
+    // Find nearest item
+    let nearest = 0;
+    let bestDiff = Infinity;
+    DATA.items.forEach((item, i) => {
+      const d = Math.abs(item.meters - m);
+      if (d < bestDiff) { bestDiff = d; nearest = i; }
+    });
+    selectedIndex = nearest;
+    syncUI();
+  });
+
+  exagSlider.addEventListener('input', () => {
+    exaggeration = parseFloat(exagSlider.value);
+    syncUI();
+  });
+
+  // ===== CSV EXPORT =====
+  document.getElementById('exportCSV').addEventListener('click', () => {
+    const rows = [
+      ['Structure', 'Metric', 'Meters', 'Ratio_vs_Culvert', 'Human_Heights_1.8m', 'Log10_Meters']
+    ];
+    DATA.items.forEach(item => {
+      rows.push([
+        '"' + item.name.replace(/"/g, '""') + '"',
+        '"' + item.metric.replace(/"/g, '""') + '"',
+        item.meters,
+        (item.meters / BASE).toFixed(3),
+        Math.round(item.meters / HUMAN_HEIGHT),
+        Math.log10(item.meters).toFixed(4)
+      ]);
+    });
+    const csv = rows.map(r => r.join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'scaleverse_bridges_dams_telemetry.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // ===== COPY SCENARIO LINK =====
+  function updateURLFromState() {
+    const params = new URLSearchParams();
+    params.set('scale', Math.round(scaleSlider.value));
+    params.set('exag', exaggeration.toFixed(1));
+    params.set('idx', selectedIndex);
+    const newURL = window.location.pathname + '?' + params.toString();
+    if (window.history.replaceState) {
+      window.history.replaceState(null, '', newURL);
+    }
+  }
+
+  document.getElementById('copyLink').addEventListener('click', () => {
+    const url = window.location.href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        copyStatus.textContent = '✓ Scenario link copied to clipboard.';
+        setTimeout(() => { copyStatus.textContent = ''; }, 3000);
+      }).catch(() => {
+        fallbackCopy(url);
+      });
+    } else {
+      fallbackCopy(url);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      copyStatus.textContent = '✓ Scenario link copied (fallback).';
+    } catch (e) {
+      copyStatus.textContent = '✗ Copy failed. URL: ' + text;
+    }
+    document.body.removeChild(ta);
+    setTimeout(() => { copyStatus.textContent = ''; }, 3500);
+  }
+
+  // ===== LOAD URL PARAMS =====
+  function loadFromURL() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('idx')) {
+        const idx = parseInt(params.get('idx'), 10);
+        if (!isNaN(idx) && idx >= 0 && idx < DATA.items.length) {
+          selectedIndex = idx;
+        }
+      }
+      if (params.has('scale')) {
+        const s = parseFloat(params.get('scale'));
+        if (!isNaN(s)) scaleSlider.value = Math.min(Math.max(s, 1), 2500);
+      }
+      if (params.has('exag')) {
+        const e = parseFloat(params.get('exag'));
+        if (!isNaN(e) && e >= 1 && e <= 5) {
+          exaggeration = e;
+          exagSlider.value = e;
+        }
+      }
+      // If idx provided, set slider to that item's meters
+      if (params.has('idx')) {
+        scaleSlider.value = Math.min(Math.max(Math.round(DATA.items[selectedIndex].meters), 1), 2500);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  // ===== FAQ =====
+  const FAQ_DATA = [
+    {
+      q: "How is the scale ratio calculated?",
+      a: "Every structure is compared against the smallest item — the Skara Brae Culvert at 1.5 m. The ratio is simply meters ÷ 1.5. Three Gorges Dam is approximately 1,539 times longer than the culvert."
+    },
+    {
+      q: "Why use a logarithmic axis on the canvas?",
+      a: "Linear scale would render the 1.5 m culvert invisible next to the 2,309 m dam. A log axis compresses the range from roughly 10⁰ to 10³.⁴ metres so all five structures are visible simultaneously."
+    },
+    {
+      q: "What does the 'human equivalents' KPI mean?",
+      a: "It divides the structure's primary metric by an assumed 1.8 m human height. The Three Gorges Dam length alone equals over 1,280 people laid end-to-end. This is a visual intuition tool, not a precise scientific conversion."
+    },
+    {
+      q: "How does the visual exaggeration slider work?",
+      a: "Exaggeration multiplies the bar heights on the canvas without changing the underlying data. At 1.0× the bars are strictly proportional to true relative height. Values above 1.0 amplify shorter structures so mid-scale items remain readable next to the dam."
+    },
+    {
+      q: "Can I share a specific configuration?",
+      a: "Yes — use 'Copy Scenario Link'. The URL captures the selected structure index, the scale slider value, and the exaggeration factor. Pasting it into a new tab restores the exact view."
+    }
+  ];
+
+  function buildFAQ() {
+    const container = document.getElementById('faqContainer');
+    container.innerHTML = '';
+    FAQ_DATA.forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'faq-item';
+      div.innerHTML = `<div class="faq-q">${f.q}</div><div class="faq-a">${f.a}</div>`;
+      div.querySelector('.faq-q').addEventListener('click', () => div.classList.toggle('open'));
+      container.appendChild(div);
+    });
+  }
+
+  // ===== INIT =====
+  function init() {
+    buildPresets();
+    buildTable();
+    buildFAQ();
+    loadFromURL();
+    syncUI();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
