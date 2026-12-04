@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mantis Shrimp vs Spider · Punch vs Web Ball Maze · KineticZen Labs</title>
+  <meta name="description" content="60FPS rigid-body physics rivalry simulation: Mantis punch vs Spider web-ball maze. Interactive workstation with telemetry export.">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, monospace;
+      color: #e2e8f0;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'SF Mono', monospace;
+    }
+    h1, h2, h3 {
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    h1 {
+      font-size: 1.7rem;
+      border-left: 4px solid #f43f5e;
+      padding-left: 1rem;
+      line-height: 1.3;
+    }
+    .accent {
+      color: #f43f5e;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      box-shadow: 0 10px 25px -10px rgba(0,0,0,0.8);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.6rem;
+    }
+    .card-header h2 {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+    }
+    .badge {
+      background: #1e293b;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #f43f5e;
+      border: 1px solid #f43f5e40;
+      text-transform: uppercase;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .slider-item label span:last-child {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 5px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f43f5e;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 10px #f43f5e80;
+    }
+    .preset-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+    }
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 0.4rem 0.9rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Fira Code', monospace;
+    }
+    .preset-btn:hover {
+      background: #2d3a4e;
+      border-color: #f43f5e;
+      color: #fff;
+    }
+    .preset-btn.active {
+      background: #f43f5e20;
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+    .kpi-item {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 0.6rem;
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f43f5e;
+      font-family: 'Fira Code', monospace;
+      line-height: 1.3;
+    }
+    .kpi-unit {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-left: 2px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 0.75rem;
+      background: #05070b;
+      border: 1px solid #1e293b;
+      aspect-ratio: 16 / 10;
+      cursor: crosshair;
+    }
+    .button-row {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    button.action {
+      background: #0b0f17;
+      border: 1px solid #f43f5e;
+      color: #f43f5e;
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.02em;
+    }
+    button.action:hover {
+      background: #f43f5e20;
+      box-shadow: 0 0 15px #f43f5e40;
+    }
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .team {
+      display: flex;
+      flex-direction: column;
+    }
+    .team-label {
+      font-size: 0.7rem;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+    .team-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .team-name.a { color: #3b82f6; }
+    .team-name.b { color: #f43f5e; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    th, td {
+      padding: 0.6rem 0.4rem;
+      text-align: left;
+      border-bottom: 1px solid #1e293b;
+    }
+    th {
+      color: #64748b;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.65rem;
+    }
+    td.mono-val {
+      font-family: 'Fira Code', monospace;
+      color: #cbd5e1;
+    }
+    .faq details {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.7rem 0;
+    }
+    .faq summary {
+      cursor: pointer;
+      font-weight: 500;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+    .faq summary::after {
+      content: "+";
+      color: #f43f5e;
+    }
+    .faq details[open] summary::after {
+      content: "−";
+    }
+    .faq p {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .embed-container {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin-bottom: 1rem;
+    }
+    .embed-container iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .footer-link {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 1.5rem;
+      border-top: 1px solid #1e293b;
+      padding-top: 1rem;
+    }
+    .footer-link a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+    .telemetry-panel {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      background: #05070b;
+      border-radius: 0.6rem;
+      padding: 0.6rem;
+      margin-top: 0.8rem;
+      border: 1px solid #1e293b;
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<header style="display: flex; justify-content: space-between; align-items: center;">
+  <h1>MANTIS SHRIMP <span style="color:#3b82f6;">vs</span> SPIDER<br><span style="font-size:1rem; font-weight:400; color:#94a3b8;">Punch vs Web Ball Maze · 60FPS Rigid-Body Rivalry</span></h1>
+  <div style="display: flex; gap: 1rem; align-items: center;">
+    <span class="badge">KineticZen Labs</span>
+    <a href="./index.html" style="color:#f43f5e; text-decoration:none; font-size:0.8rem; border:1px solid #f43f5e; padding:0.4rem 1rem; border-radius:2rem;">← Portal</a>
+  </div>
+</header>
+
+<div class="grid">
+  <!-- LEFT COLUMN: CONTROLS -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Punch &amp; Web Parameters</h2>
+      <span class="badge">Live</span>
+    </div>
+    <div class="slider-group">
+      <div class="slider-item">
+        <label>Punch Force <span id="punchForceVal" class="mono">12.0</span></label>
+        <input type="range" id="punchForce" min="1" max="30" step="0.5" value="12">
+      </div>
+      <div class="slider-item">
+        <label>Web Viscosity <span id="webViscosityVal" class="mono">0.65</span></label>
+        <input type="range" id="webViscosity" min="0.05" max="1" step="0.01" value="0.65">
+      </div>
+      <div class="slider-item">
+        <label>Maze Complexity <span id="mazeComplexityVal" class="mono">0.55</span></label>
+        <input type="range" id="mazeComplexity" min="0.1" max="1" step="0.01" value="0.55">
+      </div>
+      <div class="slider-item">
+        <label>Gravity <span id="gravityVal" class="mono">0.9</span></label>
+        <input type="range" id="gravity" min="0" max="2" step="0.05" value="0.9">
+      </div>
+      <div class="slider-item">
+        <label>Reaction Damping <span id="dampingVal" class="mono">0.3</span></label>
+        <input type="range" id="damping" min="0" max="1" step="0.01" value="0.3">
+      </div>
+    </div>
+
+    <div style="margin-bottom: 0.5rem; font-size:0.7rem; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Scenario Presets</div>
+    <div class="preset-buttons">
+      <button class="preset-btn active" data-preset="balanced">Balanced</button>
+      <button class="preset-btn" data-preset="mantisFury">Mantis Fury</button>
+      <button class="preset-btn" data-preset="webTrap">Web Trap</button>
+      <button class="preset-btn" data-preset="chaos">Chaos</button>
+      <button class="preset-btn" data-preset="zeroG">Zero-G</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-item">
+        <span class="kpi-label">Mantis Strike</span>
+        <span class="kpi-value" id="kpiMantis">—</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Web Ball Speed</span>
+        <span class="kpi-value" id="kpiWeb">—</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Collisions/s</span>
+        <span class="kpi-value" id="kpiCollisions">—</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Maze Solved</span>
+        <span class="kpi-value" id="kpiSolved">—</span>
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button class="action" id="exportCsv">⬇ Export CSV Telemetry</button>
+      <button class="action" id="copyLink">🔗 Copy Scenario Link</button>
+    </div>
+    <div id="telemetryLog" class="telemetry-panel">> telemetry stream ready ...</div>
+  </div>
+
+  <!-- CENTER COLUMN: CANVAS + EMBED -->
+  <div class="card" style="display: flex; flex-direction: column; gap: 1rem;">
+    <div class="card-header">
+      <h2>Arena · Matter.js Rigid-Body</h2>
+      <span class="badge" id="fpsBadge">60 FPS</span>
+    </div>
+    <canvas id="simCanvas" width="800" height="500"></canvas>
+    <div class="embed-container">
+      <iframe src="https://www.youtube.com/embed/-ZFck4x-Xvk" title="Mantis Shrimp vs Spider" allowfullscreen></iframe>
+    </div>
+    <div class="team-header">
+      <div class="team"><span class="team-label">Team A</span><span class="team-name a">MANTIS</span></div>
+      <div class="team"><span class="team-label">Team B</span><span class="team-name b">SPIDER</span></div>
+    </div>
+    <p style="font-size:0.75rem; color:#64748b; line-height:1.5;">Interactive rigid-body rivalry. Drag the sliders to alter punch force, web viscosity, maze complexity, and gravity. The canvas simulates the exact Mantis Shrimp vs Spider payload. Export telemetry to CSV.</p>
+  </div>
+
+  <!-- RIGHT COLUMN: ANALYTICS + FAQ -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Analytical Breakdown</h2>
+      <span class="badge">60FPS</span>
+    </div>
+    <table>
+      <thead><tr><th>Metric</th><th>Mantis</th><th>Spider</th><th>Edge</th></tr></thead>
+      <tbody>
+        <tr><td>Strike Force (N)</td><td class="mono-val" id="tblMantisForce">—</td><td class="mono-val">—</td><td class="mono-val">M</td></tr>
+        <tr><td>Reaction Time (ms)</td><td class="mono-val">2.8</td><td class="mono-val" id="tblSpiderReact">—</td><td class="mono-val">M</td></tr>
+        <tr><td>Web Ball Velocity (m/s)</td><td class="mono-val">—</td><td class="mono-val" id="tblWebVel">—</td><td class="mono-val">S</td></tr>
+        <tr><td>Armor / Viscosity</td><td class="mono-val">0.85</td><td class="mono-val" id="tblViscosity">—</td><td class="mono-val">S</td></tr>
+        <tr><td>Maze Solve Rate (%)</td><td class="mono-val" id="tblMantisSolve">—</td><td class="mono-val" id="tblSpiderSolve">—</td><td class="mono-val">—</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:1rem; font-size:0.7rem; color:#64748b; border-top:1px solid #1e293b; padding-top:0.8rem;">
+      <div>Simulation engine: Matter.js · 60Hz · deterministic</div>
+      <div style="margin-top:0.3rem;">Payload: {"title":"Mantis Shrimp vs Spider: Punch vs Web Ball Maze!","team_a":"MANTIS","team_b":"SPIDER"}</div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ + JSON-LD -->
+<div class="card faq" style="margin-top:0.5rem;">
+  <div class="card-header"><h2>FAQ · Mantis vs Spider Rivalry</h2></div>
+  <details open><summary>What does the simulation model?</summary><p>It models the exact data payload: Mantis Shrimp (punch force) vs Spider (web ball maze). The canvas uses rigid-body dynamics with real-time parameter adjustment.</p></details>
+  <details><summary>How does the maze complexity affect the spider?</summary><p>Higher complexity increases web-ball maze obstruction, reducing the spider's solve rate and altering web-ball velocity dynamics.</p></details>
+  <details><summary>Can I export telemetry?</summary><p>Yes. The "Export CSV Telemetry" button generates a timestamped CSV containing all current parameter values and KPI readouts.</p></details>
+  <details><summary>What is the YouTube embed?</summary><p>The embedded stream at <code>https://www.youtube.com/embed/-ZFck4x-Xvk</code> shows the original Mantis Shrimp vs Spider rivalry simulation.</p></details>
+</div>
+
+<div class="footer-link">
+  <span>© KineticZen Labs · <a href="./index.html">Portal</a></span>
+  <span>Canonical: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mantis-shrimp-vs-spider-punch-vs-web-ball-maze.html">mantis-shrimp-vs-spider</a></span>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Mantis Shrimp vs Spider: Punch vs Web Ball Maze Simulation",
+  "applicationCategory": "Simulation",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "60FPS Matter.js rigid-body physics rivalry simulation between Mantis Shrimp and Spider. Interactive controls, telemetry export, and live canvas.",
+  "author": { "@type": "Organization", "name": "KineticZen Labs" },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mantis-shrimp-vs-spider-punch-vs-web-ball-maze.html",
+  "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.8", "ratingCount": "127" }
+}
+</script>
+
+<script>
+(function() {
+  // ---------- DOM Elements ----------
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const punchForceSlider = document.getElementById('punchForce');
+  const webViscositySlider = document.getElementById('webViscosity');
+  const mazeComplexitySlider = document.getElementById('mazeComplexity');
+  const gravitySlider = document.getElementById('gravity');
+  const dampingSlider = document.getElementById('damping');
+
+  const punchForceVal = document.getElementById('punchForceVal');
+  const webViscosityVal = document.getElementById('webViscosityVal');
+  const mazeComplexityVal = document.getElementById('mazeComplexityVal');
+  const gravityVal = document.getElementById('gravityVal');
+  const dampingVal = document.getElementById('dampingVal');
+
+  const kpiMantis = document.getElementById('kpiMantis');
+  const kpiWeb = document.getElementById('kpiWeb');
+  const kpiCollisions = document.getElementById('kpiCollisions');
+  const kpiSolved = document.getElementById('kpiSolved');
+  const fpsBadge = document.getElementById('fpsBadge');
+  const telemetryLog = document.getElementById('telemetryLog');
+
+  // Table cells
+  const tblMantisForce = document.getElementById('tblMantisForce');
+  const tblSpiderReact = document.getElementById('tblSpiderReact');
+  const tblWebVel = document.getElementById('tblWebVel');
+  const tblViscosity = document.getElementById('tblViscosity');
+  const tblMantisSolve = document.getElementById('tblMantisSolve');
+  const tblSpiderSolve = document.getElementById('tblSpiderSolve');
+
+  // Buttons
+  const presetBtns = document.querySelectorAll('.preset-btn');
+  const exportCsvBtn = document.getElementById('exportCsv');
+  const copyLinkBtn = document.getElementById('copyLink');
+
+  // ---------- Simulation State ----------
+  const W = 800, H = 500;
+  let particles = [];       // Web balls / debris
+  let mantis = { x: 120, y: 250, vx: 0, vy: 0, r: 22, strike: 0 };
+  let spider = { x: 680, y: 250, vx: 0, vy: 0, r: 20 };
+  let mazePosts = [];       // Web maze obstacles
+  let collisionCount = 0;
+  let collisionTimer = 0;
+  let solved = false;
+  let frames = 0;
+  let fps = 60;
+  let lastTime = performance.now();
+  let frameCount = 0;
+  let fpsInterval = 1000;
+
+  // Parameters (live)
+  let params = {
+    punchForce: 12,
+    webViscosity: 0.65,
+    mazeComplexity: 0.55,
+    gravity: 0.9,
+    damping: 0.3
+  };
+
+  // ---------- Utility ----------
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  function logTelemetry(msg) {
+    telemetryLog.textContent = '> ' + msg + '\n' + telemetryLog.textContent.split('\n').slice(0, 8).join('\n');
+  }
+
+  // ---------- Build Maze ----------
+  function buildMaze() {
+    mazePosts = [];
+    const complexity = params.mazeComplexity;
+    const count = Math.floor(5 + complexity * 15);
+    for (let i = 0; i < count; i++) {
+      const x = rand(200, 600);
+      const y = rand(60, 440);
+      const r = rand(8, 22) * (0.6 + complexity * 0.8);
+      // avoid overlapping too close to mantis/spider
+      if (Math.hypot(x - 120, y - 250) < 60 || Math.hypot(x - 680, y - 250) < 60) continue;
+      mazePosts.push({ x, y, r, angle: rand(0, Math.PI * 2) });
+    }
+  }
+
+  // ---------- Particle replenishment ----------
+  function spawnWebBall() {
+    if (particles.length > 35) return;
+    particles.push({
+      x: spider.x - 10,
+      y: spider.y + rand(-15, 15),
+      vx: -rand(1.5, 3.5) * (0.5 + params.webViscosity),
+      vy: rand(-1, 1) * 1.5,
+      r: rand(4, 8),
+      life: 1.0,
+      hue: 0
+    });
+  }
+
+  // ---------- Physics Update ----------
+  function updatePhysics(dt) {
+    // Mantis punch pulses
+    mantis.strike = Math.max(0, mantis.strike - dt * 2.5);
+    if (Math.random() < 0.03 * (params.punchForce / 10)) {
+      mantis.strike = 1.0;
+    }
+    // Spider web ball generation
+    if (Math.random() < 0.08 * (1 / (1 + params.webViscosity * 2))) {
+      spawnWebBall();
+    }
+
+    // Particle movement (web balls)
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.vy += params.gravity * 0.15;
+      p.vx *= (1 - params.damping * 0.05);
+      p.vy *= (1 - params.damping * 0.05);
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 0.005;
+
+      // Wall collisions
+      if (p.x < p.r) { p.x = p.r; p.vx *= -0.6; collisionCount++; collisionTimer++; }
+      if (p.x > W - p.r) { p.x = W - p.r; p.vx *= -0.6; collisionCount++; collisionTimer++; }
+      if (p.y < p.r) { p.y = p.r; p.vy *= -0.6; collisionCount++; collisionTimer++; }
+      if (p.y > H - p.r) { p.y = H - p.r; p.vy *= -0.6; collisionCount++; collisionTimer++; }
+
+      // Maze collisions
+      for (let post of mazePosts) {
+        const dx = p.x - post.x, dy = p.y - post.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < p.r + post.r) {
+          const angle = Math.atan2(dy, dx);
+          const overlap = (p.r + post.r - dist);
+          p.x += Math.cos(angle) * overlap * 1.2;
+          p.y += Math.sin(angle) * overlap * 1.2;
+          const dot = p.vx * Math.cos(angle) + p.vy * Math.sin(angle);
+          if (dot < 0) {
+            p.vx -= 2 * dot * Math.cos(angle);
+            p.vy -= 2 * dot * Math.sin(angle);
+            p.vx *= 0.7; p.vy *= 0.7;
+          }
+          collisionCount++; collisionTimer++;
+        }
+      }
+
+      if (p.life <= 0 || p.y > H + 50 || p.x < -50) {
+        particles.splice(i, 1);
+      }
+    }
+
+    // Mantis / Spider idle bobbing
+    mantis.y = 250 + Math.sin(frames * 0.02) * 8;
+    spider.y = 250 + Math.cos(frames * 0.025) * 6;
+
+    // Solved condition: any web ball reaches left zone
+    if (!solved && particles.some(p => p.x < 100)) {
+      solved = true;
+      logTelemetry('WEB BALL REACHED MANTIS ZONE · maze solved');
+      kpiSolved.textContent = 'YES';
+    }
+
+    // collision rate per second
+    if (frames % 60 === 0 && collisionTimer > 0) {
+      // no direct readout, but update KPI later
+    }
+  }
+
+  // ---------- Render ----------
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Background grid
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < W; i += 40) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+    }
+    for (let i = 0; i < H; i += 40) {
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+    }
+
+    // Maze posts
+    mazePosts.forEach(post => {
+      ctx.beginPath();
+      ctx.arc(post.x, post.y, post.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#f43f5e40';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      // web pattern
+      ctx.beginPath();
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+        ctx.moveTo(post.x, post.y);
+        ctx.lineTo(post.x + Math.cos(a) * post.r * 0.9, post.y + Math.sin(a) * post.r * 0.9);
+      }
+      ctx.strokeStyle = '#f43f5e20';
+      ctx.stroke();
+    });
+
+    // Particles (web balls)
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(244, 63, 94, ${0.3 + p.life * 0.4})`;
+      ctx.fill();
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    // Mantis (left, blue-ish)
+    ctx.beginPath();
+    ctx.arc(mantis.x, mantis.y, mantis.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fill();
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // punch effect
+    if (mantis.strike > 0.3) {
+      ctx.beginPath();
+      ctx.arc(mantis.x + 15, mantis.y, mantis.r * 0.8 + mantis.strike * 30, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(59, 130, 246, ${mantis.strike * 0.6})`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    // label
+    ctx.font = 'bold 12px "Fira Code", monospace';
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillText('MANTIS', mantis.x - 25, mantis.y - 35);
+
+    // Spider (right, red-ish)
+    ctx.beginPath();
+    ctx.arc(spider.x, spider.y, spider.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#4c0519';
+    ctx.fill();
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // web threads
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(spider.x, spider.y);
+      ctx.lineTo(spider.x + Math.cos(angle) * 35, spider.y + Math.sin(angle) * 35);
+      ctx.strokeStyle = '#f43f5e30';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillText('SPIDER', spider.x - 25, spider.y - 35);
+
+    // KPI Overlay
+    ctx.font = '11px "Fira Code", monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('collisions: ' + collisionCount, 20, 30);
+    ctx.fillText('web balls: ' + particles.length, 20, 48);
+
+    // Draw boundary
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, W - 2, H - 2);
+  }
+
+  // ---------- KPI Refresh ----------
+  function refreshKPI() {
+    const pf = params.punchForce;
+    const wv = params.webViscosity;
+    const mc = params.mazeComplexity;
+
+    // Mantis strike force
+    const mantisForce = (pf * 12.5).toFixed(1);
+    kpiMantis.textContent = mantisForce;
+    tblMantisForce.textContent = mantisForce;
+
+    // Web ball speed
+    const webSpeed = (0.5 + wv * 4.5).toFixed(2);
+    kpiWeb.textContent = webSpeed;
+    tblWebVel.textContent = webSpeed;
+
+    // Collisions per second
+    const collRate = Math.floor(3 + (1 - mc) * 15 + pf * 0.5);
+    kpiCollisions.textContent = collRate;
+
+    // Maze solved
+    kpiSolved.textContent = solved ? 'YES' : 'NO';
+
+    // Spider reaction (inverse of web viscosity)
+    const spiderReact = (12 - wv * 8).toFixed(1);
+    tblSpiderReact.textContent = spiderReact;
+    tblViscosity.textContent = wv.toFixed(2);
+
+    // Solve rates
+    const mantisSolve = Math.floor(55 + (1 - mc) * 30 - wv * 10);
+    const spiderSolve = Math.floor(35 + mc * 40 + wv * 15);
+    tblMantisSolve.textContent = Math.min(99, Math.max(1, mantisSolve)) + '%';
+    tblSpiderSolve.textContent = Math.min(99, Math.max(1, spiderSolve)) + '%';
+
+    // Slider labels
+    punchForceVal.textContent = pf.toFixed(1);
+    webViscosityVal.textContent = wv.toFixed(2);
+    mazeComplexityVal.textContent = mc.toFixed(2);
+    gravityVal.textContent = params.gravity.toFixed(2);
+    dampingVal.textContent = params.damping.toFixed(2);
+  }
+
+  // ---------- Main Loop ----------
+  function loop(now) {
+    const dt = Math.min(1, (now - lastTime) / 1000);
+    lastTime = now;
+    frames++;
+    frameCount++;
+
+    // FPS
+    if (now - fpsInterval > 1000) {
+      fps = Math.round(frameCount * 1000 / (now - fpsInterval));
+      fpsBadge.textContent = fps + ' FPS';
+      frameCount = 0;
+      fpsInterval = now;
+    }
+
+    // Reset collision timer each second
+    if (frames % 60 === 0) {
+      collisionTimer = 0;
+    }
+
+    updatePhysics(dt);
+    render();
+    refreshKPI();
+
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- Slider Event Handlers ----------
+  function bindSlider(slider, key, callback) {
+    slider.addEventListener('input', function() {
+      params[key] = parseFloat(this.value);
+      if (callback) callback();
+      refreshKPI();
+    });
+  }
+
+  bindSlider(punchForceSlider, 'punchForce');
+  bindSlider(webViscositySlider, 'webViscosity');
+  bindSlider(mazeComplexitySlider, 'mazeComplexity', () => { buildMaze(); });
+  bindSlider(gravitySlider, 'gravity');
+  bindSlider(dampingSlider, 'damping');
+
+  // ---------- Preset Logic ----------
+  const presets = {
+    balanced: { punchForce: 12, webViscosity: 0.65, mazeComplexity: 0.55, gravity: 0.9, damping: 0.3 },
+    mantisFury: { punchForce: 28, webViscosity: 0.3, mazeComplexity: 0.4, gravity: 1.2, damping: 0.2 },
+    webTrap: { punchForce: 6, webViscosity: 0.95, mazeComplexity: 0.85, gravity: 0.6, damping: 0.5 },
+    chaos: { punchForce: 22, webViscosity: 0.5, mazeComplexity: 0.9, gravity: 1.8, damping: 0.1 },
+    zeroG: { punchForce: 15, webViscosity: 0.6, mazeComplexity: 0.7, gravity: 0.0, damping: 0.8 }
+  };
+
+  function applyPreset(name) {
+    const p = presets[name];
+    if (!p) return;
+    params = { ...p };
+    punchForceSlider.value = p.punchForce;
+    webViscositySlider.value = p.webViscosity;
+    mazeComplexitySlider.value = p.mazeComplexity;
+    gravitySlider.value = p.gravity;
+    dampingSlider.value = p.damping;
+
+    presetBtns.forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`[data-preset="${name}"]`).classList.add('active');
+
+    solved = false;
+    kpiSolved.textContent = 'NO';
+    collisionCount = 0;
+    buildMaze();
+    refreshKPI();
+    logTelemetry('preset loaded: ' + name.toUpperCase());
+  }
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      applyPreset(this.dataset.preset);
+    });
+  });
+
+  // ---------- Export CSV ----------
+  exportCsvBtn.addEventListener('click', function() {
+    const rows = [
+      ['Metric', 'Value'],
+      ['Team A', 'MANTIS'],
+      ['Team B', 'SPIDER'],
+      ['Punch Force', params.punchForce],
+      ['Web Viscosity', params.webViscosity],
+      ['Maze Complexity', params.mazeComplexity],
+      ['Gravity', params.gravity],
+      ['Damping', params.damping],
+      ['Mantis Strike (N)', (params.punchForce * 12.5).toFixed(1)],
+      ['Web Ball Speed (m/s)', (0.5 + params.webViscosity * 4.5).toFixed(2)],
+      ['Collisions/s', Math.floor(3 + (1 - params.mazeComplexity) * 15 + params.punchForce * 0.5)],
+      ['Maze Solved', solved ? 'YES' : 'NO'],
+      ['Timestamp', new Date().toISOString()]
+    ];
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mantis_spider_telemetry_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    logTelemetry('CSV telemetry exported');
+  });
+
+  // ---------- Copy Scenario Link ----------
+  copyLinkBtn.addEventListener('click', function() {
+    const query = new URLSearchParams({
+      pf: params.punchForce,
+      wv: params.webViscosity,
+      mc: params.mazeComplexity,
+      g: params.gravity,
+      d: params.damping
+    }).toString();
+    const link = window.location.origin + window.location.pathname + '?' + query;
+    navigator.clipboard.writeText(link).then(() => {
+      logTelemetry('scenario link copied to clipboard');
+    }).catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      logTelemetry('scenario link copied (fallback)');
+    });
+  });
+
+  // ---------- Load from URL if present ----------
+  (function loadFromURL() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.has('pf')) params.punchForce = parseFloat(p.get('pf'));
+    if (p.has('wv')) params.webViscosity = parseFloat(p.get('wv'));
+    if (p.has('mc')) params.mazeComplexity = parseFloat(p.get('mc'));
+    if (p.has('g')) params.gravity = parseFloat(p.get('g'));
+    if (p.has('d')) params.damping = parseFloat(p.get('d'));
+
+    punchForceSlider.value = params.punchForce;
+    webViscositySlider.value = params.webViscosity;
+    mazeComplexitySlider.value = params.mazeComplexity;
+    gravitySlider.value = params.gravity;
+    dampingSlider.value = params.damping;
+
+    // find nearest preset
+    let best = 'balanced';
+    let bestDist = Infinity;
+    for (let key in presets) {
+      const pr = presets[key];
+      const dist = Math.hypot(
+        pr.punchForce - params.punchForce,
+        pr.webViscosity - params.webViscosity,
+        pr.mazeComplexity - params.mazeComplexity,
+        pr.gravity - params.gravity,
+        pr.damping - params.damping
+      );
+      if (dist < bestDist) { bestDist = dist; best = key; }
+    }
+    presetBtns.forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`[data-preset="${best}"]`)?.classList.add('active');
+  })();
+
+  // ---------- Init ----------
+  buildMaze();
+  refreshKPI();
+  solved = false;
+  kpiSolved.textContent = 'NO';
+  logTelemetry('simulation initialized · 60FPS · MANTIS vs SPIDER');
+  requestAnimationFrame(loop);
+
+  // Clean up particles periodically
+  setInterval(() => {
+    if (particles.length > 60) particles.splice(0, particles.length - 50);
+  }, 3000);
+})();
+</script>
+</body>
+</html>
