@@ -2,6 +2,16 @@
   {
     "pod": "PHYSICS",
     "channel_slug": "kineticzen",
+    "video_id": "2dwNulQwIq0",
+    "title": "Hornet vs Sundew: Stinger vs Sticky Ball Physics!",
+    "slug": "hornet-vs-sundew-stinger-vs-sticky-ball-physics",
+    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
+    "views": 1,
+    "published_at": "2026-12-04"
+  },
+  {
+    "pod": "PHYSICS",
+    "channel_slug": "kineticzen",
     "video_id": "zHV9S3Dmido",
     "title": "Mantis vs Scorpion: Sting Ball Maze Physics Duel!",
     "slug": "mantis-vs-scorpion-sting-ball-maze-physics-duel",
@@ -587,17 +597,6 @@
     "slug": "tesla-vs-spacex-ball-physics-escape",
     "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
     "views": 1,
-    "published_at": "2026-11-14"
-  },
-  {
-    "pod": "PHYSICS",
-    "channel_slug": "kineticzen",
-    "video_id": "e1AHADWfI5o",
-    "raw_title": "BITCOIN vs ETHEREUM: Ball Maze Escape!",
-    "title": "BITCOIN vs ETHEREUM: Ball Maze Escape!",
-    "slug": "bitcoin-vs-ethereum-ball-maze-escape",
-    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.",
-    "views": 2,
     "published_at": "2026-11-14"
   }
 ]
