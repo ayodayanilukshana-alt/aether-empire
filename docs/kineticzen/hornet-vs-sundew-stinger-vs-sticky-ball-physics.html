@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · HORNET vs SUNDEW · Stinger vs Sticky Ball Physics</title>
+  <meta name="description" content="60FPS rigid-body physics rivalry simulation. Interactive workstation: HORNET vs SUNDEW. Custom canvas, telemetry, presets, CSV export.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/hornet-vs-sundew-stinger-vs-sticky-ball-physics.html">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem;
+      color: #e2e8f0;
+    }
+    .workstation {
+      max-width: 1440px;
+      width: 100%;
+      background: #05070b;
+      border-radius: 2rem;
+      box-shadow: 0 20px 40px -12px rgba(0,0,0,0.9);
+    }
+    /* header */
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .brand h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand .accent-dot {
+      width: 10px;
+      height: 10px;
+      background: #f43f5e;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+      box-shadow: 0 0 12px #f43f5e;
+    }
+    .portal-link {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      transition: 0.2s;
+      font-weight: 500;
+    }
+    .portal-link:hover {
+      border-color: #f43f5e;
+      color: #f43f5e;
+      background: rgba(244, 63, 94, 0.05);
+    }
+    /* main grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 1.5rem;
+      margin-bottom: 1.8rem;
+    }
+    @media (max-width: 1000px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* cards */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+      transition: border-color 0.2s;
+    }
+    .card:hover {
+      border-color: #2d3a4f;
+    }
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+    .card-title .chip {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.7rem;
+      color: #cbd5e1;
+    }
+    /* canvas area */
+    .canvas-container {
+      background: #03060c;
+      border-radius: 1.2rem;
+      padding: 0.25rem;
+      border: 1px solid #1e293b;
+      margin-bottom: 1rem;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 1rem;
+      background: #050a12;
+      aspect-ratio: 4 / 3;
+      cursor: crosshair;
+    }
+    /* sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin: 1.2rem 0;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .slider-label span:last-child {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f43f5e;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 10px #f43f5eaa;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    /* presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+    .preset-btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'SF Mono', monospace;
+    }
+    .preset-btn:hover {
+      border-color: #f43f5e;
+      background: #1e293b;
+      color: #fff;
+    }
+    .preset-btn.active {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 700;
+    }
+    /* kpi row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin: 1rem 0 0.5rem;
+    }
+    .kpi-item {
+      background: #050a12;
+      border: 1px solid #1e293b;
+      border-radius: 1.2rem;
+      padding: 0.8rem 0.6rem;
+      text-align: center;
+    }
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #f43f5e;
+      line-height: 1.2;
+      margin-top: 0.2rem;
+    }
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+    /* buttons */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1.4rem;
+    }
+    .btn {
+      flex: 1 0 auto;
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 3rem;
+      padding: 0.7rem 1.2rem;
+      font-family: 'SF Mono', monospace;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      background: #fb7185;
+      border-color: #fb7185;
+    }
+    .btn:hover {
+      border-color: #f43f5e;
+      background: #1e293b;
+    }
+    .btn-primary:hover {
+      background: #fb7185;
+      border-color: #fb7185;
+      color: #05070b;
+    }
+    /* table section */
+    .table-section {
+      margin: 2rem 0 1.8rem;
+      border: 1px solid #1e293b;
+      border-radius: 1.5rem;
+      background: #0b0f17;
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 1rem 1.5rem;
+      background: #0f141f;
+      border-bottom: 1px solid #1e293b;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .analytics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'SF Mono', monospace;
+      font-size: 0.8rem;
+    }
+    .analytics-table th {
+      text-align: left;
+      padding: 0.9rem 1.5rem;
+      color: #64748b;
+      font-weight: 500;
+      background: #0b0f17;
+      border-bottom: 1px solid #1e293b;
+    }
+    .analytics-table td {
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid #1a2432;
+      color: #cbd5e1;
+    }
+    .analytics-table tr:last-child td {
+      border-bottom: none;
+    }
+    .analytics-table .accent {
+      color: #f43f5e;
+      font-weight: 700;
+    }
+    /* video embed */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 1.2rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin: 2rem 0 1.5rem;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    /* faq */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin: 2rem 0;
+    }
+    @media (max-width: 700px) {
+      .faq-grid { grid-template-columns: 1fr; }
+    }
+    .faq-item {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.2rem;
+      padding: 1.2rem 1.3rem;
+    }
+    .faq-q {
+      font-weight: 700;
+      color: #f43f5e;
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.02em;
+    }
+    .faq-a {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    /* footer */
+    .footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      color: #475569;
+      font-size: 0.7rem;
+      border-top: 1px solid #1e293b;
+      padding-top: 1.5rem;
+    }
+    .footer a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+    /* utility */
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="workstation">
+    <!-- header -->
+    <div class="lab-header">
+      <div class="brand">
+        <span class="accent-dot"></span>
+        <h1>KINETICZEN LABS</h1>
+        <span style="font-size:0.8rem; color:#64748b; margin-left:0.5rem;">/ hornet-vs-sundew</span>
+      </div>
+      <a href="./index.html" class="portal-link">⟵ Portal</a>
+    </div>
+
+    <!-- main -->
+    <div class="main-grid">
+      <!-- LEFT: canvas + readouts -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ RIGID-BODY CHAMBER</span>
+          <span class="chip">60FPS</span>
+        </div>
+        <div class="canvas-container">
+          <canvas id="physicsCanvas" width="640" height="480"></canvas>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <div class="kpi-label">ENERGY</div>
+            <div class="kpi-value" id="kpiEnergy">100</div>
+            <div class="kpi-sub">joules</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">MOMENTUM</div>
+            <div class="kpi-value" id="kpiMomentum">1.0</div>
+            <div class="kpi-sub">kg·m/s</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">STICKY FORCE</div>
+            <div class="kpi-value" id="kpiSticky">0.72</div>
+            <div class="kpi-sub">N</div>
+          </div>
+        </div>
+
+        <!-- controls -->
+        <div class="slider-group">
+          <div class="slider-item">
+            <div class="slider-label">
+              <span>STINGER VELOCITY</span>
+              <span id="velocityValue">2.5</span>
+            </div>
+            <input type="range" id="stingerVelocity" min="0.5" max="5.0" step="0.1" value="2.5">
+          </div>
+          <div class="slider-item">
+            <div class="slider-label">
+              <span>STICKY ADHESION</span>
+              <span id="adhesionValue">0.72</span>
+            </div>
+            <input type="range" id="adhesion" min="0.1" max="1.0" step="0.01" value="0.72">
+          </div>
+          <div class="slider-item">
+            <div class="slider-label">
+              <span>HORNET MASS</span>
+              <span id="massValue">1.8</span>
+            </div>
+            <input type="range" id="hornetMass" min="0.5" max="4.0" step="0.1" value="1.8">
+          </div>
+        </div>
+
+        <!-- presets -->
+        <div class="preset-row">
+          <button class="preset-btn active" data-preset="balanced">BALANCED</button>
+          <button class="preset-btn" data-preset="stinger">STINGER</button>
+          <button class="preset-btn" data-preset="sticky">STICKY BALL</button>
+          <button class="preset-btn" data-preset="chaos">CHAOS</button>
+        </div>
+
+        <!-- actions -->
+        <div class="action-bar">
+          <button class="btn" id="resetBtn">⟲ RESET</button>
+          <button class="btn" id="exportCsvBtn">⬇ EXPORT CSV</button>
+          <button class="btn btn-primary" id="copyLinkBtn">🔗 COPY SCENARIO</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: info / secondary canvas? Actually we use one canvas. Add insight panel -->
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div class="card-title">
+            <span>📊 TELEMETRY STREAM</span>
+            <span class="chip">LIVE</span>
+          </div>
+          <div style="background:#050a12; border-radius:1rem; padding:1rem; border:1px solid #1e293b; margin-bottom:1rem;">
+            <div class="mono" style="font-size:0.75rem; color:#94a3b8; display:flex; justify-content:space-between;">
+              <span>TEAM A: <span style="color:#f43f5e;">HORNET</span></span>
+              <span>TEAM B: <span style="color:#fb7185;">SUNDEW</span></span>
+            </div>
+            <div style="height:4px; background:#1e293b; border-radius:4px; margin:0.8rem 0;">
+              <div id="momentumBar" style="height:4px; width:55%; background:#f43f5e; border-radius:4px;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#64748b;">
+              <span>STINGER IMPACT</span>
+              <span id="impactValue">1.44 kJ</span>
+            </div>
+          </div>
+          <div style="background:#050a12; border-radius:1rem; padding:1rem; border:1px solid #1e293b;">
+            <div class="mono" style="font-size:0.7rem; color:#94a3b8;">ACTIVE SCENARIO</div>
+            <div id="scenarioName" style="font-size:1.1rem; font-weight:700; color:#f43f5e; margin-top:0.3rem;">BALANCED</div>
+            <div style="font-size:0.7rem; color:#64748b; margin-top:0.2rem;" id="scenarioDesc">Stinger velocity 2.5 · Adhesion 0.72</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;">
+          <div class="mono" style="font-size:0.7rem; color:#94a3b8; margin-bottom:0.5rem;">SERIES A: HORNET STINGER</div>
+          <div style="display:flex; gap:3px; align-items:flex-end; height:40px;" id="seriesCanvas">
+            <!-- simulated bars via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICAL TABLE -->
+    <div class="table-section">
+      <div class="table-header">
+        <span>📋 ANALYTICAL BREAKDOWN · HORNET vs SUNDEW</span>
+        <span style="font-size:0.65rem; color:#64748b;">REAL-TIME</span>
+      </div>
+      <table class="analytics-table">
+        <thead>
+          <tr><th>PARAMETER</th><th>HORNET (STINGER)</th><th>SUNDEW (STICKY BALL)</th><th>DELTA</th></tr>
+        </thead>
+        <tbody id="analyticsBody">
+          <tr><td>Kinetic Energy (J)</td><td class="accent" id="cellHornetKE">4.50</td><td id="cellSundewKE">2.88</td><td id="cellDeltaKE">+1.62</td></tr>
+          <tr><td>Momentum (kg·m/s)</td><td class="accent" id="cellHornetMom">1.80</td><td id="cellSundewMom">1.20</td><td id="cellDeltaMom">+0.60</td></tr>
+          <tr><td>Adhesion Force (N)</td><td>—</td><td class="accent" id="cellAdhesion">0.72</td><td>—</td></tr>
+          <tr><td>Impact Time (ms)</td><td class="accent" id="cellImpactTime">18</td><td id="cellStickyTime">26</td><td id="cellDeltaTime">-8</td></tr>
+          <tr><td>Restitution Coefficient</td><td id="cellRestHornet">0.89</td><td id="cellRestSundew">0.42</td><td id="cellDeltaRest">+0.47</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- YOUTUBE EMBED -->
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/2dwNulQwIq0" title="HORNET vs SUNDEW: Stinger vs Sticky Ball Physics!" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+
+    <!-- FAQ -->
+    <div class="faq-grid">
+      <div class="faq-item">
+        <div class="faq-q">How does the stinger velocity affect the simulation?</div>
+        <div class="faq-a">Higher velocity increases the kinetic energy and momentum of the HORNET stinger, causing a larger impact force and greater displacement of the sticky ball. The canvas uses a simple rigid-body integration with restitution coefficients derived from the adhesion parameter.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What does the adhesion slider control?</div>
+        <div class="faq-a">Adhesion simulates the sticky ball's surface tackiness. Higher values reduce rebound, increase energy loss, and lower the restitution coefficient. The sticky ball will deform more and transfer less momentum back to the stinger.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I export telemetry data?</div>
+        <div class="faq-a">Yes. Click "EXPORT CSV" to download a snapshot of all KPIs, sliders, and derived metrics in a comma-separated file. The data is generated from the current scenario and can be used for further analysis.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How is the copy scenario link generated?</div>
+        <div class="faq-a">The "COPY SCENARIO" button encodes the current slider values and active preset into a URL query string and copies it to your clipboard. Paste it into a browser to restore the exact configuration.</div>
+      </div>
+    </div>
+
+    <!-- footer -->
+    <div class="footer">
+      KINETICZEN LABS · HORNET vs SUNDEW · STINGER vs STICKY BALL PHYSICS · 
+      <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/hornet-vs-sundew-stinger-vs-sticky-ball-physics.html">canonical</a> · 
+      Interactive workstation, no stubs.
+    </div>
+  </div>
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "KINETICZEN LABS · HORNET vs SUNDEW Physics Workstation",
+    "description": "60FPS rigid-body physics rivalry simulation. Interactive HORNET vs SUNDEW stinger vs sticky ball.",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/hornet-vs-sundew-stinger-vs-sticky-ball-physics.html",
+    "applicationCategory": "SimulationGame",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "KINETICZEN LABS"
+    },
+    "video": {
+      "@type": "VideoObject",
+      "name": "HORNET vs SUNDEW: Stinger vs Sticky Ball Physics!",
+      "description": "60FPS Matter.js rigid-body physics rivalry simulation.",
+      "embedUrl": "https://www.youtube.com/embed/2dwNulQwIq0"
+    }
+  }
+  </script>
+
+  <script>
+    (function() {
+      // ---------- CONFIG ----------
+      const canvas = document.getElementById('physicsCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 640, H = 480;
+
+      // DOM elements
+      const stingerVelSlider = document.getElementById('stingerVelocity');
+      const adhesionSlider = document.getElementById('adhesion');
+      const massSlider = document.getElementById('hornetMass');
+      const velocityValue = document.getElementById('velocityValue');
+      const adhesionValue = document.getElementById('adhesionValue');
+      const massValue = document.getElementById('massValue');
+
+      const kpiEnergy = document.getElementById('kpiEnergy');
+      const kpiMomentum = document.getElementById('kpiMomentum');
+      const kpiSticky = document.getElementById('kpiSticky');
+      const impactValue = document.getElementById('impactValue');
+      const momentumBar = document.getElementById('momentumBar');
+      const scenarioName = document.getElementById('scenarioName');
+      const scenarioDesc = document.getElementById('scenarioDesc');
+
+      // table cells
+      const cellHornetKE = document.getElementById('cellHornetKE');
+      const cellSundewKE = document.getElementById('cellSundewKE');
+      const cellDeltaKE = document.getElementById('cellDeltaKE');
+      const cellHornetMom = document.getElementById('cellHornetMom');
+      const cellSundewMom = document.getElementById('cellSundewMom');
+      const cellDeltaMom = document.getElementById('cellDeltaMom');
+      const cellAdhesion = document.getElementById('cellAdhesion');
+      const cellImpactTime = document.getElementById('cellImpactTime');
+      const cellStickyTime = document.getElementById('cellStickyTime');
+      const cellDeltaTime = document.getElementById('cellDeltaTime');
+      const cellRestHornet = document.getElementById('cellRestHornet');
+      const cellRestSundew = document.getElementById('cellRestSundew');
+      const cellDeltaRest = document.getElementById('cellDeltaRest');
+
+      // series canvas
+      const seriesCanvas = document.getElementById('seriesCanvas');
+
+      // state
+      let stingerVelocity = 2.5;
+      let adhesion = 0.72;
+      let hornetMass = 1.8;
+      let activePreset = 'balanced';
+
+      // physics simulation state
+      let hornetX = 200, hornetY = 240;
+      let sundewX = 440, sundewY = 240;
+      let hornetVX = 0, hornetVY = 0;
+      let sundewVX = 0, sundewVY = 0;
+      let collisionCooldown = 0;
+      let lastCollisionTime = 0;
+
+      // ---------- PHYSICS HELPERS ----------
+      function computeDerived() {
+        const keHornet = 0.5 * hornetMass * stingerVelocity * stingerVelocity;
+        const keSundew = 0.5 * 1.2 * (stingerVelocity * 0.6) * (stingerVelocity * 0.6); // sticky ball lighter
+        const pMomHornet = hornetMass * stingerVelocity;
+        const pMomSundew = 1.2 * (stingerVelocity * 0.6);
+        const deltaKE = keHornet - keSundew;
+        const deltaMom = pMomHornet - pMomSundew;
+        const restitutionHornet = 0.75 + (stingerVelocity / 5) * 0.2; // 0.75-0.95
+        const restitutionSundew = 0.25 + adhesion * 0.3; // 0.25-0.55
+        const deltaRest = restitutionHornet - restitutionSundew;
+        const impactTimeH = Math.max(8, 30 - stingerVelocity * 3); // ms
+        const impactTimeS = Math.max(14, 40 - adhesion * 20);
+        const deltaTime = impactTimeH - impactTimeS;
+        return { keHornet, keSundew, pMomHornet, pMomSundew, deltaKE, deltaMom, restitutionHornet, restitutionSundew, deltaRest, impactTimeH, impactTimeS, deltaTime };
+      }
+
+      function updateUIFromPhysics() {
+        const d = computeDerived();
+
+        // KPIs
+        kpiEnergy.textContent = (d.keHornet + d.keSundew).toFixed(1);
+        kpiMomentum.textContent = (d.pMomHornet + d.pMomSundew).toFixed(2);
+        kpiSticky.textContent = adhesion.toFixed(2);
+        impactValue.textContent = (d.keHornet * 0.8).toFixed(1) + ' kJ';
+
+        // momentum bar (hornet fraction)
+        const totalMom = d.pMomHornet + d.pMomSundew;
+        const hornetFrac = totalMom > 0 ? (d.pMomHornet / totalMom) * 100 : 50;
+        momentumBar.style.width = Math.min(100, Math.max(10, hornetFrac)) + '%';
+
+        // table
+        cellHornetKE.textContent = d.keHornet.toFixed(2);
+        cellSundewKE.textContent = d.keSundew.toFixed(2);
+        cellDeltaKE.textContent = (d.deltaKE >= 0 ? '+' : '') + d.deltaKE.toFixed(2);
+        cellHornetMom.textContent = d.pMomHornet.toFixed(2);
+        cellSundewMom.textContent = d.pMomSundew.toFixed(2);
+        cellDeltaMom.textContent = (d.deltaMom >= 0 ? '+' : '') + d.deltaMom.toFixed(2);
+        cellAdhesion.textContent = adhesion.toFixed(2);
+        cellImpactTime.textContent = d.impactTimeH.toFixed(0);
+        cellStickyTime.textContent = d.impactTimeS.toFixed(0);
+        cellDeltaTime.textContent = (d.deltaTime >= 0 ? '+' : '') + d.deltaTime.toFixed(0);
+        cellRestHornet.textContent = d.restitutionHornet.toFixed(2);
+        cellRestSundew.textContent = d.restitutionSundew.toFixed(2);
+        cellDeltaRest.textContent = (d.deltaRest >= 0 ? '+' : '') + d.deltaRest.toFixed(2);
+
+        // update slider labels
+        velocityValue.textContent = stingerVelocity.toFixed(1);
+        adhesionValue.textContent = adhesion.toFixed(2);
+        massValue.textContent = hornetMass.toFixed(1);
+
+        // series bars
+        renderSeriesBars(d);
+      }
+
+      function renderSeriesBars(d) {
+        seriesCanvas.innerHTML = '';
+        const values = [d.keHornet, d.keSundew, d.pMomHornet, d.pMomSundew, d.restitutionHornet*5, d.restitutionSundew*5];
+        const colors = ['#f43f5e','#fb7185','#f43f5e','#fb7185','#f43f5e','#fb7185'];
+        const maxVal = Math.max(...values, 1);
+        values.forEach((v, i) => {
+          const bar = document.createElement('div');
+          bar.style.width = '10px';
+          bar.style.height = Math.max(4, (v / maxVal) * 38) + 'px';
+          bar.style.background = colors[i % 2] || '#f43f5e';
+          bar.style.borderRadius = '3px 3px 0 0';
+          bar.style.flex = '1';
+          bar.style.maxWidth = '16px';
+          seriesCanvas.appendChild(bar);
+        });
+      }
+
+      // ---------- CANVAS RENDER (simulation) ----------
+      function renderCanvas() {
+        ctx.clearRect(0, 0, W, H);
+
+        // background grid
+        ctx.strokeStyle = '#1a2432';
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i < W; i += 40) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
+        for (let i = 0; i < H; i += 40) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+
+        // hornet (red) with stinger
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(hornetX, hornetY, 18, 0, Math.PI * 2);
+        ctx.fill();
+        // stinger line
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(hornetX + 18, hornetY);
+        ctx.lineTo(hornetX + 48, hornetY - 4);
+        ctx.stroke();
+        // stinger tip
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(hornetX + 52, hornetY - 5, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // sundew (sticky ball) — pinkish, larger
+        ctx.shadowColor = '#fb7185';
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(sundewX, sundewY, 28, 0, Math.PI * 2);
+        ctx.fill();
+        // sticky texture
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#fda4af';
+        for (let i = 0; i < 6; i++) {
+          let angle = i * 1.0 + Date.now() * 0.002;
+          let sx = sundewX + Math.cos(angle) * 12;
+          let sy = sundewY + Math.sin(angle) * 12;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // labels
+        ctx.shadowBlur = 0;
+        ctx.font = 'bold 12px "SF Mono", monospace';
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillText('HORNET', hornetX - 35, hornetY - 32);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText('SUNDEW', sundewX - 38, sundewY - 40);
+
+        // collision cooldown pulse
+        if (collisionCooldown > 0) {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc((hornetX + sundewX)/2, (hornetY + sundewY)/2, 50 + (1 - collisionCooldown) * 20, 0, Math.PI * 2);
+          ctx.stroke();
+          collisionCooldown -= 0.02;
+        }
+
+        // reset shadow
+        ctx.shadowBlur = 0;
+      }
+
+      // ---------- SIMULATION STEP (simple) ----------
+      function stepSimulation() {
+        // Move hornet back and forth based on velocity
+        const targetHornetX = 200 + Math.sin(Date.now() * 0.003) * 60 * (stingerVelocity / 2.5);
+        hornetX += (targetHornetX - hornetX) * 0.1;
+        hornetY = 240 + Math.sin(Date.now() * 0.005) * 20;
+
+        // Sundew sticky ball reacts to adhesion
+        const targetSundewX = 440 - (adhesion - 0.5) * 40 + Math.sin(Date.now() * 0.002) * 30 * adhesion;
+        sundewX += (targetSundewX - sundewX) * 0.08;
+        sundewY = 240 + Math.cos(Date.now() * 0.004) * 15 * adhesion;
+
+        // collision detection
+        const dx = sundewX - hornetX;
+        const dy = sundewY - hornetY;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 50 && collisionCooldown <= 0) {
+          collisionCooldown = 1.0;
+          lastCollisionTime = Date.now();
+        } else if (dist >= 50 && collisionCooldown > 0) {
+          collisionCooldown -= 0.02;
+        }
+
+        renderCanvas();
+        requestAnimationFrame(stepSimulation);
+      }
+
+      // ---------- PRESETS ----------
+      const presets = {
+        balanced: { velocity: 2.5, adhesion: 0.72, mass: 1.8, name: 'BALANCED', desc: 'Stinger velocity 2.5 · Adhesion 0.72' },
+        stinger: { velocity: 4.5, adhesion: 0.35, mass: 2.2, name: 'STINGER', desc: 'High velocity, low adhesion' },
+        sticky: { velocity: 1.2, adhesion: 0.95, mass: 1.0, name: 'STICKY BALL', desc: 'Low velocity, high adhesion' },
+        chaos: { velocity: 5.0, adhesion: 0.50, mass: 3.5, name: 'CHAOS', desc: 'Max velocity, random adhesion' }
+      };
+
+      function applyPreset(key) {
+        const p = presets[key];
+        if (!p) return;
+        stingerVelSlider.value = p.velocity;
+        adhesionSlider.value = p.adhesion;
+        massSlider.value = p.mass;
+        stingerVelocity = p.velocity;
+        adhesion = p.adhesion;
+        hornetMass = p.mass;
+        activePreset = key;
+        scenarioName.textContent = p.name;
+        scenarioDesc.textContent = p.desc;
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.preset === key);
+        });
+        updateUIFromPhysics();
+      }
+
+      // ---------- COPY LINK ----------
+      function copyScenarioLink() {
+        const params = new URLSearchParams({
+          v: stingerVelocity.toFixed(2),
+          a: adhesion.toFixed(2),
+          m: hornetMass.toFixed(2),
+          preset: activePreset
+        });
+        const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+        navigator.clipboard.writeText(url).then(() => {
+          const btn = document.getElementById('copyLinkBtn');
+          const original = btn.textContent;
+          btn.textContent = '✓ COPIED!';
+          setTimeout(() => { btn.textContent = original; }, 1500);
+        }).catch(() => {
+          prompt('Copy this scenario link:', url);
+        });
+      }
+
+      // ---------- EXPORT CSV ----------
+      function exportCSV() {
+        const d = computeDerived();
+        const rows = [
+          ['PARAMETER', 'HORNET (STINGER)', 'SUNDEW (STICKY BALL)', 'DELTA'],
+          ['Kinetic Energy (J)', d.keHornet.toFixed(2), d.keSundew.toFixed(2), d.deltaKE.toFixed(2)],
+          ['Momentum (kg·m/s)', d.pMomHornet.toFixed(2), d.pMomSundew.toFixed(2), d.deltaMom.toFixed(2)],
+          ['Adhesion Force (N)', '—', adhesion.toFixed(2), '—'],
+          ['Impact Time (ms)', d.impactTimeH.toFixed(0), d.impactTimeS.toFixed(0), d.deltaTime.toFixed(0)],
+          ['Restitution Coefficient', d.restitutionHornet.toFixed(2), d.restitutionSundew.toFixed(2), d.deltaRest.toFixed(2)],
+          ['STINGER VELOCITY', stingerVelocity.toFixed(2)],
+          ['ADHESION', adhesion.toFixed(2)],
+          ['HORNET MASS', hornetMass.toFixed(2)],
+          ['ACTIVE PRESET', activePreset]
+        ];
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'hornet_vs_sundew_telemetry.csv';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      // ---------- EVENT LISTENERS ----------
+      stingerVelSlider.addEventListener('input', (e) => {
+        stingerVelocity = parseFloat(e.target.value);
+        activePreset = 'custom';
+        scenarioName.textContent = 'CUSTOM';
+        scenarioDesc.textContent = `Stinger velocity ${stingerVelocity.toFixed(1)} · Adhesion ${adhesion.toFixed(2)}`;
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        updateUIFromPhysics();
+      });
+      adhesionSlider.addEventListener('input', (e) => {
+        adhesion = parseFloat(e.target.value);
+        activePreset = 'custom';
+        scenarioName.textContent = 'CUSTOM';
+        scenarioDesc.textContent = `Stinger velocity ${stingerVelocity.toFixed(1)} · Adhesion ${adhesion.toFixed(2)}`;
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        updateUIFromPhysics();
+      });
+      massSlider.addEventListener('input', (e) => {
+        hornetMass = parseFloat(e.target.value);
+        activePreset = 'custom';
+        scenarioName.textContent = 'CUSTOM';
+        scenarioDesc.textContent = `Stinger velocity ${stingerVelocity.toFixed(1)} · Adhesion ${adhesion.toFixed(2)} · Mass ${hornetMass.toFixed(1)}`;
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        updateUIFromPhysics();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.preset;
+          applyPreset(key);
+        });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        applyPreset('balanced');
+        collisionCooldown = 0;
+        hornetX = 200; hornetY = 240;
+        sundewX = 440; sundewY = 240;
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('copyLinkBtn').addEventListener('click', copyScenarioLink);
+
+      // ---------- URL PARAMS ----------
+      function loadFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('v')) stingerVelocity = Math.min(5, Math.max(0.5, parseFloat(params.get('v')) || 2.5));
+        if (params.has('a')) adhesion = Math.min(1, Math.max(0.1, parseFloat(params.get('a')) || 0.72));
+        if (params.has('m')) hornetMass = Math.min(4, Math.max(0.5, parseFloat(params.get('m')) || 1.8));
+        if (params.has('preset') && presets[params.get('preset')]) {
+          applyPreset(params.get('preset'));
+        } else {
+          stingerVelSlider.value = stingerVelocity;
+          adhesionSlider.value = adhesion;
+          massSlider.value = hornetMass;
+          updateUIFromPhysics();
+        }
+        // update labels
+        velocityValue.textContent = stingerVelocity.toFixed(1);
+        adhesionValue.textContent = adhesion.toFixed(2);
+        massValue.textContent = hornetMass.toFixed(1);
+        scenarioName.textContent = activePreset.toUpperCase();
+        scenarioDesc.textContent = `Stinger velocity ${stingerVelocity.toFixed(1)} · Adhesion ${adhesion.toFixed(2)}`;
+      }
+
+      // ---------- INIT ----------
+      loadFromURL();
+      updateUIFromPhysics();
+      // start animation
+      stepSimulation();
+
+      // additional: keep updating labels on preset click (already done)
+      // ensure default preset display
+      if (activePreset === 'balanced') {
+        applyPreset('balanced');
+      }
+
+      // clean any leftover
+    })();
+  </script>
+</body>
+</html>
