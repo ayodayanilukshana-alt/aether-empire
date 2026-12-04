@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Black Holes: Tiny to TON 618 & Phoenix A</title>
+  <meta name="description" content="Interactive scale simulator for stellar-mass to ultramassive black holes. Compare Cygnus X-1 to Phoenix A in real time.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D · Black Hole Scale Workstation",
+    "description": "Interactive simulation comparing black hole radii from Cygnus X-1 to Phoenix A.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Organization", "name": "SCALEVERSE 3D" },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/black-holes-tiny-to-ton-618-phoenix-a.html"
+  }
+  </script>
+  <style>
+    /* ---------- RESET & GLOBAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .workstation {
+      max-width: 1500px;
+      width: 100%;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 28px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,0.8);
+    }
+    /* ---------- HEADER ---------- */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: white;
+    }
+    .brand .accent {
+      color: #38bdf8;
+      margin-right: 0.25rem;
+    }
+    .brand .sub {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #94a3b8;
+      margin-left: 0.75rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    .nav-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover {
+      color: #38bdf8;
+    }
+    .nav-links .portal {
+      background: #1e293b;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .nav-links .portal:hover {
+      background: #334155;
+      color: white;
+    }
+
+    /* ---------- KPI GRID ---------- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .kpi-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s;
+    }
+    .kpi-card:hover {
+      border-color: #38bdf8;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+    }
+    .kpi-value {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+      line-height: 1.2;
+    }
+    .kpi-unit {
+      font-size: 0.8rem;
+      color: #38bdf8;
+      margin-left: 0.25rem;
+    }
+
+    /* ---------- MAIN LAYOUT ---------- */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 1000px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ---------- CONTROLS ---------- */
+    .controls-panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+    }
+    .slider-header .name {
+      color: #cbd5e1;
+    }
+    .slider-header .value {
+      font-family: 'SF Mono', monospace;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #05070b;
+      box-shadow: 0 0 0 2px #38bdf8;
+      transition: 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: white;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #05070b;
+      cursor: pointer;
+    }
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 0.35rem 0.9rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .action-btn {
+      background: transparent;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .action-btn:hover {
+      background: #38bdf8;
+      color: #05070b;
+    }
+    .action-btn.primary {
+      background: #38bdf8;
+      color: #05070b;
+    }
+    .action-btn.primary:hover {
+      background: white;
+      border-color: white;
+    }
+
+    /* ---------- CANVAS PANEL ---------- */
+    .canvas-panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .canvas-header .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .scale-indicator {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      background: #1e293b;
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+    }
+    #blackholeCanvas {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 520px;
+      border-radius: 12px;
+      background: #05070b;
+      border: 1px solid #1e293b;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* ---------- TABLE ---------- */
+    .table-section {
+      margin-bottom: 2rem;
+    }
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      background: #0b0f17;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      padding: 0.9rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid #1e293b;
+    }
+    td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tr:hover td {
+      background: #0f172a;
+    }
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #38bdf8;
+    }
+
+    /* ---------- FAQ ---------- */
+    .faq-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 700px) {
+      .faq-section {
+        grid-template-columns: 1fr;
+      }
+    }
+    .faq-item {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.2rem 1.4rem;
+    }
+    .faq-item h4 {
+      font-size: 0.95rem;
+      color: white;
+      margin-bottom: 0.4rem;
+    }
+    .faq-item p {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    /* ---------- VIDEO EMBED ---------- */
+    .video-section {
+      margin-bottom: 2rem;
+    }
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* ---------- FOOTER ---------- */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+    .footer a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ---------- UTIL ---------- */
+    .text-accent {
+      color: #38bdf8;
+    }
+    .text-muted {
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="workstation">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <span class="accent">◈</span>
+        <h1>SCALEVERSE<span class="text-accent">3D</span></h1>
+        <span class="sub">Black Holes: Tiny to TON 618 &amp; Phoenix A</span>
+      </div>
+      <div class="nav-links">
+        <a href="./index.html" class="portal">← Portal</a>
+        <a href="https://www.youtube.com/embed/OU4WOYKPHKQ" target="_blank">Video</a>
+      </div>
+    </header>
+
+    <!-- KPI GRID -->
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card">
+        <span class="kpi-label">Active Object</span>
+        <span class="kpi-value" id="kpiName">Phoenix A</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Radius</span>
+        <span class="kpi-value" id="kpiRadius">295<span class="kpi-unit">B km</span></span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Scale Factor</span>
+        <span class="kpi-value" id="kpiScale">1.000<span class="kpi-unit">×</span></span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Objects</span>
+        <span class="kpi-value" id="kpiCount">5</span>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+      <!-- CONTROLS -->
+      <div class="controls-panel">
+        <div>
+          <div class="section-title">Scale Controls</div>
+          <div class="slider-group" id="sliderGroup">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Scenario Presets</div>
+          <div class="preset-buttons" id="presetButtons">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Actions</div>
+          <div class="action-buttons">
+            <button class="action-btn primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+            <button class="action-btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CANVAS -->
+      <div class="canvas-panel">
+        <div class="canvas-header">
+          <span class="label">Visual Scale Comparison</span>
+          <span class="scale-indicator" id="scaleIndicator">1 : 1</span>
+        </div>
+        <canvas id="blackholeCanvas" width="800" height="800"></canvas>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-section">
+      <div class="section-title" style="margin-bottom: 0.75rem;">Analytical Breakdown</div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Object</th>
+              <th>Radius (m)</th>
+              <th>Radius (km)</th>
+              <th>Relative to Cygnus X-1</th>
+              <th>Visual Scale</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="faq-section">
+      <div class="faq-item">
+        <h4>How are these radii measured?</h4>
+        <p>Values represent the Schwarzschild radius (event horizon) derived from estimated masses. TON 618 and Phoenix A are ultramassive black holes with radii spanning billions of kilometres.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Why does the visual scale need a logarithmic slider?</h4>
+        <p>Because Phoenix A is over 16 million times wider than Cygnus X-1. A linear scale would render the stellar-mass black hole invisible, so we use a perceptual scaling that balances both extremes.</p>
+      </div>
+      <div class="faq-item">
+        <h4>What does the “Scale Factor” KPI represent?</h4>
+        <p>It shows the current magnification relative to the largest object (Phoenix A) or the smallest, depending on the active preset. Use the sliders to explore intermediate scales.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Can I export telemetry for research?</h4>
+        <p>Yes. Click “Export CSV Telemetry” to download a file containing object names, radii in metres and kilometres, and relative size factors for the current state.</p>
+      </div>
+    </div>
+
+    <!-- VIDEO EMBED -->
+    <div class="video-section">
+      <div class="section-title" style="margin-bottom: 0.75rem;">Reference Stream</div>
+      <div class="video-wrapper">
+        <iframe src="https://www.youtube.com/embed/OU4WOYKPHKQ" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div>SCALEVERSE 3D · Black Hole Workstation</div>
+      <div>
+        <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/black-holes-tiny-to-ton-618-phoenix-a.html">Canonical</a> · 
+        <a href="./index.html">Portal</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- DATA PAYLOAD ----------
+      const DATA = {
+        title: "Black Holes: Tiny to TON 618 & Phoenix A",
+        summary: "From a stellar-mass black hole the size of a city to ultramassive giants wider than our solar system, witness the terrifying true scale of the universe's darkes",
+        items: [
+          { name: "Cygnus X-1", meters: 18000, metric: "18 km radius" },
+          { name: "Sagittarius A*", meters: 24000000, metric: "24 million km radius" },
+          { name: "Messier 87*", meters: 19000000000, metric: "19 billion km radius" },
+          { name: "TON 618", meters: 130000000000, metric: "130 billion km radius" },
+          { name: "Phoenix A", meters: 295000000000, metric: "295 billion km radius" }
+        ]
+      };
+
+      // ---------- STATE ----------
+      const state = {
+        activeIndex: 4, // Phoenix A (largest)
+        sliderValues: DATA.items.map(() => 1.0), // per-object visual scale multiplier (0.1 – 1.5)
+      };
+
+      // ---------- DOM REFS ----------
+      const canvas = document.getElementById('blackholeCanvas');
+      const ctx = canvas.getContext('2d');
+      const kpiName = document.getElementById('kpiName');
+      const kpiRadius = document.getElementById('kpiRadius');
+      const kpiScale = document.getElementById('kpiScale');
+      const kpiCount = document.getElementById('kpiCount');
+      const sliderGroup = document.getElementById('sliderGroup');
+      const presetButtons = document.getElementById('presetButtons');
+      const tableBody = document.getElementById('tableBody');
+      const scaleIndicator = document.getElementById('scaleIndicator');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+
+      // ---------- HELPERS ----------
+      function formatRadius(meters) {
+        if (meters >= 1e9) return (meters / 1e9).toFixed(0) + ' B km';
+        if (meters >= 1e6) return (meters / 1e6).toFixed(1) + ' M km';
+        if (meters >= 1e3) return (meters / 1e3).toFixed(0) + ' km';
+        return meters + ' m';
+      }
+
+      function formatMeters(m) {
+        return m.toLocaleString('en-US');
+      }
+
+      // ---------- RENDER SLIDERS ----------
+      function renderSliders() {
+        sliderGroup.innerHTML = DATA.items.map((item, i) => {
+          const val = state.sliderValues[i];
+          return `
+            <div class="slider-item">
+              <div class="slider-header">
+                <span class="name">${item.name}</span>
+                <span class="value" id="sliderVal${i}">${val.toFixed(2)}×</span>
+              </div>
+              <input type="range" min="0.1" max="1.5" step="0.01" value="${val}" data-index="${i}" class="scale-slider">
+            </div>
+          `;
+        }).join('');
+
+        // Attach listeners
+        document.querySelectorAll('.scale-slider').forEach(slider => {
+          slider.addEventListener('input', (e) => {
+            const idx = parseInt(e.target.dataset.index, 10);
+            const val = parseFloat(e.target.value);
+            state.sliderValues[idx] = val;
+            document.getElementById(`sliderVal${idx}`).textContent = val.toFixed(2) + '×';
+            // Set active to the one being manipulated
+            state.activeIndex = idx;
+            updateAll();
+          });
+        });
+      }
+
+      // ---------- RENDER PRESETS ----------
+      function renderPresets() {
+        const presets = [
+          { label: 'Cygnus X-1', index: 0, vals: [1.5, 0.8, 0.2, 0.1, 0.05] },
+          { label: 'Sagittarius A*', index: 1, vals: [1.2, 1.5, 0.4, 0.15, 0.08] },
+          { label: 'Messier 87*', index: 2, vals: [0.8, 1.2, 1.5, 0.4, 0.15] },
+          { label: 'TON 618', index: 3, vals: [0.5, 0.8, 1.2, 1.5, 0.4] },
+          { label: 'Phoenix A', index: 4, vals: [0.4, 0.6, 1.0, 1.3, 1.5] },
+          { label: 'All Equal', index: -1, vals: [1.0, 1.0, 1.0, 1.0, 1.0] },
+        ];
+
+        presetButtons.innerHTML = presets.map(p => 
+          `<button class="preset-btn" data-index="${p.index}" data-vals='${JSON.stringify(p.vals)}'>${p.label}</button>`
+        ).join('');
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const vals = JSON.parse(btn.dataset.vals);
+            const idx = parseInt(btn.dataset.index, 10);
+            state.sliderValues = vals;
+            if (idx >= 0) state.activeIndex = idx;
+            else state.activeIndex = 4; // default to largest
+
+            // Update sliders
+            document.querySelectorAll('.scale-slider').forEach((slider, i) => {
+              slider.value = vals[i];
+              document.getElementById(`sliderVal${i}`).textContent = vals[i].toFixed(2) + '×';
+            });
+            updateAll();
+          });
+        });
+      }
+
+      // ---------- RENDER TABLE ----------
+      function renderTable() {
+        const cygnusM = DATA.items[0].meters;
+        tableBody.innerHTML = DATA.items.map((item, i) => {
+          const rel = (item.meters / cygnusM).toFixed(0);
+          const scale = state.sliderValues[i];
+          return `
+            <tr>
+              <td><strong style="color:${i === state.activeIndex ? '#38bdf8' : '#cbd5e1'}">${item.name}</strong></td>
+              <td class="mono">${formatMeters(item.meters)}</td>
+              <td class="mono">${formatRadius(item.meters)}</td>
+              <td class="mono">${rel}×</td>
+              <td class="mono">${scale.toFixed(2)}×</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // ---------- CANVAS DRAW ----------
+      function drawCanvas() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Background
+        ctx.fillStyle = '#05070b';
+        ctx.fillRect(0, 0, w, h);
+
+        // Draw grid (subtle)
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 0.5;
+        const step = w / 10;
+        for (let i = 0; i <= 10; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * step, 0);
+          ctx.lineTo(i * step, h);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i * step);
+          ctx.lineTo(w, i * step);
+          ctx.stroke();
+        }
+
+        // Determine drawing scales
+        const maxMeters = DATA.items[4].meters; // Phoenix A
+        const minMeters = DATA.items[0].meters; // Cygnus X-1
+        const logMax = Math.log10(maxMeters);
+        const logMin = Math.log10(minMeters);
+        const range = logMax - logMin;
+
+        // Each object gets a visual radius based on log scale + slider multiplier
+        const baseRadius = w * 0.38; // max radius in pixels (Phoenix A at 1.0x)
+
+        // Draw from smallest to largest so larger ones are on top
+        const sortedIndices = DATA.items.map((_, i) => i).sort((a, b) => DATA.items[a].meters - DATA.items[b].meters);
+
+        sortedIndices.forEach(i => {
+          const item = DATA.items[i];
+          const logVal = Math.log10(item.meters);
+          const norm = (logVal - logMin) / range; // 0 to 1
+          // Apply slider multiplier
+          const mult = state.sliderValues[i];
+          // radius in pixels: base radius * normalized * multiplier, with min 4px
+          let radius = baseRadius * (0.05 + 0.95 * norm) * mult;
+          radius = Math.max(4, radius);
+
+          const cx = w / 2;
+          const cy = h / 2;
+
+          // Glow
+          ctx.shadowColor = i === state.activeIndex ? '#38bdf8' : '#334155';
+          ctx.shadowBlur = i === state.activeIndex ? 25 : 10;
+
+          // Gradient for black hole (accretion disk effect)
+          const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+          gradient.addColorStop(0, '#000000');
+          gradient.addColorStop(0.6, '#0a0a0a');
+          gradient.addColorStop(0.8, i === state.activeIndex ? '#38bdf8' : '#1e293b');
+          gradient.addColorStop(1, 'transparent');
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = gradient;
+          ctx.fill();
+
+          // Ring highlight
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = i === state.activeIndex ? '#38bdf8' : '#334155';
+          ctx.lineWidth = i === state.activeIndex ? 2.5 : 1;
+          ctx.stroke();
+
+          // Label
+          if (radius > 20) {
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = i === state.activeIndex ? '#38bdf8' : '#94a3b8';
+            ctx.font = `bold ${Math.min(14, radius * 0.25)}px 'Inter', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.name, cx, cy + radius + 18);
+          }
+        });
+
+        // Reset shadow
+        ctx.shadowBlur = 0;
+      }
+
+      // ---------- UPDATE KPI & ALL ----------
+      function updateAll() {
+        // Active object KPI
+        const active = DATA.items[state.activeIndex];
+        kpiName.textContent = active.name;
+        kpiRadius.innerHTML = formatRadius(active.meters).replace(' km', '<span class="kpi-unit">km</span>');
+        const scaleVal = state.sliderValues[state.activeIndex];
+        kpiScale.innerHTML = scaleVal.toFixed(3) + '<span class="kpi-unit">×</span>';
+        kpiCount.textContent = DATA.items.length;
+
+        // Scale indicator
+        const maxM = DATA.items[4].meters;
+        const curM = active.meters * scaleVal;
+        const ratio = maxM / curM;
+        scaleIndicator.textContent = `1 : ${ratio.toFixed(0)}`;
+
+        // Update table highlight
+        renderTable();
+
+        // Redraw canvas
+        drawCanvas();
+
+        // Update sliders to reflect state (in case preset changed)
+        document.querySelectorAll('.scale-slider').forEach((slider, i) => {
+          slider.value = state.sliderValues[i];
+          document.getElementById(`sliderVal${i}`).textContent = state.sliderValues[i].toFixed(2) + '×';
+        });
+      }
+
+      // ---------- EXPORT CSV ----------
+      function exportCSV() {
+        const rows = [
+          ['Object', 'Radius (m)', 'Radius (km)', 'Relative to Cygnus X-1', 'Visual Scale Multiplier']
+        ];
+        const cygnusM = DATA.items[0].meters;
+        DATA.items.forEach((item, i) => {
+          rows.push([
+            item.name,
+            item.meters,
+            (item.meters / 1000).toFixed(0),
+            (item.meters / cygnusM).toFixed(0) + '×',
+            state.sliderValues[i].toFixed(2) + '×'
+          ]);
+        });
+        const csvContent = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'scaleverse_blackhole_telemetry.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      }
+
+      // ---------- COPY LINK ----------
+      function copyLink() {
+        const params = new URLSearchParams();
+        params.set('active', state.activeIndex);
+        params.set('scales', state.sliderValues.map(v => v.toFixed(2)).join(','));
+        const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+        navigator.clipboard.writeText(url).then(() => {
+          const btn = copyLinkBtn;
+          const original = btn.textContent;
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = original; }, 1500);
+        }).catch(() => {
+          prompt('Copy this link:', url);
+        });
+      }
+
+      // ---------- PARSE URL PARAMS ----------
+      function parseUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('active')) {
+          const a = parseInt(params.get('active'), 10);
+          if (a >= 0 && a < DATA.items.length) state.activeIndex = a;
+        }
+        if (params.has('scales')) {
+          try {
+            const s = params.get('scales').split(',').map(Number);
+            if (s.length === DATA.items.length && s.every(v => !isNaN(v) && v >= 0.1 && v <= 1.5)) {
+              state.sliderValues = s;
+            }
+          } catch (e) { /* ignore */ }
+        }
+      }
+
+      // ---------- INIT ----------
+      function init() {
+        parseUrlParams();
+        renderSliders();
+        renderPresets();
+        renderTable();
+        updateAll();
+
+        // Event listeners
+        exportCsvBtn.addEventListener('click', exportCSV);
+        copyLinkBtn.addEventListener('click', copyLink);
+
+        // Canvas resize handling
+        const resizeCanvas = () => {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const size = Math.min(rect.width, 800);
+          canvas.width = size;
+          canvas.height = size;
+          drawCanvas();
+        };
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+      }
+
+      // Start
+      init();
+    })();
+  </script>
+</body>
+</html>
