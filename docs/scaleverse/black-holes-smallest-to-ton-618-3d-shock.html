@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D · Black Holes: Smallest to TON 618</title>
+    <meta name="description" content="Interactive 3D scale simulation: Black holes from Cygnus X-1 to TON 618. Compare diameters, export telemetry, and explore the terrifying scale of the universe's darkest giants.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #05070b;
+            color: #e2e8f0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 2rem;
+            border-bottom: 1px solid #1e293b;
+            background: #0b0f17;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .brand a {
+            text-decoration: none;
+            color: #38bdf8;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            font-size: 1.25rem;
+        }
+        .brand span {
+            color: #64748b;
+            font-size: 0.85rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+        .portal-link {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .portal-link:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+        .main {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem 2rem;
+            flex: 1;
+        }
+        @media (max-width: 900px) {
+            .main {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        .panel h2 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            border-left: 3px solid #38bdf8;
+            padding-left: 0.75rem;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        .kpi-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            padding: 0.9rem;
+        }
+        .kpi-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+        .kpi-value {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            line-height: 1.3;
+        }
+        .kpi-value small {
+            font-size: 0.7rem;
+            color: #38bdf8;
+            font-weight: 400;
+            margin-left: 0.25rem;
+        }
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        .slider-label span:last-child {
+            font-family: monospace;
+            color: #38bdf8;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 3px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #38bdf8;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.5rem;
+        }
+        .preset-btn {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 0.5rem 0.4rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            font-family: inherit;
+        }
+        .preset-btn:hover {
+            border-color: #38bdf8;
+            background: #1e293b;
+            color: #38bdf8;
+        }
+        .preset-btn.active {
+            border-color: #38bdf8;
+            background: #1e293b;
+            color: #38bdf8;
+            box-shadow: 0 0 9px rgba(56, 189, 248, 0.25);
+        }
+        .action-row {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 0.65rem 0.8rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+            background: #1e293b;
+        }
+        .btn-accent {
+            background: #38bdf8;
+            border-color: #38bdf8;
+            color: #05070b;
+            font-weight: 700;
+        }
+        .btn-accent:hover {
+            background: #7dd3fc;
+            color: #05070b;
+        }
+        .canvas-container {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+            min-height: 500px;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 0.5rem;
+            background: radial-gradient(circle at 50% 50%, #0a101a, #05070b);
+        }
+        .canvas-legend {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #64748b;
+            flex-wrap: wrap;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+        .table-section {
+            padding: 1.5rem 2rem;
+            background: #0b0f17;
+            border-top: 1px solid #1e293b;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #1e293b;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #1e293b;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            color: #cbd5e1;
+            white-space: nowrap;
+        }
+        tr:hover td {
+            background: #0f172a;
+        }
+        .badge {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            font-family: system-ui, sans-serif;
+        }
+        .faq-section {
+            padding: 1.5rem 2rem;
+            background: #05070b;
+            border-top: 1px solid #1e293b;
+        }
+        .faq-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .faq-item {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+        }
+        .faq-item h3 {
+            font-size: 0.9rem;
+            color: #38bdf8;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .faq-item p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+        .video-section {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid #1e293b;
+            background: #0b0f17;
+        }
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .footer {
+            padding: 1.25rem 2rem;
+            border-top: 1px solid #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: #475569;
+            background: #0b0f17;
+        }
+        .footer a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        .mono {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+        .text-accent {
+            color: #38bdf8;
+        }
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #1e293b;
+            color: #38bdf8;
+            border: 1px solid #38bdf8;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            font-size: 0.85rem;
+            font-family: monospace;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: 0.25s;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="brand">
+            <a href="./index.html">SCALEVERSE 3D</a>
+            <span>// BLACK HOLES · SMALLEST TO TON 618</span>
+        </div>
+        <a class="portal-link" href="./index.html">← Back to Portal</a>
+    </header>
+
+    <main class="main">
+        <!-- CONTROL PANEL -->
+        <aside class="panel">
+            <h2>Telemetry Controls</h2>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Selected Object</div>
+                    <div class="kpi-value" id="kpiName">TON 618</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Diameter</div>
+                    <div class="kpi-value" id="kpiDiameter">1.3T<small>km</small></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Relative to Cygnus</div>
+                    <div class="kpi-value" id="kpiRatio">14.9M<small>×</small></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Scale Factor</div>
+                    <div class="kpi-value" id="kpiScale">1.00</div>
+                </div>
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Scale Sensitivity</span>
+                    <span id="sensitivityVal">1.0×</span>
+                </div>
+                <input type="range" id="sensitivitySlider" min="0.5" max="3.0" step="0.1" value="1.0">
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Log Compression</span>
+                    <span id="compressionVal">1.0</span>
+                </div>
+                <input type="range" id="compressionSlider" min="0.2" max="2.5" step="0.1" value="1.0">
+            </div>
+
+            <h2>Preset Scenarios</h2>
+            <div class="preset-grid" id="presetGrid">
+                <!-- Buttons injected by JS -->
+            </div>
+
+            <h2>Actions</h2>
+            <div class="action-row">
+                <button class="btn btn-accent" id="exportCsvBtn">Export CSV Telemetry</button>
+            </div>
+            <div class="action-row">
+                <button class="btn" id="copyLinkBtn">Copy Scenario Link</button>
+            </div>
+        </aside>
+
+        <!-- CANVAS VISUALIZATION -->
+        <section class="canvas-container">
+            <canvas id="blackHoleCanvas" width="1200" height="700"></canvas>
+            <div class="canvas-legend">
+                <span><span class="legend-dot" style="background:#38bdf8;"></span>Selected</span>
+                <span><span class="legend-dot" style="background:#475569;"></span>Other Objects</span>
+                <span><span class="legend-dot" style="background:#1e293b;"></span>Event Horizon</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- ANALYTICAL TABLE -->
+    <section class="table-section">
+        <h2 style="font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 1rem;">Analytical Breakdown</h2>
+        <div class="table-wrapper">
+            <table id="telemetryTable">
+                <thead>
+                    <tr>
+                        <th>Object</th>
+                        <th>Diameter (km)</th>
+                        <th>Diameter (m)</th>
+                        <th>Metric</th>
+                        <th>Ratio to Cygnus X-1</th>
+                        <th>Log10(m)</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section class="faq-section">
+        <h2 style="font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 0.5rem;">Frequently Asked Questions</h2>
+        <div class="faq-grid">
+            <div class="faq-item">
+                <h3>What is the scale range shown here?</h3>
+                <p>From the stellar-mass black hole Cygnus X-1 (87 km diameter) to the ultramassive TON 618 (1.3 trillion km diameter). This is a factor of roughly 14.9 million in diameter.</p>
+            </div>
+            <div class="faq-item">
+                <h3>How is the visualization scaled?</h3>
+                <p>Objects are rendered on a logarithmic scale to fit both extremes on screen simultaneously. The "Log Compression" slider adjusts the mathematical compression factor for visual clarity.</p>
+            </div>
+            <div class="faq-item">
+                <h3>What does "Relative to Cygnus" mean?</h3>
+                <p>It shows how many times larger the selected object's diameter is compared to Cygnus X-1, the smallest item in the dataset (87 km).</p>
+            </div>
+            <div class="faq-item">
+                <h3>Can I export the raw data?</h3>
+                <p>Yes. Click "Export CSV Telemetry" to download a complete dataset with all diameters, ratios, and logarithmic values in CSV format.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- YOUTUBE EMBED -->
+    <section class="video-section">
+        <div class="video-wrapper">
+            <iframe src="https://www.youtube.com/embed/Uz2SVY-p7Cc" title="Black Holes: Smallest to TON 618 3D Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <span>© 2025 SCALEVERSE 3D · Canonical: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/black-holes-smallest-to-ton-618-3d-shock.html">scaleverse/black-holes</a></span>
+        <span>Data source: NASA / Event Horizon Telescope</span>
+    </footer>
+
+    <div class="toast" id="toast">Copied to clipboard</div>
+
+    <!-- JSON-LD SCHEMA -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SCALEVERSE 3D — Black Holes: Smallest to TON 618",
+        "description": "Interactive 3D scale simulation comparing black hole diameters from Cygnus X-1 to TON 618.",
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/black-holes-smallest-to-ton-618-3d-shock.html",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "SCALEVERSE 3D"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        }
+    }
+    </script>
+
+    <script>
+        // ---------------------------------------------------------------------------
+        // DATA PAYLOAD (exact items from prompt)
+        // ---------------------------------------------------------------------------
+        const ITEMS = [
+            { name: "Cygnus X-1", meters: 87000, metric: "87 km diameter" },
+            { name: "Sagittarius A*", meters: 25400000, metric: "25.4 million km diameter" },
+            { name: "M87*", meters: 38000000000, metric: "38 billion km diameter" },
+            { name: "Phoenix A", meters: 590000000000, metric: "590 billion km diameter" },
+            { name: "TON 618", meters: 1300000000000, metric: "1.3 trillion km diameter" }
+        ];
+
+        // Precompute derived values
+        const SMALLEST_METERS = ITEMS[0].meters; // 87000
+        const MAX_METERS = ITEMS[ITEMS.length-1].meters; // 1.3e12
+        const LOG_MIN = Math.log10(SMALLEST_METERS);
+        const LOG_MAX = Math.log10(MAX_METERS);
+
+        // State
+        let selectedIndex = ITEMS.length - 1; // default TON 618
+        let sensitivity = 1.0;
+        let compression = 1.0;
+
+        // Canvas refs
+        const canvas = document.getElementById('blackHoleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // UI refs
+        const kpiName = document.getElementById('kpiName');
+        const kpiDiameter = document.getElementById('kpiDiameter');
+        const kpiRatio = document.getElementById('kpiRatio');
+        const kpiScale = document.getElementById('kpiScale');
+        const sensitivitySlider = document.getElementById('sensitivitySlider');
+        const sensitivityVal = document.getElementById('sensitivityVal');
+        const compressionSlider = document.getElementById('compressionSlider');
+        const compressionVal = document.getElementById('compressionVal');
+        const presetGrid = document.getElementById('presetGrid');
+        const tableBody = document.getElementById('tableBody');
+        const toast = document.getElementById('toast');
+
+        // ---------------------------------------------------------------------------
+        // UTILS
+        // ---------------------------------------------------------------------------
+        function formatNumber(n) {
+            if (n >= 1e12) return (n / 1e12).toFixed(1) + 'T';
+            if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+            if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+            if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+            return n.toString();
+        }
+
+        function formatRatio(r) {
+            if (r >= 1e9) return (r / 1e9).toFixed(1) + 'B';
+            if (r >= 1e6) return (r / 1e6).toFixed(1) + 'M';
+            if (r >= 1e3) return (r / 1e3).toFixed(1) + 'K';
+            return r.toFixed(1);
+        }
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // ---------------------------------------------------------------------------
+        // UPDATE KPIs & TABLE
+        // ---------------------------------------------------------------------------
+        function updateKPIs() {
+            const item = ITEMS[selectedIndex];
+            const diameterKm = item.meters / 1000;
+            const ratio = item.meters / SMALLEST_METERS;
+            const scaleFactor = Math.pow(10, (LOG_MAX - LOG_MIN) * (1 / compression)) / (LOG_MAX - LOG_MIN); // visual scale reference
+
+            kpiName.textContent = item.name;
+            kpiDiameter.innerHTML = formatNumber(diameterKm) + '<small>km</small>';
+            kpiRatio.innerHTML = formatRatio(ratio) + '<small>×</small>';
+            kpiScale.textContent = (ratio / (MAX_METERS / SMALLEST_METERS)).toFixed(4);
+        }
+
+        function updateTable() {
+            tableBody.innerHTML = '';
+            ITEMS.forEach((item, idx) => {
+                const km = item.meters / 1000;
+                const ratio = item.meters / SMALLEST_METERS;
+                const log10m = Math.log10(item.meters);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name} ${idx === selectedIndex ? '<span class="badge">SELECTED</span>' : ''}</td>
+                    <td>${km.toLocaleString()}</td>
+                    <td>${item.meters.toLocaleString()}</td>
+                    <td>${item.metric}</td>
+                    <td>${ratio.toFixed(2)}×</td>
+                    <td>${log10m.toFixed(4)}</td>
+                `;
+                row.style.cursor = 'pointer';
+                row.addEventListener('click', () => {
+                    selectedIndex = idx;
+                    updateAll();
+                    drawCanvas();
+                });
+                tableBody.appendChild(row);
+            });
+        }
+
+        // ---------------------------------------------------------------------------
+        // DRAW CANVAS
+        // ---------------------------------------------------------------------------
+        function drawCanvas() {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Background grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < w; i += 60) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, h);
+                ctx.stroke();
+            }
+            for (let i = 0; i < h; i += 60) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(w, i);
+                ctx.stroke();
+            }
+
+            // Center point
+            const cx = w / 2;
+            const cy = h / 2;
+
+            // Compute radii using log scale + compression
+            const baseRadius = Math.min(w, h) * 0.35;
+            const radii = ITEMS.map(item => {
+                const logVal = Math.log10(item.meters);
+                const norm = (logVal - LOG_MIN) / (LOG_MAX - LOG_MIN || 1);
+                const compressed = Math.pow(norm, 1 / compression);
+                const r = baseRadius * compressed * sensitivity;
+                return Math.max(4, Math.min(r, baseRadius * 1.3));
+            });
+
+            // Draw all circles (dimmer for unselected)
+            ITEMS.forEach((item, idx) => {
+                const r = radii[idx];
+                const isSelected = idx === selectedIndex;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                if (isSelected) {
+                    // Glow effect for selected
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.shadowBlur = 25;
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 3.5;
+                } else {
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = '#475569';
+                    ctx.lineWidth = 1.2;
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Fill for selected
+                if (isSelected) {
+                    const gradient = ctx.createRadialGradient(cx, cy, r * 0.3, cx, cy, r);
+                    gradient.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
+                    gradient.addColorStop(1, 'rgba(56, 189, 248, 0.15)');
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // Draw labels
+            ctx.font = '12px "SF Mono", monospace';
+            ctx.textAlign = 'center';
+            ITEMS.forEach((item, idx) => {
+                const r = radii[idx];
+                const isSelected = idx === selectedIndex;
+                // Position label slightly above circle
+                const labelY = cy - r - 8;
+                if (labelY > 15) {
+                    ctx.fillStyle = isSelected ? '#38bdf8' : '#64748b';
+                    ctx.font = isSelected ? 'bold 13px "SF Mono", monospace' : '11px "SF Mono", monospace';
+                    ctx.fillText(item.name, cx, labelY);
+                }
+            });
+
+            // Center text
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px "SF Mono", monospace';
+            ctx.fillText('LOG SCALE COMPRESSION ' + compression.toFixed(1) + '×', cx, h - 20);
+        }
+
+        // ---------------------------------------------------------------------------
+        // GLOBAL UPDATE
+        // ---------------------------------------------------------------------------
+        function updateAll() {
+            updateKPIs();
+            updateTable();
+            drawCanvas();
+            // Update active preset button
+            document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === selectedIndex);
+            });
+        }
+
+        // ---------------------------------------------------------------------------
+        // PRESET BUTTONS
+        // ---------------------------------------------------------------------------
+        function buildPresets() {
+            presetGrid.innerHTML = '';
+            ITEMS.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'preset-btn' + (idx === selectedIndex ? ' active' : '');
+                btn.textContent = item.name;
+                btn.addEventListener('click', () => {
+                    selectedIndex = idx;
+                    updateAll();
+                });
+                presetGrid.appendChild(btn);
+            });
+        }
+
+        // ---------------------------------------------------------------------------
+        // SLIDERS
+        // ---------------------------------------------------------------------------
+        sensitivitySlider.addEventListener('input', (e) => {
+            sensitivity = parseFloat(e.target.value);
+            sensitivityVal.textContent = sensitivity.toFixed(1) + '×';
+            drawCanvas();
+        });
+
+        compressionSlider.addEventListener('input', (e) => {
+            compression = parseFloat(e.target.value);
+            compressionVal.textContent = compression.toFixed(1);
+            drawCanvas();
+        });
+
+        // ---------------------------------------------------------------------------
+        // EXPORT CSV
+        // ---------------------------------------------------------------------------
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            const headers = ['Name', 'Diameter (m)', 'Diameter (km)', 'Metric', 'Ratio to Cygnus X-1', 'Log10(m)'];
+            const rows = ITEMS.map(item => [
+                item.name,
+                item.meters,
+                item.meters / 1000,
+                item.metric,
+                (item.meters / SMALLEST_METERS).toFixed(4),
+                Math.log10(item.meters).toFixed(6)
+            ]);
+            const csvContent = [headers, ...rows].map(r => r.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'scaleverse_black_hole_telemetry.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV exported');
+        });
+
+        // ---------------------------------------------------------------------------
+        // COPY SCENARIO LINK
+        // ---------------------------------------------------------------------------
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+            const base = window.location.origin + window.location.pathname;
+            const scenario = `${base}?obj=${encodeURIComponent(ITEMS[selectedIndex].name)}&comp=${compression.toFixed(1)}&sens=${sensitivity.toFixed(1)}`;
+            navigator.clipboard.writeText(scenario).then(() => {
+                showToast('Scenario link copied');
+            }).catch(() => {
+                showToast('Copy failed — check permissions');
+            });
+        });
+
+        // ---------------------------------------------------------------------------
+        // READ URL PARAMS (for shareable links)
+        // ---------------------------------------------------------------------------
+        function initFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const objParam = params.get('obj');
+            const compParam = params.get('comp');
+            const sensParam = params.get('sens');
+            if (objParam) {
+                const idx = ITEMS.findIndex(i => i.name.toLowerCase() === objParam.toLowerCase());
+                if (idx !== -1) selectedIndex = idx;
+            }
+            if (compParam) {
+                compression = Math.min(2.5, Math.max(0.2, parseFloat(compParam) || 1.0));
+                compressionSlider.value = compression;
+                compressionVal.textContent = compression.toFixed(1);
+            }
+            if (sensParam) {
+                sensitivity = Math.min(3.0, Math.max(0.5, parseFloat(sensParam) || 1.0));
+                sensitivitySlider.value = sensitivity;
+                sensitivityVal.textContent = sensitivity.toFixed(1) + '×';
+            }
+        }
+
+        // ---------------------------------------------------------------------------
+        // BOOT
+        // ---------------------------------------------------------------------------
+        function boot() {
+            initFromURL();
+            buildPresets();
+            updateAll();
+            // Canvas resize handling (keep internal resolution high)
+            const resizeCanvas = () => {
+                const container = canvas.parentElement;
+                const rect = container.getBoundingClientRect();
+                canvas.width = rect.width * 0.95;
+                canvas.height = Math.max(500, rect.height * 0.85);
+                drawCanvas();
+            };
+            window.addEventListener('resize', resizeCanvas);
+            // initial call after layout
+            setTimeout(resizeCanvas, 50);
+        }
+
+        boot();
+    </script>
+</body>
+</html>
