@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D | Submarine Giants & Habitats</title>
+  <meta name="description" content="Interactive 3D size comparison workstation for DSV Alvin, SEALAB II, Aquarius Reef Base, USS Nautilus, and Typhoon-class submarine.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/submarine-giants-habitats-3d-size-shock.html">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Roboto Mono', monospace;
+    }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .app-wrapper {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 0 1.5rem 2rem;
+      width: 100%;
+    }
+    /* header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 0 1rem;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .brand .accent {
+      color: #38bdf8;
+    }
+    .brand .badge {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.7rem;
+      border-radius: 20px;
+      color: #94a3b8;
+      margin-left: 0.5rem;
+    }
+    .top-actions {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .btn:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+    .btn-primary {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #1e293b;
+    }
+    /* main grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+    }
+    @media (max-width: 1000px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* canvas card */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 1.2rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .card-header h2 {
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #05070b;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      cursor: crosshair;
+    }
+    /* side panel */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    /* kpi */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+    .kpi-item {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 0.8rem;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.2rem;
+    }
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #38bdf8;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .kpi-unit {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-left: 0.2rem;
+    }
+    /* sliders & presets */
+    .control-group {
+      margin-top: 1rem;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 4px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #38bdf8;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+    .preset-btn {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+    .preset-btn.active {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+      font-weight: 600;
+    }
+    /* table */
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 0.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    th {
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 500;
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+    }
+    td {
+      color: #e2e8f0;
+    }
+    td.mono {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #38bdf8;
+    }
+    .bar-cell {
+      width: 120px;
+    }
+    .bar-bg {
+      background: #1e293b;
+      height: 8px;
+      border-radius: 4px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .bar-fill {
+      background: #38bdf8;
+      height: 100%;
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    /* faq & video */
+    .faq-section, .video-section {
+      margin-top: 2rem;
+    }
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 700px) {
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .faq-item {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .faq-q {
+      font-weight: 600;
+      color: #38bdf8;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+    .faq-a {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .footer {
+      border-top: 1px solid #1e293b;
+      margin-top: 2rem;
+      padding: 1.5rem 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #64748b;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .footer a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .footer a:hover {
+      text-decoration: underline;
+    }
+    .badge-accent {
+      background: rgba(56, 189, 248, 0.1);
+      color: #38bdf8;
+      padding: 0.15rem 0.5rem;
+      border-radius: 12px;
+      font-size: 0.65rem;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      display: inline-block;
+    }
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span>SCALEVERSE <span class="accent">3D</span></span>
+      <span class="badge">DEEP SEA</span>
+    </div>
+    <div class="top-actions">
+      <a href="./index.html" class="btn btn-outline">← Portal</a>
+      <button class="btn btn-outline" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+      <button class="btn btn-primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+    </div>
+  </header>
+
+  <!-- Main grid -->
+  <div class="main-grid">
+    <!-- Left: Canvas + controls -->
+    <div class="card">
+      <div class="card-header">
+        <h2>UNDERWATER GIANTS · SIZE COMPARISON</h2>
+        <span class="badge-accent">LIVE 3D</span>
+      </div>
+      <canvas id="sizeCanvas" width="1000" height="500"></canvas>
+      <div class="control-group">
+        <div class="control-label">
+          <span>SCALE (1 px = <span id="scaleLabel">0.35</span> m)</span>
+          <span class="mono" id="scaleValueLabel">1.0x</span>
+        </div>
+        <input type="range" id="scaleSlider" min="0.2" max="2.0" value="1.0" step="0.05">
+      </div>
+      <div class="preset-row">
+        <button class="preset-btn active" data-scale="1.0">Default 1.0x</button>
+        <button class="preset-btn" data-scale="0.6">Zoom Out 0.6x</button>
+        <button class="preset-btn" data-scale="1.5">Zoom In 1.5x</button>
+        <button class="preset-btn" data-scale="2.0">Max 2.0x</button>
+      </div>
+    </div>
+
+    <!-- Right: KPIs + side -->
+    <div class="side-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>TELEMETRY KPIs</h2>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <div class="kpi-label">Max Length</div>
+            <div class="kpi-value">175 <span class="kpi-unit">m</span></div>
+            <div class="mono" style="font-size:0.7rem;color:#64748b;">Typhoon-class</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">Min Length</div>
+            <div class="kpi-value">7.1 <span class="kpi-unit">m</span></div>
+            <div class="mono" style="font-size:0.7rem;color:#64748b;">DSV Alvin</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">Mean Length</div>
+            <div class="kpi-value" id="meanLength">68.0 <span class="kpi-unit">m</span></div>
+            <div class="mono" style="font-size:0.7rem;color:#64748b;">Average</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">Ratio Max/Min</div>
+            <div class="kpi-value" id="ratioValue">24.6 <span class="kpi-unit">x</span></div>
+            <div class="mono" style="font-size:0.7rem;color:#64748b;">Typhoon / Alvin</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>SCENARIO PRESETS</h2>
+        </div>
+        <div class="preset-row" style="gap:0.5rem;">
+          <button class="preset-btn active" id="presetDefault">Default</button>
+          <button class="preset-btn" id="presetCompact">Compact</button>
+          <button class="preset-btn" id="presetMega">Mega Scale</button>
+        </div>
+        <p style="font-size:0.7rem;color:#64748b;margin-top:0.8rem;">Adjust scale and compare vessels interactively.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytical Table -->
+  <div class="card" style="margin-top:1.5rem;">
+    <div class="card-header">
+      <h2>ANALYTICAL BREAKDOWN</h2>
+      <span class="badge-accent" id="tableCount">5 ITEMS</span>
+    </div>
+    <div class="table-wrapper">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Vessel / Habitat</th>
+            <th>Length (m)</th>
+            <th>Relative Bar</th>
+            <th>% of Max</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FAQ + Video -->
+  <div class="faq-section">
+    <div class="card">
+      <div class="card-header">
+        <h2>FREQUENTLY ASKED QUESTIONS</h2>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <div class="faq-q">How is size measured?</div>
+          <div class="faq-a">All lengths are in meters, representing the overall length of each vessel or habitat as reported in public specifications.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">What does the ratio Max/Min mean?</div>
+          <div class="faq-a">It is the length of the largest object divided by the smallest. A ratio of 24.6x means the Typhoon-class is about 24.6 times longer than DSV Alvin.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I export the data?</div>
+          <div class="faq-a">Yes. Use the "Export CSV Telemetry" button to download a CSV file with all vessel names and lengths for your own analysis.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">How do the presets work?</div>
+          <div class="faq-a">Presets adjust the canvas zoom scale. "Compact" zooms out to see all objects in a wider view, while "Mega Scale" zooms in to emphasize differences.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="video-section card">
+    <div class="card-header">
+      <h2>WATCH THE FULL BREAKDOWN</h2>
+      <span class="badge-accent">YOUTUBE</span>
+    </div>
+    <div class="video-container">
+      <iframe src="https://www.youtube.com/embed/zwAnWvbIKWI" title="Submarine Giants & Habitats: 3D Size Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>© SCALEVERSE 3D — Underwater Giants Workstation</div>
+    <div><a href="./index.html">Portal</a> · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/submarine-giants-habitats-3d-size-shock.html">Canonical</a></div>
+  </footer>
+</div>
+
+<!-- JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D: Submarine Giants & Habitats",
+  "description": "Interactive 3D size comparison workstation for DSV Alvin, SEALAB II, Aquarius Reef Base, USS Nautilus, and Typhoon-class submarine.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/submarine-giants-habitats-3d-size-shock.html",
+  "applicationCategory": "Simulation",
+  "operatingSystem": "Any",
+  "author": {
+    "@type": "Organization",
+    "name": "SCALEVERSE 3D"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+
+<script>
+  (function() {
+    // DATA PAYLOAD
+    const items = [
+      { name: "DSV Alvin", meters: 7.1, metric: "7.1 m long" },
+      { name: "SEALAB II", meters: 17.4, metric: "17.4 m long" },
+      { name: "Aquarius Reef Base", meters: 43, metric: "43 m long" },
+      { name: "USS Nautilus (SSN-571)", meters: 97.5, metric: "97.5 m long" },
+      { name: "Typhoon-class submarine", meters: 175, metric: "175 m long" }
+    ];
+
+    // Canvas setup
+    const canvas = document.getElementById('sizeCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasW = 1000;
+    const canvasH = 500;
+    canvas.width = canvasW;
+    canvas.height = canvasH;
+
+    // UI elements
+    const scaleSlider = document.getElementById('scaleSlider');
+    const scaleValueLabel = document.getElementById('scaleValueLabel');
+    const scaleLabel = document.getElementById('scaleLabel');
+    const presetBtns = document.querySelectorAll('.preset-btn[data-scale]');
+    const presetDefault = document.getElementById('presetDefault');
+    const presetCompact = document.getElementById('presetCompact');
+    const presetMega = document.getElementById('presetMega');
+
+    // current scale factor (multiplier applied to base pixel ratio)
+    let currentScale = 1.0;
+
+    // Base: 1 meter = 0.35 px at scale 1.0
+    const BASE_PX_PER_METER = 0.35;
+    // Calculate max meters for normalization
+    const maxMeters = Math.max(...items.map(i => i.meters));
+
+    // Draw function
+    function draw() {
+      // Clear with deep ocean background
+      ctx.fillStyle = '#05070b';
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // Draw subtle grid lines
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.5;
+      for (let y = 50; y < canvasH; y += 50) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvasW, y);
+        ctx.stroke();
+      }
+      for (let x = 50; x < canvasW; x += 50) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvasH);
+        ctx.stroke();
+      }
+
+      const pxPerMeter = BASE_PX_PER_METER * currentScale;
+      const scaleLabelEl = document.getElementById('scaleLabel');
+      if (scaleLabelEl) {
+        scaleLabelEl.textContent = (1 / pxPerMeter).toFixed(2);
+      }
+
+      // Layout
+      const marginLeft = 80;
+      const marginBottom = 80;
+      const barHeight = 48;
+      const gap = 30;
+      const usableHeight = canvasH - marginBottom - 60; // leave room for title
+      const totalBarsHeight = items.length * (barHeight + gap) - gap;
+      const startY = Math.max(60, (canvasH - totalBarsHeight) / 2);
+
+      // Colors
+      const accent = '#38bdf8';
+      const accentDark = '#0ea5e9';
+      const textColor = '#e2e8f0';
+
+      // Draw each item
+      items.forEach((item, idx) => {
+        const y = startY + idx * (barHeight + gap);
+        const barWidth = item.meters * pxPerMeter;
+
+        // Bar background
+        ctx.fillStyle = '#0b0f17';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(marginLeft, y, canvasW - marginLeft - 40, barHeight, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bar fill
+        const grad = ctx.createLinearGradient(marginLeft, y, marginLeft + barWidth, y);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(1, '#0ea5e9');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(marginLeft, y, Math.min(barWidth, canvasW - marginLeft - 40), barHeight, 4);
+        ctx.fill();
+
+        // Label
+        ctx.fillStyle = textColor;
+        ctx.font = '13px "SF Mono", "Fira Code", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(item.name, marginLeft - 15, y + barHeight / 2 + 4);
+
+        // Length
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 13px "SF Mono", "Fira Code", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(item.meters + ' m', marginLeft + barWidth + 10, y + barHeight / 2 + 4);
+      });
+
+      // Max label
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px "SF Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('0 m', marginLeft, canvasH - 15);
+      ctx.textAlign = 'right';
+      ctx.fillText(maxMeters + ' m', marginLeft + maxMeters * pxPerMeter, canvasH - 15);
+
+      // Scale indicator
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px "SF Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('Scale: 1 px = ' + (1 / pxPerMeter).toFixed(2) + ' m', 20, 30);
+    }
+
+    // roundRect polyfill
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+      if (w < 2 * r) r = w / 2;
+      if (h < 2 * r) r = h / 2;
+      this.moveTo(x + r, y);
+      this.lineTo(x + w - r, y);
+      this.quadraticCurveTo(x + w, y, x + w, y + r);
+      this.lineTo(x + w, y + h - r);
+      this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      this.lineTo(x + r, y + h);
+      this.quadraticCurveTo(x, y + h, x, y + h - r);
+      this.lineTo(x, y + r);
+      this.quadraticCurveTo(x, y, x + r, y);
+      this.closePath();
+      return this;
+    };
+
+    // Populate table
+    function populateTable() {
+      const tbody = document.getElementById('tableBody');
+      const maxVal = Math.max(...items.map(i => i.meters));
+      tbody.innerHTML = '';
+      items.forEach((item, idx) => {
+        const pct = (item.meters / maxVal * 100).toFixed(1);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${item.name}</td>
+          <td class="mono">${item.meters.toFixed(1)}</td>
+          <td class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></td>
+          <td class="mono">${pct}%</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('tableCount').textContent = items.length + ' ITEMS';
+    }
+
+    // Update KPIs
+    function updateKPIs() {
+      const lengths = items.map(i => i.meters);
+      const max = Math.max(...lengths);
+      const min = Math.min(...lengths);
+      const mean = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+      document.getElementById('meanLength').innerHTML = mean.toFixed(1) + ' <span class="kpi-unit">m</span>';
+      document.getElementById('ratioValue').innerHTML = (max / min).toFixed(1) + ' <span class="kpi-unit">x</span>';
+    }
+
+    // Slider handler
+    scaleSlider.addEventListener('input', function() {
+      currentScale = parseFloat(this.value);
+      scaleValueLabel.textContent = currentScale.toFixed(2) + 'x';
+      // update active preset button
+      presetBtns.forEach(btn => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.scale) === currentScale);
+      });
+      draw();
+    });
+
+    // Preset button handler
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const scale = parseFloat(this.dataset.scale);
+        currentScale = scale;
+        scaleSlider.value = scale;
+        scaleValueLabel.textContent = scale.toFixed(2) + 'x';
+        presetBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        draw();
+      });
+    });
+
+    // Side presets
+    presetDefault.addEventListener('click', function() {
+      currentScale = 1.0;
+      scaleSlider.value = 1.0;
+      scaleValueLabel.textContent = '1.00x';
+      presetBtns.forEach(b => b.classList.toggle('active', parseFloat(b.dataset.scale) === 1.0));
+      draw();
+    });
+    presetCompact.addEventListener('click', function() {
+      currentScale = 0.6;
+      scaleSlider.value = 0.6;
+      scaleValueLabel.textContent = '0.60x';
+      presetBtns.forEach(b => b.classList.toggle('active', parseFloat(b.dataset.scale) === 0.6));
+      draw();
+    });
+    presetMega.addEventListener('click', function() {
+      currentScale = 2.0;
+      scaleSlider.value = 2.0;
+      scaleValueLabel.textContent = '2.00x';
+      presetBtns.forEach(b => b.classList.toggle('active', parseFloat(b.dataset.scale) === 2.0));
+      draw();
+    });
+
+    // Export CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', function() {
+      let csv = 'Name,Length (m),Metric\n';
+      items.forEach(item => {
+        csv += `"${item.name}",${item.meters},"${item.metric}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'submarine_giants_telemetry.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
+    // Copy Scenario Link
+    document.getElementById('copyLinkBtn').addEventListener('click', function() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = this;
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = originalText; }, 1500);
+      }).catch(() => {
+        // fallback
+        const textarea = document.createElement('textarea');
+        textarea.value = window.location.href;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        const btn = this;
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = originalText; }, 1500);
+      });
+    });
+
+    // Initial populate
+    populateTable();
+    updateKPIs();
+    draw();
+
+    // Redraw on resize (canvas keeps fixed resolution, but responsive CSS)
+    window.addEventListener('resize', () => {
+      // Optional: keep canvas fixed for crisp rendering
+      draw();
+    });
+
+  })();
+</script>
+</body>
+</html>
