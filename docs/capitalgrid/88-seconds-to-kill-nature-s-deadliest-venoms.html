@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAPITALGRID · Venom Toxicity Workstation</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #05070b;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .workstation {
+      max-width: 1440px;
+      width: 100%;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #f1f5f9;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .brand .accent {
+      color: #10b981;
+      font-weight: 700;
+    }
+
+    .brand a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 0.25rem 0.75rem;
+      border-radius: 2rem;
+      transition: 0.2s;
+    }
+
+    .brand a:hover {
+      background: #10b98120;
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      padding: 1rem 1.5rem;
+      border-radius: 0.75rem;
+      flex: 1 1 180px;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .kpi-card .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-card .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #10b981;
+      line-height: 1.2;
+    }
+
+    .kpi-card .sub {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* sliders and controls */
+    .control-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.85rem;
+      margin-bottom: 0.4rem;
+      color: #cbd5e1;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 3px;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #10b981;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #05070b;
+      box-shadow: 0 0 0 2px #10b98140;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      font-family: 'Courier New', Courier, monospace;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .preset-btn.active {
+      background: #10b98120;
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.6rem 1.2rem;
+      border-radius: 0.5rem;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .btn-primary {
+      background: #10b98120;
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .btn-primary:hover {
+      background: #10b98140;
+    }
+
+    /* canvas */
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #05070b;
+      border-radius: 0.5rem;
+      border: 1px solid #1e293b;
+      margin-top: 0.5rem;
+    }
+
+    /* table */
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.6rem 0.5rem;
+      color: #94a3b8;
+      border-bottom: 1px solid #1e293b;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+    }
+
+    td {
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+
+    tr:hover td {
+      background: #0f172a;
+    }
+
+    .highlight {
+      color: #10b981;
+      font-weight: 700;
+    }
+
+    /* FAQ */
+    .faq-item {
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.75rem;
+    }
+
+    .faq-item h3 {
+      font-size: 0.9rem;
+      color: #f1f5f9;
+      margin-bottom: 0.25rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .faq-item p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+    }
+
+    /* iframe */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 0.5rem;
+      border: 1px solid #1e293b;
+      margin-top: 1rem;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: #475569;
+      border-top: 1px solid #1e293b;
+      padding-top: 1rem;
+    }
+
+    .mono {
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .badge {
+      background: #1e293b;
+      padding: 0.15rem 0.5rem;
+      border-radius: 1rem;
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+<div class="workstation">
+
+  <!-- header -->
+  <div class="header">
+    <div class="brand">
+      <h1><span class="accent">CAPITALGRID</span> · VENOM LAB</h1>
+      <a href="./index.html">← Portal</a>
+    </div>
+    <div class="badge">LETHAL DOSE ANALYSIS · MG/KG</div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row" id="kpiRow">
+    <div class="kpi-card">
+      <div class="label">Selected Toxin</div>
+      <div class="value" id="kpiToxinName">Inland Taipan</div>
+      <div class="sub" id="kpiToxinLd">LD50: 0.025 mg/kg</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Lethal Dose (70kg)</div>
+      <div class="value" id="kpiLethalDose">1.75 mg</div>
+      <div class="sub" id="kpiLethalDoseMicro">1,750 µg</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Body Weight</div>
+      <div class="value" id="kpiWeight">70 kg</div>
+      <div class="sub">adjustable via slider</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Relative Potency</div>
+      <div class="value" id="kpiPotency">1.0×</div>
+      <div class="sub">vs. Inland Taipan</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT PANEL: CONTROLS & CANVAS -->
+    <div class="panel">
+      <h2>CONTROL DECK <span class="badge" id="activePresetBadge">custom</span></h2>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Body Weight (kg)</span>
+          <span class="mono" id="weightDisplay">70</span>
+        </div>
+        <input type="range" id="weightSlider" min="30" max="150" value="70" step="1">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Lethal Dose Scale</span>
+          <span class="mono" id="scaleDisplay">1.0×</span>
+        </div>
+        <input type="range" id="scaleSlider" min="0.1" max="2.0" value="1.0" step="0.01">
+        <div style="font-size:0.7rem; color:#64748b; margin-top:0.25rem;">Adjust to visualize different toxicity thresholds</div>
+      </div>
+
+      <div class="preset-buttons" id="presetContainer">
+        <button class="preset-btn" data-preset="box">Box Jellyfish</button>
+        <button class="preset-btn active" data-preset="taipan">Inland Taipan</button>
+        <button class="preset-btn" data-preset="frog">Golden Poison Frog</button>
+        <button class="preset-btn" data-preset="puffer">Pufferfish TTX</button>
+        <button class="preset-btn" data-preset="botulinum">Botulinum</button>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+        <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+      </div>
+
+      <canvas id="venomCanvas" width="800" height="300"></canvas>
+
+      <div style="font-size:0.7rem; color:#64748b; margin-top:0.5rem; text-align:center;">
+        Bar length ∝ relative lethality (log scale) · Selected toxin highlighted
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: TABLE & VIDEO -->
+    <div class="panel">
+      <h2>ANALYTICAL BREAKDOWN</h2>
+      <div class="table-wrapper">
+        <table id="toxinTable">
+          <thead>
+            <tr>
+              <th>Toxin</th>
+              <th>LD50 (mg/kg)</th>
+              <th>70kg Dose</th>
+              <th>µg / kg</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top: 1.5rem;">STREAM · 88 SECONDS TO KILL</h2>
+      <div class="video-wrapper">
+        <iframe src="https://www.youtube.com/embed/kpbWPcBawn8" title="88 Seconds to Kill: Nature's Deadliest Venoms" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ SECTION -->
+  <div class="panel" style="margin-top: 1.5rem;">
+    <h2>FREQUENTLY ASKED QUESTIONS</h2>
+    <div class="faq-item">
+      <h3>What does LD50 (mg/kg) mean?</h3>
+      <p>LD50 is the lethal dose for 50% of a test population, expressed in milligrams of toxin per kilogram of body weight. Lower values indicate higher toxicity.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How is the 70kg lethal dose calculated?</h3>
+      <p>We multiply the LD50 (mg/kg) by 70 kg to estimate the dose that would be lethal to a 70 kg human. For example, Inland Taipan: 0.025 mg/kg × 70 kg = 1.75 mg.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Why is Botulinum toxin so potent?</h3>
+      <p>Botulinum toxin has an LD50 of approximately 0.000001 mg/kg, making it the most lethal substance in this dataset by several orders of magnitude. A few nanograms can be fatal.</p>
+    </div>
+    <div class="faq-item">
+      <h3>What does the "Lethal Dose Scale" slider do?</h3>
+      <p>It multiplies the displayed lethal dose values for visualization purposes, allowing you to explore hypothetical scenarios or compare relative thresholds.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    CAPITALGRID · Venom Toxicity Workstation · Data sourced from video payload · <a href="./index.html" style="color:#10b981; text-decoration:none;">Return to Portal</a>
+  </footer>
+
+</div>
+
+<!-- JSON-LD SCHEMA -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CAPITALGRID Venom Toxicity Workstation",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "description": "Interactive simulation for comparing lethal doses of earth's deadliest venoms and toxins, based on the video '88 Seconds to Kill: Nature's Deadliest Venoms'.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/88-seconds-to-kill-nature-s-deadliest-venoms.html",
+  "author": {
+    "@type": "Organization",
+    "name": "CAPITALGRID"
+  }
+}
+</script>
+
+<!-- JAVASCRIPT -->
+<script>
+  (function() {
+    // ---------- DATA PAYLOAD ----------
+    const TOXINS = [
+      { name: "Box Jellyfish", ld50: 0.04 },
+      { name: "Inland Taipan", ld50: 0.025 },
+      { name: "Golden Poison Dart Frog", ld50: 0.02 },
+      { name: "Pufferfish Tetrodotoxin", ld50: 0.008 },
+      { name: "Botulinum Toxin", ld50: 0.000001 }
+    ];
+
+    // State
+    let selectedToxinIndex = 1; // Inland Taipan default
+    let bodyWeight = 70;
+    let scaleFactor = 1.0;
+    let currentPreset = 'taipan';
+
+    // DOM refs
+    const weightSlider = document.getElementById('weightSlider');
+    const scaleSlider = document.getElementById('scaleSlider');
+    const weightDisplay = document.getElementById('weightDisplay');
+    const scaleDisplay = document.getElementById('scaleDisplay');
+    const kpiToxinName = document.getElementById('kpiToxinName');
+    const kpiToxinLd = document.getElementById('kpiToxinLd');
+    const kpiLethalDose = document.getElementById('kpiLethalDose');
+    const kpiLethalDoseMicro = document.getElementById('kpiLethalDoseMicro');
+    const kpiWeight = document.getElementById('kpiWeight');
+    const kpiPotency = document.getElementById('kpiPotency');
+    const activePresetBadge = document.getElementById('activePresetBadge');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const canvas = document.getElementById('venomCanvas');
+    const ctx = canvas.getContext('2d');
+    const tableBody = document.getElementById('tableBody');
+
+    // ---------- HELPERS ----------
+    function formatNumber(n, decimals = 2) {
+      if (Math.abs(n) < 0.001) return n.toExponential(3);
+      return n.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function formatMicrograms(mg) {
+      const ug = mg * 1000;
+      if (Math.abs(ug) < 0.001) return ug.toExponential(3) + ' µg';
+      return ug.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' µg';
+    }
+
+    // ---------- UPDATE UI ----------
+    function updateUI() {
+      const toxin = TOXINS[selectedToxinIndex];
+      const baseLd = toxin.ld50;
+      const lethalDoseMg = baseLd * bodyWeight * scaleFactor; // mg
+
+      // KPIs
+      kpiToxinName.textContent = toxin.name;
+      kpiToxinLd.textContent = `LD50: ${baseLd.toExponential(3)} mg/kg`;
+      kpiLethalDose.textContent = formatNumber(lethalDoseMg, 4) + ' mg';
+      kpiLethalDoseMicro.textContent = formatMicrograms(lethalDoseMg);
+      kpiWeight.textContent = bodyWeight + ' kg';
+      weightDisplay.textContent = bodyWeight;
+      scaleDisplay.textContent = scaleFactor.toFixed(2) + '×';
+
+      // Potency relative to Inland Taipan (index 1)
+      const taipanLd = TOXINS[1].ld50;
+      const potency = taipanLd / baseLd;
+      kpiPotency.textContent = potency.toFixed(1) + '×';
+
+      // Update table
+      updateTable();
+
+      // Draw canvas
+      drawCanvas();
+
+      // Update preset active
+      presetButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === currentPreset);
+      });
+      activePresetBadge.textContent = currentPreset === 'custom' ? 'custom' : currentPreset;
+    }
+
+    function updateTable() {
+      let html = '';
+      TOXINS.forEach((t, idx) => {
+        const dose70 = t.ld50 * 70;
+        const ugPerKg = t.ld50 * 1000; // µg per kg
+        const isSelected = idx === selectedToxinIndex;
+        const baseLd = t.ld50;
+        const lethalDoseMg = baseLd * bodyWeight * scaleFactor;
+        const displayDose70 = formatNumber(dose70, 5);
+        const displayUgPerKg = ugPerKg < 0.001 ? ugPerKg.toExponential(3) : formatNumber(ugPerKg, 2);
+        const rowClass = isSelected ? 'style="background:#0f172a;"' : '';
+        html += `<tr ${isSelected ? 'style="background:#0f172a;"' : ''}>
+          <td>${isSelected ? '▶ ' : ''}${t.name}</td>
+          <td class="mono">${t.ld50.toExponential(2)}</td>
+          <td class="mono ${isSelected ? 'highlight' : ''}">${displayDose70} mg</td>
+          <td class="mono">${displayUgPerKg} µg</td>
+        </tr>`;
+      });
+      tableBody.innerHTML = html;
+    }
+
+    // ---------- CANVAS DRAWING ----------
+    function drawCanvas() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // background
+      ctx.fillStyle = '#05070b';
+      ctx.fillRect(0, 0, w, h);
+
+      const paddingLeft = 160;
+      const paddingRight = 60;
+      const barHeight = 32;
+      const gap = 12;
+      const startY = 25;
+
+      // find min and max ld50 for log scale
+      const ld50Values = TOXINS.map(t => t.ld50);
+      const minLd = Math.min(...ld50Values);
+      const maxLd = Math.max(...ld50Values);
+      const logMin = Math.log10(minLd);
+      const logMax = Math.log10(maxLd);
+
+      TOXINS.forEach((t, idx) => {
+        const y = startY + idx * (barHeight + gap);
+        const isSelected = idx === selectedToxinIndex;
+
+        // label
+        ctx.fillStyle = isSelected ? '#10b981' : '#94a3b8';
+        ctx.font = '13px "Courier New", monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(t.name, paddingLeft - 12, y + barHeight / 2);
+
+        // compute bar length log scale
+        const logVal = Math.log10(t.ld50);
+        const norm = (logVal - logMin) / (logMax - logMin || 1);
+        const barWidth = Math.max(8, norm * (w - paddingLeft - paddingRight));
+
+        // bar
+        ctx.fillStyle = isSelected ? '#10b981' : '#334155';
+        ctx.beginPath();
+        ctx.roundRect(paddingLeft, y, barWidth, barHeight, 4);
+        ctx.fill();
+
+        // value text
+        ctx.fillStyle = isSelected ? '#f1f5f9' : '#64748b';
+        ctx.font = '11px "Courier New", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const ldText = t.ld50 < 0.001 ? t.ld50.toExponential(2) : t.ld50.toFixed(4);
+        ctx.fillText(ldText + ' mg/kg', paddingLeft + barWidth + 8, y + barHeight / 2);
+      });
+
+      // if selection, highlight border
+      const selY = startY + selectedToxinIndex * (barHeight + gap);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(paddingLeft - 2, selY - 2, w - paddingLeft - paddingRight + 4, barHeight + 4, 6);
+      ctx.stroke();
+    }
+
+    // roundRect polyfill
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+      if (w < 2 * r) r = w / 2;
+      if (h < 2 * r) r = h / 2;
+      this.moveTo(x + r, y);
+      this.lineTo(x + w - r, y);
+      this.quadraticCurveTo(x + w, y, x + w, y + r);
+      this.lineTo(x + w, y + h - r);
+      this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      this.lineTo(x + r, y + h);
+      this.quadraticCurveTo(x, y + h, x, y + h - r);
+      this.lineTo(x, y + r);
+      this.quadraticCurveTo(x, y, x + r, y);
+      return this;
+    };
+
+    // ---------- EVENT LISTENERS ----------
+    weightSlider.addEventListener('input', (e) => {
+      bodyWeight = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    scaleSlider.addEventListener('input', (e) => {
+      scaleFactor = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        currentPreset = preset;
+        let idx = 0;
+        if (preset === 'box') idx = 0;
+        else if (preset === 'taipan') idx = 1;
+        else if (preset === 'frog') idx = 2;
+        else if (preset === 'puffer') idx = 3;
+        else if (preset === 'botulinum') idx = 4;
+        selectedToxinIndex = idx;
+        updateUI();
+      });
+    });
+
+    // Export CSV
+    exportCsvBtn.addEventListener('click', () => {
+      const toxin = TOXINS[selectedToxinIndex];
+      const lethalDoseMg = toxin.ld50 * bodyWeight * scaleFactor;
+      let csv = 'Toxin,LD50 (mg/kg),Body Weight (kg),Scale Factor,Lethal Dose (mg),Lethal Dose (µg)\n';
+      csv += `"${toxin.name}",${toxin.ld50},${bodyWeight},${scaleFactor},${lethalDoseMg},${lethalDoseMg * 1000}\n`;
+      // Also include all toxins
+      csv += '\n--- Full Dataset ---\n';
+      csv += 'Toxin,LD50 (mg/kg),70kg Lethal Dose (mg),70kg Lethal Dose (µg)\n';
+      TOXINS.forEach(t => {
+        const dose70 = t.ld50 * 70;
+        csv += `"${t.name}",${t.ld50},${dose70},${dose70 * 1000}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.setAttribute('download', 'capitalgrid_venom_telemetry.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy Scenario Link
+    copyLinkBtn.addEventListener('click', () => {
+      const params = new URLSearchParams();
+      params.set('toxin', TOXINS[selectedToxinIndex].name);
+      params.set('weight', bodyWeight);
+      params.set('scale', scaleFactor);
+      const newUrl = window.location.pathname + '?' + params.toString();
+      const fullUrl = window.location.origin + newUrl;
+      navigator.clipboard.writeText(fullUrl).then(() => {
+        const originalText = copyLinkBtn.textContent;
+        copyLinkBtn.textContent = '✓ Link Copied';
+        setTimeout(() => {
+          copyLinkBtn.textContent = originalText;
+        }, 2000);
+      }).catch(() => {
+        prompt('Copy this link:', fullUrl);
+      });
+    });
+
+    // ---------- INITIALIZE FROM URL (if any) ----------
+    function initFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const toxinName = params.get('toxin');
+      const weightParam = params.get('weight');
+      const scaleParam = params.get('scale');
+
+      if (toxinName) {
+        const idx = TOXINS.findIndex(t => t.name === toxinName);
+        if (idx !== -1) selectedToxinIndex = idx;
+      }
+      if (weightParam && !isNaN(parseFloat(weightParam))) {
+        bodyWeight = Math.min(150, Math.max(30, parseFloat(weightParam)));
+        weightSlider.value = bodyWeight;
+      }
+      if (scaleParam && !isNaN(parseFloat(scaleParam))) {
+        scaleFactor = Math.min(2.0, Math.max(0.1, parseFloat(scaleParam)));
+        scaleSlider.value = scaleFactor;
+      }
+
+      // update preset badge if matches
+      if (selectedToxinIndex === 0) currentPreset = 'box';
+      else if (selectedToxinIndex === 1) currentPreset = 'taipan';
+      else if (selectedToxinIndex === 2) currentPreset = 'frog';
+      else if (selectedToxinIndex === 3) currentPreset = 'puffer';
+      else if (selectedToxinIndex === 4) currentPreset = 'botulinum';
+      else currentPreset = 'custom';
+    }
+
+    // ---------- START ----------
+    initFromUrl();
+    updateUI();
+    updateTable();
+
+    // redraw canvas on resize (optional)
+    window.addEventListener('resize', () => {
+      drawCanvas();
+    });
+  })();
+</script>
+</body>
+</html>
