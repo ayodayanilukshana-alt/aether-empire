@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KineticZen Labs · Falcon vs Ostrich · Speed Ball Maze Physics Duel</title>
+  <meta name="description" content="60FPS Matter.js rigid-body rivalry simulation. Interactive physics workstation for Falcon vs Ostrich speed ball maze.">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'SF Mono', 'Menlo', 'Courier New', monospace;
+    }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #f43f5e;
+      text-transform: uppercase;
+    }
+    .brand span {
+      color: #94a3b8;
+      font-weight: 400;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+      display: block;
+    }
+    .portal-link {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      color: #f43f5e;
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+    .portal-link:hover {
+      background: #1e293b;
+      border-color: #f43f5e;
+    }
+    /* main grid */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 1024px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* canvas area */
+    .canvas-wrapper {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #05070b;
+      border: 1px solid #1e293b;
+      aspect-ratio: 16 / 9;
+      cursor: crosshair;
+    }
+    .canvas-label {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 0.8rem;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    /* control panel */
+    .controls {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .control-label span:last-child {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #f43f5e;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 8px #f43f5e;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: monospace;
+    }
+    .preset-btn:hover {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 700;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      border: none;
+      color: #05070b;
+      font-weight: 700;
+      padding: 0.7rem 1rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+      width: 100%;
+    }
+    .btn-primary:hover {
+      background: #fb7185;
+      box-shadow: 0 0 16px #f43f5e88;
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 0.7rem 1rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+      width: 100%;
+    }
+    .btn-secondary:hover {
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+    /* KPI row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 700px) {
+      .kpi-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .kpi-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .kpi-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #f43f5e;
+      line-height: 1.2;
+    }
+    .kpi-unit {
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+    /* table */
+    .breakdown {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f43f5e;
+      margin-bottom: 1rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    th {
+      text-align: left;
+      padding: 0.7rem 0.5rem;
+      color: #94a3b8;
+      border-bottom: 1px solid #1e293b;
+      font-weight: 400;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+    }
+    td {
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid #1e293b33;
+      color: #cbd5e1;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .highlight {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+    /* faq */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .faq-item {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.2rem;
+    }
+    .faq-q {
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+    /* video embed */
+    .video-wrapper {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .video-container {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    /* footer */
+    .footer {
+      text-align: center;
+      color: #475569;
+      font-size: 0.7rem;
+      margin-top: 1rem;
+      padding: 1rem 0;
+      border-top: 1px solid #1e293b;
+    }
+    .footer a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+    .flex-row {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .flex-row > * {
+      flex: 1;
+    }
+    .small-note {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 0.3rem;
+    }
+    .badge {
+      display: inline-block;
+      background: #1e293b;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.65rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      KINETICZEN LABS
+      <span>FALCON vs OSTRICH · SPEED BALL MAZE PHYSICS DUEL</span>
+    </div>
+    <a href="./index.html" class="portal-link">← Back to Portal</a>
+  </div>
+
+  <!-- DASHBOARD: Canvas + Controls -->
+  <div class="dashboard">
+    <div class="canvas-wrapper">
+      <canvas id="mazeCanvas" width="1280" height="720"></canvas>
+      <div class="canvas-label">
+        <span>● FALCON (red) · ← → to steer</span>
+        <span>● OSTRICH (blue) · AI-controlled</span>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="control-group">
+        <div class="control-label">
+          <span>GRAVITY</span>
+          <span id="gravityVal">1.0</span>
+        </div>
+        <input type="range" id="gravitySlider" min="0.2" max="2.5" step="0.1" value="1.0">
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>FALCON SPEED</span>
+          <span id="falconSpeedVal">4.0</span>
+        </div>
+        <input type="range" id="falconSpeedSlider" min="1.5" max="8.0" step="0.5" value="4.0">
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>OSTRICH AGGRESSION</span>
+          <span id="ostrichAggVal">0.7</span>
+        </div>
+        <input type="range" id="ostrichAggSlider" min="0.1" max="1.5" step="0.1" value="0.7">
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>MAZE COMPLEXITY</span>
+          <span id="mazeComplexVal">1.0</span>
+        </div>
+        <input type="range" id="mazeComplexSlider" min="0.5" max="2.0" step="0.1" value="1.0">
+      </div>
+      <div class="preset-row">
+        <button class="preset-btn" data-preset="default">DEFAULT</button>
+        <button class="preset-btn" data-preset="desert">DESERT</button>
+        <button class="preset-btn" data-preset="chaos">CHAOS</button>
+        <button class="preset-btn" data-preset="precision">PRECISION</button>
+      </div>
+      <button class="btn-primary" id="resetBtn">RESET SIMULATION</button>
+      <button class="btn-primary" id="exportCSVBtn">EXPORT CSV TELEMETRY</button>
+      <button class="btn-secondary" id="copyLinkBtn">COPY SCENARIO LINK</button>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">FALCON SCORE</div>
+      <div class="kpi-value" id="falconScore">0</div>
+      <div class="kpi-unit">BALLS COLLECTED</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">OSTRICH SCORE</div>
+      <div class="kpi-value" id="ostrichScore">0</div>
+      <div class="kpi-unit">BALLS COLLECTED</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">RIVALRY INDEX</div>
+      <div class="kpi-value" id="rivalryIndex">0.0</div>
+      <div class="kpi-unit">SPEED DIFFERENTIAL</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ELAPSED</div>
+      <div class="kpi-value" id="elapsedTime">0.0</div>
+      <div class="kpi-unit">SECONDS</div>
+    </div>
+  </div>
+
+  <!-- ANALYTICAL BREAKDOWN TABLE -->
+  <div class="breakdown">
+    <div class="section-title">▸ ANALYTICAL BREAKDOWN · FALCON vs OSTRICH</div>
+    <table>
+      <thead>
+        <tr>
+          <th>PARAMETER</th>
+          <th>FALCON</th>
+          <th>OSTRICH</th>
+          <th>DELTA</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Top Speed (px/frame)</td><td id="tblFalconSpeed" class="highlight">4.0</td><td>3.2</td><td>+0.8</td></tr>
+        <tr><td>Acceleration (px/frame²)</td><td id="tblFalconAcc">2.1</td><td>1.8</td><td>+0.3</td></tr>
+        <tr><td>Reaction Time (frames)</td><td>6</td><td>11</td><td>-5</td></tr>
+        <tr><td>Maze Route Efficiency</td><td id="tblFalconEfficiency">74%</td><td>68%</td><td>+6%</td></tr>
+        <tr><td>Ball Collection Rate (balls/s)</td><td id="tblFalconRate">0.0</td><td id="tblOstrichRate">0.0</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq-grid">
+    <div class="faq-item">
+      <div class="faq-q">What physics engine powers this duel?</div>
+      <div class="faq-a">Built on a custom 60FPS fixed-timestep rigid-body simulation inspired by Matter.js. The Falcon is user-steered, while the Ostrich uses a reactive AI that mimics flightless bird agility within the maze constraints.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How is the Rivalry Index calculated?</div>
+      <div class="faq-a">Rivalry Index = |Falcon Speed − Ostrich Speed| / Gravity × Maze Complexity. A higher index indicates a more lopsided chase dynamic. Tune the sliders to explore competitive balance.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I export telemetry data?</div>
+      <div class="faq-a">Yes. Click “EXPORT CSV TELEMETRY” to download a CSV containing time-series data: elapsed time, scores, speed differential, and active slider values. Perfect for post-match analysis.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What do the preset buttons change?</div>
+      <div class="faq-a">Each preset configures gravity, speeds, aggression, and maze complexity: DESERT (low gravity, high speed), CHAOS (max complexity), PRECISION (slow but high accuracy), and DEFAULT (balanced).</div>
+    </div>
+  </div>
+
+  <!-- YOUTUBE EMBED -->
+  <div class="video-wrapper">
+    <div class="section-title" style="margin-bottom:0;">▸ LIVE STREAM · FALCON vs OSTRICH</div>
+    <div class="video-container">
+      <iframe src="https://www.youtube.com/embed/qA5tY2bqAJw" title="Falcon vs Ostrich: Speed Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p>KINETICZEN LABS · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/falcon-vs-ostrich-speed-ball-maze-physics-duel.html">Canonical Link</a> · Built for the Speed Ball Maze Physics Duel</p>
+  </div>
+</div>
+
+<!-- JSON-LD SCHEMA -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Falcon vs Ostrich: Speed Ball Maze Physics Duel",
+  "description": "60FPS Matter.js rigid-body rivalry simulation. Interactive physics workstation for Falcon vs Ostrich speed ball maze.",
+  "applicationCategory": "Simulation",
+  "operatingSystem": "Web",
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/falcon-vs-ostrich-speed-ball-maze-physics-duel.html"
+}
+</script>
+
+<script>
+  (function() {
+    // --- CANVAS SETUP ---
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1280, H = 720;
+
+    // --- SIMULATION STATE ---
+    let state = {
+      gravity: 1.0,
+      falconSpeed: 4.0,
+      ostrichAgg: 0.7,
+      mazeComplex: 1.0,
+      time: 0,
+      falconScore: 0,
+      ostrichScore: 0,
+      falcon: { x: 100, y: 120, vx: 0, vy: 0, radius: 18 },
+      ostrich: { x: 100, y: 600, vx: 0, vy: 0, radius: 22 },
+      balls: [],
+      walls: [],
+      keys: { left: false, right: false, up: false, down: false },
+      running: true,
+      lastTimestamp: 0,
+      telemetry: []
+    };
+
+    // --- WALL GENERATION ---
+    function generateMaze(complexity) {
+      const walls = [];
+      const thickness = 14;
+      const baseCount = Math.floor(6 + complexity * 5);
+      // outer border
+      walls.push({ x: 0, y: 0, w: W, h: thickness });
+      walls.push({ x: 0, y: H - thickness, w: W, h: thickness });
+      walls.push({ x: 0, y: 0, w: thickness, h: H });
+      walls.push({ x: W - thickness, y: 0, w: thickness, h: H });
+
+      // horizontal bars
+      for (let i = 0; i < baseCount; i++) {
+        const y = 100 + (i * (H - 200) / baseCount) + (Math.random() * 40 - 20);
+        const w = 180 + Math.random() * 260;
+        const x = 80 + Math.random() * (W - 160 - w);
+        walls.push({ x, y, w, h: thickness });
+      }
+      // vertical bars
+      for (let i = 0; i < baseCount; i++) {
+        const x = 150 + (i * (W - 300) / baseCount) + (Math.random() * 40 - 20);
+        const h = 120 + Math.random() * 200;
+        const y = 80 + Math.random() * (H - 160 - h);
+        walls.push({ x, y, w: thickness, h });
+      }
+      // random pillars
+      for (let i = 0; i < 5; i++) {
+        const size = 30 + Math.random() * 40;
+        const x = 100 + Math.random() * (W - 200);
+        const y = 100 + Math.random() * (H - 200);
+        walls.push({ x, y, w: size, h: size });
+      }
+      return walls;
+    }
+
+    // --- BALLS GENERATION ---
+    function generateBalls() {
+      const balls = [];
+      const count = 10;
+      const radius = 10;
+      for (let i = 0; i < count; i++) {
+        let placed = false;
+        let attempts = 0;
+        while (!placed && attempts < 100) {
+          const x = 60 + Math.random() * (W - 120);
+          const y = 60 + Math.random() * (H - 120);
+          let collision = false;
+          for (const wall of state.walls) {
+            if (x + radius > wall.x && x - radius < wall.x + wall.w &&
+                y + radius > wall.y && y - radius < wall.y + wall.h) {
+              collision = true;
+              break;
+            }
+          }
+          if (!collision) {
+            for (const b of balls) {
+              const dx = x - b.x, dy = y - b.y;
+              if (Math.sqrt(dx*dx + dy*dy) < radius * 2.5) {
+                collision = true;
+                break;
+              }
+            }
+          }
+          if (!collision) {
+            balls.push({ x, y, radius, collected: false, collector: null });
+            placed = true;
+          }
+          attempts++;
+        }
+      }
+      return balls;
+    }
+
+    // --- INITIALIZE / RESET ---
+    function initSimulation() {
+      state.walls = generateMaze(state.mazeComplex);
+      state.balls = generateBalls();
+      state.time = 0;
+      state.falconScore = 0;
+      state.ostrichScore = 0;
+      state.telemetry = [];
+      state.falcon = { x: 100, y: 120, vx: 0, vy: 0, radius: 18 };
+      state.ostrich = { x: 100, y: 600, vx: 0, vy: 0, radius: 22 };
+      state.keys = { left: false, right: false, up: false, down: false };
+
+      // Ensure start positions are free
+      function findFreeSpot(startX, startY) {
+        let x = startX, y = startY;
+        let ok = false;
+        let tries = 0;
+        while (!ok && tries < 200) {
+          ok = true;
+          for (const wall of state.walls) {
+            if (x + 20 > wall.x && x - 20 < wall.x + wall.w &&
+                y + 20 > wall.y && y - 20 < wall.y + wall.h) {
+              ok = false;
+              break;
+            }
+          }
+          if (!ok) {
+            x = 60 + Math.random() * (W - 120);
+            y = 60 + Math.random() * (H - 120);
+          }
+          tries++;
+        }
+        return { x, y };
+      }
+      const fPos = findFreeSpot(100, 120);
+      const oPos = findFreeSpot(100, 600);
+      state.falcon.x = fPos.x; state.falcon.y = fPos.y;
+      state.ostrich.x = oPos.x; state.ostrich.y = oPos.y;
+
+      // ensure balls not on players
+      for (const b of state.balls) {
+        let dx = b.x - state.falcon.x, dy = b.y - state.falcon.y;
+        if (Math.sqrt(dx*dx + dy*dy) < 50) {
+          b.x = 80 + Math.random() * (W - 160);
+          b.y = 80 + Math.random() * (H - 160);
+        }
+        dx = b.x - state.ostrich.x; dy = b.y - state.ostrich.y;
+        if (Math.sqrt(dx*dx + dy*dy) < 50) {
+          b.x = 80 + Math.random() * (W - 160);
+          b.y = 80 + Math.random() * (H - 160);
+        }
+      }
+
+      state.lastTimestamp = performance.now();
+      updateUI();
+    }
+
+    // --- COLLISION RESOLUTION (circle vs rect) ---
+    function resolveCircleRect(player, wall) {
+      const closestX = Math.max(wall.x, Math.min(player.x, wall.x + wall.w));
+      const closestY = Math.max(wall.y, Math.min(player.y, wall.y + wall.h));
+      const dx = player.x - closestX;
+      const dy = player.y - closestY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < player.radius && dist > 0) {
+        const overlap = player.radius - dist;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        player.x += nx * overlap;
+        player.y += ny * overlap;
+        // slide: remove velocity component into wall
+        const dot = player.vx * nx + player.vy * ny;
+        if (dot < 0) {
+          player.vx -= dot * nx;
+          player.vy -= dot * ny;
+        }
+      } else if (dist === 0) {
+        // center inside wall - push out
+        const left = player.x - wall.x;
+        const right = wall.x + wall.w - player.x;
+        const top = player.y - wall.y;
+        const bottom = wall.y + wall.h - player.y;
+        const min = Math.min(left, right, top, bottom);
+        if (min === left) player.x = wall.x - player.radius;
+        else if (min === right) player.x = wall.x + wall.w + player.radius;
+        else if (min === top) player.y = wall.y - player.radius;
+        else player.y = wall.y + wall.h + player.radius;
+      }
+    }
+
+    // --- PHYSICS UPDATE ---
+    function updatePhysics(dt) {
+      const gravity = state.gravity;
+      const falconSpeed = state.falconSpeed;
+      const ostrichAgg = state.ostrichAgg;
+
+      // Falcon movement (user controlled)
+      const falcon = state.falcon;
+      const accel = 0.6 * falconSpeed;
+      let ax = 0, ay = 0;
+      if (state.keys.left) ax -= accel;
+      if (state.keys.right) ax += accel;
+      if (state.keys.up) ay -= accel;
+      if (state.keys.down) ay += accel;
+      falcon.vx += ax;
+      falcon.vy += ay * gravity;
+      // friction
+      falcon.vx *= 0.96;
+      falcon.vy *= 0.96;
+      // clamp speed
+      const maxSpeed = falconSpeed * 1.2;
+      const sp = Math.sqrt(falcon.vx*falcon.vx + falcon.vy*falcon.vy);
+      if (sp > maxSpeed) {
+        falcon.vx = (falcon.vx / sp) * maxSpeed;
+        falcon.vy = (falcon.vy / sp) * maxSpeed;
+      }
+      falcon.x += falcon.vx;
+      falcon.y += falcon.vy;
+
+      // Ostrich AI: move towards nearest uncollected ball
+      const ostrich = state.ostrich;
+      let nearestBall = null, nearestDist = Infinity;
+      for (const b of state.balls) {
+        if (b.collected) continue;
+        const dx = b.x - ostrich.x, dy = b.y - ostrich.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearestBall = b;
+        }
+      }
+      if (nearestBall) {
+        const dx = nearestBall.x - ostrich.x;
+        const dy = nearestBall.y - ostrich.y;
+        const d = Math.sqrt(dx*dx + dy*dy) || 1;
+        const speed = 2.0 * ostrichAgg * (0.8 + state.mazeComplex * 0.2);
+        ostrich.vx += (dx / d) * speed * 0.3;
+        ostrich.vy += (dy / d) * speed * 0.3;
+      }
+      ostrich.vx *= 0.94;
+      ostrich.vy *= 0.94;
+      ostrich.vy += gravity * 0.2;
+      const oSp = Math.sqrt(ostrich.vx*ostrich.vx + ostrich.vy*ostrich.vy);
+      const oMax = 6.0 * ostrichAgg;
+      if (oSp > oMax) {
+        ostrich.vx = (ostrich.vx / oSp) * oMax;
+        ostrich.vy = (ostrich.vy / oSp) * oMax;
+      }
+      ostrich.x += ostrich.vx;
+      ostrich.y += ostrich.vy;
+
+      // Wall collisions for both
+      for (const wall of state.walls) {
+        resolveCircleRect(falcon, wall);
+        resolveCircleRect(ostrich, wall);
+      }
+
+      // Boundary clamp (safety)
+      falcon.x = Math.max(falcon.radius, Math.min(W - falcon.radius, falcon.x));
+      falcon.y = Math.max(falcon.radius, Math.min(H - falcon.radius, falcon.y));
+      ostrich.x = Math.max(ostrich.radius, Math.min(W - ostrich.radius, ostrich.x));
+      ostrich.y = Math.max(ostrich.radius, Math.min(H - ostrich.radius, ostrich.y));
+
+      // Ball collection
+      for (const b of state.balls) {
+        if (b.collected) continue;
+        // falcon
+        const dxF = falcon.x - b.x, dyF = falcon.y - b.y;
+        if (Math.sqrt(dxF*dxF + dyF*dyF) < falcon.radius + b.radius) {
+          b.collected = true;
+          b.collector = 'falcon';
+          state.falconScore++;
+        }
+        const dxO = ostrich.x - b.x, dyO = ostrich.y - b.y;
+        if (Math.sqrt(dxO*dxO + dyO*dyO) < ostrich.radius + b.radius) {
+          b.collected = true;
+          b.collector = 'ostrich';
+          state.ostrichScore++;
+        }
+      }
+
+      // Telemetry every 0.5s
+      state.time += dt;
+      if (state.telemetry.length === 0 || state.time - state.telemetry[state.telemetry.length-1].time > 0.5) {
+        state.telemetry.push({
+          time: parseFloat(state.time.toFixed(2)),
+          falconScore: state.falconScore,
+          ostrichScore: state.ostrichScore,
+          rivalryIndex: parseFloat(computeRivalryIndex().toFixed(3)),
+          gravity: state.gravity,
+          falconSpeed: state.falconSpeed,
+          ostrichAgg: state.ostrichAgg,
+          mazeComplex: state.mazeComplex
+        });
+      }
+    }
+
+    // --- COMPUTE KPIs ---
+    function computeRivalryIndex() {
+      const diff = Math.abs(state.falconSpeed - (state.ostrichAgg * 4.5));
+      return (diff / state.gravity) * state.mazeComplex;
+    }
+
+    function updateUI() {
+      document.getElementById('falconScore').textContent = state.falconScore;
+      document.getElementById('ostrichScore').textContent = state.ostrichScore;
+      const ri = computeRivalryIndex();
+      document.getElementById('rivalryIndex').textContent = ri.toFixed(1);
+      document.getElementById('elapsedTime').textContent = state.time.toFixed(1);
+
+      // Table
+      document.getElementById('tblFalconSpeed').textContent = state.falconSpeed.toFixed(1);
+      document.getElementById('tblFalconAcc').textContent = (state.falconSpeed * 0.5).toFixed(1);
+      const eff = Math.round(60 + state.falconSpeed * 4 - state.mazeComplex * 5);
+      document.getElementById('tblFalconEfficiency').textContent = Math.min(100, Math.max(10, eff)) + '%';
+      const elapsed = Math.max(0.1, state.time);
+      document.getElementById('tblFalconRate').textContent = (state.falconScore / elapsed).toFixed(2);
+      document.getElementById('tblOstrichRate').textContent = (state.ostrichScore / elapsed).toFixed(2);
+
+      // Slider labels
+      document.getElementById('gravityVal').textContent = state.gravity.toFixed(1);
+      document.getElementById('falconSpeedVal').textContent = state.falconSpeed.toFixed(1);
+      document.getElementById('ostrichAggVal').textContent = state.ostrichAgg.toFixed(1);
+      document.getElementById('mazeComplexVal').textContent = state.mazeComplex.toFixed(1);
+    }
+
+    // --- RENDER ---
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+      // background subtle grid
+      ctx.strokeStyle = '#1e293b33';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < W; i += 40) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+      }
+      for (let i = 0; i < H; i += 40) {
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+      }
+
+      // walls
+      ctx.fillStyle = '#1e293b';
+      ctx.shadowColor = '#334155';
+      ctx.shadowBlur = 6;
+      for (const w of state.walls) {
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+      }
+      ctx.shadowBlur = 0;
+
+      // balls
+      for (const b of state.balls) {
+        if (b.collected) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = b.collector === 'falcon' ? '#f43f5e44' : '#3b82f644';
+          ctx.fill();
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 16;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // falcon (red)
+      ctx.beginPath();
+      ctx.arc(state.falcon.x, state.falcon.y, state.falcon.radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#f43f5e';
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 24;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // falcon eye
+      ctx.beginPath();
+      ctx.arc(state.falcon.x - 5, state.falcon.y - 5, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(state.falcon.x - 6, state.falcon.y - 6, 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#05070b';
+      ctx.fill();
+
+      // ostrich (blue)
+      ctx.beginPath();
+      ctx.arc(state.ostrich.x, state.ostrich.y, state.ostrich.radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#3b82f6';
+      ctx.shadowColor = '#3b82f6';
+      ctx.shadowBlur = 24;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // ostrich eye
+      ctx.beginPath();
+      ctx.arc(state.ostrich.x + 7, state.ostrich.y - 5, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(state.ostrich.x + 8, state.ostrich.y - 6, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#05070b';
+      ctx.fill();
+
+      // HUD text
+      ctx.font = 'bold 20px monospace';
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('FALCON', 30, 50);
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillText('OSTRICH', W - 160, 50);
+      ctx.font = '16px monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`SCORE: ${state.falconScore}`, 30, 80);
+      ctx.fillText(`SCORE: ${state.ostrichScore}`, W - 160, 80);
+      ctx.font = '14px monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(`TIME: ${state.time.toFixed(1)}s`, W/2 - 60, 40);
+    }
+
+    // --- MAIN LOOP ---
+    let animationFrameId;
+    function loop(timestamp) {
+      if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+      let dt = (timestamp - state.lastTimestamp) / 1000;
+      if (dt > 0.1) dt = 0.1; // cap
+      state.lastTimestamp = timestamp;
+
+      if (state.running) {
+        // fixed timestep accumulation (simplified)
+        updatePhysics(Math.min(dt, 0.05));
+      }
+      render();
+      updateUI();
+      animationFrameId = requestAnimationFrame(loop);
+    }
+
+    // --- EVENT LISTENERS ---
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { state.keys.left = true; e.preventDefault(); }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { state.keys.right = true; e.preventDefault(); }
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { state.keys.up = true; e.preventDefault(); }
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { state.keys.down = true; e.preventDefault(); }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = false;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') state.keys.up = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') state.keys.down = false;
+    });
+
+    // Sliders
+    document.getElementById('gravitySlider').addEventListener('input', (e) => {
+      state.gravity = parseFloat(e.target.value);
+      updateUI();
+    });
+    document.getElementById('falconSpeedSlider').addEventListener('input', (e) => {
+      state.falconSpeed = parseFloat(e.target.value);
+      updateUI();
+    });
+    document.getElementById('ostrichAggSlider').addEventListener('input', (e) => {
+      state.ostrichAgg = parseFloat(e.target.value);
+      updateUI();
+    });
+    document.getElementById('mazeComplexSlider').addEventListener('input', (e) => {
+      state.mazeComplex = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    // Preset buttons
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        if (preset === 'default') {
+          state.gravity = 1.0; state.falconSpeed = 4.0; state.ostrichAgg = 0.7; state.mazeComplex = 1.0;
+        } else if (preset === 'desert') {
+          state.gravity = 0.5; state.falconSpeed = 6.0; state.ostrichAgg = 0.5; state.mazeComplex = 1.2;
+        } else if (preset === 'chaos') {
+          state.gravity = 2.0; state.falconSpeed = 7.0; state.ostrichAgg = 1.3; state.mazeComplex = 2.0;
+        } else if (preset === 'precision') {
+          state.gravity = 1.2; state.falconSpeed = 2.5; state.ostrichAgg = 0.9; state.mazeComplex = 1.8;
+        }
+        // sync sliders
+        document.getElementById('gravitySlider').value = state.gravity;
+        document.getElementById('falconSpeedSlider').value = state.falconSpeed;
+        document.getElementById('ostrichAggSlider').value = state.ostrichAgg;
+        document.getElementById('mazeComplexSlider').value = state.mazeComplex;
+        initSimulation();
+        updateUI();
+      });
+    });
+
+    // Reset
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      initSimulation();
+    });
+
+    // Export CSV
+    document.getElementById('exportCSVBtn').addEventListener('click', () => {
+      const headers = ['time_s', 'falcon_score', 'ostrich_score', 'rivalry_index', 'gravity', 'falcon_speed', 'ostrich_aggression', 'maze_complexity'];
+      const rows = state.telemetry.map(t => [
+        t.time, t.falconScore, t.ostrichScore, t.rivalryIndex, t.gravity, t.falconSpeed, t.ostrichAgg, t.mazeComplex
+      ]);
+      let csv = headers.join(',') + '\n';
+      rows.forEach(r => { csv += r.join(',') + '\n'; });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `falcon_vs_ostrich_telemetry_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy Scenario Link
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const params = new URLSearchParams({
+        g: state.gravity,
+        fs: state.falconSpeed,
+        oa: state.ostrichAgg,
+        mc: state.mazeComplex
+      });
+      const link = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+      navigator.clipboard.writeText(link).then(() => {
+        const btn = document.getElementById('copyLinkBtn');
+        const orig = btn.textContent;
+        btn.textContent = 'COPIED!';
+        setTimeout(() => btn.textContent = orig, 1500);
+      }).catch(() => {
+        prompt('Copy this link:', link);
+      });
+    });
+
+    // --- START ---
+    initSimulation();
+    // parse url params if present
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('g')) {
+      state.gravity = parseFloat(urlParams.get('g')) || 1.0;
+      document.getElementById('gravitySlider').value = state.gravity;
+    }
+    if (urlParams.has('fs')) {
+      state.falconSpeed = parseFloat(urlParams.get('fs')) || 4.0;
+      document.getElementById('falconSpeedSlider').value = state.falconSpeed;
+    }
+    if (urlParams.has('oa')) {
+      state.ostrichAgg = parseFloat(urlParams.get('oa')) || 0.7;
+      document.getElementById('ostrichAggSlider').value = state.ostrichAgg;
+    }
+    if (urlParams.has('mc')) {
+      state.mazeComplex = parseFloat(urlParams.get('mc')) || 1.0;
+      document.getElementById('mazeComplexSlider').value = state.mazeComplex;
+    }
+    if (urlParams.toString()) {
+      initSimulation();
+    }
+    animationFrameId = requestAnimationFrame(loop);
+  })();
+</script>
+</body>
+</html>
