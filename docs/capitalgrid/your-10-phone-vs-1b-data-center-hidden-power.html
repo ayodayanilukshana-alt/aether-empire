@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAPITALGRID · $10 Phone vs $1B Data Center · Compute Scale Workstation</title>
+  <meta name="description" content="Interactive dollar-by-dollar compute scale simulation: from $10 burner phone to $1B AI data center. Explore performance, cost, and infrastructure with live telemetry.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/your-10-phone-vs-1b-data-center-hidden-power.html">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .workstation {
+      max-width: 1440px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    /* ---- Header / Brand ---- */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-logo {
+      font-weight: 700;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .brand-logo span {
+      color: #10b981;
+    }
+
+    .badge {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      padding: 0.3rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .portal-link {
+      color: #10b981;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 0.45rem 1.2rem;
+      border-radius: 2rem;
+      transition: 0.2s;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .portal-link:hover {
+      background: #10b98110;
+      border-color: #10b98180;
+    }
+
+    /* ---- Titles ---- */
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-top: 0.5rem;
+    }
+
+    h1 small {
+      font-size: 1rem;
+      font-weight: 400;
+      color: #64748b;
+      display: block;
+      margin-top: 0.4rem;
+    }
+
+    /* ---- KPI Grid ---- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin: 0.5rem 0;
+    }
+
+    .kpi-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      font-family: 'SF Mono', 'Fira Code', 'Menlo', monospace;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+    }
+
+    .kpi-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #10b981;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    /* ---- Controls / Sliders ---- */
+    .panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-family: 'SF Mono', monospace;
+    }
+
+    .slider-row .label {
+      color: #cbd5e1;
+    }
+
+    .slider-row .value {
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #10b981;
+      border-radius: 50%;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 12px #10b98160;
+      transition: 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.45rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'SF Mono', monospace;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .preset-btn:hover {
+      border-color: #10b98180;
+      background: #10b98110;
+    }
+
+    .preset-btn.active {
+      border-color: #10b981;
+      background: #10b98120;
+      color: #10b981;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.2rem;
+    }
+
+    .btn {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.65rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: 'SF Mono', monospace;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      border-color: #10b981;
+      background: #10b98110;
+    }
+
+    .btn-accent {
+      border-color: #10b98160;
+      color: #10b981;
+      background: #10b98110;
+    }
+
+    .btn-accent:hover {
+      background: #10b98120;
+      border-color: #10b981;
+    }
+
+    /* ---- Canvas ---- */
+    .canvas-wrapper {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #64748b;
+      font-family: 'SF Mono', monospace;
+      padding: 0 0.25rem;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #05070b;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      aspect-ratio: 16 / 7;
+    }
+
+    /* ---- Table ---- */
+    .table-container {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      overflow-x: auto;
+      padding: 0.5rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 700px;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.9rem 1.2rem;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.7rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid #1e293b50;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #cbd5e1;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .highlight {
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    /* ---- YouTube Embed ---- */
+    .video-container {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* ---- FAQ ---- */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .faq-item {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 1.2rem;
+    }
+
+    .faq-item h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #f1f5f9;
+    }
+
+    .faq-item p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    /* ---- Footer ---- */
+    .footer {
+      margin-top: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: #475569;
+      font-family: 'SF Mono', monospace;
+    }
+
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    /* utility */
+    .text-muted {
+      color: #64748b;
+    }
+
+    .small {
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+<div class="workstation">
+
+  <!-- BRAND BAR -->
+  <div class="brand-bar">
+    <div class="brand">
+      <div class="brand-logo">CAPITAL<span>GRID</span></div>
+      <div class="badge">COMPUTE SCALE WORKSTATION</div>
+    </div>
+    <a href="./index.html" class="portal-link">← Portal</a>
+  </div>
+
+  <!-- TITLE -->
+  <div>
+    <h1>Your $10 Phone vs $1B Data Center: Hidden Power<br><small>Interactive dollar-by-dollar breakdown of computing infrastructure — from burner phone to AI hyperscale.</small></h1>
+  </div>
+
+  <!-- KPI GRID -->
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card">
+      <span class="kpi-label">Selected Tier</span>
+      <span class="kpi-value" id="kpiTier">—</span>
+      <span class="kpi-sub" id="kpiTierSub">—</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Nominal Metric</span>
+      <span class="kpi-value" id="kpiMetric">—</span>
+      <span class="kpi-sub" id="kpiMetricSub">—</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Cost / Unit</span>
+      <span class="kpi-value" id="kpiCostPerUnit">—</span>
+      <span class="kpi-sub">USD per metric unit</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Compute Index</span>
+      <span class="kpi-value" id="kpiIndex">—</span>
+      <span class="kpi-sub">Normalized to burner</span>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="panel">
+    <div class="panel-title">SCENARIO CONTROLS</div>
+
+    <div class="preset-buttons" id="presetButtons">
+      <button class="preset-btn" data-index="0">$10 Burner</button>
+      <button class="preset-btn" data-index="1">$500 Smartphone</button>
+      <button class="preset-btn" data-index="2">$5,000 Gaming PC</button>
+      <button class="preset-btn" data-index="3">$500M Supercomputer</button>
+      <button class="preset-btn" data-index="4">$1B AI Data Center</button>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-row">
+        <span class="label">Tier Selection (0–4)</span>
+        <span class="value" id="tierValue">0</span>
+      </div>
+      <input type="range" id="tierSlider" min="0" max="4" step="1" value="0">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-row">
+        <span class="label">Quantity Multiplier</span>
+        <span class="value" id="multValue">1.0×</span>
+      </div>
+      <input type="range" id="multSlider" min="0.1" max="10" step="0.1" value="1">
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-accent" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+      <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+    </div>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="canvas-wrapper">
+    <div class="canvas-header">
+      <span>COMPUTE SCALE VISUALIZATION</span>
+      <span id="canvasInfo">0.001 GHz · $10</span>
+    </div>
+    <canvas id="scaleCanvas" width="1400" height="600"></canvas>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>System</th>
+          <th>Cost</th>
+          <th>Nominal Metric</th>
+          <th>Normalized Compute (burner=1)</th>
+          <th>Cost / Unit</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- dynamically populated -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- YOUTUBE EMBED -->
+  <div class="video-container">
+    <iframe src="https://www.youtube.com/embed/CuyeOt9FHGA" title="YouTube video: Your $10 Phone vs $1B Data Center" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq-grid">
+    <div class="faq-item">
+      <h3>How is "Compute Index" calculated?</h3>
+      <p>We normalize each system's nominal metric to the $10 burner phone (0.001 GHz = 1). For non-GHz units (cores, GPUs), we apply a conservative equivalence factor to represent relative throughput.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Why does the $1B data center show 100,000 GPUs?</h3>
+      <p>Modern AI data centers are measured by GPU count, not clock speed. The metric reflects the number of high-end accelerators provisioned for training and inference at scale.</p>
+    </div>
+    <div class="faq-item">
+      <h3>What does the quantity multiplier do?</h3>
+      <p>It multiplies your selected tier's cost and compute value, letting you explore what a fleet of phones or a cluster of data centers would represent.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How is CSV telemetry generated?</h3>
+      <p>The export includes all five tiers, their base costs, normalized indices, and your current multiplier and selection state — ready for spreadsheet analysis.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>CAPITALGRID · INSTITUTIONAL COMPUTE INTELLIGENCE</span>
+    <span class="mono">v1.0 · ayodayanilukshana-alt.github.io</span>
+  </div>
+
+</div>
+
+<!-- JSON-LD SCHEMA -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CAPITALGRID Compute Scale Workstation: $10 Phone vs $1B Data Center",
+  "description": "Interactive simulation workstation modeling computing power across five price tiers — from a $10 burner phone to a $1B AI data center — with live telemetry, canvas visualization, and CSV export.",
+  "applicationCategory": "SimulationApplication",
+  "operatingSystem": "Web",
+  "author": {
+    "@type": "Organization",
+    "name": "CAPITALGRID"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/your-10-phone-vs-1b-data-center-hidden-power.html",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": "Interactive tier selection, quantity multiplier, compute scale canvas, CSV telemetry export, scenario link copy, analytical breakdown table"
+}
+</script>
+
+<script>
+  // ---------- DATA PAYLOAD ----------
+  const DATA = {
+    title: "Your $10 Phone vs $1B Data Center: Hidden Power",
+    items: [
+      { name: "The $10 Burner Phone",      cost: 10,            metric: "0.001 GHz",     metricVal: 0.001,     unit: "GHz" },
+      { name: "The $500 Smartphone",       cost: 500,           metric: "2.5 GHz",       metricVal: 2.5,       unit: "GHz" },
+      { name: "The $5,000 Gaming PC",      cost: 5000,          metric: "5.0 GHz",       metricVal: 5.0,       unit: "GHz" },
+      { name: "The $500M Supercomputer",   cost: 500000000,     metric: "1,000,000 Cores", metricVal: 1000000,  unit: "Cores" },
+      { name: "The $1B AI Data Center",    cost: 1000000000,    metric: "100,000 GPUs",  metricVal: 100000,    unit: "GPUs" }
+    ]
+  };
+
+  // Equivalence factors to normalize everything to the burner's 0.001 GHz (index 1)
+  // GHz tiers: direct ratio. Cores/GPUs use conservative throughput multipliers.
+  function computeIndex(item, idx) {
+    const burner = DATA.items[0].metricVal; // 0.001
+    if (idx === 0) return 1;
+    if (idx === 1) return (2.5 / burner);           // 2500
+    if (idx === 2) return (5.0 / burner);           // 5000
+    if (idx === 3) return (1000000 / 0.001) * 0.001; // 1,000,000 (scaled)
+    if (idx === 4) return (100000 / 0.001) * 0.001;  // 100,000 (scaled)
+    return 1;
+  }
+
+  // Precompute indices
+  DATA.items.forEach((item, i) => {
+    item.index = computeIndex(item, i);
+  });
+
+  // DOM elements
+  const tierSlider = document.getElementById('tierSlider');
+  const multSlider = document.getElementById('multSlider');
+  const tierValue = document.getElementById('tierValue');
+  const multValue = document.getElementById('multValue');
+  const presetBtns = document.querySelectorAll('.preset-btn');
+  const kpiTier = document.getElementById('kpiTier');
+  const kpiTierSub = document.getElementById('kpiTierSub');
+  const kpiMetric = document.getElementById('kpiMetric');
+  const kpiMetricSub = document.getElementById('kpiMetricSub');
+  const kpiCostPerUnit = document.getElementById('kpiCostPerUnit');
+  const kpiIndex = document.getElementById('kpiIndex');
+  const canvasInfo = document.getElementById('canvasInfo');
+  const tableBody = document.getElementById('tableBody');
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const copyLinkBtn = document.getElementById('copyLinkBtn');
+
+  const canvas = document.getElementById('scaleCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // State
+  let currentTier = 0;
+  let currentMult = 1.0;
+
+  // ---------- FORMATTING ----------
+  function formatCost(cost) {
+    if (cost >= 1e9) return '$' + (cost / 1e9).toFixed(1) + 'B';
+    if (cost >= 1e6) return '$' + (cost / 1e6).toFixed(0) + 'M';
+    if (cost >= 1e3) return '$' + (cost / 1e3).toFixed(0) + 'K';
+    return '$' + cost.toFixed(0);
+  }
+
+  function formatIndex(idx) {
+    if (idx >= 1e6) return (idx / 1e6).toFixed(1) + 'M×';
+    if (idx >= 1e3) return (idx / 1e3).toFixed(1) + 'K×';
+    return idx.toFixed(1) + '×';
+  }
+
+  function formatCostPerUnit(cost, metricVal) {
+    const cpu = cost / metricVal;
+    if (cpu >= 1e6) return '$' + (cpu / 1e6).toFixed(2) + 'M';
+    if (cpu >= 1e3) return '$' + (cpu / 1e3).toFixed(2) + 'K';
+    if (cpu >= 1) return '$' + cpu.toFixed(2);
+    if (cpu >= 0.01) return '$' + cpu.toFixed(4);
+    return '$' + cpu.toFixed(6);
+  }
+
+  // ---------- UPDATE UI ----------
+  function updateUI() {
+    const item = DATA.items[currentTier];
+    const cost = item.cost * currentMult;
+    const index = item.index * currentMult;
+
+    // KPI
+    kpiTier.textContent = item.name.replace('The ', '');
+    kpiTierSub.textContent = formatCost(cost) + ' total';
+    kpiMetric.textContent = item.metric;
+    kpiMetricSub.textContent = 'Base metric × ' + currentMult.toFixed(1) + ' = ' + (item.metricVal * currentMult).toLocaleString();
+    kpiCostPerUnit.textContent = formatCostPerUnit(cost, item.metricVal * currentMult);
+    kpiIndex.textContent = formatIndex(index);
+
+    // Canvas info
+    canvasInfo.textContent = item.metric + ' · ' + formatCost(cost) + ' · ' + currentMult.toFixed(1) + '×';
+
+    // Active preset
+    presetBtns.forEach((btn, i) => {
+      btn.classList.toggle('active', i === currentTier);
+    });
+
+    // Slider values
+    tierValue.textContent = currentTier;
+    multValue.textContent = currentMult.toFixed(1) + '×';
+
+    // Draw canvas
+    drawCanvas();
+
+    // Rebuild table
+    buildTable();
+  }
+
+  // ---------- TABLE ----------
+  function buildTable() {
+    let html = '';
+    DATA.items.forEach((item, i) => {
+      const isSelected = i === currentTier;
+      const rowStyle = isSelected ? 'background: #10b98108;' : '';
+      const costMult = isSelected ? currentMult : 1;
+      const cost = item.cost * costMult;
+      const idx = item.index * costMult;
+
+      html += `<tr style="${rowStyle}">
+        <td style="color:${isSelected ? '#10b981' : '#e2e8f0'}; font-weight:${isSelected ? '600' : '400'}">${item.name}</td>
+        <td>${formatCost(cost)}</td>
+        <td>${item.metric}${isSelected && currentMult > 1 ? ' <span style="color:#10b981;font-size:0.75rem;">× '+currentMult.toFixed(1)+'</span>' : ''}</td>
+        <td class="${isSelected ? 'highlight' : ''}">${formatIndex(idx)}</td>
+        <td>${formatCostPerUnit(cost, item.metricVal * (isSelected ? currentMult : 1))}</td>
+      </tr>`;
+    });
+    tableBody.innerHTML = html;
+  }
+
+  // ---------- CANVAS DRAWING ----------
+  function drawCanvas() {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Background grid
+    ctx.strokeStyle = '#1e293b40';
+    ctx.lineWidth = 0.5;
+    for (let x = 0; x < w; x += 50) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Layout
+    const padding = { top: 60, bottom: 60, left: 100, right: 40 };
+    const chartW = w - padding.left - padding.right;
+    const chartH = h - padding.top - padding.bottom;
+    const barCount = DATA.items.length;
+    const barWidth = Math.min(110, (chartW / barCount) * 0.6);
+    const gap = (chartW - barWidth * barCount) / (barCount + 1);
+
+    // Find max index for scaling (use base indices for visual stability, highlight selected)
+    const maxBaseIndex = Math.max(...DATA.items.map(d => d.index));
+
+    // Draw axes labels
+    ctx.font = '600 11px "SF Mono", monospace';
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'center';
+
+    // Draw bars
+    DATA.items.forEach((item, i) => {
+      const x = padding.left + gap + i * (barWidth + gap);
+      const isSelected = i === currentTier;
+      const baseIdx = item.index;
+      // Use log scale for visual: log10(index) / log10(max) * chartH
+      const logMax = Math.log10(maxBaseIndex + 1);
+      const logVal = Math.log10(baseIdx + 1);
+      const barH = Math.max(10, (logVal / logMax) * chartH);
+
+      const y = padding.top + chartH - barH;
+
+      // Bar color
+      if (isSelected) {
+        const gradient = ctx.createLinearGradient(x, y, x, padding.top + chartH);
+        gradient.addColorStop(0, '#10b981');
+        gradient.addColorStop(1, '#047857');
+        ctx.fillStyle = gradient;
+      } else {
+        ctx.fillStyle = '#1e293b';
+      }
+
+      // Rounded bar
+      const radius = 6;
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + barWidth - radius, y);
+      ctx.quadraticCurveTo(x + barWidth, y, x + barWidth, y + radius);
+      ctx.lineTo(x + barWidth, padding.top + chartH);
+      ctx.lineTo(x, padding.top + chartH);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glow for selected
+      if (isSelected) {
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 20;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Label below
+      ctx.fillStyle = isSelected ? '#10b981' : '#94a3b8';
+      ctx.font = isSelected ? '600 10px "SF Mono", monospace' : '10px "SF Mono", monospace';
+      const shortName = item.name.replace('The ', '').split(' ').slice(0, 2).join(' ');
+      // wrap text
+      ctx.save();
+      ctx.translate(x + barWidth / 2, padding.top + chartH + 18);
+      ctx.textAlign = 'center';
+      ctx.fillText(shortName, 0, 0);
+      ctx.fillStyle = '#475569';
+      ctx.font = '9px "SF Mono", monospace';
+      ctx.fillText(item.metric, 0, 14);
+      ctx.restore();
+
+      // Value above bar
+      ctx.fillStyle = isSelected ? '#10b981' : '#475569';
+      ctx.font = isSelected ? 'bold 11px "SF Mono", monospace' : '10px "SF Mono", monospace';
+      ctx.textAlign = 'center';
+      const displayIdx = isSelected ? formatIndex(baseIdx * currentMult) : formatIndex(baseIdx);
+      ctx.fillText(displayIdx, x + barWidth / 2, y - 8);
+    });
+
+    // Title
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 14px "Inter", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('COMPUTE INDEX (LOG SCALE) · normalized to $10 burner', padding.left, 32);
+
+    // Legend hint
+    ctx.fillStyle = '#10b981';
+    ctx.font = '11px "SF Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('▲ selected tier highlighted', w - padding.right, 32);
+
+    // Y-axis hint
+    ctx.fillStyle = '#475569';
+    ctx.font = '9px "SF Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('log₁₀ scale', padding.left - 10, padding.top + 10);
+  }
+
+  // ---------- EVENTS ----------
+  tierSlider.addEventListener('input', (e) => {
+    currentTier = parseInt(e.target.value);
+    updateUI();
+  });
+
+  multSlider.addEventListener('input', (e) => {
+    currentMult = parseFloat(e.target.value);
+    updateUI();
+  });
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentTier = parseInt(btn.dataset.index);
+      tierSlider.value = currentTier;
+      updateUI();
+    });
+  });
+
+  // ---------- EXPORT CSV ----------
+  exportCsvBtn.addEventListener('click', () => {
+    const headers = ['Tier', 'Base Cost (USD)', 'Nominal Metric', 'Metric Value', 'Unit', 'Compute Index (burner=1)', 'Selected Multiplier', 'Effective Cost (USD)', 'Effective Index'];
+    const rows = DATA.items.map((item, i) => {
+      const isSel = i === currentTier;
+      const mult = isSel ? currentMult : 1;
+      return [
+        item.name,
+        item.cost,
+        item.metric,
+        item.metricVal,
+        item.unit,
+        item.index.toFixed(4),
+        mult.toFixed(2),
+        (item.cost * mult).toFixed(0),
+        (item.index * mult).toFixed(4)
+      ];
+    });
+
+    const csvContent = [headers, ...rows].map(r => r.join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'capitalgrid_compute_telemetry.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  });
+
+  // ---------- COPY SCENARIO LINK ----------
+  copyLinkBtn.addEventListener('click', () => {
+    const baseUrl = window.location.href.split('?')[0];
+    const scenarioUrl = `${baseUrl}?tier=${currentTier}&mult=${currentMult.toFixed(1)}`;
+    navigator.clipboard.writeText(scenarioUrl).then(() => {
+      const originalText = copyLinkBtn.textContent;
+      copyLinkBtn.textContent = '✓ Copied!';
+      copyLinkBtn.style.borderColor = '#10b981';
+      setTimeout(() => {
+        copyLinkBtn.textContent = originalText;
+        copyLinkBtn.style.borderColor = '#1e293b';
+      }, 1800);
+    }).catch(() => {
+      // Fallback
+      prompt('Copy this scenario link:', scenarioUrl);
+    });
+  });
+
+  // ---------- URL PARAMS ----------
+  function loadFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('tier')) {
+      const t = parseInt(params.get('tier'));
+      if (!isNaN(t) && t >= 0 && t <= 4) {
+        currentTier = t;
+        tierSlider.value = t;
+      }
+    }
+    if (params.has('mult')) {
+      const m = parseFloat(params.get('mult'));
+      if (!isNaN(m) && m >= 0.1 && m <= 10) {
+        currentMult = m;
+        multSlider.value = m;
+      }
+    }
+  }
+
+  // ---------- INIT ----------
+  function init() {
+    loadFromUrl();
+    updateUI();
+    // redraw on resize
+    window.addEventListener('resize', () => {
+      // keep fixed canvas resolution for consistent rendering
+      drawCanvas();
+    });
+  }
+
+  init();
+</script>
+</body>
+</html>
