@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · SCORPION vs TARANTULA · Venom Ball Arena Physics</title>
+  <meta name="description" content="Interactive 60FPS rigid-body physics rivalry simulation: Scorpion vs Tarantula venom ball arena. Adjust mass, restitution, venom charge, and friction. Export telemetry.">
+  <!-- JSON-LD SoftwareApplication Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Scorpion vs Tarantula: Venom Ball Arena Physics",
+    "description": "Interactive 60FPS rigid-body physics rivalry simulation comparing Scorpion and Tarantula venom ball dynamics. Features adjustable mass, restitution, charge, friction, KPI telemetry, and CSV export.",
+    "applicationCategory": "Simulation",
+    "operatingSystem": "Any (HTML5 Canvas)",
+    "author": {
+      "@type": "Organization",
+      "name": "KINETICZEN LABS",
+      "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/scorpion-vs-tarantula-venom-ball-arena-physics.html"
+  }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #e2e8f0;
+      line-height: 1.5;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      min-height: 100vh;
+    }
+    h1, h2, h3 {
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+    }
+    h1 {
+      font-size: 1.8rem;
+      border-left: 4px solid #f43f5e;
+      padding-left: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 span {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #94a3b8;
+      margin-left: 1rem;
+    }
+    .accent {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+    a {
+      color: #f43f5e;
+      text-decoration: none;
+      border-bottom: 1px dotted #f43f5e;
+    }
+    a:hover {
+      border-bottom-style: solid;
+    }
+    .workstation {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 900px) {
+      .workstation {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 8px 16px -4px rgba(0,0,0,0.8);
+      backdrop-filter: blur(2px);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.5rem;
+    }
+    .card-header h2 {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #05070b;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      cursor: crosshair;
+    }
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+    .canvas-wrapper canvas {
+      width: 100%;
+      height: 100%;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+    .slider-group label span:last-child {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      color: #f43f5e;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f43f5e;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 0 1px #f43f5e;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    button {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    button:hover {
+      background: #2d3a4f;
+      border-color: #f43f5e;
+      color: #fff;
+    }
+    .btn-accent {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 700;
+    }
+    .btn-accent:hover {
+      background: #fb7185;
+      border-color: #fb7185;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .kpi {
+      background: #0f1622;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      text-align: center;
+    }
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.1em;
+    }
+    .kpi-value {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+    .kpi-unit {
+      font-size: 0.7rem;
+      color: #64748b;
+      font-weight: 400;
+    }
+    .team-colors {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+    .scorpion-badge {
+      color: #f43f5e;
+    }
+    .tarantula-badge {
+      color: #38bdf8;
+    }
+    .analytics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .analytics-table th, .analytics-table td {
+      padding: 0.6rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid #1e293b;
+    }
+    .analytics-table th {
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+    .analytics-table td {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+    .analytics-table tr:last-child td {
+      border-bottom: none;
+    }
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.75rem 0;
+    }
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+    .faq-q {
+      font-weight: 600;
+      color: #f8fafc;
+      margin-bottom: 0.2rem;
+    }
+    .faq-a {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .embed-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+    }
+    .embed-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .footer-note {
+      font-size: 0.75rem;
+      color: #475569;
+      text-align: center;
+      border-top: 1px solid #1e293b;
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.5rem;
+    }
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>
+    <span>KINETICZEN LABS <span class="accent">/</span> SCORPION vs TARANTULA</span>
+    <span style="font-size:0.8rem; color:#64748b;">Venom Ball Arena Physics · 60FPS Rigid-Body Rivalry</span>
+  </h1>
+
+  <div class="workstation">
+    <!-- LEFT: CANVAS + KPIs -->
+    <div class="card" style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <div class="card-header">
+        <h2>ARENA SIMULATION <span style="color:#f43f5e;">● LIVE</span></h2>
+        <span class="mono" style="font-size:0.7rem; color:#64748b;">MASS · RESTITUTION · CHARGE · FRICTION</span>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="arenaCanvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Scorpion Mass</div>
+          <div class="kpi-value" id="kpiScorpionMass">2.50<span class="kpi-unit">kg</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Tarantula Mass</div>
+          <div class="kpi-value" id="kpiTarantulaMass">2.00<span class="kpi-unit">kg</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Impact Force</div>
+          <div class="kpi-value" id="kpiImpactForce">0.00<span class="kpi-unit">N</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Venom Potency</div>
+          <div class="kpi-value" id="kpiVenomPotency">0.00<span class="kpi-unit">%</span></div>
+        </div>
+      </div>
+      <div class="flex-between">
+        <div class="team-colors">
+          <span class="scorpion-badge">◉ SCORPION</span>
+          <span class="tarantula-badge">◉ TARANTULA</span>
+        </div>
+        <div class="status-bar">
+          <span id="fpsDisplay">60 FPS</span>
+          <span id="collisionCount">COLLISIONS: 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: CONTROLS -->
+    <div class="card controls">
+      <div class="card-header">
+        <h2>SCENARIO CONTROLS</h2>
+        <span class="mono" style="font-size:0.7rem; color:#64748b;">PHYSICS PARAMETERS</span>
+      </div>
+
+      <div class="slider-group">
+        <label>Scorpion Mass <span id="labelScorpionMass">2.50 kg</span></label>
+        <input type="range" id="sliderScorpionMass" min="0.5" max="5.0" step="0.1" value="2.5">
+      </div>
+      <div class="slider-group">
+        <label>Tarantula Mass <span id="labelTarantulaMass">2.00 kg</span></label>
+        <input type="range" id="sliderTarantulaMass" min="0.5" max="5.0" step="0.1" value="2.0">
+      </div>
+      <div class="slider-group">
+        <label>Restitution (Bounce) <span id="labelRestitution">0.75</span></label>
+        <input type="range" id="sliderRestitution" min="0.1" max="0.99" step="0.01" value="0.75">
+      </div>
+      <div class="slider-group">
+        <label>Venom Charge (Impulse) <span id="labelVenomCharge">4.0 N·s</span></label>
+        <input type="range" id="sliderVenomCharge" min="1.0" max="12.0" step="0.5" value="4.0">
+      </div>
+      <div class="slider-group">
+        <label>Surface Friction <span id="labelFriction">0.35</span></label>
+        <input type="range" id="sliderFriction" min="0.0" max="0.9" step="0.05" value="0.35">
+      </div>
+
+      <div class="presets">
+        <button class="btn-accent" id="presetDefault">DEFAULT</button>
+        <button id="presetScorpionHeavy">SCORPION HEAVY</button>
+        <button id="presetTarantulaHeavy">TARANTULA HEAVY</button>
+        <button id="presetHighChaos">HIGH CHAOS</button>
+        <button id="presetLowGravity">LOW VENOM</button>
+      </div>
+
+      <div class="btn-group">
+        <button id="btnExportCSV" class="btn-accent">⬇ EXPORT CSV TELEMETRY</button>
+        <button id="btnCopyLink">🔗 COPY SCENARIO LINK</button>
+        <button id="btnReset">↺ RESET ARENA</button>
+      </div>
+
+      <div style="font-size:0.7rem; color:#475569; margin-top:0.5rem; display:flex; justify-content:space-between;">
+        <span>Simulation: 60Hz fixed timestep</span>
+        <span>Matter.js-inspired</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS + FAQ + YOUTUBE -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;" class="workstation">
+    <div class="card">
+      <div class="card-header">
+        <h2>ANALYTICAL BREAKDOWN</h2>
+        <span class="mono" style="font-size:0.7rem; color:#64748b;">COLLISION TELEMETRY</span>
+      </div>
+      <table class="analytics-table" id="analyticsTable">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>SCORPION</th>
+            <th>TARANTULA</th>
+            <th>Δ / RATIO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Mass (kg)</td><td id="tblScorpionMass">2.50</td><td id="tblTarantulaMass">2.00</td><td id="tblMassRatio">1.25</td></tr>
+          <tr><td>Impact Velocity (m/s)</td><td id="tblScorpionVel">0.00</td><td id="tblTarantulaVel">0.00</td><td id="tblVelDiff">0.00</td></tr>
+          <tr><td>Kinetic Energy (J)</td><td id="tblScorpionKE">0.00</td><td id="tblTarantulaKE">0.00</td><td id="tblKERatio">0.00</td></tr>
+          <tr><td>Venom Potency (%)</td><td id="tblScorpionVenom">0.0</td><td id="tblTarantulaVenom">0.0</td><td id="tblVenomDiff">0.0</td></tr>
+          <tr><td>Bounce Count</td><td id="tblScorpionBounces">0</td><td id="tblTarantulaBounces">0</td><td id="tblBounceTotal">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>YOUTUBE STREAM</h2>
+        <span class="mono" style="font-size:0.7rem; color:#64748b;">3klwdums-uI</span>
+      </div>
+      <div class="embed-container">
+        <iframe src="https://www.youtube.com/embed/3klwdums-uI" title="Scorpion vs Tarantula Venom Ball Arena Physics" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+      <div style="margin-top:0.75rem; font-size:0.8rem; color:#94a3b8; text-align:center;">
+        Watch the full 60FPS Matter.js rivalry breakdown. Adjust parameters on the left and observe the live telemetry.
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <div class="card-header">
+      <h2>FREQUENTLY ASKED QUESTIONS</h2>
+      <span class="mono" style="font-size:0.7rem; color:#64748b;">PHYSICS · TELEMETRY · METHODOLOGY</span>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What does the "Venom Charge" slider control?</div>
+      <div class="faq-a">It scales the impulse applied to both venom balls at the start of each collision. Higher values produce stronger rebound velocities and higher impact force readouts in the KPI panel.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How is "Impact Force" calculated?</div>
+      <div class="faq-a">Impact force is derived from the reduced mass and relative velocity at contact, multiplied by a stiffness coefficient (2.5) that approximates the rigid-body response of a Matter.js collision pair.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I export the data seen in the KPIs?</div>
+      <div class="faq-a">Yes. The "EXPORT CSV TELEMETRY" button downloads a CSV containing the current simulation parameters and live collision data, including mass, velocity, kinetic energy, and venom potency for both teams.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Why does the simulation run at 60FPS?</div>
+      <div class="faq-a">The arena uses a fixed timestep of 1/60s to match the original Matter.js simulation shown in the video. This ensures deterministic collision behavior and consistent telemetry across machines.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How do I share my exact scenario?</div>
+      <div class="faq-a">Use the "COPY SCENARIO LINK" button. The URL hash encodes every slider value, so anyone opening the link will see your exact physics configuration restored on load.</div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    KINETICZEN LABS · <a href="./index.html">Portal</a> · 
+    <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/scorpion-vs-tarantula-venom-ball-arena-physics.html">Canonical</a> · 
+    Free Interactive Calculators &amp; 3D Sandbox: <a href="https://ayodayanilukshana-alt.github.io/aether-empire" target="_blank">aether-empire</a>
+  </div>
+
+<script>
+  (function() {
+    // ---------- DOM ELEMENTS ----------
+    const canvas = document.getElementById('arenaCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const sliderScorpionMass = document.getElementById('sliderScorpionMass');
+    const sliderTarantulaMass = document.getElementById('sliderTarantulaMass');
+    const sliderRestitution = document.getElementById('sliderRestitution');
+    const sliderVenomCharge = document.getElementById('sliderVenomCharge');
+    const sliderFriction = document.getElementById('sliderFriction');
+
+    const labelScorpionMass = document.getElementById('labelScorpionMass');
+    const labelTarantulaMass = document.getElementById('labelTarantulaMass');
+    const labelRestitution = document.getElementById('labelRestitution');
+    const labelVenomCharge = document.getElementById('labelVenomCharge');
+    const labelFriction = document.getElementById('labelFriction');
+
+    const kpiScorpionMass = document.getElementById('kpiScorpionMass');
+    const kpiTarantulaMass = document.getElementById('kpiTarantulaMass');
+    const kpiImpactForce = document.getElementById('kpiImpactForce');
+    const kpiVenomPotency = document.getElementById('kpiVenomPotency');
+
+    const tblScorpionMass = document.getElementById('tblScorpionMass');
+    const tblTarantulaMass = document.getElementById('tblTarantulaMass');
+    const tblMassRatio = document.getElementById('tblMassRatio');
+    const tblScorpionVel = document.getElementById('tblScorpionVel');
+    const tblTarantulaVel = document.getElementById('tblTarantulaVel');
+    const tblVelDiff = document.getElementById('tblVelDiff');
+    const tblScorpionKE = document.getElementById('tblScorpionKE');
+    const tblTarantulaKE = document.getElementById('tblTarantulaKE');
+    const tblKERatio = document.getElementById('tblKERatio');
+    const tblScorpionVenom = document.getElementById('tblScorpionVenom');
+    const tblTarantulaVenom = document.getElementById('tblTarantulaVenom');
+    const tblVenomDiff = document.getElementById('tblVenomDiff');
+    const tblScorpionBounces = document.getElementById('tblScorpionBounces');
+    const tblTarantulaBounces = document.getElementById('tblTarantulaBounces');
+    const tblBounceTotal = document.getElementById('tblBounceTotal');
+
+    const fpsDisplay = document.getElementById('fpsDisplay');
+    const collisionCountEl = document.getElementById('collisionCount');
+
+    const btnExportCSV = document.getElementById('btnExportCSV');
+    const btnCopyLink = document.getElementById('btnCopyLink');
+    const btnReset = document.getElementById('btnReset');
+
+    const presetDefault = document.getElementById('presetDefault');
+    const presetScorpionHeavy = document.getElementById('presetScorpionHeavy');
+    const presetTarantulaHeavy = document.getElementById('presetTarantulaHeavy');
+    const presetHighChaos = document.getElementById('presetHighChaos');
+    const presetLowGravity = document.getElementById('presetLowGravity');
+
+    // ---------- SIMULATION STATE ----------
+    let canvasW = 1280, canvasH = 720;
+    let scorpion, tarantula;
+    let collisionCount = 0;
+    let lastCollisionTime = 0;
+    let impactForce = 0;
+    let scorpionBounces = 0, tarantulaBounces = 0;
+
+    // Simulation parameters (bound to sliders)
+    let params = {
+      scorpionMass: 2.5,
+      tarantulaMass: 2.0,
+      restitution: 0.75,
+      venomCharge: 4.0,
+      friction: 0.35
+    };
+
+    // Fixed timestep
+    const DT = 1 / 60;
+    let accumulatedTime = 0;
+    let lastTimestamp = 0;
+    let fps = 60;
+    let frameCount = 0;
+    let fpsTimer = 0;
+
+    // ---------- ENTITY CLASS ----------
+    class VenomBall {
+      constructor(x, y, vx, vy, radius, mass, color, label) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.radius = radius;
+        this.mass = mass;
+        this.color = color;
+        this.label = label;
+        this.venomPotency = 0; // 0-100%
+        this.trail = []; // store recent positions for visual effect
+      }
+      update(dt, friction, restitution) {
+        // Apply friction/drag
+        const drag = 1 - (friction * 0.02);
+        this.vx *= drag;
+        this.vy *= drag;
+
+        this.x += this.vx * 60 * dt;
+        this.y += this.vy * 60 * dt;
+
+        // Wall collisions with restitution
+        const wallDamping = restitution;
+        if (this.x - this.radius < 0) {
+          this.x = this.radius;
+          this.vx = Math.abs(this.vx) * wallDamping;
+          this.venomPotency = Math.min(100, this.venomPotency + 2);
+        }
+        if (this.x + this.radius > canvasW) {
+          this.x = canvasW - this.radius;
+          this.vx = -Math.abs(this.vx) * wallDamping;
+          this.venomPotency = Math.min(100, this.venomPotency + 2);
+        }
+        if (this.y - this.radius < 0) {
+          this.y = this.radius;
+          this.vy = Math.abs(this.vy) * wallDamping;
+          this.venomPotency = Math.min(100, this.venomPotency + 2);
+        }
+        if (this.y + this.radius > canvasH) {
+          this.y = canvasH - this.radius;
+          this.vy = -Math.abs(this.vy) * wallDamping;
+          this.venomPotency = Math.min(100, this.venomPotency + 2);
+        }
+
+        // Store trail
+        this.trail.push({ x: this.x, y: this.y });
+        if (this.trail.length > 12) this.trail.shift();
+      }
+      draw(ctx) {
+        // Trail
+        ctx.beginPath();
+        for (let i = 0; i < this.trail.length; i++) {
+          const p = this.trail[i];
+          const alpha = i / this.trail.length * 0.4;
+          ctx.fillStyle = this.color + Math.floor(alpha * 255).toString(16).padStart(2, '0');
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, this.radius * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Venom aura based on potency
+        const auraRadius = this.radius + (this.venomPotency / 100) * 20;
+        const gradient = ctx.createRadialGradient(this.x, this.y, this.radius * 0.3, this.x, this.y, auraRadius);
+        gradient.addColorStop(0, this.color + '00');
+        gradient.addColorStop(1, this.color + '40');
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, auraRadius, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        // Main ball
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 15 + (this.venomPotency / 100) * 25;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Highlight
+        ctx.beginPath();
+        ctx.arc(this.x - this.radius * 0.25, this.y - this.radius * 0.25, this.radius * 0.3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+        ctx.fill();
+
+        // Label
+        ctx.font = 'bold 16px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.label, this.x, this.y - this.radius - 12);
+      }
+    }
+
+    // ---------- INITIALIZATION ----------
+    function initSimulation() {
+      scorpion = new VenomBall(
+        canvasW * 0.3, canvasH * 0.4,
+        2.2, 1.8,
+        42, params.scorpionMass,
+        '#f43f5e', 'SCORPION'
+      );
+      tarantula = new VenomBall(
+        canvasW * 0.7, canvasH * 0.6,
+        -1.8, -2.2,
+        42, params.tarantulaMass,
+        '#38bdf8', 'TARANTULA'
+      );
+      collisionCount = 0;
+      scorpionBounces = 0;
+      tarantulaBounces = 0;
+      impactForce = 0;
+      updateKPIs();
+    }
+
+    // ---------- PHYSICS UPDATE ----------
+    function updatePhysics(dt) {
+      const r = params.restitution;
+      const friction = params.friction;
+
+      // Update each ball
+      scorpion.update(dt, friction, r);
+      tarantula.update(dt, friction, r);
+
+      // Ball-to-ball collision
+      const dx = tarantula.x - scorpion.x;
+      const dy = tarantula.y - scorpion.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const minDist = scorpion.radius + tarantula.radius;
+
+      if (dist < minDist && dist > 0.01) {
+        // Resolve overlap
+        const overlap = minDist - dist;
+        const nx = dx / dist;
+        const ny = dy / dist;
+
+        // Separate
+        const totalMass = scorpion.mass + tarantula.mass;
+        const scorpionPush = overlap * (tarantula.mass / totalMass);
+        const tarantulaPush = overlap * (scorpion.mass / totalMass);
+
+        scorpion.x -= nx * scorpionPush;
+        scorpion.y -= ny * scorpionPush;
+        tarantula.x += nx * tarantulaPush;
+        tarantula.y += ny * tarantulaPush;
+
+        // Relative velocity
+        const rvx = tarantula.vx - scorpion.vx;
+        const rvy = tarantula.vy - scorpion.vy;
+        const velAlongNormal = rvx * nx + rvy * ny;
+
+        if (velAlongNormal < 0) {
+          // Impulse scalar
+          const e = r;
+          const impulseScalar = -(1 + e) * velAlongNormal / (1 / scorpion.mass + 1 / tarantula.mass);
+
+          // Compute impact force
+          const reducedMass = (scorpion.mass * tarantula.mass) / (scorpion.mass + tarantula.mass);
+          const relSpeed = Math.abs(velAlongNormal);
+          impactForce = reducedMass * relSpeed * 2.5;
+
+          // Apply impulse
+          const impulseX = impulseScalar * nx;
+          const impulseY = impulseScalar * ny;
+
+          scorpion.vx -= impulseX / scorpion.mass;
+          scorpion.vy -= impulseY / scorpion.mass;
+          tarantula.vx += impulseX / tarantula.mass;
+          tarantula.vy += impulseY / tarantula.mass;
+
+          // Venom charge boost
+          const boost = params.venomCharge * 0.15;
+          scorpion.vx -= nx * boost * 0.5;
+          scorpion.vy -= ny * boost * 0.5;
+          tarantula.vx += nx * boost * 0.5;
+          tarantula.vy += ny * boost * 0.5;
+
+          // Update venom potency based on impact
+          const potencyIncrease = Math.min(15, relSpeed * 1.5);
+          scorpion.venomPotency = Math.min(100, scorpion.venomPotency + potencyIncrease);
+          tarantula.venomPotency = Math.min(100, tarantula.venomPotency + potencyIncrease);
+
+          collisionCount++;
+          lastCollisionTime = performance.now();
+        }
+      }
+
+      // Clamp positions inside arena with bounce tracking
+      if (scorpion.x < scorpion.radius) { scorpion.x = scorpion.radius; scorpionBounces++; }
+      if (scorpion.x > canvasW - scorpion.radius) { scorpion.x = canvasW - scorpion.radius; scorpionBounces++; }
+      if (scorpion.y < scorpion.radius) { scorpion.y = scorpion.radius; scorpionBounces++; }
+      if (scorpion.y > canvasH - scorpion.radius) { scorpion.y = canvasH - scorpion.radius; scorpionBounces++; }
+      if (tarantula.x < tarantula.radius) { tarantula.x = tarantula.radius; tarantulaBounces++; }
+      if (tarantula.x > canvasW - tarantula.radius) { tarantula.x = canvasW - tarantula.radius; tarantulaBounces++; }
+      if (tarantula.y < tarantula.radius) { tarantula.y = tarantula.radius; tarantulaBounces++; }
+      if (tarantula.y > canvasH - tarantula.radius) { tarantula.y = canvasH - tarantula.radius; tarantulaBounces++; }
+    }
+
+    // ---------- UPDATE KPIs & ANALYTICS ----------
+    function updateKPIs() {
+      kpiScorpionMass.innerHTML = params.scorpionMass.toFixed(2) + '<span class="kpi-unit">kg</span>';
+      kpiTarantulaMass.innerHTML = params.tarantulaMass.toFixed(2) + '<span class="kpi-unit">kg</span>';
+      kpiImpactForce.innerHTML = impactForce.toFixed(2) + '<span class="kpi-unit">N</span>';
+      const avgVenom = (scorpion.venomPotency + tarantula.venomPotency) / 2;
+      kpiVenomPotency.innerHTML = avgVenom.toFixed(1) + '<span class="kpi-unit">%</span>';
+
+      // Analytics table
+      tblScorpionMass.textContent = params.scorpionMass.toFixed(2);
+      tblTarantulaMass.textContent = params.tarantulaMass.toFixed(2);
+      tblMassRatio.textContent = (params.scorpionMass / params.tarantulaMass).toFixed(2);
+
+      const scorpionSpeed = Math.sqrt(scorpion.vx*scorpion.vx + scorpion.vy*scorpion.vy);
+      const tarantulaSpeed = Math.sqrt(tarantula.vx*tarantula.vx + tarantula.vy*tarantula.vy);
+
+      tblScorpionVel.textContent = scorpionSpeed.toFixed(2);
+      tblTarantulaVel.textContent = tarantulaSpeed.toFixed(2);
+      tblVelDiff.textContent = (scorpionSpeed - tarantulaSpeed).toFixed(2);
+
+      const scorpionKE = 0.5 * scorpion.mass * scorpionSpeed * scorpionSpeed;
+      const tarantulaKE = 0.5 * tarantula.mass * tarantulaSpeed * tarantulaSpeed;
+      tblScorpionKE.textContent = scorpionKE.toFixed(2);
+      tblTarantulaKE.textContent = tarantulaKE.toFixed(2);
+      tblKERatio.textContent = tarantulaKE > 0.01 ? (scorpionKE / tarantulaKE).toFixed(2) : '∞';
+
+      tblScorpionVenom.textContent = scorpion.venomPotency.toFixed(1);
+      tblTarantulaVenom.textContent = tarantula.venomPotency.toFixed(1);
+      tblVenomDiff.textContent = (scorpion.venomPotency - tarantula.venomPotency).toFixed(1);
+
+      tblScorpionBounces.textContent = scorpionBounces;
+      tblTarantulaBounces.textContent = tarantulaBounces;
+      tblBounceTotal.textContent = scorpionBounces + tarantulaBounces;
+
+      collisionCountEl.textContent = 'COLLISIONS: ' + collisionCount;
+    }
+
+    // ---------- RENDER ----------
+    function render() {
+      ctx.clearRect(0, 0, canvasW, canvasH);
+
+      // Draw grid
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.5;
+      const gridSize = 60;
+      for (let x = 0; x < canvasW; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvasH);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvasH; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvasW, y);
+        ctx.stroke();
+      }
+
+      // Arena border
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, canvasW - 4, canvasH - 4);
+
+      // Draw balls
+      scorpion.draw(ctx);
+      tarantula.draw(ctx);
+
+      // Venom charge indicator lines
+      if (impactForce > 0.5) {
+        ctx.beginPath();
+        ctx.moveTo(scorpion.x, scorpion.y);
+        ctx.lineTo(tarantula.x, tarantula.y);
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.3)';
+        ctx.lineWidth = 1 + Math.min(4, impactForce * 0.1);
+        ctx.setLineDash([8, 12]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Center watermark
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(100, 116, 139, 0.15)';
+      ctx.textAlign = 'center';
+      ctx.fillText('KINETICZEN LABS · VENOM BALL ARENA', canvasW/2, canvasH - 20);
+    }
+
+    // ---------- GAME LOOP ----------
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const elapsed = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      // FPS calculation
+      frameCount++;
+      fpsTimer += elapsed;
+      if (fpsTimer >= 500) {
+        fps = Math.round((frameCount * 1000) / fpsTimer);
+        fpsDisplay.textContent = fps + ' FPS';
+        frameCount = 0;
+        fpsTimer = 0;
+      }
+
+      accumulatedTime += elapsed;
+      while (accumulatedTime >= DT * 1000) {
+        updatePhysics(DT);
+        accumulatedTime -= DT * 1000;
+      }
+
+      updateKPIs();
+      render();
+
+      // Reset impact force display slowly over time
+      if (performance.now() - lastCollisionTime > 1000) {
+        impactForce *= 0.95;
+        if (impactForce < 0.01) impactForce = 0;
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ---------- SLIDER BINDINGS ----------
+    function bindSliders() {
+      sliderScorpionMass.addEventListener('input', () => {
+        params.scorpionMass = parseFloat(sliderScorpionMass.value);
+        labelScorpionMass.textContent = params.scorpionMass.toFixed(2) + ' kg';
+        scorpion.mass = params.scorpionMass;
+        updateKPIs();
+      });
+      sliderTarantulaMass.addEventListener('input', () => {
+        params.tarantulaMass = parseFloat(sliderTarantulaMass.value);
+        labelTarantulaMass.textContent = params.tarantulaMass.toFixed(2) + ' kg';
+        tarantula.mass = params.tarantulaMass;
+        updateKPIs();
+      });
+      sliderRestitution.addEventListener('input', () => {
+        params.restitution = parseFloat(sliderRestitution.value);
+        labelRestitution.textContent = params.restitution.toFixed(2);
+      });
+      sliderVenomCharge.addEventListener('input', () => {
+        params.venomCharge = parseFloat(sliderVenomCharge.value);
+        labelVenomCharge.textContent = params.venomCharge.toFixed(1) + ' N·s';
+      });
+      sliderFriction.addEventListener('input', () => {
+        params.friction = parseFloat(sliderFriction.value);
+        labelFriction.textContent = params.friction.toFixed(2);
+      });
+    }
+
+    // ---------- PRESETS ----------
+    function setSliders(massS, massT, rest, venom, fric) {
+      sliderScorpionMass.value = massS;
+      sliderTarantulaMass.value = massT;
+      sliderRestitution.value = rest;
+      sliderVenomCharge.value = venom;
+      sliderFriction.value = fric;
+
+      params.scorpionMass = massS;
+      params.tarantulaMass = massT;
+      params.restitution = rest;
+      params.venomCharge = venom;
+      params.friction = fric;
+
+      labelScorpionMass.textContent = massS.toFixed(2) + ' kg';
+      labelTarantulaMass.textContent = massT.toFixed(2) + ' kg';
+      labelRestitution.textContent = rest.toFixed(2);
+      labelVenomCharge.textContent = venom.toFixed(1) + ' N·s';
+      labelFriction.textContent = fric.toFixed(2);
+
+      // Update entity masses
+      if (scorpion) scorpion.mass = massS;
+      if (tarantula) tarantula.mass = massT;
+      updateKPIs();
+    }
+
+    presetDefault.addEventListener('click', () => {
+      setSliders(2.5, 2.0, 0.75, 4.0, 0.35);
+      initSimulation();
+    });
+    presetScorpionHeavy.addEventListener('click', () => {
+      setSliders(4.8, 1.2, 0.65, 6.0, 0.3);
+      initSimulation();
+    });
+    presetTarantulaHeavy.addEventListener('click', () => {
+      setSliders(1.2, 4.8, 0.65, 6.0, 0.3);
+      initSimulation();
+    });
+    presetHighChaos.addEventListener('click', () => {
+      setSliders(3.5, 3.5, 0.98, 11.0, 0.1);
+      initSimulation();
+    });
+    presetLowGravity.addEventListener('click', () => {
+      setSliders(2.5, 2.0, 0.45, 1.5, 0.8);
+      initSimulation();
+    });
+
+    // ---------- EXPORT CSV ----------
+    btnExportCSV.addEventListener('click', () => {
+      const now = new Date().toISOString();
+      const scorpionSpeed = Math.sqrt(scorpion.vx*scorpion.vx + scorpion.vy*scorpion.vy);
+      const tarantulaSpeed = Math.sqrt(tarantula.vx*tarantula.vx + tarantula.vy*tarantula.vy);
+      const scorpionKE = 0.5 * scorpion.mass * scorpionSpeed * scorpionSpeed;
+      const tarantulaKE = 0.5 * tarantula.mass * tarantulaSpeed * tarantulaSpeed;
+
+      const rows = [
+        ['metric', 'scorpion', 'tarantula', 'delta_ratio'],
+        ['mass_kg', params.scorpionMass.toFixed(2), params.tarantulaMass.toFixed(2), (params.scorpionMass / params.tarantulaMass).toFixed(2)],
+        ['velocity_m_s', scorpionSpeed.toFixed(2), tarantulaSpeed.toFixed(2), (scorpionSpeed - tarantulaSpeed).toFixed(2)],
+        ['kinetic_energy_j', scorpionKE.toFixed(2), tarantulaKE.toFixed(2), tarantulaKE > 0.01 ? (scorpionKE / tarantulaKE).toFixed(2) : 'inf'],
+        ['venom_potency_pct', scorpion.venomPotency.toFixed(1), tarantula.venomPotency.toFixed(1), (scorpion.venomPotency - tarantula.venomPotency).toFixed(1)],
+        ['bounces', scorpionBounces, tarantulaBounces, scorpionBounces + tarantulaBounces],
+        ['impact_force_n', impactForce.toFixed(2), '', ''],
+        ['collision_count', collisionCount, '', ''],
+        ['restitution', params.restitution.toFixed(2), '', ''],
+        ['venom_charge_ns', params.venomCharge.toFixed(1), '', ''],
+        ['friction', params.friction.toFixed(2), '', ''],
+        ['timestamp', now, '', '']
+      ];
+
+      const csvContent = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kineticzen_scorpion_vs_tarantula_telemetry_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // ---------- COPY SCENARIO LINK ----------
+    btnCopyLink.addEventListener('click', () => {
+      const hash = `#sm=${params.scorpionMass}&tm=${params.tarantulaMass}&r=${params.restitution}&vc=${params.venomCharge}&f=${params.friction}`;
+      const url = window.location.origin + window.location.pathname + hash;
+      navigator.clipboard.writeText(url).then(() => {
+        const originalText = btnCopyLink.textContent;
+        btnCopyLink.textContent = '✓ COPIED!';
+        btnCopyLink.style.background = '#10b981';
+        btnCopyLink.style.borderColor = '#10b981';
+        setTimeout(() => {
+          btnCopyLink.textContent = originalText;
+          btnCopyLink.style.background = '#1e293b';
+          btnCopyLink.style.borderColor = '#334155';
+        }, 1500);
+      }).catch(() => {
+        // Fallback
+        prompt('Copy this scenario link:', url);
+      });
+    });
+
+    // ---------- RESET ARENA ----------
+    btnReset.addEventListener('click', () => {
+      initSimulation();
+    });
+
+    // ---------- LOAD SCENARIO FROM HASH ----------
+    function loadFromHash() {
+      const hash = window.location.hash.substring(1);
+      if (!hash) return;
+      const parts = hash.split('&');
+      const data = {};
+      parts.forEach(p => {
+        const [k, v] = p.split('=');
+        if (k && v) data[k] = parseFloat(v);
+      });
+      if (data.sm !== undefined) sliderScorpionMass.value = data.sm;
+      if (data.tm !== undefined) sliderTarantulaMass.value = data.tm;
+      if (data.r !== undefined) sliderRestitution.value = data.r;
+      if (data.vc !== undefined) sliderVenomCharge.value = data.vc;
+      if (data.f !== undefined) sliderFriction.value = data.f;
+
+      // Trigger input events
+      [sliderScorpionMass, sliderTarantulaMass, sliderRestitution, sliderVenomCharge, sliderFriction].forEach(el => {
+        el.dispatchEvent(new Event('input'));
+      });
+    }
+
+    // ---------- RESIZE HANDLER (maintain aspect) ----------
+    function handleResize() {
+      const wrapper = canvas.parentElement;
+      const rect = wrapper.getBoundingClientRect();
+      // Keep internal resolution fixed for physics consistency
+      // Canvas CSS handles scaling
+    }
+
+    // ---------- BOOT ----------
+    window.addEventListener('load', () => {
+      bindSliders();
+      loadFromHash();
+      initSimulation();
+      requestAnimationFrame(gameLoop);
+      window.addEventListener('resize', handleResize);
+    });
+
+    // Cleanup on unload
+    window.addEventListener('beforeunload', () => {
+      if (window.cancelAnimationFrame) {
+        cancelAnimationFrame(gameLoop);
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>
