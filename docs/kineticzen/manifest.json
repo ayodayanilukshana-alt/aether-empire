@@ -2,6 +2,16 @@
   {
     "pod": "PHYSICS",
     "channel_slug": "kineticzen",
+    "video_id": "o4cEl7w9NsI",
+    "title": "Sundew vs Venus Flytrap: Sticky vs Snap Ball Maze Duel",
+    "slug": "sundew-vs-venus-flytrap-sticky-vs-snap-ball-maze-duel",
+    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
+    "views": 1,
+    "published_at": "2026-12-05"
+  },
+  {
+    "pod": "PHYSICS",
+    "channel_slug": "kineticzen",
     "video_id": "2dwNulQwIq0",
     "title": "Hornet vs Sundew: Stinger vs Sticky Ball Physics!",
     "slug": "hornet-vs-sundew-stinger-vs-sticky-ball-physics",
@@ -588,15 +598,5 @@
     "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
     "views": 1,
     "published_at": "2026-11-15"
-  },
-  {
-    "pod": "PHYSICS",
-    "channel_slug": "kineticzen",
-    "video_id": "JUHSBHIv8uU",
-    "title": "TESLA vs SPACEX: Ball Physics Escape!",
-    "slug": "tesla-vs-spacex-ball-physics-escape",
-    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
-    "views": 1,
-    "published_at": "2026-11-14"
   }
 ]
