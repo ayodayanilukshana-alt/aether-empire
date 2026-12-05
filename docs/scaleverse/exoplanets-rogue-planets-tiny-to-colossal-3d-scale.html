@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D · Exoplanets & Rogue Planets: Tiny to Colossal 3D Scale</title>
+    <meta name="description" content="Interactive 3D scale simulator for exoplanets and rogue planets. Compare sizes, explore presets, export telemetry, and stream the original video.">
+    <!-- Canonical & Brand -->
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/exoplanets-rogue-planets-tiny-to-colossal-3d-scale.html">
+    <meta name="theme-color" content="#05070b">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background-color: #05070b;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 1rem;
+            min-height: 100vh;
+        }
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+        }
+        /* header */
+        .brand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .brand h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #f8fafc, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .brand .accent {
+            color: #38bdf8;
+            font-weight: 400;
+        }
+        .portal-link {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .portal-link:hover {
+            background: #111827;
+            border-color: #38bdf8;
+        }
+        /* main layout */
+        .workstation-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .workstation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+        }
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #020408;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.2rem;
+        }
+        .kpi-item {
+            background: #020408;
+            border: 1px solid #1e293b;
+            border-radius: 0.6rem;
+            padding: 0.8rem 1rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+        .kpi-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 0.2rem;
+        }
+        .kpi-value {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #38bdf8;
+            line-height: 1.2;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            word-break: break-word;
+        }
+        .kpi-sub {
+            font-size: 0.7rem;
+            color: #64748b;
+            font-family: monospace;
+        }
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+        .slider-group label span:last-child {
+            font-family: monospace;
+            color: #38bdf8;
+        }
+        input[type=range] {
+            width: 100%;
+            background: transparent;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 10px;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #38bdf8;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #05070b;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 0.25rem;
+        }
+        .preset-btn {
+            background: #111827;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-family: monospace;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .preset-btn:hover {
+            background: #1e293b;
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+        .preset-btn.active {
+            background: #38bdf8;
+            color: #05070b;
+            border-color: #38bdf8;
+            font-weight: 600;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .btn {
+            background: transparent;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1 0 auto;
+            justify-content: center;
+        }
+        .btn-primary {
+            background: #38bdf8;
+            border-color: #38bdf8;
+            color: #05070b;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: #7dd3fc;
+            border-color: #7dd3fc;
+        }
+        .btn-outline:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+        .table-section {
+            margin-top: 1.5rem;
+        }
+        .table-section h2, .faq-section h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            letter-spacing: -0.01em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th {
+            text-align: left;
+            padding: 0.7rem 0.5rem;
+            color: #94a3b8;
+            font-weight: 500;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        td {
+            padding: 0.7rem 0.5rem;
+            border-bottom: 1px solid #1e293b;
+            font-family: 'SF Mono', monospace;
+            color: #cbd5e1;
+        }
+        td:first-child {
+            font-family: system-ui, sans-serif;
+            font-weight: 500;
+            color: #f1f5f9;
+        }
+        .faq-section {
+            margin-top: 2rem;
+        }
+        .faq-item {
+            background: #020408;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.7rem;
+        }
+        .faq-item h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 0.4rem;
+        }
+        .faq-item p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        .video-wrapper {
+            margin-top: 2rem;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            aspect-ratio: 16 / 9;
+            width: 100%;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .footer-note {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #475569;
+            text-align: center;
+            font-family: monospace;
+        }
+        .data-table-wrap {
+            overflow-x: auto;
+        }
+        .highlight {
+            color: #38bdf8;
+        }
+        .mono {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Header -->
+    <div class="brand-bar">
+        <div class="brand">
+            <h1>SCALEVERSE <span class="accent">3D</span></h1>
+            <span style="font-size:0.8rem; background:#1e293b; padding:0.2rem 0.6rem; border-radius:1rem; color:#94a3b8;">EXOPLANETS</span>
+        </div>
+        <a class="portal-link" href="./index.html">← Back to Portal</a>
+    </div>
+
+    <!-- Main Workstation Grid -->
+    <div class="workstation-grid">
+        <!-- Canvas + KPIs -->
+        <div class="card">
+            <div class="canvas-wrapper">
+                <canvas id="planetCanvas" width="800" height="500"></canvas>
+            </div>
+            <div class="kpi-row">
+                <div class="kpi-item">
+                    <div class="kpi-label">Reference Scale</div>
+                    <div class="kpi-value" id="kpiScaleValue">1.0 M m</div>
+                    <div class="kpi-sub">per 100 px</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">Largest Body</div>
+                    <div class="kpi-value" id="kpiLargest">SIMP J0136</div>
+                    <div class="kpi-sub" id="kpiLargestDiam">174 M m</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">Selected Body</div>
+                    <div class="kpi-value" id="kpiSelected">Kepler-78b</div>
+                    <div class="kpi-sub" id="kpiSelectedDiam">14.7 M m</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="card controls-panel">
+            <div class="slider-group">
+                <label>
+                    <span>Zoom Multiplier</span>
+                    <span id="zoomValue">1.00x</span>
+                </label>
+                <input type="range" id="zoomSlider" min="0.3" max="3.0" step="0.01" value="1.0">
+            </div>
+            <div class="slider-group">
+                <label>
+                    <span>Orbit Speed</span>
+                    <span id="speedValue">1.00x</span>
+                </label>
+                <input type="range" id="speedSlider" min="0" max="2.5" step="0.05" value="1.0">
+            </div>
+            <div class="slider-group">
+                <label>
+                    <span>Body Highlight</span>
+                    <span id="highlightValue">All</span>
+                </label>
+                <input type="range" id="highlightSlider" min="0" max="4" step="1" value="0">
+            </div>
+            <div>
+                <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:0.5rem;">SCENARIO PRESETS</div>
+                <div class="preset-buttons">
+                    <button class="preset-btn active" data-preset="0">Default View</button>
+                    <button class="preset-btn" data-preset="1">Tiny Worlds</button>
+                    <button class="preset-btn" data-preset="2">Mid Giants</button>
+                    <button class="preset-btn" data-preset="3">Colossal Rogue</button>
+                    <button class="preset-btn" data-preset="4">Compare All</button>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="exportCsvBtn">Export CSV Telemetry</button>
+                <button class="btn btn-outline" id="copyLinkBtn">Copy Scenario Link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytical Breakdown Table -->
+    <div class="card table-section">
+        <h2>Analytical Breakdown</h2>
+        <div class="data-table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Planet</th><th>Diameter (m)</th><th>Relative to Earth</th><th>Relative to Jupiter</th><th>Scaled Radius (px)</th></tr>
+                </thead>
+                <tbody id="planetTableBody">
+                    <!-- filled by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="card faq-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+            <h3>What determines the scale of the planets in the canvas?</h3>
+            <p>Each planet's diameter is mapped proportionally to a pixel radius. The reference Earth diameter is 12.7 million meters, and Jupiter is 139.8 million meters. The scaling factor is adjustable via the "Zoom Multiplier" slider.</p>
+        </div>
+        <div class="faq-item">
+            <h3>How do I use the preset scenario buttons?</h3>
+            <p>Presets automatically adjust the zoom, highlight, and orbit speed to focus on specific groups: tiny worlds, mid-sized giants, colossal rogue planets, or a full comparison view.</p>
+        </div>
+        <div class="faq-item">
+            <h3>What does the CSV export contain?</h3>
+            <p>The export includes the current state of the simulation: planet names, diameters in meters, pixel radii, selected preset, zoom, speed, and highlight settings. It is generated in real time.</p>
+        </div>
+        <div class="faq-item">
+            <h3>Can I copy the scenario link to share my view?</h3>
+            <p>Yes, the "Copy Scenario Link" button copies a URL with query parameters that encode the current zoom, speed, highlight, and preset. Opening that link restores the same visual configuration.</p>
+        </div>
+    </div>
+
+    <!-- YouTube Embed -->
+    <div class="video-wrapper">
+        <iframe src="https://www.youtube.com/embed/H7DZPm_d_bM" title="Exoplanets & Rogue Planets: Tiny to Colossal 3D Scale" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+
+    <div class="footer-note">
+        SCALEVERSE 3D · Data payload from video · Canonical: https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/exoplanets-rogue-planets-tiny-to-colossal-3d-scale.html
+    </div>
+</div>
+
+<!-- JSON-LD SoftwareApplication Schema -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D · Exoplanets & Rogue Planets",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "description": "Interactive 3D scale simulator for five exoplanets and rogue planets. Compare sizes, adjust zoom, export telemetry, and stream the original video.",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/exoplanets-rogue-planets-tiny-to-colossal-3d-scale.html",
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+    },
+    "author": {
+        "@type": "Organization",
+        "name": "SCALEVERSE 3D"
+    }
+}
+</script>
+
+<script>
+    // DATA PAYLOAD (exact match)
+    const planets = [
+        { name: "Kepler-78b", meters: 14700000, metric: "14.7 million m (1.2 Earth diameters)" },
+        { name: "Kepler-10b", meters: 17800000, metric: "17.8 million m (1.4 Earth diameters)" },
+        { name: "GJ 1214b", meters: 34400000, metric: "34.4 million m (2.7 Earth diameters)" },
+        { name: "HAT-P-11b", meters: 61100000, metric: "61.1 million m (4.8 Earth diameters)" },
+        { name: "SIMP J01365663+0933473", meters: 174000000, metric: "174 million m (1.2 Jupiter diameters)" }
+    ];
+
+    // Reference diameters (meters) for relative calculations
+    const EARTH_DIAM = 12742000;
+    const JUPITER_DIAM = 139820000;
+
+    // State
+    let state = {
+        zoom: 1.0,
+        speed: 1.0,
+        highlight: 0,        // 0=all, 1..5 index highlight
+        preset: 0,           // 0..4
+        time: 0
+    };
+
+    // Canvas & context
+    const canvas = document.getElementById('planetCanvas');
+    const ctx = canvas.getContext('2d');
+    let animationFrameId = null;
+
+    // UI Elements
+    const zoomSlider = document.getElementById('zoomSlider');
+    const zoomValue = document.getElementById('zoomValue');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedValue = document.getElementById('speedValue');
+    const highlightSlider = document.getElementById('highlightSlider');
+    const highlightValue = document.getElementById('highlightValue');
+    const kpiScaleValue = document.getElementById('kpiScaleValue');
+    const kpiLargest = document.getElementById('kpiLargest');
+    const kpiLargestDiam = document.getElementById('kpiLargestDiam');
+    const kpiSelected = document.getElementById('kpiSelected');
+    const kpiSelectedDiam = document.getElementById('kpiSelectedDiam');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const exportBtn = document.getElementById('exportCsvBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const tableBody = document.getElementById('planetTableBody');
+
+    // ---- UTILITY ----
+    function getScaledRadius(meters, zoom) {
+        // Base scale: 1 px = 200,000 m at zoom 1 (adjusted for nice visuals)
+        const baseScale = 1 / 200000; // meters to pixels
+        return Math.max(4, (meters * baseScale) * zoom);
+    }
+
+    function getRelativeToEarth(meters) {
+        return (meters / EARTH_DIAM).toFixed(2) + 'x';
+    }
+    function getRelativeToJupiter(meters) {
+        return (meters / JUPITER_DIAM).toFixed(2) + 'x';
+    }
+
+    function updateKPIs() {
+        kpiScaleValue.textContent = (200000 / state.zoom).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' m/px';
+        // largest body (SIMP)
+        kpiLargest.textContent = 'SIMP J0136';
+        kpiLargestDiam.textContent = '174 M m';
+        // selected body: highlight index (1-based) or first
+        let selIdx = state.highlight > 0 ? state.highlight - 1 : 0;
+        if (selIdx >= planets.length) selIdx = 0;
+        const sel = planets[selIdx];
+        kpiSelected.textContent = sel.name.length > 12 ? sel.name.substring(0,10)+'…' : sel.name;
+        kpiSelectedDiam.textContent = (sel.meters / 1e6).toFixed(1) + ' M m';
+        highlightValue.textContent = state.highlight === 0 ? 'All' : planets[state.highlight-1].name;
+    }
+
+    // ---- CANVAS RENDERING ----
+    let stars = [];
+    function initStars() {
+        stars = [];
+        for (let i = 0; i < 200; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.5 + 0.3,
+                brightness: Math.random() * 0.7 + 0.3
+            });
+        }
+    }
+
+    function drawScene() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // background space gradient
+        const grad = ctx.createRadialGradient(w/2, h/2, 50, w/2, h/2, w);
+        grad.addColorStop(0, '#0a0f1a');
+        grad.addColorStop(1, '#020408');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // stars
+        stars.forEach(s => {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+            ctx.fillStyle = `rgba(255,255,255,${s.brightness * (0.8 + 0.2 * Math.sin(state.time*0.001 + s.x))})`;
+            ctx.fill();
+        });
+
+        // planets layout: 5 positions along an arc or line
+        const baseRadius = 140;
+        const centerX = w/2;
+        const centerY = h/2;
+        const positions = [];
+        const angleStep = (Math.PI * 2) / planets.length;
+        for (let i = 0; i < planets.length; i++) {
+            // circular arrangement with varying radius for depth
+            const angle = state.time * 0.0002 * state.speed + i * angleStep;
+            const orbitRadius = 150 + i * 20; // slight variation
+            const px = centerX + Math.cos(angle) * orbitRadius * 0.9;
+            const py = centerY + Math.sin(angle) * orbitRadius * 0.6;
+            positions.push({ x: px, y: py, angle });
+        }
+
+        // Draw each planet
+        planets.forEach((planet, idx) => {
+            const radius = getScaledRadius(planet.meters, state.zoom);
+            const pos = positions[idx];
+            const isHighlighted = state.highlight === 0 || state.highlight === idx + 1;
+            const opacity = isHighlighted ? 1.0 : 0.2;
+
+            // Glow
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = isHighlighted ? 25 : 0;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+            
+            // Planet color based on size / type
+            let color;
+            if (planet.meters < 20000000) color = '#f97316'; // scorched
+            else if (planet.meters < 50000000) color = '#38bdf8'; // blue
+            else if (planet.meters < 100000000) color = '#a78bfa'; // purple
+            else color = '#ef4444'; // rogue (red)
+            
+            const gradient = ctx.createRadialGradient(pos.x-5, pos.y-5, radius*0.2, pos.x, pos.y, radius);
+            gradient.addColorStop(0, color);
+            gradient.addColorStop(0.8, color + 'cc');
+            gradient.addColorStop(1, '#1e293b');
+            ctx.fillStyle = gradient;
+            ctx.globalAlpha = opacity;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
+
+            // Ring / outline for highlight
+            if (isHighlighted && state.highlight !== 0) {
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, radius + 3, 0, Math.PI * 2);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } else if (state.highlight === 0) {
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, radius + 2, 0, Math.PI * 2);
+                ctx.strokeStyle = '#38bdf855';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            // Label
+            if (isHighlighted) {
+                ctx.font = 'bold 10px "SF Mono", monospace';
+                ctx.fillStyle = '#f1f5f9';
+                ctx.shadowColor = '#000';
+                ctx.shadowBlur = 4;
+                const shortName = planet.name.length > 14 ? planet.name.substring(0,12)+'…' : planet.name;
+                ctx.fillText(shortName, pos.x - (shortName.length * 3), pos.y - radius - 8);
+                ctx.shadowBlur = 0;
+            }
+        });
+
+        // center reference text
+        ctx.font = '10px monospace';
+        ctx.fillStyle = '#475569';
+        ctx.fillText('ZOOM ' + state.zoom.toFixed(2) + 'x', 20, h - 20);
+        ctx.fillText('SPEED ' + state.speed.toFixed(2) + 'x', 20, h - 40);
+    }
+
+    function animate() {
+        state.time += 16 * state.speed;
+        drawScene();
+        animationFrameId = requestAnimationFrame(animate);
+    }
+
+    // ---- TABLE ----
+    function populateTable() {
+        let html = '';
+        planets.forEach(p => {
+            const scaledRadius = getScaledRadius(p.meters, 1.0).toFixed(1);
+            html += `<tr>
+                <td>${p.name}</td>
+                <td>${(p.meters / 1e6).toFixed(1)} M</td>
+                <td>${getRelativeToEarth(p.meters)}</td>
+                <td>${getRelativeToJupiter(p.meters)}</td>
+                <td>${scaledRadius} px</td>
+            </tr>`;
+        });
+        tableBody.innerHTML = html;
+    }
+
+    // ---- PRESETS ----
+    const presets = [
+        { zoom: 1.0, speed: 1.0, highlight: 0 },             // default
+        { zoom: 1.8, speed: 0.5, highlight: 1 },             // tiny worlds (Kepler-78b)
+        { zoom: 1.2, speed: 1.5, highlight: 3 },             // mid giants (HAT-P-11b)
+        { zoom: 0.8, speed: 2.0, highlight: 5 },             // colossal rogue (SIMP)
+        { zoom: 0.6, speed: 0.8, highlight: 0 }              // compare all
+    ];
+
+    function applyPreset(index) {
+        const p = presets[index] || presets[0];
+        state.zoom = p.zoom;
+        state.speed = p.speed;
+        state.highlight = p.highlight;
+        state.preset = index;
+        zoomSlider.value = state.zoom;
+        speedSlider.value = state.speed;
+        highlightSlider.value = state.highlight;
+        zoomValue.textContent = state.zoom.toFixed(2) + 'x';
+        speedValue.textContent = state.speed.toFixed(2) + 'x';
+        presetBtns.forEach((btn, i) => btn.classList.toggle('active', i === index));
+        updateKPIs();
+        populateTable();
+    }
+
+    // ---- EXPORT CSV ----
+    function exportCSV() {
+        let rows = [
+            ['Planet', 'Diameter (m)', 'Diameter (million m)', 'Relative to Earth', 'Relative to Jupiter', 'Scaled Radius (px)']
+        ];
+        planets.forEach(p => {
+            const scaledRadius = getScaledRadius(p.meters, state.zoom).toFixed(2);
+            rows.push([
+                p.name,
+                p.meters,
+                (p.meters / 1e6).toFixed(2),
+                getRelativeToEarth(p.meters),
+                getRelativeToJupiter(p.meters),
+                scaledRadius
+            ]);
+        });
+        // Add simulation parameters as a footer
+        rows.push([]);
+        rows.push(['Simulation State', '']);
+        rows.push(['Zoom Multiplier', state.zoom.toFixed(2)]);
+        rows.push(['Orbit Speed', state.speed.toFixed(2)]);
+        rows.push(['Highlight Index', state.highlight]);
+        rows.push(['Preset', state.preset]);
+        rows.push(['Timestamp', new Date().toISOString()]);
+
+        const csvContent = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'scaleverse_exoplanets_telemetry.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+
+    // ---- COPY SCENARIO LINK ----
+    function copyScenarioLink() {
+        const base = window.location.origin + window.location.pathname;
+        const params = new URLSearchParams({
+            zoom: state.zoom.toFixed(2),
+            speed: state.speed.toFixed(2),
+            highlight: state.highlight,
+            preset: state.preset
+        });
+        const url = `${base}?${params.toString()}`;
+        navigator.clipboard.writeText(url).then(() => {
+            copyLinkBtn.textContent = 'Copied!';
+            setTimeout(() => copyLinkBtn.textContent = 'Copy Scenario Link', 1500);
+        }).catch(() => {
+            prompt('Copy this link:', url);
+        });
+    }
+
+    // ---- RESET FROM URL ----
+    function loadFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        const zoom = params.get('zoom');
+        const speed = params.get('speed');
+        const highlight = params.get('highlight');
+        const preset = params.get('preset');
+        if (zoom !== null) state.zoom = parseFloat(zoom);
+        if (speed !== null) state.speed = parseFloat(speed);
+        if (highlight !== null) state.highlight = parseInt(highlight);
+        if (preset !== null) state.preset = parseInt(preset);
+
+        zoomSlider.value = state.zoom;
+        speedSlider.value = state.speed;
+        highlightSlider.value = state.highlight;
+        zoomValue.textContent = state.zoom.toFixed(2) + 'x';
+        speedValue.textContent = state.speed.toFixed(2) + 'x';
+        presetBtns.forEach((btn, i) => btn.classList.toggle('active', i === state.preset));
+        updateKPIs();
+        populateTable();
+    }
+
+    // ---- INIT ----
+    function init() {
+        initStars();
+        loadFromURL();
+        // Set canvas internal resolution to match CSS display (avoid blur)
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            initStars(); // re-scatter stars based on new size
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Event listeners
+        zoomSlider.addEventListener('input', (e) => {
+            state.zoom = parseFloat(e.target.value);
+            zoomValue.textContent = state.zoom.toFixed(2) + 'x';
+            updateKPIs();
+            populateTable(); // scale changes
+        });
+        speedSlider.addEventListener('input', (e) => {
+            state.speed = parseFloat(e.target.value);
+            speedValue.textContent = state.speed.toFixed(2) + 'x';
+            updateKPIs();
+        });
+        highlightSlider.addEventListener('input', (e) => {
+            state.highlight = parseInt(e.target.value);
+            updateKPIs();
+            presetBtns.forEach((btn, i) => btn.classList.remove('active'));
+        });
+        presetBtns.forEach((btn, idx) => {
+            btn.addEventListener('click', () => applyPreset(idx));
+        });
+        exportBtn.addEventListener('click', exportCSV);
+        copyLinkBtn.addEventListener('click', copyScenarioLink);
+
+        // Start animation
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        animate();
+    }
+
+    // Start everything after DOM ready
+    window.addEventListener('load', init);
+</script>
+</body>
+</html>
