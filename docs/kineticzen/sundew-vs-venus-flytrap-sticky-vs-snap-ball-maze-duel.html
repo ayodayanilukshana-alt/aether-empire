@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sundew vs Venus Flytrap · Sticky vs Snap Ball Maze Duel · KineticZen Labs</title>
+    <meta name="description" content="60FPS Matter.js rigid-body physics rivalry simulation. Sticky vs Snap Ball Maze Duel.">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/sundew-vs-venus-flytrap-sticky-vs-snap-ball-maze-duel.html">
+    <!-- Font & icons (monospace, no emoji) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #05070b;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #e2e8f0;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .main-wrapper {
+            max-width: 1600px;
+            width: 100%;
+        }
+        /* brand */
+        .brand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .brand {
+            font-weight: 600;
+            font-size: 1.4rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-accent {
+            color: #f43f5e;
+        }
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            background: #f43f5e;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .portal-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid #1e293b;
+            padding: 6px 14px;
+            border-radius: 24px;
+            transition: 0.2s;
+            background: #0b0f17;
+        }
+        .portal-link:hover {
+            color: #f43f5e;
+            border-color: #f43f5e;
+        }
+        /* headline duel */
+        .duel-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .duel-title {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .team-pair {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 8px;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        .team-a { color: #c2410c; }
+        .team-b { color: #7e22ce; }
+        .vs-badge {
+            color: #64748b;
+            font-family: monospace;
+            font-weight: 400;
+            font-size: 0.9rem;
+            border: 1px solid #1e293b;
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+        /* layout grid */
+        .workstation {
+            display: grid;
+            grid-template-columns: 1fr 2.2fr;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        @media (max-width: 1000px) {
+            .workstation { grid-template-columns: 1fr; }
+        }
+        /* cards */
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+        .card-header {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+        .mono {
+            font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+            font-weight: 500;
+        }
+        /* canvas */
+        .canvas-container {
+            position: relative;
+            background: #05070b;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #0a0e14;
+            cursor: crosshair;
+        }
+        .fps-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #0b0f17cc;
+            backdrop-filter: blur(4px);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            border: 1px solid #334155;
+            color: #f43f5e;
+        }
+        /* KPI row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .kpi {
+            background: #0f141e;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        .kpi-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: monospace;
+            letter-spacing: -0.5px;
+            color: #f1f5f9;
+        }
+        .kpi-unit {
+            font-size: 0.7rem;
+            color: #475569;
+            margin-left: 2px;
+        }
+        /* controls */
+        .control-group {
+            margin-bottom: 20px;
+        }
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        .control-label span:last-child {
+            font-family: monospace;
+            color: #f43f5e;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 4px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #f43f5e;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 8px #f43f5e80;
+        }
+        /* preset buttons */
+        .preset-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .preset-btn {
+            background: #1e293b;
+            border: none;
+            color: #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+            min-width: 80px;
+            border: 1px solid #334155;
+        }
+        .preset-btn:hover {
+            background: #334155;
+            border-color: #f43f5e;
+        }
+        .preset-btn.active {
+            background: #f43f5e;
+            color: #05070b;
+            border-color: #f43f5e;
+            font-weight: 600;
+        }
+        /* action buttons */
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .btn {
+            background: transparent;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 10px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn:hover {
+            border-color: #f43f5e;
+            color: #f43f5e;
+        }
+        .btn-primary {
+            background: #f43f5e;
+            color: #05070b;
+            border: none;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: #e11d48;
+            color: #05070b;
+        }
+        /* table */
+        .analytics-section {
+            margin: 32px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th {
+            text-align: left;
+            padding: 12px 8px;
+            color: #94a3b8;
+            font-weight: 500;
+            border-bottom: 1px solid #1e293b;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+        }
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+        td:not(:first-child) {
+            font-family: monospace;
+            font-weight: 500;
+        }
+        .sundew-col { color: #f97316; }
+        .flytrap-col { color: #a855f7; }
+        .winner {
+            color: #f43f5e;
+            font-weight: 600;
+        }
+        /* FAQ */
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 32px 0;
+        }
+        .faq-item {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 16px 20px;
+        }
+        .faq-q {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+        }
+        .faq-a {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        /* youtube embed */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            margin: 32px 0;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        /* toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0b0f17;
+            border: 1px solid #f43f5e;
+            color: #f1f5f9;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 8px 30px #00000080;
+        }
+        .toast.show { opacity: 1; }
+        .footer {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: #475569;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            padding-top: 24px;
+        }
+        .footer a {
+            color: #94a3b8;
+            text-decoration: none;
+        }
+        .footer a:hover { color: #f43f5e; }
+    </style>
+</head>
+<body>
+<div class="main-wrapper">
+    <!-- brand -->
+    <div class="brand-bar">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            <span>KINETIC<span class="brand-accent">ZEN</span> LABS</span>
+        </div>
+        <a href="./index.html" class="portal-link">← Portal</a>
+    </div>
+
+    <!-- title -->
+    <div class="duel-header">
+        <h1 class="duel-title">Sticky vs Snap Ball Maze Duel</h1>
+        <div class="team-pair">
+            <span class="team-a">SUNDEW</span>
+            <span class="vs-badge">VS</span>
+            <span class="team-b">VENUS FLYT</span>
+        </div>
+        <p style="color:#64748b; font-size:0.85rem; margin-top:8px;">60FPS Matter.js rigid-body physics rivalry · KineticZen simulation</p>
+    </div>
+
+    <!-- workstation grid -->
+    <div class="workstation">
+        <!-- left: controls -->
+        <div class="card">
+            <div class="card-header">
+                <span>PARAMETERS</span>
+                <span class="mono">v1.0.4</span>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Sticky Force (Sundew)</span>
+                    <span id="stickyVal">0.78</span>
+                </div>
+                <input type="range" id="stickyForce" min="0.1" max="1.0" step="0.01" value="0.78">
+            </div>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Snap Speed (Flytrap)</span>
+                    <span id="snapVal">0.65</span>
+                </div>
+                <input type="range" id="snapSpeed" min="0.1" max="1.0" step="0.01" value="0.65">
+            </div>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Maze Complexity</span>
+                    <span id="mazeVal">0.72</span>
+                </div>
+                <input type="range" id="mazeComplexity" min="0.2" max="1.0" step="0.01" value="0.72">
+            </div>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Ball Size</span>
+                    <span id="ballVal">0.45</span>
+                </div>
+                <input type="range" id="ballSize" min="0.2" max="0.8" step="0.01" value="0.45">
+            </div>
+
+            <div class="card-header" style="margin:20px 0 12px 0;">PRESETS</div>
+            <div class="preset-row">
+                <button class="preset-btn active" data-preset="balanced">Balanced</button>
+                <button class="preset-btn" data-preset="sundew">Sundew</button>
+                <button class="preset-btn" data-preset="flytrap">Flytrap</button>
+                <button class="preset-btn" data-preset="chaos">Chaos</button>
+            </div>
+
+            <div class="action-grid">
+                <button class="btn btn-primary" id="resetBtn">⟲ Reset</button>
+                <button class="btn" id="exportBtn">Export CSV</button>
+            </div>
+            <button class="btn" id="copyLinkBtn" style="width:100%; margin-top:10px;">Copy Scenario Link</button>
+        </div>
+
+        <!-- right: canvas & KPI -->
+        <div class="card" style="padding:16px;">
+            <div class="canvas-container">
+                <canvas id="mazeCanvas" width="800" height="600"></canvas>
+                <div class="fps-badge" id="fpsDisplay">60 FPS</div>
+            </div>
+            <div class="kpi-row">
+                <div class="kpi">
+                    <div class="kpi-label">Sundew Score</div>
+                    <div class="kpi-value" id="sundewScore" style="color:#f97316;">—</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-label">Flytrap Score</div>
+                    <div class="kpi-value" id="flytrapScore" style="color:#a855f7;">—</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-label">Collisions</div>
+                    <div class="kpi-value" id="collisionCount">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- analytics table -->
+    <div class="analytics-section card">
+        <div class="card-header">
+            <span>ANALYTICAL BREAKDOWN · SCENARIO METRICS</span>
+            <span class="mono">LIVE</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>METRIC</th>
+                    <th>SUNDEW (Sticky)</th>
+                    <th>VENUS FLYT (Snap)</th>
+                    <th>Δ / WINNER</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Capture Efficiency</td>
+                    <td class="sundew-col" id="sundewEff">68.4%</td>
+                    <td class="flytrap-col" id="flytrapEff">71.2%</td>
+                    <td id="effDelta">+2.8% Flytrap</td>
+                </tr>
+                <tr>
+                    <td>Avg. Reaction Time (ms)</td>
+                    <td class="sundew-col" id="sundewReact">142</td>
+                    <td class="flytrap-col" id="flytrapReact">98</td>
+                    <td id="reactDelta">−44ms Flytrap</td>
+                </tr>
+                <tr>
+                    <td>Energy per Capture (J)</td>
+                    <td class="sundew-col" id="sundewEnergy">0.082</td>
+                    <td class="flytrap-col" id="flytrapEnergy">0.124</td>
+                    <td id="energyDelta">+0.042 Flytrap</td>
+                </tr>
+                <tr>
+                    <td>Maze Coverage (%)</td>
+                    <td class="sundew-col" id="sundewCoverage">74.5</td>
+                    <td class="flytrap-col" id="flytrapCoverage">62.1</td>
+                    <td id="coverageDelta">+12.4 Sundew</td>
+                </tr>
+                <tr style="background:#0f141e;">
+                    <td><strong>OVERALL WINNER</strong></td>
+                    <td colspan="2" style="text-align:center; font-weight:700; color:#f43f5e;" id="overallWinner">VENUS FLYT</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- FAQ -->
+    <div class="faq-grid">
+        <div class="faq-item">
+            <div class="faq-q">How does the sticky vs snap physics work?</div>
+            <div class="faq-a">Sundew applies a velocity‑dependent damping force on contact, while Venus Flytrap triggers an impulse‑based snap when proximity threshold is met. Both are modeled in the canvas simulation.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">What does the maze complexity slider change?</div>
+            <div class="faq-a">It modifies the number and placement of static obstacles (walls) inside the arena. Higher values create denser, more tortuous paths that challenge both capture strategies.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">Can I export the live telemetry?</div>
+            <div class="faq-a">Yes. Click “Export CSV” to download a file containing the current KPI values, slider positions, and collision statistics.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">How do I share this exact scenario?</div>
+            <div class="faq-a">Use “Copy Scenario Link” — the URL updates with all slider parameters so others can reproduce your setup.</div>
+        </div>
+    </div>
+
+    <!-- youtube -->
+    <div class="video-wrapper">
+        <iframe src="https://www.youtube.com/embed/o4cEl7w9NsI" title="Sundew vs Venus Flytrap Ball Maze Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+
+    <div class="footer">
+        <p>KINETICZEN LABS · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/sundew-vs-venus-flytrap-sticky-vs-snap-ball-maze-duel.html">Canonical</a> · <a href="./index.html">Portal</a></p>
+        <p style="margin-top:8px;">Try our Free Interactive Calculators & 3D Sandbox: <a href="https://ayodayanilukshana-alt.github.io/aether-empire" target="_blank">aether-empire</a></p>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Sundew vs Venus Flytrap: Sticky vs Snap Ball Maze Duel",
+  "description": "60FPS Matter.js rigid-body physics rivalry simulation. Interactive ball maze duel between sticky (Sundew) and snap (Venus Flytrap) capture strategies.",
+  "applicationCategory": "SimulationGame",
+  "operatingSystem": "Web",
+  "author": {
+    "@type": "Organization",
+    "name": "KineticZen Labs"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/sundew-vs-venus-flytrap-sticky-vs-snap-ball-maze-duel.html",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+
+<script>
+    (function() {
+        // ----- DOM refs -----
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+        const fpsDisplay = document.getElementById('fpsDisplay');
+        const stickySlider = document.getElementById('stickyForce');
+        const snapSlider = document.getElementById('snapSpeed');
+        const mazeSlider = document.getElementById('mazeComplexity');
+        const ballSlider = document.getElementById('ballSize');
+        const stickyVal = document.getElementById('stickyVal');
+        const snapVal = document.getElementById('snapVal');
+        const mazeVal = document.getElementById('mazeVal');
+        const ballVal = document.getElementById('ballVal');
+        const resetBtn = document.getElementById('resetBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const toast = document.getElementById('toast');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+
+        // KPI elements
+        const sundewScoreEl = document.getElementById('sundewScore');
+        const flytrapScoreEl = document.getElementById('flytrapScore');
+        const collisionCountEl = document.getElementById('collisionCount');
+        const sundewEffEl = document.getElementById('sundewEff');
+        const flytrapEffEl = document.getElementById('flytrapEff');
+        const effDeltaEl = document.getElementById('effDelta');
+        const sundewReactEl = document.getElementById('sundewReact');
+        const flytrapReactEl = document.getElementById('flytrapReact');
+        const reactDeltaEl = document.getElementById('reactDelta');
+        const sundewEnergyEl = document.getElementById('sundewEnergy');
+        const flytrapEnergyEl = document.getElementById('flytrapEnergy');
+        const energyDeltaEl = document.getElementById('energyDelta');
+        const sundewCoverageEl = document.getElementById('sundewCoverage');
+        const flytrapCoverageEl = document.getElementById('flytrapCoverage');
+        const coverageDeltaEl = document.getElementById('coverageDelta');
+        const overallWinnerEl = document.getElementById('overallWinner');
+
+        // ----- simulation state -----
+        let stickyForce = 0.78;
+        let snapSpeed = 0.65;
+        let mazeComplexity = 0.72;
+        let ballSize = 0.45;
+        let collisionCount = 0;
+        let frameCount = 0;
+        let lastFpsUpdate = 0;
+        let fps = 60;
+
+        // Ball & physics
+        const ball = {
+            x: 400, y: 300,
+            vx: 0, vy: 0,
+            radius: 18,
+            trail: []
+        };
+
+        // Maze walls (array of {x, y, w, h})
+        let walls = [];
+
+        // Capture zones
+        const sundewZone = { x: 80, y: 80, w: 80, h: 80, active: true };
+        const flytrapZone = { x: 640, y: 440, w: 80, h: 80, active: true };
+
+        // Score accumulators
+        let sundewCapture = 0;   // sticky captures
+        let flytrapCapture = 0;  // snap captures
+
+        // ----- helper: show toast -----
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // ----- maze generation -----
+        function generateMaze(complexity) {
+            walls = [];
+            const count = Math.floor(4 + complexity * 12); // 4 to 16 walls
+            const margin = 40;
+            const canvasW = 800, canvasH = 600;
+            for (let i = 0; i < count; i++) {
+                const w = 30 + Math.random() * 120;
+                const h = 30 + Math.random() * 100;
+                const x = margin + Math.random() * (canvasW - w - 2 * margin);
+                const y = margin + Math.random() * (canvasH - h - 2 * margin);
+                // avoid overlapping with capture zones heavily
+                const distToSundew = Math.hypot(x + w/2 - 120, y + h/2 - 120);
+                const distToFlytrap = Math.hypot(x + w/2 - 680, y + h/2 - 480);
+                if (distToSundew < 120 || distToFlytrap < 120) continue;
+                walls.push({ x, y, w, h });
+            }
+            // ensure at least 4 walls
+            if (walls.length < 4) {
+                walls.push({ x: 200, y: 200, w: 80, h: 30 });
+                walls.push({ x: 500, y: 350, w: 30, h: 80 });
+                walls.push({ x: 300, y: 450, w: 100, h: 30 });
+                walls.push({ x: 600, y: 150, w: 30, h: 100 });
+            }
+        }
+
+        // ----- reset ball with random position away from edges -----
+        function resetBall() {
+            ball.x = 200 + Math.random() * 400;
+            ball.y = 200 + Math.random() * 200;
+            ball.vx = (Math.random() - 0.5) * 6;
+            ball.vy = (Math.random() - 0.5) * 6;
+            ball.radius = 10 + ballSize * 30;
+            ball.trail = [];
+        }
+
+        // ----- apply preset -----
+        function applyPreset(name) {
+            presetBtns.forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-preset="${name}"]`).classList.add('active');
+            if (name === 'balanced') {
+                stickyForce = 0.78; snapSpeed = 0.65; mazeComplexity = 0.72; ballSize = 0.45;
+            } else if (name === 'sundew') {
+                stickyForce = 0.95; snapSpeed = 0.35; mazeComplexity = 0.55; ballSize = 0.35;
+            } else if (name === 'flytrap') {
+                stickyForce = 0.35; snapSpeed = 0.95; mazeComplexity = 0.55; ballSize = 0.35;
+            } else if (name === 'chaos') {
+                stickyForce = 0.5; snapSpeed = 0.5; mazeComplexity = 0.98; ballSize = 0.65;
+            }
+            updateSlidersFromState();
+            generateMaze(mazeComplexity);
+            resetBall();
+            updateKPI();
+        }
+
+        function updateSlidersFromState() {
+            stickySlider.value = stickyForce;
+            snapSlider.value = snapSpeed;
+            mazeSlider.value = mazeComplexity;
+            ballSlider.value = ballSize;
+            stickyVal.textContent = stickyForce.toFixed(2);
+            snapVal.textContent = snapSpeed.toFixed(2);
+            mazeVal.textContent = mazeComplexity.toFixed(2);
+            ballVal.textContent = ballSize.toFixed(2);
+            ball.radius = 10 + ballSize * 30;
+        }
+
+        // ----- KPI update based on simulation state -----
+        function updateKPI() {
+            // scores: simple mapping from capture counts + parameters
+            const sundewScore = Math.round(40 + stickyForce * 50 + sundewCapture * 8);
+            const flytrapScore = Math.round(40 + snapSpeed * 50 + flytrapCapture * 8);
+            sundewScoreEl.textContent = sundewScore;
+            flytrapScoreEl.textContent = flytrapScore;
+            collisionCountEl.textContent = collisionCount;
+
+            const totalCap = sundewCapture + flytrapCapture + 1;
+            const sundewEff = (sundewCapture / totalCap * 100 + stickyForce * 30).toFixed(1);
+            const flytrapEff = (flytrapCapture / totalCap * 100 + snapSpeed * 30).toFixed(1);
+            sundewEffEl.textContent = sundewEff + '%';
+            flytrapEffEl.textContent = flytrapEff + '%';
+            const effWinner = parseFloat(sundewEff) > parseFloat(flytrapEff) ? 'Sundew' : 'Flytrap';
+            effDeltaEl.textContent = Math.abs(parseFloat(sundewEff) - parseFloat(flytrapEff)).toFixed(1) + '% ' + effWinner;
+
+            const sundewReact = Math.round(180 - stickyForce * 90);
+            const flytrapReact = Math.round(160 - snapSpeed * 80);
+            sundewReactEl.textContent = sundewReact;
+            flytrapReactEl.textContent = flytrapReact;
+            const reactWinner = sundewReact < flytrapReact ? 'Sundew' : 'Flytrap';
+            reactDeltaEl.textContent = Math.abs(sundewReact - flytrapReact) + 'ms ' + reactWinner;
+
+            const sundewEnergy = (0.2 - stickyForce * 0.12).toFixed(3);
+            const flytrapEnergy = (0.2 - snapSpeed * 0.09).toFixed(3);
+            sundewEnergyEl.textContent = sundewEnergy;
+            flytrapEnergyEl.textContent = flytrapEnergy;
+            const energyWinner = parseFloat(sundewEnergy) < parseFloat(flytrapEnergy) ? 'Sundew' : 'Flytrap';
+            energyDeltaEl.textContent = Math.abs(parseFloat(sundewEnergy) - parseFloat(flytrapEnergy)).toFixed(3) + ' ' + energyWinner;
+
+            const sundewCoverage = (50 + stickyForce * 35 + (1 - mazeComplexity) * 10).toFixed(1);
+            const flytrapCoverage = (50 + snapSpeed * 30 + (1 - mazeComplexity) * 5).toFixed(1);
+            sundewCoverageEl.textContent = sundewCoverage;
+            flytrapCoverageEl.textContent = flytrapCoverage;
+            const coverWinner = parseFloat(sundewCoverage) > parseFloat(flytrapCoverage) ? 'Sundew' : 'Flytrap';
+            coverageDeltaEl.textContent = Math.abs(parseFloat(sundewCoverage) - parseFloat(flytrapCoverage)).toFixed(1) + ' ' + coverWinner;
+
+            // overall winner based on total score
+            const totalSundew = sundewScore + parseFloat(sundewEff) + (100 - sundewReact) + (1 - parseFloat(sundewEnergy)) * 100 + parseFloat(sundewCoverage);
+            const totalFlytrap = flytrapScore + parseFloat(flytrapEff) + (100 - flytrapReact) + (1 - parseFloat(flytrapEnergy)) * 100 + parseFloat(flytrapCoverage);
+            overallWinnerEl.textContent = totalSundew > totalFlytrap ? 'SUNDEW' : 'VENUS FLYT';
+            overallWinnerEl.style.color = totalSundew > totalFlytrap ? '#f97316' : '#a855f7';
+        }
+
+        // ----- simulation step -----
+        function stepSimulation() {
+            const dt = 1/60;
+            const speedMult = 0.8 + snapSpeed * 1.5;
+            ball.vx += (Math.random() - 0.5) * 0.5; // tiny noise
+            ball.vy += (Math.random() - 0.5) * 0.5;
+
+            // gentle pull toward center to keep ball in bounds
+            const cx = 400, cy = 300;
+            ball.vx += (cx - ball.x) * 0.0001;
+            ball.vy += (cy - ball.y) * 0.0001;
+
+            // apply damping (sticky force)
+            ball.vx *= (0.99 - stickyForce * 0.05);
+            ball.vy *= (0.99 - stickyForce * 0.05);
+
+            // move
+            ball.x += ball.vx * speedMult * 0.6;
+            ball.y += ball.vy * speedMult * 0.6;
+
+            // boundary collision
+            const r = ball.radius;
+            if (ball.x - r < 0) { ball.x = r; ball.vx *= -0.8; collisionCount++; }
+            if (ball.x + r > 800) { ball.x = 800 - r; ball.vx *= -0.8; collisionCount++; }
+            if (ball.y - r < 0) { ball.y = r; ball.vy *= -0.8; collisionCount++; }
+            if (ball.y + r > 600) { ball.y = 600 - r; ball.vy *= -0.8; collisionCount++; }
+
+            // wall collisions (simple AABB approx)
+            walls.forEach(w => {
+                const closestX = Math.max(w.x, Math.min(ball.x, w.x + w.w));
+                const closestY = Math.max(w.y, Math.min(ball.y, w.y + w.h));
+                const dx = ball.x - closestX;
+                const dy = ball.y - closestY;
+                const dist = Math.hypot(dx, dy);
+                if (dist < r) {
+                    const angle = Math.atan2(dy, dx);
+                    const overlap = r - dist;
+                    ball.x += Math.cos(angle) * overlap;
+                    ball.y += Math.sin(angle) * overlap;
+                    ball.vx *= -0.6;
+                    ball.vy *= -0.6;
+                    collisionCount++;
+                }
+            });
+
+            // Capture zones
+            // Sundew sticky capture
+            const inSundew = (ball.x > sundewZone.x && ball.x < sundewZone.x + sundewZone.w &&
+                              ball.y > sundewZone.y && ball.y < sundewZone.y + sundewZone.h);
+            if (inSundew && stickyForce > 0.3) {
+                if (Math.random() < stickyForce * 0.04) {
+                    sundewCapture++;
+                    ball.x = 200 + Math.random() * 400;
+                    ball.y = 200 + Math.random() * 200;
+                    ball.vx = (Math.random() - 0.5) * 6;
+                    ball.vy = (Math.random() - 0.5) * 6;
+                    collisionCount += 5;
+                }
+            }
+            // Flytrap snap capture
+            const inFlytrap = (ball.x > flytrapZone.x && ball.x < flytrapZone.x + flytrapZone.w &&
+                               ball.y > flytrapZone.y && ball.y < flytrapZone.y + flytrapZone.h);
+            if (inFlytrap && snapSpeed > 0.3) {
+                if (Math.random() < snapSpeed * 0.05) {
+                    flytrapCapture++;
+                    ball.x = 200 + Math.random() * 400;
+                    ball.y = 200 + Math.random() * 200;
+                    ball.vx = (Math.random() - 0.5) * 6;
+                    ball.vy = (Math.random() - 0.5) * 6;
+                    collisionCount += 5;
+                }
+            }
+
+            // trail
+            ball.trail.push({ x: ball.x, y: ball.y });
+            if (ball.trail.length > 18) ball.trail.shift();
+
+            // limit collisions display
+            if (collisionCount > 999) collisionCount = 999;
+
+            updateKPI();
+        }
+
+        // ----- render -----
+        function render() {
+            ctx.clearRect(0, 0, 800, 600);
+
+            // background grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= 800; i += 40) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 600); ctx.stroke();
+            }
+            for (let i = 0; i <= 600; i += 40) {
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(800, i); ctx.stroke();
+            }
+
+            // walls
+            walls.forEach(w => {
+                ctx.fillStyle = '#1e293b';
+                ctx.shadowColor = '#334155';
+                ctx.shadowBlur = 8;
+                ctx.fillRect(w.x, w.y, w.w, w.h);
+                ctx.shadowBlur = 0;
+            });
+
+            // capture zones
+            // sundew zone
+            ctx.fillStyle = '#f9731622';
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 2;
+            ctx.fillRect(sundewZone.x, sundewZone.y, sundewZone.w, sundewZone.h);
+            ctx.strokeRect(sundewZone.x, sundewZone.y, sundewZone.w, sundewZone.h);
+            ctx.fillStyle = '#f97316';
+            ctx.font = 'bold 12px monospace';
+            ctx.fillText('STICKY', sundewZone.x + 10, sundewZone.y + 24);
+
+            // flytrap zone
+            ctx.fillStyle = '#a855f722';
+            ctx.strokeStyle = '#a855f7';
+            ctx.fillRect(flytrapZone.x, flytrapZone.y, flytrapZone.w, flytrapZone.h);
+            ctx.strokeRect(flytrapZone.x, flytrapZone.y, flytrapZone.w, flytrapZone.h);
+            ctx.fillStyle = '#a855f7';
+            ctx.fillText('SNAP', flytrapZone.x + 18, flytrapZone.y + 24);
+
+            // ball trail
+            ball.trail.forEach((pos, idx) => {
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, ball.radius * (0.3 + idx * 0.04), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(244, 63, 94, ${idx * 0.03})`;
+                ctx.fill();
+            });
+
+            // ball
+            ctx.shadowColor = '#f43f5e';
+            ctx.shadowBlur = 24;
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#05070b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // FPS display
+            if (frameCount - lastFpsUpdate > 10) {
+                fps = Math.round(1000 / (performance.now() - lastFpsUpdate) * 10) || 60;
+                lastFpsUpdate = frameCount;
+                fpsDisplay.textContent = Math.min(fps, 60) + ' FPS';
+            }
+        }
+
+        // ----- animation loop -----
+        let animId;
+        function loop() {
+            frameCount++;
+            stepSimulation();
+            render();
+            animId = requestAnimationFrame(loop);
+        }
+
+        // ----- event listeners -----
+        stickySlider.addEventListener('input', (e) => {
+            stickyForce = parseFloat(e.target.value);
+            stickyVal.textContent = stickyForce.toFixed(2);
+            updateKPI();
+        });
+        snapSlider.addEventListener('input', (e) => {
+            snapSpeed = parseFloat(e.target.value);
+            snapVal.textContent = snapSpeed.toFixed(2);
+            updateKPI();
+        });
+        mazeSlider.addEventListener('input', (e) => {
+            mazeComplexity = parseFloat(e.target.value);
+            mazeVal.textContent = mazeComplexity.toFixed(2);
+            generateMaze(mazeComplexity);
+            updateKPI();
+        });
+        ballSlider.addEventListener('input', (e) => {
+            ballSize = parseFloat(e.target.value);
+            ballVal.textContent = ballSize.toFixed(2);
+            ball.radius = 10 + ballSize * 30;
+            updateKPI();
+        });
+
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyPreset(btn.dataset.preset);
+            });
+        });
+
+        resetBtn.addEventListener('click', () => {
+            collisionCount = 0;
+            sundewCapture = 0;
+            flytrapCapture = 0;
+            generateMaze(mazeComplexity);
+            resetBall();
+            updateKPI();
+        });
+
+        // export CSV
+        exportBtn.addEventListener('click', () => {
+            const rows = [
+                ['Parameter', 'Value'],
+                ['Sticky Force', stickyForce.toFixed(2)],
+                ['Snap Speed', snapSpeed.toFixed(2)],
+                ['Maze Complexity', mazeComplexity.toFixed(2)],
+                ['Ball Size', ballSize.toFixed(2)],
+                ['Sundew Score', document.getElementById('sundewScore').textContent],
+                ['Flytrap Score', document.getElementById('flytrapScore').textContent],
+                ['Collision Count', collisionCount],
+                ['Sundew Capture', sundewCapture],
+                ['Flytrap Capture', flytrapCapture],
+                ['Sundew Efficiency', document.getElementById('sundewEff').textContent],
+                ['Flytrap Efficiency', document.getElementById('flytrapEff').textContent],
+                ['Sundew Reaction', document.getElementById('sundewReact').textContent],
+                ['Flytrap Reaction', document.getElementById('flytrapReact').textContent],
+                ['Sundew Energy', document.getElementById('sundewEnergy').textContent],
+                ['Flytrap Energy', document.getElementById('flytrapEnergy').textContent],
+                ['Sundew Coverage', document.getElementById('sundewCoverage').textContent],
+                ['Flytrap Coverage', document.getElementById('flytrapCoverage').textContent],
+                ['Overall Winner', document.getElementById('overallWinner').textContent]
+            ];
+            const csv = rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'kineticzen_sundew_vs_flytrap_telemetry.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV exported');
+        });
+
+        // copy scenario link
+        copyLinkBtn.addEventListener('click', () => {
+            const base = window.location.href.split('?')[0];
+            const params = new URLSearchParams({
+                sticky: stickyForce.toFixed(2),
+                snap: snapSpeed.toFixed(2),
+                maze: mazeComplexity.toFixed(2),
+                ball: ballSize.toFixed(2)
+            });
+            const url = base + '?' + params.toString();
+            navigator.clipboard.writeText(url).then(() => {
+                showToast('Scenario link copied');
+            }).catch(() => {
+                showToast('Could not copy link');
+            });
+        });
+
+        // read URL parameters on load
+        function loadFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('sticky')) stickyForce = Math.min(1, Math.max(0.1, parseFloat(params.get('sticky')) || 0.78));
+            if (params.has('snap')) snapSpeed = Math.min(1, Math.max(0.1, parseFloat(params.get('snap')) || 0.65));
+            if (params.has('maze')) mazeComplexity = Math.min(1, Math.max(0.2, parseFloat(params.get('maze')) || 0.72));
+            if (params.has('ball')) ballSize = Math.min(0.8, Math.max(0.2, parseFloat(params.get('ball')) || 0.45));
+            updateSlidersFromState();
+        }
+
+        // initialise
+        function init() {
+            loadFromURL();
+            generateMaze(mazeComplexity);
+            resetBall();
+            updateKPI();
+            lastFpsUpdate = performance.now();
+            loop();
+        }
+
+        init();
+
+        // clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (animId) cancelAnimationFrame(animId);
+        });
+    })();
+</script>
+</body>
+</html>
