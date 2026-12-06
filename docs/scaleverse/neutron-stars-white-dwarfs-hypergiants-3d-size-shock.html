@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Neutron Stars, White Dwarfs & Hypergiants</title>
+  <meta name="description" content="Interactive stellar size shock simulation: from city-sized neutron stars to hypergiants that would swallow our solar system.">
+  <!-- Canonical -->
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/neutron-stars-white-dwarfs-hypergiants-3d-size-shock.html">
+  <style>
+    /* ----- RESET & GLOBAL ----- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 24px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .app-container {
+      max-width: 1400px;
+      width: 100%;
+    }
+
+    /* ----- TYPOGRAPHY ----- */
+    h1, h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
+    h1 { font-size: 1.9rem; margin-bottom: 8px; color: #f8fafc; }
+    h1 span { color: #38bdf8; font-weight: 600; }
+    .subhead {
+      font-size: 0.95rem;
+      color: #94a3b8;
+      margin-bottom: 24px;
+      border-left: 3px solid #38bdf8;
+      padding-left: 16px;
+      font-weight: 300;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Menlo', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ----- CARDS & CONTAINERS ----- */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 1000px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* ----- HEADER / NAV ----- */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      color: #f1f5f9;
+    }
+    .logo span { color: #38bdf8; }
+    .portal-link {
+      background: #1e293b;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid #334155;
+      transition: 0.2s;
+    }
+    .portal-link:hover {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      text-decoration: none;
+    }
+
+    /* ----- CONTROLS ----- */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+    .slider-label .value {
+      color: #38bdf8;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 6px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #38bdf8;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 12px rgba(56,189,248,0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: #38bdf8;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+    }
+
+    /* ----- PRESET BUTTONS ----- */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+      color: #f1f5f9;
+    }
+    .preset-btn.active {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+
+    /* ----- KPI ROW ----- */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 16px 0 8px;
+    }
+    .kpi {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: -0.02em;
+    }
+
+    /* ----- CANVAS ----- */
+    .canvas-wrapper {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 8px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #05070b;
+      border-radius: 12px;
+      cursor: crosshair;
+    }
+
+    /* ----- EXPORT / COPY ----- */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 10px;
+      align-items: center;
+    }
+    .btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+    }
+    .btn-accent {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .btn-accent:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+    .copy-feedback {
+      font-size: 0.82rem;
+      color: #38bdf8;
+      margin-left: 8px;
+      opacity: 0;
+      transition: 0.2s;
+    }
+
+    /* ----- TABLE ----- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      text-align: left;
+      padding: 12px 8px 8px 8px;
+      color: #94a3b8;
+      font-weight: 500;
+      border-bottom: 1px solid #1e293b;
+    }
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+    td.mono {
+      font-family: 'JetBrains Mono', monospace;
+      color: #f1f5f9;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* ----- FAQ ----- */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 14px 0;
+    }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q {
+      font-weight: 500;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+    .faq-a {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    /* ----- YOUTUBE ----- */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid #1e293b;
+      background: #0b0f17;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ----- MISC ----- */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: #38bdf8;
+      border-radius: 2px;
+    }
+    .footnote {
+      font-size: 0.75rem;
+      color: #475569;
+      margin-top: 30px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- NAV -->
+  <div class="top-nav">
+    <div class="logo">SCALE<span>VERSE</span> 3D</div>
+    <a href="./index.html" class="portal-link">← Portal</a>
+  </div>
+
+  <!-- HEADER -->
+  <h1>Neutron Stars, White Dwarfs &amp; Hypergiants: <span>3D Size Shock</span></h1>
+  <div class="subhead">
+    From a city-sized neutron star to a hypergiant that would swallow our solar system — 
+    explore five stellar remnants and giants in logarithmic scale.
+  </div>
+
+  <!-- MAIN GRID: CONTROLS + CANVAS -->
+  <div class="grid-2">
+    <!-- LEFT: CONTROLS -->
+    <div class="card controls-panel">
+      <div class="section-title">Simulation Controls</div>
+
+      <!-- preset buttons -->
+      <div class="preset-row" id="presetRow">
+        <button class="preset-btn active" data-preset="all">All Objects</button>
+        <button class="preset-btn" data-preset="neutron">Neutron Star</button>
+        <button class="preset-btn" data-preset="wd">White Dwarf</button>
+        <button class="preset-btn" data-preset="betelgeuse">Betelgeuse</button>
+        <button class="preset-btn" data-preset="eta">Eta Carinae</button>
+        <button class="preset-btn" data-preset="vy">VY Canis Majoris</button>
+      </div>
+
+      <!-- sliders -->
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Log Scale Zoom</span>
+          <span class="value mono" id="zoomValue">1.0×</span>
+        </div>
+        <input type="range" id="zoomSlider" min="0.5" max="3.0" step="0.01" value="1.0">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Object Opacity</span>
+          <span class="value mono" id="opacityValue">85%</span>
+        </div>
+        <input type="range" id="opacitySlider" min="0.2" max="1.0" step="0.01" value="0.85">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Label Size</span>
+          <span class="value mono" id="labelSizeValue">12px</span>
+        </div>
+        <input type="range" id="labelSizeSlider" min="8" max="20" step="1" value="12">
+      </div>
+
+      <!-- KPI readouts -->
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Largest (m)</div>
+          <div class="kpi-value mono" id="kpiMax">20.0e12</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Smallest (m)</div>
+          <div class="kpi-value mono" id="kpiMin">2.0e4</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Ratio</div>
+          <div class="kpi-value mono" id="kpiRatio">1.0e9</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: CANVAS -->
+    <div class="canvas-wrapper">
+      <canvas id="stellarCanvas" width="800" height="600"></canvas>
+    </div>
+  </div>
+
+  <!-- EXPORT / COPY -->
+  <div class="action-bar">
+    <button class="btn" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+    <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+    <span class="copy-feedback" id="copyFeedback">Copied!</span>
+  </div>
+
+  <!-- ANALYTICAL TABLE -->
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="section-title">Analytical Breakdown</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Object</th>
+          <th>Diameter (m)</th>
+          <th>Diameter (km)</th>
+          <th>Relative to Neutron Star</th>
+          <th>Visual radius</th>
+        </tr>
+      </thead>
+      <tbody id="breakdownBody">
+        <!-- filled by JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- YOUTUBE EMBED -->
+  <div class="card" style="margin-bottom: 24px; padding: 16px;">
+    <div class="section-title">Video Reference</div>
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/rJaZ9VAV7hE" title="Neutron Stars, White Dwarfs & Hypergiants: 3D Size Shock" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="section-title">FAQ</div>
+    <div class="faq-item">
+      <div class="faq-q">Why are the sizes represented on a logarithmic scale?</div>
+      <div class="faq-a">The diameter ratio between a neutron star (~20 km) and VY Canis Majoris (~20 billion km) is a factor of 10⁹. A linear scale would make the neutron star invisible. Logarithmic scaling compresses the range so all objects can be compared in one view.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What does the "relative to neutron star" column mean?</div>
+      <div class="faq-a">It shows how many times wider an object is compared to a typical 20 km neutron star. For example, a white dwarf is 600,000 times wider.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I export the telemetry data?</div>
+      <div class="faq-a">Yes. Use the "Export CSV Telemetry" button. It generates a CSV containing each object's name, diameter in meters, and derived visual properties.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How does the scenario link work?</div>
+      <div class="faq-a">The "Copy Scenario Link" button copies the current page URL with the active preset encoded as a hash (e.g., <span class="mono">#preset=neutron</span>). Opening that link restores the preset.</div>
+    </div>
+  </div>
+
+  <!-- FOOTNOTE -->
+  <div class="footnote">
+    SCALEVERSE 3D · Interactive stellar comparison · All data from supplied payload
+  </div>
+
+</div>
+
+<!-- JSON-LD SCHEMA -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D — Neutron Stars, White Dwarfs & Hypergiants",
+  "description": "Interactive logarithmic scale visualization of five extreme stellar objects: neutron star, white dwarf, Betelgeuse, Eta Carinae, and VY Canis Majoris.",
+  "applicationCategory": "SimulationGame",
+  "operatingSystem": "Web browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "SCALEVERSE 3D"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/neutron-stars-white-dwarfs-hypergiants-3d-size-shock.html"
+}
+</script>
+
+<!-- MAIN SCRIPT -->
+<script>
+(function() {
+  // ----- DATA -----
+  const objects = [
+    { name: "Neutron Star (typical)", meters: 20000, metric: "20 km diameter", color: "#38bdf8" },
+    { name: "White Dwarf (typical)", meters: 12000000, metric: "12,000 km diameter", color: "#94a3b8" },
+    { name: "Red Supergiant (Betelgeuse)", meters: 1200000000000, metric: "1.2 billion km diameter", color: "#f97316" },
+    { name: "Blue Hypergiant (Eta Carinae)", meters: 15000000000000, metric: "15 billion km diameter", color: "#60a5fa" },
+    { name: "Yellow Hypergiant (VY Canis Majoris)", meters: 20000000000000, metric: "20 billion km diameter", color: "#facc15" }
+  ];
+
+  // ----- STATE -----
+  let currentPreset = "all";
+  let zoom = 1.0;
+  let opacity = 0.85;
+  let labelSize = 12;
+
+  // ----- DOM refs -----
+  const canvas = document.getElementById('stellarCanvas');
+  const ctx = canvas.getContext('2d');
+  const zoomSlider = document.getElementById('zoomSlider');
+  const zoomValue = document.getElementById('zoomValue');
+  const opacitySlider = document.getElementById('opacitySlider');
+  const opacityValue = document.getElementById('opacityValue');
+  const labelSizeSlider = document.getElementById('labelSizeSlider');
+  const labelSizeValue = document.getElementById('labelSizeValue');
+  const presetRow = document.getElementById('presetRow');
+  const breakdownBody = document.getElementById('breakdownBody');
+  const kpiMax = document.getElementById('kpiMax');
+  const kpiMin = document.getElementById('kpiMin');
+  const kpiRatio = document.getElementById('kpiRatio');
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const copyLinkBtn = document.getElementById('copyLinkBtn');
+  const copyFeedback = document.getElementById('copyFeedback');
+
+  // ----- helpers -----
+  function formatSci(num) {
+    if (num === 0) return "0";
+    if (num < 1000) return num.toString();
+    return num.toExponential(1).replace('e+', 'e');
+  }
+
+  function formatMeters(m) {
+    if (m >= 1e12) return (m / 1e12).toFixed(1) + 'e12';
+    if (m >= 1e9) return (m / 1e9).toFixed(1) + 'e9';
+    if (m >= 1e6) return (m / 1e6).toFixed(1) + 'e6';
+    if (m >= 1e3) return (m / 1e3).toFixed(1) + 'e3';
+    return m.toString();
+  }
+
+  // ----- PRESETS -----
+  function setPreset(preset) {
+    currentPreset = preset;
+    // update button active
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === preset);
+    });
+    drawCanvas();
+    // update URL hash (optional)
+    window.location.hash = preset === 'all' ? '' : 'preset=' + preset;
+  }
+
+  // ----- CANVAS DRAWING -----
+  function drawCanvas() {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // background grid
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < w; i += 40) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+    }
+    for (let i = 0; i < h; i += 40) {
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+    }
+
+    // compute min/max meters for log scaling
+    const allMeters = objects.map(o => o.meters);
+    const minM = Math.min(...allMeters);
+    const maxM = Math.max(...allMeters);
+    const logMin = Math.log10(minM);
+    const logMax = Math.log10(maxM);
+    const logRange = logMax - logMin;
+
+    // Filter objects based on preset
+    let visibleObjects = objects;
+    if (currentPreset === 'neutron') visibleObjects = [objects[0]];
+    else if (currentPreset === 'wd') visibleObjects = [objects[1]];
+    else if (currentPreset === 'betelgeuse') visibleObjects = [objects[2]];
+    else if (currentPreset === 'eta') visibleObjects = [objects[3]];
+    else if (currentPreset === 'vy') visibleObjects = [objects[4]];
+
+    // sort by size so larger are drawn later (on top)
+    visibleObjects = [...visibleObjects].sort((a, b) => a.meters - b.meters);
+
+    const centerX = w / 2;
+    const centerY = h / 2;
+    const baseRadius = 140; // max radius in pixels for largest object
+
+    // Draw each object
+    visibleObjects.forEach(obj => {
+      // map log meter to radius
+      const logVal = Math.log10(obj.meters);
+      // normalized 0..1
+      const norm = (logVal - logMin) / (logRange || 1);
+      // radius scaled: use sqrt-ish to make neutron star visible
+      const radius = 10 + (norm ** 0.6) * baseRadius * zoom;
+
+      const x = centerX;
+      const y = centerY;
+
+      // glow effect
+      ctx.shadowColor = obj.color;
+      ctx.shadowBlur = 30 * opacity;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = obj.color;
+      ctx.globalAlpha = opacity * 0.6;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1.0;
+
+      // inner bright core
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.85, 0, Math.PI * 2);
+      const grad = ctx.createRadialGradient(x - radius*0.2, y - radius*0.2, radius*0.1, x, y, radius*0.85);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.3, obj.color);
+      grad.addColorStop(1, '#05070b');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = opacity * 0.95;
+      ctx.fill();
+
+      // border
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = obj.color;
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = opacity;
+      ctx.stroke();
+
+      // label
+      ctx.globalAlpha = 1.0;
+      ctx.shadowBlur = 0;
+      ctx.font = `500 ${labelSize}px 'Inter', system-ui, sans-serif`;
+      ctx.fillStyle = '#f1f5f9';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const labelY = y + radius + 10;
+      if (labelY < h - 10) {
+        ctx.fillText(obj.name, x, labelY);
+        ctx.font = `300 ${labelSize - 2}px 'JetBrains Mono', monospace`;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(obj.metric, x, labelY + labelSize + 2);
+      }
+    });
+
+    // if no visible? but always at least one
+    if (visibleObjects.length === 0) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '14px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText('No object selected', w/2, h/2);
+    }
+  }
+
+  // ----- UPDATE KPI + TABLE -----
+  function updateMetrics() {
+    const meters = objects.map(o => o.meters);
+    const max = Math.max(...meters);
+    const min = Math.min(...meters);
+    const ratio = max / min;
+
+    kpiMax.textContent = formatMeters(max);
+    kpiMin.textContent = formatMeters(min);
+    kpiRatio.textContent = ratio.toExponential(1).replace('e+', 'e');
+
+    // table
+    let html = '';
+    objects.forEach(o => {
+      const rel = (o.meters / min).toFixed(1);
+      html += `<tr>
+        <td style="font-weight:500; color:#f1f5f9;">${o.name}</td>
+        <td class="mono">${o.meters.toExponential(2).replace('e+', 'e')}</td>
+        <td class="mono">${(o.meters / 1000).toExponential(2).replace('e+', 'e')}</td>
+        <td class="mono">${rel}×</td>
+        <td class="mono" style="color:#38bdf8;">${(10 + ((Math.log10(o.meters) - Math.log10(min)) / (Math.log10(max) - Math.log10(min))) ** 0.6 * 140 * zoom).toFixed(0)}px</td>
+      </tr>`;
+    });
+    breakdownBody.innerHTML = html;
+  }
+
+  // ----- EXPORT CSV -----
+  function exportCSV() {
+    let csv = 'Object, Diameter (m), Diameter (km), Relative to Neutron Star, Visual Radius (px)\n';
+    const min = Math.min(...objects.map(o => o.meters));
+    const max = Math.max(...objects.map(o => o.meters));
+    const logMin = Math.log10(min);
+    const logMax = Math.log10(max);
+    const logRange = logMax - logMin;
+
+    objects.forEach(o => {
+      const rel = (o.meters / min).toFixed(1);
+      const norm = (Math.log10(o.meters) - logMin) / (logRange || 1);
+      const radius = (10 + (norm ** 0.6) * 140 * zoom).toFixed(0);
+      csv += `"${o.name}",${o.meters},${o.meters / 1000},${rel},${radius}\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'scaleverse_stellar_telemetry.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ----- COPY LINK -----
+  function copyScenarioLink() {
+    const base = window.location.origin + window.location.pathname;
+    const hash = currentPreset === 'all' ? '' : '#preset=' + currentPreset;
+    const link = base + hash;
+    navigator.clipboard.writeText(link).then(() => {
+      copyFeedback.style.opacity = '1';
+      setTimeout(() => { copyFeedback.style.opacity = '0'; }, 1800);
+    }).catch(() => {
+      // fallback
+      prompt('Copy this link:', link);
+    });
+  }
+
+  // ----- INIT FROM HASH -----
+  function initFromHash() {
+    const hash = window.location.hash.replace('#', '');
+    if (hash.startsWith('preset=')) {
+      const p = hash.split('=')[1];
+      if (['all', 'neutron', 'wd', 'betelgeuse', 'eta', 'vy'].includes(p)) {
+        setPreset(p);
+        return true;
+      }
+    }
+    setPreset('all');
+    return false;
+  }
+
+  // ----- EVENT LISTENERS -----
+  zoomSlider.addEventListener('input', (e) => {
+    zoom = parseFloat(e.target.value);
+    zoomValue.textContent = zoom.toFixed(2) + '×';
+    drawCanvas();
+    updateMetrics();
+  });
+
+  opacitySlider.addEventListener('input', (e) => {
+    opacity = parseFloat(e.target.value);
+    opacityValue.textContent = Math.round(opacity * 100) + '%';
+    drawCanvas();
+  });
+
+  labelSizeSlider.addEventListener('input', (e) => {
+    labelSize = parseInt(e.target.value, 10);
+    labelSizeValue.textContent = labelSize + 'px';
+    drawCanvas();
+  });
+
+  // preset buttons
+  presetRow.addEventListener('click', (e) => {
+    const btn = e.target.closest('.preset-btn');
+    if (!btn) return;
+    const preset = btn.dataset.preset;
+    setPreset(preset);
+    updateMetrics();
+  });
+
+  exportCsvBtn.addEventListener('click', exportCSV);
+  copyLinkBtn.addEventListener('click', copyScenarioLink);
+
+  // initial draw
+  function init() {
+    initFromHash();
+    // ensure slider values match state
+    zoomSlider.value = zoom;
+    zoomValue.textContent = zoom.toFixed(2) + '×';
+    opacitySlider.value = opacity;
+    opacityValue.textContent = Math.round(opacity * 100) + '%';
+    labelSizeSlider.value = labelSize;
+    labelSizeValue.textContent = labelSize + 'px';
+
+    drawCanvas();
+    updateMetrics();
+  }
+
+  init();
+
+  // handle resize
+  window.addEventListener('resize', () => {
+    // canvas has fixed width/height, optional
+    drawCanvas();
+  });
+
+  // optional: update on hashchange
+  window.addEventListener('hashchange', () => {
+    initFromHash();
+    updateMetrics();
+  });
+
+})();
+</script>
+</body>
+</html>
