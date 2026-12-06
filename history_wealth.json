@@ -30,7 +30,10 @@
     "What If You Fell Into a Sinkhole?",
     "1945 to 2035: The Machine That Ate the World",
     "88 Seconds to Kill: Nature's Deadliest Venoms",
-    "Your $10 Phone vs $1B Data Center: Hidden Power"
+    "Your $10 Phone vs $1B Data Center: Hidden Power",
+    "Earth's $62 Trillion Secret: Gold vs Antimatter?",
+    "How Deep Can a Human Survive?",
+    "1,000-Ton Stones Moved Without Wheels?"
   ],
   "used_items": [],
   "used_domains": [],
@@ -123,12 +126,19 @@
     {
       "video_id": "kpbWPcBawn8",
       "title": "88 Seconds to Kill: Nature's Deadliest Venoms #shorts",
-      "published_at": 1796405962
+      "published_at": 1796405962,
+      "ab_tested": true
     },
     {
       "video_id": "CuyeOt9FHGA",
       "title": "Your $10 Phone vs $1B Data Center: Hidden Power #shorts",
-      "published_at": 1796434790
+      "published_at": 1796434790,
+      "ab_tested": true
+    },
+    {
+      "video_id": "7JVSw1GLBuo",
+      "title": "Earth's $62 Trillion Secret: Gold vs Antimatter?",
+      "published_at": 1796561228
     }
   ]
 }
