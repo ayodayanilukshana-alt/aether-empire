@@ -1,549 +1,812 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SCALEVERSE 3D · Stadium Capacity Scale Shock</title>
-  <meta name="description" content="Interactive stadium capacity scale comparison workstation. Visualize 5 massive arenas from 81k to 257k spectators." />
-  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-biggest-stadiums-capacity-scale-shock.html" />
+  <meta name="description" content="Interactive capacity-scale workstation for the five biggest stadiums. Adjust, compare, export telemetry.">
+  <meta name="theme-color" content="#38bdf8">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-biggest-stadiums-capacity-scale-shock.html">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* ---- GLOBAL RESET + INSTITUTIONAL DARK UI ---- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', 'SF Mono', 'Fira Code', 'Menlo', monospace, system-ui, sans-serif;
+    }
     body {
       background: #05070b;
       color: #e2e8f0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      line-height: 1.5;
-      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
       min-height: 100vh;
+      padding: 1.5rem 2rem 2.5rem;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
     }
-    .container { max-width: 1400px; margin: 0 auto; }
-    header {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
-      border-bottom: 1px solid #1e293b; padding-bottom: 1.5rem;
+    /* ---- TYPOGRAPHY ---- */
+    h1, h2, h3, h4 {
+      font-weight: 500;
+      letter-spacing: -0.02em;
     }
-    .brand { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; color: #38bdf8; }
-    .brand span { color: #e2e8f0; font-weight: 300; }
-    .brand a { color: #38bdf8; text-decoration: none; border-bottom: 1px dotted #38bdf8; }
-    .header-meta { font-size: 0.8rem; color: #64748b; font-family: 'JetBrains Mono', monospace; }
-    h1 { font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
-    .subtitle { color: #94a3b8; max-width: 700px; margin-bottom: 1.5rem; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    h1 {
+      font-size: 1.8rem;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    h1 span {
+      color: #38bdf8;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.1rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .subhead {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      max-width: 800px;
+      margin-top: 0.35rem;
+    }
+    /* ---- LAYOUT GRID ---- */
+    .workstation {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 1.75rem;
+      margin-top: 1.75rem;
+      flex: 1;
+    }
+    @media (max-width: 900px) {
+      body { padding: 1rem; }
+      .workstation { grid-template-columns: 1fr; }
+    }
+    /* ---- CARDS ---- */
     .card {
       background: #0b0f17;
       border: 1px solid #1e293b;
-      border-radius: 0.75rem;
-      padding: 1.25rem;
+      border-radius: 14px;
+      padding: 1.5rem 1.6rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(2px);
+      transition: border-color 0.15s ease;
     }
-    .card-title {
-      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;
-      color: #64748b; margin-bottom: 1rem; font-weight: 600;
-      display: flex; justify-content: space-between; align-items: center;
+    .card:hover {
+      border-color: #2d3a4f;
     }
-    canvas { width: 100%; height: auto; display: block; border-radius: 0.5rem; background: #020408; }
-    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
-    @media (max-width: 600px) { .kpi-row { grid-template-columns: 1fr; } }
-    .kpi {
-      background: #0b0f17; border: 1px solid #1e293b;
-      border-radius: 0.5rem; padding: 0.75rem 1rem;
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #1e293b;
     }
-    .kpi-label { font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; }
-    .kpi-value { font-size: 1.5rem; font-weight: 700; color: #38bdf8; font-family: 'JetBrains Mono', monospace; margin-top: 0.25rem; }
-    .kpi-sub { font-size: 0.7rem; color: #64748b; }
-    .controls { display: flex; flex-direction: column; gap: 1rem; }
-    .control-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .control-row label { font-size: 0.8rem; color: #94a3b8; min-width: 120px; }
+    .card-header h2 {
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .card-header .badge {
+      font-size: 0.7rem;
+      background: #1e293b;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      color: #b0c4de;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+    }
+    /* ---- CANVAS ---- */
+    .canvas-wrap {
+      width: 100%;
+      background: #050a0f;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      padding: 0.4rem;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      background: #0b0f17;
+      cursor: crosshair;
+    }
+    /* ---- SLIDER + CONTROLS ---- */
+    .control-group {
+      margin: 1rem 0 0.8rem;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.3rem;
+      font-size: 0.9rem;
+    }
+    .slider-row label {
+      color: #94a3b8;
+      font-weight: 400;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+    }
+    .slider-row .value {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-weight: 500;
+      color: #38bdf8;
+      background: #0f172a;
+      padding: 0.15rem 0.7rem;
+      border-radius: 24px;
+      font-size: 0.85rem;
+      border: 1px solid #1e293b;
+    }
     input[type="range"] {
-      flex: 1; min-width: 120px; height: 6px; -webkit-appearance: none;
-      background: #1e293b; border-radius: 3px; outline: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+      margin: 0.6rem 0;
     }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 16px; height: 16px;
-      background: #38bdf8; border-radius: 50%; cursor: pointer;
-      border: 2px solid #0b0f17;
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      background: #38bdf8;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #05070b;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+      transition: 0.1s;
     }
-    .value-badge {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
-      background: #1e293b; padding: 0.2rem 0.6rem; border-radius: 0.3rem;
-      min-width: 70px; text-align: right; color: #e2e8f0;
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #7dd3fc;
+      transform: scale(1.15);
     }
-    .preset-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0; }
-    button {
-      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-      padding: 0.4rem 0.9rem; border-radius: 0.4rem; font-size: 0.75rem;
-      cursor: pointer; font-weight: 500; transition: all 0.15s;
-      font-family: inherit;
+    input[type="range"]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      background: #38bdf8;
+      border-radius: 50%;
+      border: 2px solid #05070b;
+      cursor: pointer;
     }
-    button:hover { background: #334155; border-color: #38bdf8; }
-    button.primary { background: #38bdf8; color: #05070b; border-color: #38bdf8; font-weight: 600; }
-    button.primary:hover { background: #7dd3fc; }
-    .action-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th, td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid #1e293b; }
-    th { color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.05em; }
-    td { font-family: 'JetBrains Mono', monospace; color: #cbd5e1; }
-    td:first-child { font-family: 'Inter', sans-serif; color: #e2e8f0; }
-    .bar-cell { width: 80px; }
-    .bar { height: 6px; background: #38bdf8; border-radius: 3px; }
-    .faq-item { margin-bottom: 1rem; }
-    .faq-q { font-weight: 600; color: #e2e8f0; font-size: 0.85rem; margin-bottom: 0.25rem; }
-    .faq-a { color: #94a3b8; font-size: 0.8rem; }
-    .embed-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 0.5rem; border: 1px solid #1e293b; }
-    .embed-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-    .footer { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #1e293b; font-size: 0.75rem; color: #475569; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
-    .highlight { color: #38bdf8; font-weight: 600; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    /* ---- PRESET BUTTONS ---- */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1rem 0 0.4rem;
+    }
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.45rem 1rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: 'Inter', system-ui, sans-serif;
+      text-transform: uppercase;
+    }
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+      color: #f1f5f9;
+    }
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    /* ---- KPI GRID ---- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-top: 1.2rem;
+    }
+    .kpi-item {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 0.9rem 0.8rem;
+      text-align: center;
+    }
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7e8b9f;
+      margin-bottom: 0.3rem;
+    }
+    .kpi-value {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #38bdf8;
+      line-height: 1.1;
+    }
+    .kpi-sub {
+      font-size: 0.65rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+    }
+    /* ---- BUTTONS CSV / COPY ---- */
+    .action-bar {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Inter', system-ui, sans-serif;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+    .btn:hover {
+      background: #1e293b;
+      border-color: #475569;
+    }
+    /* ---- TABLE ---- */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      margin-top: 1.2rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid #1e293b;
+    }
+    th {
+      background: #0f172a;
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+    }
+    tr:last-child td { border-bottom: none; }
+    td {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #d1d9e6;
+    }
+    td:first-child {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #e2e8f0;
+    }
+    .hl {
+      color: #38bdf8;
+      font-weight: 500;
+    }
+    /* ---- FAQ ---- */
+    details {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 0.8rem 1.2rem;
+      margin-top: 0.8rem;
+      transition: border-color 0.15s;
+    }
+    details[open] {
+      border-color: #38bdf8;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+    summary::after {
+      content: "+";
+      color: #38bdf8;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+    details[open] summary::after {
+      content: "−";
+    }
+    details p {
+      margin-top: 0.8rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    /* ---- YOUTUBE + PORTAL ---- */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin: 0.5rem 0 1.2rem;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top:0; left:0; width:100%; height:100%;
+      border: none;
+    }
+    .portal-link {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px dashed #38bdf8;
+    }
+    .portal-link:hover {
+      color: #7dd3fc;
+    }
+    footer {
+      margin-top: 3rem;
+      color: #475569;
+      font-size: 0.75rem;
+      border-top: 1px solid #1e293b;
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
-<div class="container">
+  <!-- HEADER -->
   <header>
-    <div>
-      <div class="brand">SCALEVERSE <span>3D</span></div>
-      <div class="header-meta">CAPACITY SCALE SHOCK · v1.0</div>
-    </div>
-    <div class="header-meta">
-      <a href="./index.html" style="color:#38bdf8;text-decoration:none;">← Portal</a>
-    </div>
+    <h1>SCALEVERSE 3D <span>CAPACITY SCALE SHOCK</span></h1>
+    <div class="subhead">Interactive seating capacity model · 5 colossal stadiums · adjust the crowd multiplier and compare live.</div>
   </header>
 
-  <h1>5 Biggest Stadiums: Capacity Scale Shock</h1>
-  <p class="subtitle">From modest local grounds to colossal motorsport arenas, witness how stadium capacity scales up to over a quarter-million spectators. Interact with the scale model below.</p>
-
-  <!-- KPI row -->
-  <div class="kpi-row">
-    <div class="kpi">
-      <div class="kpi-label">Max Capacity</div>
-      <div class="kpi-value" id="kpiMax">257,325</div>
-      <div class="kpi-sub">Indianapolis Motor Speedway</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Min Capacity</div>
-      <div class="kpi-value" id="kpiMin">81,338</div>
-      <div class="kpi-sub">Stade de France</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Scale Ratio</div>
-      <div class="kpi-value" id="kpiRatio">3.16x</div>
-      <div class="kpi-sub">Max / Min capacity</div>
-    </div>
-  </div>
-
-  <!-- Main grid: canvas + controls -->
-  <div class="grid-2">
-    <!-- Canvas -->
+  <!-- MAIN WORKSTATION -->
+  <div class="workstation">
+    <!-- LEFT PANEL: VISUAL + SLIDER -->
     <div class="card">
-      <div class="card-title">
-        <span>Capacity Bar Visualization</span>
-        <span class="mono" id="canvasLabel">Full scale</span>
+      <div class="card-header">
+        <h2>Capacity Scale Model</h2>
+        <span class="badge">LIVE RENDER</span>
       </div>
-      <canvas id="stadiumCanvas" width="700" height="420"></canvas>
+
+      <div class="canvas-wrap">
+        <canvas id="stadiumCanvas" width="800" height="380" style="width:100%; height:auto;"></canvas>
+      </div>
+
+      <!-- SLIDER CONTROL -->
+      <div class="control-group">
+        <div class="slider-row">
+          <label for="capacityScale">CROWD MULTIPLIER</label>
+          <span class="value" id="scaleValue">1.00x</span>
+        </div>
+        <input type="range" id="capacityScale" min="0.5" max="1.8" value="1.0" step="0.01">
+      </div>
+
+      <!-- PRESET BUTTONS -->
+      <div class="presets">
+        <button class="preset-btn" data-preset="0.5">0.5x · MIN</button>
+        <button class="preset-btn active" data-preset="1.0">1.0x · NOMINAL</button>
+        <button class="preset-btn" data-preset="1.5">1.5x · PEAK</button>
+        <button class="preset-btn" data-preset="1.8">1.8x · MAX</button>
+      </div>
+
+      <!-- KPI GRID -->
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <div class="kpi-label">AVG CAPACITY</div>
+          <div class="kpi-value" id="kpiAvg">84,195</div>
+          <div class="kpi-sub">seats (scaled)</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">MAX STADIUM</div>
+          <div class="kpi-value" id="kpiMax">114,000</div>
+          <div class="kpi-sub">Rungrado</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">TOTAL SEATS</div>
+          <div class="kpi-value" id="kpiTotal">420,975</div>
+          <div class="kpi-sub">all 5 combined</div>
+        </div>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="action-bar">
+        <button class="btn btn-primary" id="exportCsv">⬇ EXPORT CSV TELEMETRY</button>
+        <button class="btn" id="copyLink">🔗 COPY SCENARIO LINK</button>
+      </div>
     </div>
 
-    <!-- Controls -->
-    <div class="card">
-      <div class="card-title">Interactive Controls</div>
-      <div class="controls">
-        <div class="control-row">
-          <label for="scaleSlider">Scale Factor</label>
-          <input type="range" id="scaleSlider" min="0.2" max="1.5" step="0.01" value="1.0" />
-          <span class="value-badge" id="scaleValue">1.00x</span>
+    <!-- RIGHT PANEL: TABLE + FAQ + VIDEO -->
+    <div style="display: flex; flex-direction: column; gap: 1.75rem;">
+      <!-- TABLE CARD -->
+      <div class="card" style="padding: 1.5rem 1.6rem;">
+        <div class="card-header">
+          <h2>ANALYTICAL BREAKDOWN</h2>
+          <span class="badge">SCALED VALUES</span>
         </div>
-        <div class="control-row">
-          <label for="thresholdSlider">Capacity Threshold</label>
-          <input type="range" id="thresholdSlider" min="75000" max="260000" step="1000" value="100000" />
-          <span class="value-badge" id="thresholdValue">100,000</span>
+        <div class="table-wrap">
+          <table id="breakdownTable">
+            <thead>
+              <tr><th>Stadium</th><th>Base Capacity</th><th>Scaled Seats</th><th>Relative</th></tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- filled by JS -->
+            </tbody>
+          </table>
         </div>
-        <div class="control-row">
-          <label for="opacitySlider">Bar Opacity</label>
-          <input type="range" id="opacitySlider" min="0.3" max="1.0" step="0.05" value="0.9" />
-          <span class="value-badge" id="opacityValue">0.90</span>
+      </div>
+
+      <!-- VIDEO CARD -->
+      <div class="card" style="padding: 1.5rem 1.6rem;">
+        <div class="card-header">
+          <h2>WATCH THE FEATURE</h2>
+          <span class="badge">YOUTUBE</span>
         </div>
-        <div class="preset-buttons">
-          <button data-preset="all">All Stadiums</button>
-          <button data-preset="top3">Top 3</button>
-          <button data-preset="over100k">Over 100k</button>
-          <button data-preset="reset">Reset</button>
+        <div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/QU_sR7YPLHI" title="5 Biggest Stadiums: Capacity Scale Shock!" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
-        <div class="action-buttons">
-          <button class="primary" id="exportCsv">Export CSV Telemetry</button>
-          <button id="copyLink">Copy Scenario Link</button>
+        <div style="display: flex; justify-content: flex-end;">
+          <a href="./index.html" class="portal-link" target="_blank">← Return to SCALEVERSE portal</a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Analytical table -->
-  <div class="card" style="margin-top:1.5rem;">
-    <div class="card-title">Analytical Breakdown</div>
-    <table>
-      <thead>
-        <tr>
-          <th>Stadium</th>
-          <th>Capacity</th>
-          <th>Meters</th>
-          <th>Capacity per Meter</th>
-          <th>Rel. to Max</th>
-          <th>Bar</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
-  </div>
+  <!-- FAQ SECTION -->
+  <section style="margin-top: 2.2rem;">
+    <h2 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; color:#94a3b8; border-bottom: 1px solid #1e293b; padding-bottom: 0.6rem;">FREQUENTLY ASKED QUESTIONS</h2>
+    <details>
+      <summary>How does the crowd multiplier affect the seat numbers?</summary>
+      <p>Each stadium's official capacity is multiplied by the slider value. A multiplier of 1.0x shows the real listed capacity; values above 1.0x simulate hypothetical attendance or expanded seating scenarios.</p>
+    </details>
+    <details>
+      <summary>Why is Rungrado 1st of May Stadium listed with 114,000 seats?</summary>
+      <p>Rungrado 1st of May Stadium in Pyongyang is widely cited as the largest stadium in the world by capacity, with estimates often ranging between 114,000 and 150,000. We use 114,000 as the conservative official figure.</p>
+    </details>
+    <details>
+      <summary>What does the 'Relative' column in the table show?</summary>
+      <p>It is the percentage of the largest stadium's capacity (Rungrado at 114,000). For example, Camp Nou at 99,354 seats is 87.2% the size of Rungrado.</p>
+    </details>
+    <details>
+      <summary>Can I export the current scaled scenario?</summary>
+      <p>Yes. Click "EXPORT CSV TELEMETRY" to download a CSV file containing the stadium names, base capacities, scaled capacities (with the current multiplier), and relative percentages.</p>
+    </details>
+  </section>
 
-  <!-- FAQ + video -->
-  <div class="grid-2" style="margin-top:1.5rem;">
-    <div class="card">
-      <div class="card-title">FAQ &amp; Analysis</div>
-      <div class="faq-item">
-        <div class="faq-q">How does Indianapolis compare to Camp Nou?</div>
-        <div class="faq-a">Indianapolis Motor Speedway holds 257,325 spectators — approximately 2.59× the capacity of Camp Nou (99,354). This massive scale is enabled by its unique oval infield configuration.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">What does "meters" represent in this dataset?</div>
-        <div class="faq-a">Meters refers to the primary pitch/infield length or characteristic dimension. For motorsport arenas this is the longer track dimension; for football stadiums, the pitch length.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Why is the capacity-per-meter ratio useful?</div>
-        <div class="faq-a">It highlights efficiency: stadiums with higher capacity per linear meter maximise spectator density. Wembley and Stade de France are notably efficient.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Can I export the current filtered data?</div>
-        <div class="faq-a">Yes — click <span class="highlight">Export CSV Telemetry</span> to download a CSV snapshot including current scale, threshold, and visibility settings.</div>
-      </div>
-    </div>
+  <!-- FOOTER -->
+  <footer>
+    <span>SCALEVERSE 3D · Stadium Capacity Model</span>
+    <span>Data payload: 5 Biggest Stadiums · © 2025 Aether Empire</span>
+  </footer>
 
-    <div class="card">
-      <div class="card-title">Embedded Stream</div>
-      <div class="embed-wrap">
-        <iframe src="https://www.youtube.com/embed/oKyAB8zu74c" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer">
-    <span>SCALEVERSE 3D · Capacity Scale Shock</span>
-    <span>Data payload: 5 stadiums · 81k–257k spectators</span>
-  </div>
-</div>
-
-<!-- JSON-LD SoftwareApplication schema -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "SCALEVERSE 3D — Stadium Capacity Scale Shock",
-  "description": "Interactive capacity scale comparison workstation for five major stadiums, with real-time bar visualization, threshold filtering, and CSV telemetry export.",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Web",
-  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-biggest-stadiums-capacity-scale-shock.html",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
-  "author": {
-    "@type": "Organization",
-    "name": "SCALEVERSE 3D"
+  <!-- JSON-LD SCHEMA -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D · Stadium Capacity Scale Shock",
+    "description": "Interactive capacity-scale workstation for the five biggest stadiums. Adjust the crowd multiplier and compare live.",
+    "applicationCategory": "SimulationApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "Aether Empire"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-biggest-stadiums-capacity-scale-shock.html"
   }
-}
-</script>
+  </script>
 
-<script>
-  // ── DATA ──────────────────────────────────────────────────────────────
-  const STADIUMS = [
-    { name: "Stade de France", meters: 80, capacity: 81338 },
-    { name: "Wembley Stadium", meters: 90, capacity: 90000 },
-    { name: "Camp Nou", meters: 105, capacity: 99354 },
-    { name: "Michigan Stadium", meters: 110, capacity: 107601 },
-    { name: "Indianapolis Motor Speedway", meters: 200, capacity: 257325 }
-  ];
+  <!-- MAIN LOGIC -->
+  <script>
+    (function() {
+      // ---------- DATA PAYLOAD ----------
+      const STADIUMS = [
+        { name: 'Staples Center', meters: 0.1, metric: '20,000 seats', capacity: 20000 },
+        { name: 'Camp Nou', meters: 0.25, metric: '99,354 seats', capacity: 99354 },
+        { name: 'Michigan Stadium', meters: 0.35, metric: '107,601 seats', capacity: 107601 },
+        { name: 'Melbourne Cricket Ground', meters: 0.5, metric: '100,024 seats', capacity: 100024 },
+        { name: 'Rungrado 1st of May Stadium', meters: 0.8, metric: '114,000 seats', capacity: 114000 }
+      ];
+      const MAX_CAPACITY = 114000; // Rungrado
 
-  const MAX_CAP = Math.max(...STADIUMS.map(s => s.capacity));
-  const MIN_CAP = Math.min(...STADIUMS.map(s => s.capacity));
+      // ---------- DOM REFS ----------
+      const canvas = document.getElementById('stadiumCanvas');
+      const ctx = canvas.getContext('2d');
+      const slider = document.getElementById('capacityScale');
+      const scaleValue = document.getElementById('scaleValue');
+      const kpiAvg = document.getElementById('kpiAvg');
+      const kpiMax = document.getElementById('kpiMax');
+      const kpiTotal = document.getElementById('kpiTotal');
+      const tableBody = document.getElementById('tableBody');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const exportBtn = document.getElementById('exportCsv');
+      const copyBtn = document.getElementById('copyLink');
 
-  // ── DOM refs ──────────────────────────────────────────────────────────
-  const canvas = document.getElementById('stadiumCanvas');
-  const ctx = canvas.getContext('2d');
-  const scaleSlider = document.getElementById('scaleSlider');
-  const scaleValue = document.getElementById('scaleValue');
-  const thresholdSlider = document.getElementById('thresholdSlider');
-  const thresholdValue = document.getElementById('thresholdValue');
-  const opacitySlider = document.getElementById('opacitySlider');
-  const opacityValue = document.getElementById('opacityValue');
-  const canvasLabel = document.getElementById('canvasLabel');
-  const tableBody = document.getElementById('tableBody');
+      // ---------- STATE ----------
+      let multiplier = 1.0;
 
-  // ── State ─────────────────────────────────────────────────────────────
-  let state = {
-    scale: 1.0,
-    threshold: 100000,
-    opacity: 0.9
-  };
-
-  // ── Drawing ───────────────────────────────────────────────────────────
-  function draw() {
-    const W = canvas.width;
-    const H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-
-    // background grid
-    ctx.strokeStyle = '#111b28';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 10; i++) {
-      const x = (W / 10) * i;
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-
-    const margin = { top: 30, right: 30, bottom: 60, left: 30 };
-    const chartW = W - margin.left - margin.right;
-    const chartH = H - margin.top - margin.bottom;
-    const barGap = 16;
-    const barW = (chartW - barGap * (STADIUMS.length - 1)) / STADIUMS.length;
-
-    // scale constraint
-    const displayMax = MAX_CAP * state.scale;
-
-    // draw bars
-    STADIUMS.forEach((s, i) => {
-      const x = margin.left + i * (barW + barGap);
-      const rawH = (s.capacity / displayMax) * chartH;
-      const barH = Math.min(rawH, chartH);
-      const y = margin.top + chartH - barH;
-
-      const passesThreshold = s.capacity >= state.threshold;
-      const alpha = passesThreshold ? state.opacity : state.opacity * 0.25;
-
-      // bar fill
-      const grad = ctx.createLinearGradient(0, y, 0, margin.top + chartH);
-      grad.addColorStop(0, `rgba(56, 189, 248, ${alpha})`);
-      grad.addColorStop(1, `rgba(56, 189, 248, ${alpha * 0.25})`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, y, barW, barH);
-
-      // bar outline
-      ctx.strokeStyle = passesThreshold ? '#38bdf8' : '#1e293b';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(x, y, barW, barH);
-
-      // capacity label
-      ctx.fillStyle = passesThreshold ? '#e2e8f0' : '#475569';
-      ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(s.capacity.toLocaleString(), x + barW / 2, y - 8);
-
-      // name label
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '9px "Inter", sans-serif';
-      ctx.textAlign = 'center';
-      const shortName = s.name.length > 16 ? s.name.slice(0, 15) + '…' : s.name;
-      // wrap text
-      const words = s.name.split(' ');
-      let line = '';
-      let lineY = margin.top + chartH + 18;
-      words.forEach(word => {
-        const testLine = line + word + ' ';
-        if (ctx.measureText(testLine).width > barW + 4 && line !== '') {
-          ctx.fillText(line.trim(), x + barW / 2, lineY);
-          line = word + ' ';
-          lineY += 12;
-        } else {
-          line = testLine;
-        }
-      });
-      ctx.fillText(line.trim(), x + barW / 2, lineY);
-    });
-
-    // threshold line
-    const thresholdX = margin.left + (state.threshold / displayMax) * chartW;
-    if (state.threshold < displayMax) {
-      ctx.beginPath();
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
-      ctx.moveTo(thresholdX, margin.top);
-      ctx.lineTo(thresholdX, margin.top + chartH);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#f59e0b';
-      ctx.font = '9px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('threshold', thresholdX + 4, margin.top + 12);
-    }
-
-    // y-axis label
-    ctx.fillStyle = '#475569';
-    ctx.font = '10px "JetBrains Mono", monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText(displayMax.toLocaleString(), margin.left - 6, margin.top + 10);
-    ctx.fillText('0', margin.left - 6, margin.top + chartH);
-
-    // title
-    canvasLabel.textContent = `Scale: ${state.scale.toFixed(2)}x · Display max: ${Math.round(displayMax).toLocaleString()}`;
-  }
-
-  // ── Table ─────────────────────────────────────────────────────────────
-  function renderTable() {
-    tableBody.innerHTML = '';
-    STADIUMS.forEach(s => {
-      const ratio = (s.capacity / MAX_CAP * 100).toFixed(1);
-      const capPerMeter = (s.capacity / s.meters).toFixed(0);
-      const passes = s.capacity >= state.threshold;
-      const tr = document.createElement('tr');
-      tr.style.opacity = passes ? '1' : '0.35';
-      tr.innerHTML = `
-        <td>${s.name}</td>
-        <td>${s.capacity.toLocaleString()}</td>
-        <td>${s.meters}</td>
-        <td>${capPerMeter}</td>
-        <td>${ratio}%</td>
-        <td class="bar-cell"><div class="bar" style="width:${ratio}%;opacity:${passes ? 0.9 : 0.2}"></div></td>
-      `;
-      tableBody.appendChild(tr);
-    });
-  }
-
-  // ── KPI update ────────────────────────────────────────────────────────
-  function updateKPIs() {
-    const visible = STADIUMS.filter(s => s.capacity >= state.threshold);
-    const maxV = visible.length ? Math.max(...visible.map(s => s.capacity)) : 0;
-    const minV = visible.length ? Math.min(...visible.map(s => s.capacity)) : 0;
-    document.getElementById('kpiMax').textContent = maxV.toLocaleString();
-    document.getElementById('kpiMin').textContent = minV.toLocaleString();
-    const ratio = minV > 0 ? (maxV / minV).toFixed(2) + 'x' : '—';
-    document.getElementById('kpiRatio').textContent = ratio;
-  }
-
-  // ── Update all ────────────────────────────────────────────────────────
-  function updateAll() {
-    draw();
-    renderTable();
-    updateKPIs();
-  }
-
-  // ── Event listeners ───────────────────────────────────────────────────
-  scaleSlider.addEventListener('input', () => {
-    state.scale = parseFloat(scaleSlider.value);
-    scaleValue.textContent = state.scale.toFixed(2) + 'x';
-    updateAll();
-  });
-
-  thresholdSlider.addEventListener('input', () => {
-    state.threshold = parseInt(thresholdSlider.value);
-    thresholdValue.textContent = state.threshold.toLocaleString();
-    updateAll();
-  });
-
-  opacitySlider.addEventListener('input', () => {
-    state.opacity = parseFloat(opacitySlider.value);
-    opacityValue.textContent = state.opacity.toFixed(2);
-    updateAll();
-  });
-
-  // Preset buttons
-  document.querySelectorAll('[data-preset]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const preset = btn.dataset.preset;
-      if (preset === 'all') {
-        state.threshold = 0;
-        thresholdSlider.value = 0;
-        thresholdValue.textContent = '0';
-      } else if (preset === 'top3') {
-        const sorted = [...STADIUMS].sort((a, b) => b.capacity - a.capacity);
-        const thirdCap = sorted[2].capacity;
-        state.threshold = thirdCap;
-        thresholdSlider.value = thirdCap;
-        thresholdValue.textContent = thirdCap.toLocaleString();
-      } else if (preset === 'over100k') {
-        state.threshold = 100000;
-        thresholdSlider.value = 100000;
-        thresholdValue.textContent = '100,000';
-      } else if (preset === 'reset') {
-        state = { scale: 1.0, threshold: 100000, opacity: 0.9 };
-        scaleSlider.value = 1.0;
-        scaleValue.textContent = '1.00x';
-        thresholdSlider.value = 100000;
-        thresholdValue.textContent = '100,000';
-        opacitySlider.value = 0.9;
-        opacityValue.textContent = '0.90';
+      // ---------- UTILS ----------
+      function formatNum(n) {
+        return n.toLocaleString('en-US');
       }
-      updateAll();
-    });
-  });
 
-  // Export CSV
-  document.getElementById('exportCsv').addEventListener('click', () => {
-    const header = 'Stadium,Capacity,Meters,CapacityPerMeter,RelativeToMax,Visible(Threshold),Scale,Threshold,Opacity';
-    const rows = STADIUMS.map(s => {
-      const rel = (s.capacity / MAX_CAP * 100).toFixed(2) + '%';
-      const capPerM = (s.capacity / s.meters).toFixed(0);
-      const visible = s.capacity >= state.threshold ? 'yes' : 'no';
-      return [
-        `"${s.name}"`,
-        s.capacity,
-        s.meters,
-        capPerM,
-        rel,
-        visible,
-        state.scale,
-        state.threshold,
-        state.opacity
-      ].join(',');
-    });
-    const csv = [header, ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `scaleverse_stadium_telemetry_${Date.now()}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  });
+      // ---------- CALCULATE SCALED DATA ----------
+      function getScaledData() {
+        return STADIUMS.map(s => {
+          const scaled = Math.round(s.capacity * multiplier);
+          return { ...s, scaled };
+        });
+      }
 
-  // Copy scenario link
-  document.getElementById('copyLink').addEventListener('click', () => {
-    const base = window.location.origin + window.location.pathname;
-    const params = new URLSearchParams({
-      scale: state.scale.toFixed(2),
-      threshold: state.threshold,
-      opacity: state.opacity.toFixed(2)
-    });
-    const link = base + '?' + params.toString();
-    navigator.clipboard.writeText(link).then(() => {
-      const btn = document.getElementById('copyLink');
-      const original = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(() => { btn.textContent = original; }, 1500);
-    }).catch(() => {
-      prompt('Copy this link:', link);
-    });
-  });
+      // ---------- UPDATE KPIs + TABLE ----------
+      function updateUI() {
+        const scaledData = getScaledData();
+        const totalScaled = scaledData.reduce((acc, s) => acc + s.scaled, 0);
+        const avgScaled = Math.round(totalScaled / STADIUMS.length);
+        const maxScaled = Math.max(...scaledData.map(s => s.scaled));
 
-  // Hydrate from URL params
-  (function hydrate() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('scale')) {
-      state.scale = Math.min(1.5, Math.max(0.2, parseFloat(params.get('scale')) || 1.0));
-      scaleSlider.value = state.scale;
-      scaleValue.textContent = state.scale.toFixed(2) + 'x';
-    }
-    if (params.has('threshold')) {
-      state.threshold = Math.min(260000, Math.max(0, parseInt(params.get('threshold')) || 100000));
-      thresholdSlider.value = state.threshold;
-      thresholdValue.textContent = state.threshold.toLocaleString();
-    }
-    if (params.has('opacity')) {
-      state.opacity = Math.min(1, Math.max(0.3, parseFloat(params.get('opacity')) || 0.9));
-      opacitySlider.value = state.opacity;
-      opacityValue.textContent = state.opacity.toFixed(2);
-    }
-  })();
+        kpiAvg.textContent = formatNum(avgScaled);
+        kpiMax.textContent = formatNum(maxScaled);
+        kpiTotal.textContent = formatNum(totalScaled);
+        scaleValue.textContent = multiplier.toFixed(2) + 'x';
 
-  // Initial render
-  updateAll();
-</script>
+        // Build table rows
+        let html = '';
+        scaledData.forEach(s => {
+          const relative = ((s.capacity / MAX_CAPACITY) * 100).toFixed(1);
+          html += `<tr>
+            <td>${s.name}</td>
+            <td>${formatNum(s.capacity)}</td>
+            <td class="hl">${formatNum(s.scaled)}</td>
+            <td>${relative}%</td>
+          </tr>`;
+        });
+        tableBody.innerHTML = html;
+
+        // Draw canvas
+        drawCanvas(scaledData);
+      }
+
+      // ---------- CANVAS RENDER ----------
+      function drawCanvas(scaledData) {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Background grid
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 0.6;
+        for (let i = 0; i < w; i += 40) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, h);
+          ctx.strokeStyle = '#1a2536';
+          ctx.stroke();
+        }
+        for (let i = 0; i < h; i += 40) {
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(w, i);
+          ctx.strokeStyle = '#1a2536';
+          ctx.stroke();
+        }
+
+        const barWidth = 80;
+        const gap = (w - 5 * barWidth) / 6;
+        const maxBarHeight = h * 0.65;
+        const baseY = h - 50;
+        const maxVal = Math.max(...scaledData.map(s => s.scaled));
+        const scaleFactor = maxVal > 0 ? maxBarHeight / maxVal : 0;
+
+        const colors = [
+          '#f87171', // red
+          '#fbbf24', // amber
+          '#34d399', // emerald
+          '#60a5fa', // blue
+          '#a78bfa'  // violet
+        ];
+
+        scaledData.forEach((s, i) => {
+          const x = gap + i * (barWidth + gap);
+          const barHeight = s.scaled * scaleFactor;
+          const y = baseY - barHeight;
+
+          // Bar fill
+          const gradient = ctx.createLinearGradient(x, y, x + barWidth, baseY);
+          gradient.addColorStop(0, colors[i] + 'cc');
+          gradient.addColorStop(1, colors[i] + '33');
+          ctx.fillStyle = gradient;
+          ctx.shadowColor = colors[i] + '60';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.roundRect(x, y, barWidth, barHeight, [6, 6, 0, 0]);
+          ctx.fill();
+          ctx.shadowBlur = 0; // reset
+
+          // Bar border
+          ctx.strokeStyle = colors[i] + 'aa';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(x, y, barWidth, barHeight, [6, 6, 0, 0]);
+          ctx.stroke();
+
+          // Label stadium name (rotated or small)
+          ctx.save();
+          ctx.translate(x + barWidth / 2, baseY + 18);
+          ctx.rotate(-0.2);
+          ctx.font = '500 11px "Inter", monospace';
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'center';
+          const shortName = s.name.length > 14 ? s.name.slice(0, 12) + '…' : s.name;
+          ctx.fillText(shortName, 0, 0);
+          ctx.restore();
+
+          // Value label
+          ctx.font = 'bold 11px "SF Mono", monospace';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.textAlign = 'center';
+          ctx.fillText(formatNum(s.scaled), x + barWidth / 2, y - 8);
+        });
+
+        // Axis line
+        ctx.beginPath();
+        ctx.moveTo(0, baseY);
+        ctx.lineTo(w, baseY);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Base capacity reference line
+        const refVal = MAX_CAPACITY * multiplier;
+        const refY = baseY - (refVal * scaleFactor);
+        if (refY > 10 && refY < baseY) {
+          ctx.beginPath();
+          ctx.setLineDash([6, 8]);
+          ctx.moveTo(0, refY);
+          ctx.lineTo(w, refY);
+          ctx.strokeStyle = '#38bdf8aa';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '9px "SF Mono", monospace';
+          ctx.fillStyle = '#38bdf8';
+          ctx.textAlign = 'right';
+          ctx.fillText('MAX REF · ' + formatNum(Math.round(refVal)), w - 12, refY - 6);
+        }
+      }
+
+      // Helper for rounded rect
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+        if (w < 2 * r) r = w / 2;
+        if (h < 2 * r) r = h / 2;
+        this.moveTo(x + r, y);
+        this.lineTo(x + w - r, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r);
+        this.lineTo(x + w, y + h - r);
+        this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        this.lineTo(x + r, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r);
+        this.lineTo(x, y + r);
+        this.quadraticCurveTo(x, y, x + r, y);
+        return this;
+      };
+
+      // ---------- EVENT LISTENERS ----------
+      slider.addEventListener('input', (e) => {
+        multiplier = parseFloat(e.target.value);
+        updateUI();
+        // update active preset
+        presetBtns.forEach(btn => {
+          btn.classList.toggle('active', parseFloat(btn.dataset.preset) === multiplier);
+        });
+      });
+
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.dataset.preset);
+          multiplier = val;
+          slider.value = val;
+          presetBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          updateUI();
+        });
+      });
+
+      // ---------- EXPORT CSV ----------
+      exportBtn.addEventListener('click', () => {
+        const scaledData = getScaledData();
+        let csv = 'Stadium,Base Capacity,Multiplier,Scaled Capacity,Relative to Max (%)\n';
+        scaledData.forEach(s => {
+          const relative = ((s.capacity / MAX_CAPACITY) * 100).toFixed(2);
+          csv += `"${s.name}",${s.capacity},${multiplier},${s.scaled},${relative}%\n`;
+        });
+        csv += `\nTotal Scaled Seats,${scaledData.reduce((a, s) => a + s.scaled, 0)}\n`;
+        csv += `Multiplier,${multiplier}\n`;
+        csv += `Generated,${new Date().toISOString()}\n`;
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `stadium_capacity_scale_${multiplier.toFixed(2)}x.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+
+      // ---------- COPY SCENARIO LINK ----------
+      copyBtn.addEventListener('click', () => {
+        const baseUrl = window.location.origin + window.location.pathname;
+        const url = new URL(baseUrl);
+        url.searchParams.set('scale', multiplier.toFixed(2));
+        const scenarioUrl = url.toString();
+        navigator.clipboard.writeText(scenarioUrl).then(() => {
+          const originalText = copyBtn.textContent;
+          copyBtn.textContent = '✓ COPIED!';
+          setTimeout(() => { copyBtn.textContent = originalText; }, 1800);
+        }).catch(() => {
+          prompt('Copy this scenario link:', scenarioUrl);
+        });
+      });
+
+      // ---------- ON LOAD: CHECK URL PARAMS ----------
+      function initFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const scaleParam = params.get('scale');
+        if (scaleParam) {
+          const val = parseFloat(scaleParam);
+          if (!isNaN(val) && val >= 0.5 && val <= 1.8) {
+            multiplier = val;
+            slider.value = val;
+            presetBtns.forEach(b => b.classList.toggle('active', parseFloat(b.dataset.preset) === val));
+          }
+        }
+        updateUI();
+      }
+
+      // ---------- INITIAL RENDER ----------
+      initFromUrl();
+    })();
+  </script>
 </body>
 </html>
