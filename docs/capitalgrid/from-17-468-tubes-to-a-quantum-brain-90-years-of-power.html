@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPITALGRID · From 17,468 Tubes to a Quantum Brain: 90 Years of Power</title>
+    <meta name="description" content="Interactive simulation workstation tracking 90 years of computing evolution: vacuum tubes, transistors, microprocessors, AI superbrains, and quantum processors.">
+    <meta name="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/from-17-468-tubes-to-a-quantum-brain-90-years-of-power.html">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "CAPITALGRID: From 17,468 Tubes to a Quantum Brain",
+      "description": "Interactive simulation workstation modeling the 90-year evolution of computing power from vacuum tubes to quantum processors.",
+      "applicationCategory": "SimulationApplication",
+      "operatingSystem": "Web Browser",
+      "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/from-17-468-tubes-to-a-quantum-brain-90-years-of-power.html",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "CAPITALGRID",
+        "url": "./index.html"
+      }
+    }
+    </script>
+    <style>
+        :root {
+            --bg: #05070b;
+            --card: #0b0f17;
+            --border: #1e293b;
+            --accent: #10b981;
+            --accent-dim: #064e3b;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --mono: 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', monospace;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { background: var(--bg); color: var(--text); font-family: var(--mono); line-height: 1.5; }
+        body { padding: 16px; max-width: 1400px; margin: 0 auto; }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* Header */
+        .header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-logo { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: var(--accent); }
+        .brand-sub { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+        .nav-links { display: flex; gap: 16px; font-size: 12px; }
+        .nav-links a { color: var(--text-dim); }
+        .nav-links a:hover { color: var(--accent); }
+
+        .page-title { margin-top: 8px; width: 100%; }
+        .page-title h1 { font-size: 22px; font-weight: 600; letter-spacing: 0.5px; color: #f1f5f9; }
+        .page-title p { font-size: 13px; color: var(--text-dim); margin-top: 4px; max-width: 900px; }
+
+        /* Cards */
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+        .card-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+        /* Layout */
+        .grid-main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+        @media (max-width: 900px) {
+            .grid-main { grid-template-columns: 1fr; }
+            .grid-3 { grid-template-columns: 1fr; }
+            .grid-4 { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            .grid-4 { grid-template-columns: 1fr; }
+        }
+
+        /* KPI */
+        .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; text-align: center; }
+        .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 4px; }
+        .kpi-value { font-size: 20px; font-weight: 700; color: var(--accent); font-family: var(--mono); }
+        .kpi-unit { font-size: 10px; color: var(--text-dim); }
+
+        /* Sliders */
+        .slider-group { margin-bottom: 16px; }
+        .slider-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+        .slider-label span:first-child { color: var(--text-dim); }
+        .slider-label span:last-child { color: var(--accent); font-weight: 600; }
+        input[type="range"] {
+            -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px;
+            background: var(--border); outline: none; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+            background: var(--accent); border: 2px solid var(--bg); cursor: pointer;
+            box-shadow: 0 0 8px rgba(16,185,129,0.5);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px; height: 16px; border-radius: 50%; background: var(--accent);
+            border: 2px solid var(--bg); cursor: pointer;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--card); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 16px; border-radius: 6px; font-family: var(--mono); font-size: 12px;
+            cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px;
+        }
+        .btn:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-accent { background: var(--accent); color: #05070b; border-color: var(--accent); font-weight: 600; }
+        .btn-accent:hover { background: #34d399; border-color: #34d399; color: #05070b; }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .btn-preset { font-size: 11px; padding: 6px 12px; }
+        .btn-preset.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+        /* Canvas */
+        .canvas-container { position: relative; width: 100%; background: #05070b; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+        canvas { display: block; width: 100%; height: auto; }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; font-size: 10px; font-weight: 600; }
+        td { color: var(--text); }
+        td.num { font-family: var(--mono); color: var(--accent); text-align: right; }
+        tr:hover td { background: rgba(16,185,129,0.04); }
+
+        /* FAQ */
+        .faq-item { border-bottom: 1px solid var(--border); padding: 12px 0; }
+        .faq-item:last-child { border-bottom: none; }
+        .faq-q { font-size: 13px; font-weight: 600; color: #f1f5f9; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .faq-q:hover { color: var(--accent); }
+        .faq-a { font-size: 12px; color: var(--text-dim); margin-top: 8px; display: none; line-height: 1.6; }
+        .faq-a.open { display: block; }
+        .faq-toggle { color: var(--accent); font-size: 16px; }
+
+        /* Video */
+        .video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 6px; border: 1px solid var(--border); }
+        .video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        /* Toast */
+        .toast { position: fixed; bottom: 24px; right: 24px; background: var(--card); border: 1px solid var(--accent); color: var(--accent); padding: 12px 20px; border-radius: 6px; font-size: 12px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 9999; }
+        .toast.show { opacity: 1; }
+
+        /* Legend */
+        .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 11px; margin-top: 8px; }
+        .legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-dim); }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        .stat-highlight { color: var(--accent); font-weight: 700; font-family: var(--mono); }
+        .text-dim { color: var(--text-dim); font-size: 11px; }
+        .mb-8 { margin-bottom: 8px; }
+        .mb-16 { margin-bottom: 16px; }
+        .mt-16 { margin-top: 16px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div>
+            <div class="brand">
+                <span class="brand-logo">CAPITALGRID</span>
+                <span class="brand-sub">· QUANTITATIVE WORKSTATION</span>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="./index.html">← Portal</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#faq">FAQ</a>
+            <a href="#video">Stream</a>
+        </nav>
+        <div class="page-title">
+            <h1>From 17,468 Tubes to a Quantum Brain: 90 Years of Power</h1>
+            <p>Interactive simulation workstation tracing the jaw-dropping evolution from room-sized vacuum tube computers to brain-like quantum processors — revealing how each leap shrank machines and exploded human capability.</p>
+        </div>
+    </header>
+
+    <!-- KPI ROW -->
+    <div class="grid-4 mb-16" id="kpiRow">
+        <div class="kpi">
+            <div class="kpi-label">Active Era</div>
+            <div class="kpi-value" id="kpiEra">1945</div>
+            <div class="kpi-unit" id="kpiEraLabel">Vacuum Tube Giant</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">Compute Units</div>
+            <div class="kpi-value" id="kpiUnits">17,468</div>
+            <div class="kpi-unit" id="kpiUnitsLabel">vacuum tubes</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">Relative Power</div>
+            <div class="kpi-value" id="kpiPower">1.0×</div>
+            <div class="kpi-unit">normalized to 1945</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">Miniaturization</div>
+            <div class="kpi-value" id="kpiMini">1.0×</div>
+            <div class="kpi-unit">size reduction factor</div>
+        </div>
+    </div>
+
+    <!-- MAIN GRID: Controls + Canvas -->
+    <div class="grid-main mb-16">
+        <!-- CONTROLS -->
+        <div class="card">
+            <div class="card-title">Simulation Controls</div>
+
+            <div class="btn-group">
+                <button class="btn btn-preset active" data-preset="1945">1945 · Tubes</button>
+                <button class="btn btn-preset" data-preset="1956">1956 · Transistor</button>
+                <button class="btn btn-preset" data-preset="1971">1971 · Microproc</button>
+                <button class="btn btn-preset" data-preset="2025">2025 · AI Brain</button>
+                <button class="btn btn-preset" data-preset="2035">2035 · Quantum</button>
+                <button class="btn btn-preset" data-preset="all">Full Timeline</button>
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Timeline Position (Year)</span>
+                    <span id="yearDisplay">1945</span>
+                </div>
+                <input type="range" id="yearSlider" min="0" max="4" step="1" value="0">
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Scale / Zoom</span>
+                    <span id="scaleDisplay">1.0×</span>
+                </div>
+                <input type="range" id="scaleSlider" min="0.5" max="3" step="0.1" value="1">
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Detail Level</span>
+                    <span id="detailDisplay">5</span>
+                </div>
+                <input type="range" id="detailSlider" min="1" max="10" step="1" value="5">
+            </div>
+
+            <div class="flex-between mt-16">
+                <button class="btn btn-accent" id="exportBtn">Export CSV Telemetry</button>
+                <button class="btn" id="copyBtn">Copy Scenario Link</button>
+            </div>
+
+            <div class="legend mt-16">
+                <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span> Compute Power</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span> Miniaturization</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span> Era Marker</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#ef4444"></span> Quantum Leap</div>
+            </div>
+        </div>
+
+        <!-- CANVAS -->
+        <div class="card">
+            <div class="card-title">Evolution Visualization</div>
+            <div class="canvas-container">
+                <canvas id="simCanvas" width="800" height="500"></canvas>
+            </div>
+            <div class="text-dim mt-16" id="canvasCaption">Displaying era: 1945 · The Vacuum Tube Giant — 17,468 tubes</div>
+        </div>
+    </div>
+
+    <!-- ANALYTICAL TABLE -->
+    <div class="card" id="analytics">
+        <div class="card-title">Analytical Breakdown — Computing Evolution</div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Era</th>
+                        <th>Year</th>
+                        <th>Metric</th>
+                        <th class="num">Raw Value</th>
+                        <th class="num">Log10</th>
+                        <th class="num">Rel. Power</th>
+                        <th class="num">Miniaturization</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- VIDEO + FAQ GRID -->
+    <div class="grid-main mb-16">
+        <!-- VIDEO -->
+        <div class="card" id="video">
+            <div class="card-title">Documentary Stream</div>
+            <div class="video-wrap">
+                <iframe src="https://www.youtube.com/embed/tj7pKCU1CBE" title="From 17,468 Tubes to a Quantum Brain" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <p class="text-dim mt-16">Trace the 90-year evolution of computing power — from room-sized vacuum tube machines to quantum processors.</p>
+        </div>
+
+        <!-- FAQ -->
+        <div class="card" id="faq">
+            <div class="card-title">Analytical FAQ</div>
+
+            <div class="faq-item">
+                <div class="faq-q">How does the 1945 vacuum tube computer compare to a modern AI superbrain? <span class="faq-toggle">+</span></div>
+                <div class="faq-a">The 1945 ENIAC contained 17,468 vacuum tubes and weighed about 27 tons. A 2025 AI superbrain with 100 billion parameters runs on silicon chips packing billions of transistors — each just nanometers wide. The raw compute ratio is roughly 10^9 to 10^12 times more capable, while the physical footprint shrank by orders of magnitude.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">What does "1 million qubits" mean for the 2035 quantum brain? <span class="faq-toggle">+</span></div>
+                <div class="faq-a">A qubit is a quantum bit that can exist in superposition. One million logical qubits would enable computations that are impossible for classical supercomputers — such as simulating complex molecules or breaking current encryption. This represents a paradigm shift from binary transistor logic to quantum parallelism.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Why did the transistor revolution (1956) matter so much? <span class="faq-toggle">+</span></div>
+                <div class="faq-a">The transistor replaced fragile, power-hungry vacuum tubes with a tiny, reliable solid-state device. A single transistor could replace one tube, but its real impact was scalability: thousands could be printed on a single chip, leading directly to the microprocessor (1971) and Moore's Law.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">How is "Relative Power" calculated in this simulation? <span class="faq-toggle">+</span></div>
+                <div class="faq-a">We normalize the effective compute capability to the 1945 baseline (1.0×). The 1956 transistor is treated as a 10× improvement, the 1971 microprocessor as 1,000×, the 2025 AI superbrain as 10^9×, and the 2035 quantum brain as 10^12×. These are indicative orders of magnitude based on historical benchmarks and projected quantum advantages.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Can I export the data or share my scenario? <span class="faq-toggle">+</span></div>
+                <div class="faq-a">Yes. Click "Export CSV Telemetry" to download a detailed CSV of the current timeline state. Click "Copy Scenario Link" to copy a URL that restores your exact slider positions and selected era.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">Copied!</div>
+
+    <script>
+    // ============================================================
+    // DATA PAYLOAD
+    // ============================================================
+    const DATA = {
+        title: "From 17,468 Tubes to a Quantum Brain: 90 Years of Power",
+        items: [
+            { name: "1945: The Vacuum Tube Giant", year: 1945, metric: "17,468 tubes", rawValue: 17468, unit: "tubes", log10: Math.log10(17468), relPower: 1.0, mini: 1.0, color: "#10b981" },
+            { name: "1956: The Transistor Revolution", year: 1956, metric: "1 transistor", rawValue: 1, unit: "transistors", log10: Math.log10(1), relPower: 10, mini: 10, color: "#3b82f6" },
+            { name: "1971: The Microprocessor", year: 1971, metric: "2,300 transistors", rawValue: 2300, unit: "transistors", log10: Math.log10(2300), relPower: 1000, mini: 100, color: "#8b5cf6" },
+            { name: "2025: The AI Superbrain", year: 2025, metric: "100 billion parameters", rawValue: 100e9, unit: "parameters", log10: Math.log10(100e9), relPower: 1e9, mini: 1e6, color: "#f59e0b" },
+            { name: "2035: The Quantum Brain", year: 2035, metric: "1 million qubits", rawValue: 1e6, unit: "qubits", log10: Math.log10(1e6), relPower: 1e12, mini: 1e9, color: "#ef4444" }
+        ]
+    };
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    let state = {
+        index: 0,
+        scale: 1.0,
+        detail: 5
+    };
+
+    // ============================================================
+    // DOM REFERENCES
+    // ============================================================
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const yearSlider = document.getElementById('yearSlider');
+    const scaleSlider = document.getElementById('scaleSlider');
+    const detailSlider = document.getElementById('detailSlider');
+    const yearDisplay = document.getElementById('yearDisplay');
+    const scaleDisplay = document.getElementById('scaleDisplay');
+    const detailDisplay = document.getElementById('detailDisplay');
+    const kpiEra = document.getElementById('kpiEra');
+    const kpiEraLabel = document.getElementById('kpiEraLabel');
+    const kpiUnits = document.getElementById('kpiUnits');
+    const kpiUnitsLabel = document.getElementById('kpiUnitsLabel');
+    const kpiPower = document.getElementById('kpiPower');
+    const kpiMini = document.getElementById('kpiMini');
+    const tableBody = document.getElementById('tableBody');
+    const canvasCaption = document.getElementById('canvasCaption');
+    const toast = document.getElementById('toast');
+
+    // ============================================================
+    // UTILITY
+    // ============================================================
+    function formatNumber(n) {
+        if (n >= 1e12) return (n / 1e12).toFixed(1) + 'T';
+        if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+        if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+        if (n >= 1e3) return n.toLocaleString('en-US');
+        return n.toString();
+    }
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ============================================================
+    // RENDER KPIs
+    // ============================================================
+    function updateKPIs() {
+        const item = DATA.items[state.index];
+        kpiEra.textContent = item.year;
+        kpiEraLabel.textContent = item.name.split(': ')[1] || item.name;
+        kpiUnits.textContent = formatNumber(item.rawValue);
+        kpiUnitsLabel.textContent = item.unit;
+        kpiPower.textContent = formatNumber(item.relPower) + '×';
+        kpiMini.textContent = formatNumber(item.mini) + '×';
+        yearDisplay.textContent = item.year;
+        canvasCaption.textContent = `Displaying era: ${item.name} — ${item.metric}`;
+    }
+
+    // ============================================================
+    // RENDER TABLE
+    // ============================================================
+    function renderTable() {
+        tableBody.innerHTML = DATA.items.map((item, i) => {
+            const active = i === state.index ? 'style="background:rgba(16,185,129,0.08)"' : '';
+            return `<tr ${active}>
+                <td style="color:${item.color};font-weight:600">${item.name.split(': ')[1]}</td>
+                <td>${item.year}</td>
+                <td style="font-size:11px">${item.metric}</td>
+                <td class="num">${formatNumber(item.rawValue)}</td>
+                <td class="num">${item.log10.toFixed(2)}</td>
+                <td class="num">${formatNumber(item.relPower)}×</td>
+                <td class="num">${formatNumber(item.mini)}×</td>
+            </tr>`;
+        }).join('');
+    }
+
+    // ============================================================
+    // CANVAS RENDERING
+    // ============================================================
+    function draw() {
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Background
+        ctx.fillStyle = '#05070b';
+        ctx.fillRect(0, 0, W, H);
+
+        // Grid
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 0.5;
+        const gridStep = 40 * state.scale;
+        for (let x = 0; x < W; x += gridStep) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y < H; y += gridStep) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        // Layout parameters
+        const padLeft = 80;
+        const padRight = 40;
+        const padTop = 60;
+        const padBottom = 80;
+        const chartW = W - padLeft - padRight;
+        const chartH = H - padTop - padBottom;
+
+        // Axes
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, padTop);
+        ctx.lineTo(padLeft, H - padBottom);
+        ctx.lineTo(W - padRight, H - padBottom);
+        ctx.stroke();
+
+        // Axis labels
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('YEAR', padLeft + chartW / 2, H - padBottom + 28);
+        ctx.save();
+        ctx.translate(18, padTop + chartH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('LOG10(RAW VALUE)', 0, 0);
+        ctx.restore();
+
+        // X axis ticks (years)
+        const years = DATA.items.map(d => d.year);
+        const minYear = years[0] - 5;
+        const maxYear = years[years.length - 1] + 5;
+        const xScale = (year) => padLeft + ((year - minYear) / (maxYear - minYear)) * chartW;
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '9px monospace';
+        ctx.textAlign = 'center';
+        DATA.items.forEach((item, i) => {
+            const x = xScale(item.year);
+            ctx.fillText(item.year.toString(), x, H - padBottom + 16);
+        });
+
+        // Y axis ticks (log10)
+        const maxLog = 12;
+        for (let l = 0; l <= maxLog; l += 2) {
+            const y = H - padBottom - (l / maxLog) * chartH;
+            ctx.fillStyle = '#64748b';
+            ctx.font = '9px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(l.toString(), padLeft - 8, y + 3);
+            // horizontal grid line
+            ctx.strokeStyle = 'rgba(30,41,59,0.6)';
+            ctx.beginPath(); ctx.moveTo(padLeft, y); ctx.lineTo(W - padRight, y); ctx.stroke();
+        }
+
+        // Draw connecting line
+        ctx.strokeStyle = 'rgba(16,185,129,0.3)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        DATA.items.forEach((item, i) => {
+            const x = xScale(item.year);
+            const y = H - padBottom - (Math.min(item.log10, maxLog) / maxLog) * chartH;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Draw data points
+        DATA.items.forEach((item, i) => {
+            const x = xScale(item.year);
+            const y = H - padBottom - (Math.min(item.log10, maxLog) / maxLog) * chartH;
+            const isActive = i === state.index;
+            const radius = isActive ? 10 * Math.min(state.scale, 1.5) : 6;
+
+            // Glow for active
+            if (isActive) {
+                ctx.shadowColor = item.color;
+                ctx.shadowBlur = 20;
+            }
+
+            ctx.fillStyle = item.color;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+            ctx.shadowColor = 'transparent';
+
+            // White center dot
+            ctx.fillStyle = isActive ? '#ffffff' : 'rgba(255,255,255,0.5)';
+            ctx.beginPath();
+            ctx.arc(x, y, radius * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Label with detail level
+            if (state.detail >= 3) {
+                ctx.fillStyle = isActive ? '#ffffff' : '#94a3b8';
+                ctx.font = isActive ? 'bold 11px monospace' : '9px monospace';
+                ctx.textAlign = 'center';
+                const label = item.metric;
+                if (state.detail >= 5) {
+                    ctx.fillText(label, x, y - radius - 10);
+                }
+                if (state.detail >= 7) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '8px monospace';
+                    ctx.fillText(formatNumber(item.relPower) + '×', x, y - radius - 22);
+                }
+            }
+        });
+
+        // Miniaturization bars (bottom)
+        const barH = 14;
+        const barY = H - 22;
+        DATA.items.forEach((item, i) => {
+            const x = xScale(item.year);
+            const w = 24;
+            const miniLog = Math.min(Math.log10(Math.max(item.mini, 1)), 12);
+            const h = (miniLog / 12) * 30 + 2;
+            ctx.fillStyle = i === state.index ? 'rgba(59,130,246,0.8)' : 'rgba(59,130,246,0.3)';
+            ctx.fillRect(x - w / 2, barY - h, w, h);
+        });
+
+        // Title
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('COMPUTING POWER EVOLUTION · 1945–2035', padLeft, 28);
+
+        // Active era indicator
+        const activeItem = DATA.items[state.index];
+        ctx.fillStyle = activeItem.color;
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('● ' + activeItem.name.split(': ')[1].toUpperCase(), W - padRight, 28);
+
+        // Watermark
+        ctx.fillStyle = 'rgba(16,185,129,0.15)';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('CAPITALGRID · 90 YEARS OF POWER', W / 2, H - 6);
+    }
+
+    // ============================================================
+    // UPDATE STATE
+    // ============================================================
+    function setEra(index) {
+        state.index = index;
+        yearSlider.value = index;
+        updateKPIs();
+        renderTable();
+        draw();
+        updatePresetButtons();
+    }
+
+    function updatePresetButtons() {
+        document.querySelectorAll('.btn-preset').forEach(btn => {
+            btn.classList.remove('active');
+            const preset = btn.dataset.preset;
+            if (preset === 'all') {
+                // no specific active
+            } else if (parseInt(preset) === DATA.items[state.index].year) {
+                btn.classList.add('active');
+            }
+        });
+    }
+
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    yearSlider.addEventListener('input', (e) => {
+        setEra(parseInt(e.target.value));
+    });
+
+    scaleSlider.addEventListener('input', (e) => {
+        state.scale = parseFloat(e.target.value);
+        scaleDisplay.textContent = state.scale.toFixed(1) + '×';
+        draw();
+    });
+
+    detailSlider.addEventListener('input', (e) => {
+        state.detail = parseInt(e.target.value);
+        detailDisplay.textContent = state.detail;
+        draw();
+    });
+
+    // Preset buttons
+    document.querySelectorAll('.btn-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const preset = btn.dataset.preset;
+            if (preset === 'all') {
+                // Animate through all eras
+                let i = 0;
+                const interval = setInterval(() => {
+                    setEra(i);
+                    i++;
+                    if (i >= DATA.items.length) {
+                        clearInterval(interval);
+                        setEra(0);
+                    }
+                }, 600);
+            } else {
+                const year = parseInt(preset);
+                const idx = DATA.items.findIndex(d => d.year === year);
+                if (idx !== -1) setEra(idx);
+            }
+        });
+    });
+
+    // ============================================================
+    // EXPORT CSV
+    // ============================================================
+    document.getElementById('exportBtn').addEventListener('click', () => {
+        const active = DATA.items[state.index];
+        const rows = [
+            ['CAPITALGRID Telemetry Export'],
+            ['Title', DATA.title],
+            ['Generated', new Date().toISOString()],
+            ['Active Era', active.name],
+            ['Active Year', active.year],
+            ['Active Metric', active.metric],
+            ['Scale', state.scale],
+            ['Detail', state.detail],
+            [],
+            ['Era', 'Year', 'Metric', 'Raw Value', 'Log10', 'Relative Power', 'Miniaturization', 'Unit']
+        ];
+        DATA.items.forEach(item => {
+            rows.push([
+                item.name,
+                item.year,
+                item.metric,
+                item.rawValue,
+                item.log10.toFixed(4),
+                item.relPower,
+                item.mini,
+                item.unit
+            ]);
+        });
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `capitalgrid_telemetry_${active.year}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('✓ CSV telemetry exported');
+    });
+
+    // ============================================================
+    // COPY SCENARIO LINK
+    // ============================================================
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        const base = window.location.href.split('?')[0].split('#')[0];
+        const params = new URLSearchParams();
+        params.set('era', DATA.items[state.index].year);
+        params.set('scale', state.scale.toFixed(1));
+        params.set('detail', state.detail);
+        const url = base + '?' + params.toString();
+        navigator.clipboard.writeText(url).then(() => {
+            showToast('✓ Scenario link copied to clipboard');
+        }).catch(() => {
+            // Fallback
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('✓ Scenario link copied');
+        });
+    });
+
+    // ============================================================
+    // FAQ TOGGLE
+    // ============================================================
+    document.querySelectorAll('.faq-q').forEach(q => {
+        q.addEventListener('click', () => {
+            const answer = q.nextElementSibling;
+            const toggle = q.querySelector('.faq-toggle');
+            answer.classList.toggle('open');
+            toggle.textContent = answer.classList.contains('open') ? '−' : '+';
+        });
+    });
+
+    // ============================================================
+    // URL PARAMS RESTORE
+    // ============================================================
+    function restoreFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        const era = parseInt(params.get('era'));
+        const scale = parseFloat(params.get('scale'));
+        const detail = parseInt(params.get('detail'));
+
+        if (!isNaN(era)) {
+            const idx = DATA.items.findIndex(d => d.year === era);
+            if (idx !== -1) state.index = idx;
+        }
+        if (!isNaN(scale) && scale >= 0.5 && scale <= 3) {
+            state.scale = scale;
+            scaleSlider.value = scale;
+            scaleDisplay.textContent = scale.toFixed(1) + '×';
+        }
+        if (!isNaN(detail) && detail >= 1 && detail <= 10) {
+            state.detail = detail;
+            detailSlider.value = detail;
+            detailDisplay.textContent = detail;
+        }
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    function init() {
+        restoreFromURL();
+        yearSlider.value = state.index;
+        updateKPIs();
+        renderTable();
+        updatePresetButtons();
+        draw();
+
+        // Animate on load
+        setTimeout(() => {
+            canvas.style.transition = 'opacity 0.5s';
+            canvas.style.opacity = '1';
+        }, 100);
+    }
+
+    init();
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' && state.index < DATA.items.length - 1) {
+            setEra(state.index + 1);
+        } else if (e.key === 'ArrowLeft' && state.index > 0) {
+            setEra(state.index - 1);
+        }
+    });
+
+    // Redraw on resize
+    window.addEventListener('resize', () => {
+        draw();
+    });
+
+    </script>
+</body>
+</html>
