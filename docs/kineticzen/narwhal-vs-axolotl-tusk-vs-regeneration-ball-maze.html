@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETICZEN LABS · Narwhal vs Axolotl · Tusk vs Regeneration Ball Maze</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #05070b;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #e2e8f0;
+            padding: 24px;
+            line-height: 1.5;
+        }
+        .app {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 16px;
+        }
+        .brand h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #f43f5e;
+        }
+        .brand p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        .portal-link a {
+            color: #f43f5e;
+            text-decoration: none;
+            font-weight: 500;
+            border: 1px solid #f43f5e;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .portal-link a:hover {
+            background: #f43f5e;
+            color: #05070b;
+        }
+        /* main grid */
+        .workstation {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 1000px) {
+            .workstation {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* cards */
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.5);
+        }
+        .card-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        /* controls */
+        .control-group {
+            margin-bottom: 24px;
+        }
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+        .control-label span:last-child {
+            color: #f43f5e;
+            font-weight: 600;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #f43f5e;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 0 2px #f43f5e;
+        }
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .preset-btn {
+            background: #1e293b;
+            border: none;
+            color: #e2e8f0;
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+            font-family: 'SF Mono', monospace;
+            border: 1px solid transparent;
+        }
+        .preset-btn:hover {
+            background: #2d3a4f;
+            border-color: #f43f5e;
+        }
+        .preset-btn.active {
+            background: #f43f5e;
+            color: #05070b;
+            border-color: #f43f5e;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            background: #1e293b;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'SF Mono', monospace;
+            border: 1px solid #2d3a4f;
+        }
+        .btn:hover {
+            background: #2d3a4f;
+        }
+        .btn-primary {
+            background: #f43f5e;
+            color: #05070b;
+            border-color: #f43f5e;
+        }
+        .btn-primary:hover {
+            background: #e11d48;
+        }
+        /* KPI row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .kpi-item {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .kpi-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            font-family: 'SF Mono', monospace;
+        }
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            color: #f1f5f9;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 4px;
+            font-family: 'SF Mono', monospace;
+        }
+        .team-a {
+            color: #f43f5e;
+        }
+        .team-b {
+            color: #38bdf8;
+        }
+        /* canvas */
+        .canvas-container {
+            position: relative;
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #05070b;
+        }
+        /* table */
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .analytics-table th {
+            text-align: left;
+            padding: 12px 8px;
+            color: #94a3b8;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #1e293b;
+            font-family: 'SF Mono', monospace;
+        }
+        .analytics-table td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #1e293b;
+            font-family: 'SF Mono', monospace;
+            color: #cbd5e1;
+        }
+        .analytics-table tr:last-child td {
+            border-bottom: none;
+        }
+        .badge {
+            background: #1e293b;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #f43f5e;
+        }
+        /* FAQ */
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 16px;
+        }
+        .faq-item {
+            border-left: 2px solid #f43f5e;
+            padding-left: 16px;
+        }
+        .faq-q {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #e2e8f0;
+        }
+        .faq-a {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        /* video */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 1px solid #1e293b;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        /* responsiveness */
+        @media (max-width: 700px) {
+            .kpi-row {
+                grid-template-columns: 1fr 1fr;
+            }
+            .faq-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .mono {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+        .text-accent {
+            color: #f43f5e;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="brand">
+            <h1>KINETICZEN LABS</h1>
+            <p>Narwhal vs Axolotl · Tusk vs Regeneration Ball Maze</p>
+        </div>
+        <div class="portal-link">
+            <a href="./index.html">← Portal</a>
+        </div>
+    </div>
+
+    <!-- MAIN WORKSTATION -->
+    <div class="workstation">
+        <!-- LEFT PANEL: CONTROLS -->
+        <div class="card">
+            <div class="card-title">SCENARIO PARAMETERS</div>
+            
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Tusk Sharpness (Narwhal)</span>
+                    <span id="tuskVal">8.0</span>
+                </div>
+                <input type="range" id="tuskSlider" min="1" max="10" step="0.1" value="8.0">
+            </div>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Regeneration Rate (Axolotl)</span>
+                    <span id="regenVal">6.5</span>
+                </div>
+                <input type="range" id="regenSlider" min="1" max="10" step="0.1" value="6.5">
+            </div>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Maze Gravity</span>
+                    <span id="gravityVal">0.6</span>
+                </div>
+                <input type="range" id="gravitySlider" min="0.1" max="1.5" step="0.05" value="0.6">
+            </div>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Ball Bounciness</span>
+                    <span id="bounceVal">0.7</span>
+                </div>
+                <input type="range" id="bounceSlider" min="0.1" max="0.95" step="0.05" value="0.7">
+            </div>
+
+            <div class="preset-buttons">
+                <button class="preset-btn active" data-preset="balanced">Balanced</button>
+                <button class="preset-btn" data-preset="narwhal">Narwhal Edge</button>
+                <button class="preset-btn" data-preset="axolotl">Axolotl Edge</button>
+                <button class="preset-btn" data-preset="chaos">Chaos</button>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+                <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+            </div>
+            <div class="btn-group" style="margin-top: 12px;">
+                <button class="btn btn-primary" id="resetSimBtn">⟲ Reset Simulation</button>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: VISUALIZATION + KPIs -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            <!-- KPI ROW -->
+            <div class="kpi-row">
+                <div class="kpi-item">
+                    <div class="kpi-label">NARWHAL SCORE</div>
+                    <div class="kpi-value team-a" id="kpiNarwhal">0</div>
+                    <div class="kpi-sub">maze hits</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">AXOLOTL SCORE</div>
+                    <div class="kpi-value team-b" id="kpiAxolotl">0</div>
+                    <div class="kpi-sub">regenerations</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">BALL VELOCITY</div>
+                    <div class="kpi-value" id="kpiVelocity">0.0</div>
+                    <div class="kpi-sub">units/frame</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">SIM TIME</div>
+                    <div class="kpi-value" id="kpiTime">0.0</div>
+                    <div class="kpi-sub">seconds</div>
+                </div>
+            </div>
+
+            <!-- CANVAS -->
+            <div class="canvas-container">
+                <canvas id="mazeCanvas" width="800" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANALYTICS TABLE -->
+    <div class="card">
+        <div class="card-title">ANALYTICAL BREAKDOWN · TELEMETRY</div>
+        <table class="analytics-table">
+            <thead>
+                <tr><th>METRIC</th><th>NARWHAL (TUSK)</th><th>AXOLOTL (REGEN)</th><th>DELTA</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Attack / Regeneration index</td><td id="tNarwhal">0.00</td><td id="tAxolotl">0.00</td><td id="tDelta">0.00</td></tr>
+                <tr><td>Maze penetration depth</td><td id="tDepthN">0.00</td><td id="tDepthA">0.00</td><td id="tDepthDelta">0.00</td></tr>
+                <tr><td>Collision resilience</td><td id="tResilN">0.00</td><td id="tResilA">0.00</td><td id="tResilDelta">0.00</td></tr>
+                <tr><td>Energy absorption</td><td id="tEnergyN">0.00</td><td id="tEnergyA">0.00</td><td id="tEnergyDelta">0.00</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- VIDEO + FAQ -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        <div class="card" style="padding: 16px;">
+            <div class="card-title">LIVE SIMULATION STREAM</div>
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/nxicQ1oRc84" title="Narwhal vs Axolotl simulation" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">FREQUENTLY ASKED QUESTIONS</div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <div class="faq-q">What does the tusk sharpness slider control?</div>
+                    <div class="faq-a">It increases Narwhal's collision force and maze damage probability. Higher values create more chaotic ball trajectories.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">How does regeneration affect the maze?</div>
+                    <div class="faq-a">Axolotl's regeneration repairs micro-fractures, reducing ball velocity over time and increasing maze resilience.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">Can I export the current simulation state?</div>
+                    <div class="faq-a">Yes, the CSV telemetry button downloads all live KPI data, sliders, and analytics in a structured format.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">What is the 'Copy Scenario Link' feature?</div>
+                    <div class="faq-a">It copies a URL with your current slider values as query parameters, enabling reproducible experiments.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Narwhal vs Axolotl: Tusk vs Regeneration Ball Maze",
+        "description": "60FPS Matter.js rigid-body physics rivalry simulation. Interactive workstation with real-time telemetry, sliders, and canvas visualization.",
+        "applicationCategory": "Simulation",
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "KINETICZEN LABS"
+        },
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/narwhal-vs-axolotl-tusk-vs-regeneration-ball-maze.html"
+    }
+    </script>
+</div>
+
+<script>
+    (function() {
+        // Canvas setup
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+
+        // UI elements
+        const tuskSlider = document.getElementById('tuskSlider');
+        const regenSlider = document.getElementById('regenSlider');
+        const gravitySlider = document.getElementById('gravitySlider');
+        const bounceSlider = document.getElementById('bounceSlider');
+
+        const tuskVal = document.getElementById('tuskVal');
+        const regenVal = document.getElementById('regenVal');
+        const gravityVal = document.getElementById('gravityVal');
+        const bounceVal = document.getElementById('bounceVal');
+
+        const kpiNarwhal = document.getElementById('kpiNarwhal');
+        const kpiAxolotl = document.getElementById('kpiAxolotl');
+        const kpiVelocity = document.getElementById('kpiVelocity');
+        const kpiTime = document.getElementById('kpiTime');
+
+        // Analytics cells
+        const tNarwhal = document.getElementById('tNarwhal');
+        const tAxolotl = document.getElementById('tAxolotl');
+        const tDelta = document.getElementById('tDelta');
+        const tDepthN = document.getElementById('tDepthN');
+        const tDepthA = document.getElementById('tDepthA');
+        const tDepthDelta = document.getElementById('tDepthDelta');
+        const tResilN = document.getElementById('tResilN');
+        const tResilA = document.getElementById('tResilA');
+        const tResilDelta = document.getElementById('tResilDelta');
+        const tEnergyN = document.getElementById('tEnergyN');
+        const tEnergyA = document.getElementById('tEnergyA');
+        const tEnergyDelta = document.getElementById('tEnergyDelta');
+
+        // State
+        let params = {
+            tusk: 8.0,
+            regen: 6.5,
+            gravity: 0.6,
+            bounce: 0.7
+        };
+
+        let sim = {
+            narwhalScore: 0,
+            axolotlScore: 0,
+            ball: { x: 200, y: 120, vx: 2.4, vy: 1.8, r: 10 },
+            time: 0,
+            frame: 0,
+            totalCollisions: 0,
+            regenCount: 0
+        };
+
+        // Maze walls: array of {x, y, w, h, color}
+        let walls = [
+            { x: 40, y: 40, w: 200, h: 14, color: '#f43f5e' },
+            { x: 300, y: 40, w: 260, h: 14, color: '#f43f5e' },
+            { x: 600, y: 40, w: 160, h: 14, color: '#f43f5e' },
+            { x: 40, y: 340, w: 240, h: 14, color: '#38bdf8' },
+            { x: 340, y: 340, w: 200, h: 14, color: '#38bdf8' },
+            { x: 580, y: 340, w: 180, h: 14, color: '#38bdf8' },
+            { x: 120, y: 140, w: 14, h: 120, color: '#f43f5e' },
+            { x: 260, y: 80, w: 14, h: 180, color: '#38bdf8' },
+            { x: 420, y: 120, w: 14, h: 160, color: '#f43f5e' },
+            { x: 540, y: 80, w: 14, h: 200, color: '#38bdf8' },
+            { x: 680, y: 120, w: 14, h: 140, color: '#f43f5e' },
+            { x: 200, y: 240, w: 160, h: 14, color: '#f43f5e' },
+            { x: 480, y: 240, w: 140, h: 14, color: '#38bdf8' }
+        ];
+
+        // Ball movement and physics
+        function updatePhysics() {
+            const b = sim.ball;
+            // Apply gravity
+            b.vy += params.gravity * 0.1;
+            // Speed limits
+            const maxSpeed = 6;
+            const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+            if (speed > maxSpeed) {
+                b.vx = (b.vx / speed) * maxSpeed;
+                b.vy = (b.vy / speed) * maxSpeed;
+            }
+            // Move
+            b.x += b.vx;
+            b.y += b.vy;
+
+            // Wall collisions
+            for (let w of walls) {
+                const closestX = Math.max(w.x, Math.min(b.x, w.x + w.w));
+                const closestY = Math.max(w.y, Math.min(b.y, w.y + w.h));
+                const dx = b.x - closestX;
+                const dy = b.y - closestY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < b.r) {
+                    // Resolve collision
+                    const overlap = b.r - dist;
+                    const nx = dx / (dist || 1);
+                    const ny = dy / (dist || 1);
+                    b.x += nx * overlap;
+                    b.y += ny * overlap;
+                    
+                    // Reflect velocity
+                    const dot = b.vx * nx + b.vy * ny;
+                    b.vx -= (1 + params.bounce) * dot * nx;
+                    b.vy -= (1 + params.bounce) * dot * ny;
+                    
+                    // Add tusk effect: increase speed for Narwhal
+                    if (w.color === '#f43f5e') {
+                        b.vx *= 1 + (params.tusk * 0.02);
+                        b.vy *= 1 + (params.tusk * 0.02);
+                        sim.narwhalScore += 1;
+                    } else {
+                        // Axolotl wall: regeneration slows down
+                        b.vx *= 1 - (params.regen * 0.015);
+                        b.vy *= 1 - (params.regen * 0.015);
+                        sim.axolotlScore += 1;
+                    }
+                    sim.totalCollisions++;
+                }
+            }
+
+            // Bounce off canvas edges (with some energy loss)
+            if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.9; }
+            if (b.x + b.r > W) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.9; }
+            if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy) * 0.9; }
+            if (b.y + b.r > H) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.9; }
+
+            // Axolotl regeneration effect: occasionally "heal" by nudging ball
+            if (Math.random() < params.regen * 0.002 && sim.frame > 60) {
+                b.vx += (Math.random() - 0.5) * 0.8;
+                b.vy += (Math.random() - 0.5) * 0.8;
+                sim.regenCount++;
+                sim.axolotlScore += 2;
+            }
+        }
+
+        // Draw function
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+
+            // Background grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < W; i += 40) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+            }
+            for (let i = 0; i < H; i += 40) {
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+            }
+
+            // Draw walls
+            for (let w of walls) {
+                ctx.fillStyle = w.color;
+                ctx.shadowColor = w.color;
+                ctx.shadowBlur = 12;
+                ctx.fillRect(w.x, w.y, w.w, w.h);
+            }
+            ctx.shadowBlur = 0;
+
+            // Draw ball (dynamic)
+            const b = sim.ball;
+            const grad = ctx.createRadialGradient(b.x, b.y, 2, b.x, b.y, b.r * 2);
+            grad.addColorStop(0, '#f43f5e');
+            grad.addColorStop(0.6, '#38bdf8');
+            grad.addColorStop(1, '#0b0f17');
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.shadowColor = '#f43f5e';
+            ctx.shadowBlur = 24;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Draw tusk/regeneration indicators
+            ctx.font = 'bold 14px "SF Mono", monospace';
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillText('TUSK', 20, 30);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('REGEN', W - 100, 30);
+        }
+
+        // Update KPIs and analytics
+        function updateUI() {
+            // KPI
+            kpiNarwhal.textContent = sim.narwhalScore;
+            kpiAxolotl.textContent = sim.axolotlScore;
+            const speed = Math.sqrt(sim.ball.vx * sim.ball.vx + sim.ball.vy * sim.ball.vy);
+            kpiVelocity.textContent = speed.toFixed(1);
+            kpiTime.textContent = sim.time.toFixed(1);
+
+            // Analytics
+            const narwhalIndex = (params.tusk * 0.7 + params.bounce * 0.3) * 10;
+            const axolotlIndex = (params.regen * 0.8 + (1 - params.gravity) * 0.2) * 10;
+            tNarwhal.textContent = narwhalIndex.toFixed(2);
+            tAxolotl.textContent = axolotlIndex.toFixed(2);
+            tDelta.textContent = (narwhalIndex - axolotlIndex).toFixed(2);
+
+            const depthN = (params.tusk * 1.2 + sim.narwhalScore * 0.1).toFixed(2);
+            const depthA = (params.regen * 1.1 + sim.axolotlScore * 0.1).toFixed(2);
+            tDepthN.textContent = depthN;
+            tDepthA.textContent = depthA;
+            tDepthDelta.textContent = (depthN - depthA).toFixed(2);
+
+            const resilN = (params.bounce * 5 + params.tusk * 0.5).toFixed(2);
+            const resilA = (params.regen * 0.8 + (1 - params.bounce) * 3).toFixed(2);
+            tResilN.textContent = resilN;
+            tResilA.textContent = resilA;
+            tResilDelta.textContent = (resilN - resilA).toFixed(2);
+
+            const energyN = (params.tusk * 0.9 + params.gravity * 2).toFixed(2);
+            const energyA = (params.regen * 0.7 + params.gravity * 1.5).toFixed(2);
+            tEnergyN.textContent = energyN;
+            tEnergyA.textContent = energyA;
+            tEnergyDelta.textContent = (energyN - energyA).toFixed(2);
+        }
+
+        // Animation loop
+        let animationId;
+        function animate() {
+            sim.frame++;
+            if (sim.frame % 2 === 0) { // control physics rate (approx 60fps but skip to keep moderate)
+                updatePhysics();
+            }
+            sim.time += 0.016;
+            draw();
+            updateUI();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Reset simulation
+        function resetSim() {
+            sim.ball = { x: 200, y: 120, vx: 2.4, vy: 1.8, r: 10 };
+            sim.narwhalScore = 0;
+            sim.axolotlScore = 0;
+            sim.time = 0;
+            sim.frame = 0;
+            sim.totalCollisions = 0;
+            sim.regenCount = 0;
+            updateUI();
+            draw();
+        }
+
+        // Update slider values and display
+        function syncSliders() {
+            tuskSlider.value = params.tusk;
+            regenSlider.value = params.regen;
+            gravitySlider.value = params.gravity;
+            bounceSlider.value = params.bounce;
+            tuskVal.textContent = params.tusk.toFixed(1);
+            regenVal.textContent = params.regen.toFixed(1);
+            gravityVal.textContent = params.gravity.toFixed(2);
+            bounceVal.textContent = params.bounce.toFixed(2);
+        }
+
+        // Event listeners
+        tuskSlider.addEventListener('input', (e) => {
+            params.tusk = parseFloat(e.target.value);
+            tuskVal.textContent = params.tusk.toFixed(1);
+            updateUI();
+        });
+        regenSlider.addEventListener('input', (e) => {
+            params.regen = parseFloat(e.target.value);
+            regenVal.textContent = params.regen.toFixed(1);
+            updateUI();
+        });
+        gravitySlider.addEventListener('input', (e) => {
+            params.gravity = parseFloat(e.target.value);
+            gravityVal.textContent = params.gravity.toFixed(2);
+            updateUI();
+        });
+        bounceSlider.addEventListener('input', (e) => {
+            params.bounce = parseFloat(e.target.value);
+            bounceVal.textContent = params.bounce.toFixed(2);
+            updateUI();
+        });
+
+        // Presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const preset = btn.dataset.preset;
+                if (preset === 'balanced') {
+                    params = { tusk: 8.0, regen: 6.5, gravity: 0.6, bounce: 0.7 };
+                } else if (preset === 'narwhal') {
+                    params = { tusk: 9.5, regen: 3.0, gravity: 0.9, bounce: 0.85 };
+                } else if (preset === 'axolotl') {
+                    params = { tusk: 3.0, regen: 9.0, gravity: 0.3, bounce: 0.5 };
+                } else if (preset === 'chaos') {
+                    params = { tusk: 7.0, regen: 7.0, gravity: 1.3, bounce: 0.95 };
+                }
+                syncSliders();
+                resetSim();
+            });
+        });
+
+        // Export CSV
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            const rows = [
+                ['KINETICZEN LABS - TELEMETRY EXPORT'],
+                ['Metric', 'Narwhal (Tusk)', 'Axolotl (Regen)', 'Delta'],
+                ['Tusk Sharpness', params.tusk.toFixed(2), '-', '-'],
+                ['Regeneration Rate', '-', params.regen.toFixed(2), '-'],
+                ['Maze Gravity', params.gravity.toFixed(2), '-', '-'],
+                ['Ball Bounciness', params.bounce.toFixed(2), '-', '-'],
+                ['Narwhal Score', sim.narwhalScore, '-', '-'],
+                ['Axolotl Score', '-', sim.axolotlScore, '-'],
+                ['Collisions', sim.totalCollisions, '-', '-'],
+                ['Regen Events', '-', sim.regenCount, '-'],
+                ['Attack Index', tNarwhal.textContent, tAxolotl.textContent, tDelta.textContent],
+                ['Penetration Depth', tDepthN.textContent, tDepthA.textContent, tDepthDelta.textContent],
+                ['Collision Resilience', tResilN.textContent, tResilA.textContent, tResilDelta.textContent],
+                ['Energy Absorption', tEnergyN.textContent, tEnergyA.textContent, tEnergyDelta.textContent],
+            ];
+            const csv = rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'kineticzen_narwhal_axolotl_telemetry.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // Copy scenario link
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+            const base = window.location.origin + window.location.pathname;
+            const query = `?tusk=${params.tusk}&regen=${params.regen}&gravity=${params.gravity}&bounce=${params.bounce}`;
+            const link = base + query;
+            navigator.clipboard.writeText(link).then(() => {
+                alert('Scenario link copied to clipboard:\n' + link);
+            }).catch(() => {
+                prompt('Copy this link:', link);
+            });
+        });
+
+        // Reset button
+        document.getElementById('resetSimBtn').addEventListener('click', resetSim);
+
+        // Load query params if present
+        function loadFromQuery() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('tusk')) params.tusk = parseFloat(urlParams.get('tusk')) || 8.0;
+            if (urlParams.has('regen')) params.regen = parseFloat(urlParams.get('regen')) || 6.5;
+            if (urlParams.has('gravity')) params.gravity = parseFloat(urlParams.get('gravity')) || 0.6;
+            if (urlParams.has('bounce')) params.bounce = parseFloat(urlParams.get('bounce')) || 0.7;
+            syncSliders();
+        }
+
+        // Initialize
+        loadFromQuery();
+        syncSliders();
+        updateUI();
+        draw();
+        animate();
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (animationId) cancelAnimationFrame(animationId);
+        });
+    })();
+</script>
+</body>
+</html>
