@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mantis vs Camel: Punch vs Plod Ball Maze Physics! | KINETICZEN LABS</title>
+<meta name="description" content="60FPS rigid-body physics rivalry simulation workstation comparing MANTIS (punch) vs CAMEL (plod) in a ball maze. Interactive sliders, presets, canvas simulation, CSV telemetry export.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mantis-vs-camel-punch-vs-plod-ball-maze-physics.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Mantis vs Camel: Punch vs Plod Ball Maze Physics Workstation",
+  "applicationCategory": "SimulationApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "Interactive 60FPS rigid-body physics rivalry workstation modeling MANTIS punch-driven impulses vs CAMEL plod-driven momentum through a procedural ball maze, with live telemetry, presets, CSV export and scenario linking.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mantis-vs-camel-punch-vs-plod-ball-maze-physics.html",
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS",
+    "url": "./index.html"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "MANTIS punch impulse engine",
+    "CAMEL plod momentum engine",
+    "Procedural ball maze rigid-body simulation",
+    "Live KPI telemetry readouts",
+    "Scenario presets",
+    "CSV telemetry export",
+    "Shareable scenario links"
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#05070b;
+    --card:#0b0f17;
+    --border:#1e293b;
+    --accent:#f43f5e;
+    --accent-dim:#7f1d2e;
+    --mantis:#22d3ee;
+    --camel:#f43f5e;
+    --text:#e2e8f0;
+    --muted:#64748b;
+    --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.55}
+  body{padding:0}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header.top{
+    border-bottom:1px solid var(--border);
+    padding:14px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:linear-gradient(180deg,#080b12,#05070b);
+    position:sticky;top:0;z-index:50;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .glyph{
+    width:34px;height:34px;border-radius:8px;
+    background:radial-gradient(circle at 30% 30%,#f43f5e,#7f1d2e);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:800;font-size:13px;color:#fff;
+    box-shadow:0 0 18px rgba(244,63,94,.4);
+  }
+  .brand h1{font-size:14px;letter-spacing:.22em;font-weight:800}
+  .brand small{display:block;font-size:10px;letter-spacing:.28em;color:var(--muted);font-family:var(--mono)}
+  nav.top-links{display:flex;gap:16px;font-size:12px;font-family:var(--mono);letter-spacing:.06em}
+  nav.top-links a{color:var(--muted)}
+  nav.top-links a:hover{color:var(--accent)}
+  .wrap{max-width:1440px;margin:0 auto;padding:22px}
+  .hero{
+    display:grid;grid-template-columns:1.4fr .9fr;gap:20px;margin-bottom:20px;
+  }
+  @media(max-width:1000px){.hero{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+  .card h2{font-size:13px;letter-spacing:.18em;color:var(--muted);font-family:var(--mono);margin-bottom:12px;font-weight:700}
+  .hero-title{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.25;margin-bottom:10px}
+  .hero-title .a{color:var(--mantis)}
+  .hero-title .b{color:var(--camel)}
+  .hero p{color:#94a3b8;font-size:14px}
+  .embed-frame{position:relative;padding-bottom:56.25%;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#000}
+  .embed-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:4px 9px;border:1px solid var(--border);border-radius:20px;color:var(--muted)}
+  .badge.hot{border-color:var(--accent-dim);color:var(--accent)}
+  .grid-main{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+  @media(max-width:1100px){.grid-main{grid-template-columns:1fr}}
+  .controls{display:flex;flex-direction:column;gap:16px}
+  .ctrl{}
+  .ctrl label{display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);letter-spacing:.06em;color:#94a3b8;margin-bottom:6px}
+  .ctrl label span.v{color:var(--accent);font-weight:700}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;background:#16202f;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 10px rgba(244,63,94,.7);border:2px solid #0b0f17}
+  input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #0b0f17}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .preset-btn{
+    background:#111826;border:1px solid var(--border);color:#cbd5e1;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;
+    padding:8px 6px;border-radius:8px;cursor:pointer;transition:.15s;
+    text-align:center;
+  }
+  .preset-btn:hover{border-color:var(--accent);color:#fff;background:#16202f}
+  .preset-btn.active{border-color:var(--accent);background:rgba(244,63,94,.12);color:var(--accent)}
+  .btn{
+    display:block;width:100%;padding:11px;border-radius:9px;cursor:pointer;
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;font-weight:700;
+    text-transform:uppercase;transition:.15s;border:1px solid var(--border);
+    background:#111826;color:#e2e8f0;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#0b0f17;border-color:var(--accent)}
+  .btn.primary:hover{background:#fb7185;color:#0b0f17}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sim-panel{display:flex;flex-direction:column;gap:12px}
+  .canvas-wrap{position:relative;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#03050a}
+  canvas{display:block;width:100%;height:auto;touch-action:none}
+  .hud{
+    position:absolute;top:10px;left:10px;right:10px;
+    display:flex;justify-content:space-between;gap:10px;
+    pointer-events:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;
+  }
+  .hud .tag{padding:4px 8px;border-radius:6px;background:rgba(5,7,11,.82);border:1px solid var(--border);backdrop-filter:blur(4px)}
+  .hud .a{color:var(--mantis);border-color:rgba(34,211,238,.35)}
+  .hud .b{color:var(--camel);border-color:rgba(244,63,94,.35)}
+  .hud .n{color:#94a3b8}
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:700px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 12px}
+  .kpi .k{font-size:9.5px;letter-spacing:.14em;color:var(--muted);font-family:var(--mono);text-transform:uppercase}
+  .kpi .val{font-family:var(--mono);font-size:19px;font-weight:800;margin-top:3px;letter-spacing:-.02em}
+  .kpi .val.a{color:var(--mantis)}
+  .kpi .val.b{color:var(--camel)}
+  .kpi .sub{font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;background:#0d131d}
+  td.mono{font-family:var(--mono)}
+  tr:last-child td{border-bottom:none}
+  td .win{color:var(--mantis);font-weight:700}
+  td .lose{color:var(--muted)}
+  .winbar{height:6px;border-radius:3px;background:#16202f;overflow:hidden;margin-top:4px;min-width:90px}
+  .winbar i{display:block;height:100%;background:var(--accent)}
+  .faq details{border:1px solid var(--border);border-radius:9px;margin-bottom:8px;background:var(--card)}
+  .faq summary{cursor:pointer;padding:12px 14px;font-size:13px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'+';color:var(--accent);font-family:var(--mono);font-weight:700}
+  .faq details[open] summary::after{content:'\2212'}
+  .faq .ans{padding:0 14px 14px;color:#94a3b8;font-size:12.8px;line-height:1.6}
+  footer{border-top:1px solid var(--border);margin-top:26px;padding:20px 22px;text-align:center;color:var(--muted);font-size:11px;font-family:var(--mono);letter-spacing:.05em}
+  footer a{color:var(--accent)}
+  .sec-title{font-size:15px;font-weight:800;letter-spacing:.04em;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+  .sec-title::before{content:'';width:3px;height:16px;background:var(--accent);border-radius:2px}
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:#111826;border:1px solid var(--accent);color:#fff;padding:11px 18px;border-radius:9px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;z-index:200;opacity:0;transition:.28s;
+    box-shadow:0 8px 30px rgba(0,0,0,.6);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:6px}
+  .legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="glyph">KZ</div>
+    <div>
+      <h1>KINETICZEN LABS</h1>
+      <small>PHYSICS RIVALRY WORKSTATION</small>
+    </div>
+  </div>
+  <nav class="top-links">
+    <a href="./index.html">PORTAL</a>
+    <a href="https://ayodayanilukshana-alt.github.io/aether-empire" target="_blank" rel="noopener">AETHER EMPIRE</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="card">
+      <h2>:: SIMULATION BRIEF</h2>
+      <div class="hero-title"><span class="a">MANTIS</span> Punch vs <span class="b">CAMEL</span> Plod — Ball Maze Physics</div>
+      <p>Two rigid-body rivals race a procedurally generated ball maze. MANTIS delivers burst <em>punch</em> impulses — high peak velocity, low persistence. CAMEL relies on <em>plod</em> momentum — low peak force, relentless sustained acceleration. Tune the physics, launch both balls, and measure which doctrine clears the maze with less wasted kinetic energy.</p>
+      <div class="badges">
+        <span class="badge hot">60 FPS RIGID-BODY</span>
+        <span class="badge">UNIT: MANTIS</span>
+        <span class="badge">UNIT: CAMEL</span>
+        <span class="badge">BALL-MAZE GEOMETRY</span>
+        <span class="badge">LIVE TELEMETRY</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>:: STREAM</h2>
+      <div class="embed-frame">
+        <iframe src="https://www.youtube.com/embed/OwSS5kJloqQ" title="Mantis vs Camel Punch vs Plod Ball Maze Physics" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-main">
+
+    <!-- LEFT CONTROLS -->
+    <aside class="controls">
+      <div class="card">
+        <h2>:: SCENARIO PRESETS</h2>
+        <div class="presets" id="presets">
+          <button class="preset-btn active" data-preset="balanced">BALANCED</button>
+          <button class="preset-btn" data-preset="punch">PUNCH STORM</button>
+          <button class="preset-btn" data-preset="plod">PLOD SIEGE</button>
+          <button class="preset-btn" data-preset="heavy">HEAVY GRAV</button>
+          <button class="preset-btn" data-preset="slick">SLICK RINK</button>
+          <button class="preset-btn" data-preset="chaos">CHAOS</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>:: PHYSICS TUNING</h2>
+        <div class="ctrl">
+          <label>GRAVITY <span class="v mono" id="vGravity">1.00×</span></label>
+          <input type="range" id="sGravity" min="0" max="2.5" step="0.01" value="1">
+        </div>
+        <div class="ctrl">
+          <label>MANTIS PUNCH FORCE <span class="v mono" id="vPunch">48</span></label>
+          <input type="range" id="sPunch" min="5" max="120" step="1" value="48">
+        </div>
+        <div class="ctrl">
+          <label>MANTIS PUNCH RATE <span class="v mono" id="vPunchRate">6.0/s</span></label>
+          <input type="range" id="sPunchRate" min="0.5" max="20" step="0.5" value="6">
+        </div>
+        <div class="ctrl">
+          <label>CAMEL PLOD FORCE <span class="v mono" id="vPlod">16</span></label>
+          <input type="range" id="sPlod" min="2" max="80" step="1" value="16">
+        </div>
+        <div class="ctrl">
+          <label>CAMEL PLOD RATE <span class="v mono" id="vPlodRate">14.0/s</span></label>
+          <input type="range" id="sPlodRate" min="1" max="40" step="0.5" value="14">
+        </div>
+        <div class="ctrl">
+          <label>BALL MASS (MANTIS) <span class="v mono" id="vMassA">1.0</span></label>
+          <input type="range" id="sMassA" min="0.3" max="3" step="0.05" value="1">
+        </div>
+        <div class="ctrl">
+          <label>BALL MASS (CAMEL) <span class="v mono" id="vMassB">1.8</span></label>
+          <input type="range" id="sMassB" min="0.3" max="3" step="0.05" value="1.8">
+        </div>
+        <div class="ctrl">
+          <label>RESTITUTION <span class="v mono" id="vRest">0.70</span></label>
+          <input type="range" id="sRest" min="0" max="1" step="0.01" value="0.7">
+        </div>
+        <div class="ctrl">
+          <label>FRICTION <span class="v mono" id="vFric">0.12</span></label>
+          <input type="range" id="sFric" min="0" max="0.6" step="0.01" value="0.12">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>:: ACTIONS</h2>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn primary" id="btnLaunch">LAUNCH UNITS</button>
+          <button class="btn" id="btnReset">RESET SIM</button>
+          <div class="btn-row">
+            <button class="btn" id="btnCsv">EXPORT CSV</button>
+            <button class="btn" id="btnLink">COPY LINK</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT SIM -->
+    <main class="sim-panel">
+      <div class="canvas-wrap">
+        <div class="hud">
+          <span class="tag a">MANTIS · PUNCH</span>
+          <span class="tag n" id="hudTime">T 0.00s</span>
+          <span class="tag b">CAMEL · PLOD</span>
+        </div>
+        <canvas id="stage" width="900" height="560"></canvas>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--mantis)"></span>MANTIS ball</span>
+        <span><span class="dot" style="background:var(--camel)"></span>CAMEL ball</span>
+        <span>Gold ring = maze target</span>
+        <span>Click canvas to nudge both units</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k">MANTIS DIST</div>
+          <div class="val a mono" id="kDistA">0.0</div>
+          <div class="sub mono" id="kDistASub">peak 0.0 m/s</div>
+        </div>
+        <div class="kpi">
+          <div class="k">CAMEL DIST</div>
+          <div class="val b mono" id="kDistB">0.0</div>
+          <div class="sub mono" id="kDistBSub">peak 0.0 m/s</div>
+        </div>
+        <div class="kpi">
+          <div class="k">MAZE CLEAR</div>
+          <div class="val mono" id="kClear">0%</div>
+          <div class="sub mono" id="kClearSub">waypoints hit</div>
+        </div>
+        <div class="kpi">
+          <div class="k">ENERGY EFF.</div>
+          <div class="val mono" id="kEff">—</div>
+          <div class="sub mono" id="kEffSub">dist / impulse</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ANALYTICAL BREAKDOWN -->
+  <div class="sec-title">ANALYTICAL BREAKDOWN · PUNCH vs PLOD</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>MANTIS (Punch)</th>
+          <th>CAMEL (Plod)</th>
+          <th>Advantage</th>
+        </tr>
+      </thead>
+      <tbody id="breakdownBody">
+        <tr><td>Doctrine</td><td class="mono">Burst impulses, high peak force</td><td class="mono">Sustained low force, high rate</td><td class="mono">context-dependent</td></tr>
+        <tr><td>Impulse Frequency</td><td class="mono" id="bdRateA">6.0 /s</td><td class="mono" id="bdRateB">14.0 /s</td><td class="mono" id="bdRateWin">—</td></tr>
+        <tr><td>Force per Impulse</td><td class="mono" id="bdForceA">48 N</td><td class="mono" id="bdForceB">16 N</td><td class="mono" id="bdForceWin">—</td></tr>
+        <tr><td>Peak Velocity</td><td class="mono" id="bdVelA">0.0 m/s</td><td class="mono" id="bdVelB">0.0 m/s</td><td class="mono" id="bdVelWin">—</td></tr>
+        <tr><td>Distance Travelled</td><td class="mono" id="bdDistA">0.0</td><td class="mono" id="bdDistB">0.0</td><td class="mono" id="bdDistWin">—</td></tr>
+        <tr><td>Kinetic Energy Wasted</td><td class="mono" id="bdWasteA">0 J</td><td class="mono" id="bdWasteB">0 J</td><td class="mono" id="bdWasteWin">—</td></tr>
+        <tr><td>Maze Waypoints</td><td class="mono" id="bdWpA">0</td><td class="mono" id="bdWpB">0</td><td class="mono" id="bdWpWin">—</td></tr>
+        <tr><td>Efficiency (dist/impulse)</td><td class="mono" id="bdEffA">—</td><td class="mono" id="bdEffB">—</td><td class="mono" id="bdEffWin">—</td></tr>
+        <tr><td>Dominance Score</td><td class="mono" id="bdDomA">—</td><td class="mono" id="bdDomB">—</td><td class="mono" id="bdDomWin">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FAQ -->
+  <div class="sec-title">FREQUENTLY ASKED · PHYSICS FAQ</div>
+  <div class="faq">
+    <details open>
+      <summary>What exactly is being simulated here?</summary>
+      <div class="ans">A two-unit rigid-body rivalry. The MANTIS unit applies short, powerful <em>punch</em> impulses at a configurable rate with high peak force. The CAMEL unit applies low-force <em>plod</em> impulses at a higher rate. Both balls interact with maze walls under a fixed restitution, friction and gravity model, and their displacement, velocity, and kinetic energy are tracked per frame at ~60 FPS.</div>
+    </details>
+    <details>
+      <summary>Why does MANTIS peak faster but sometimes lose ground?</summary>
+      <div class="ans">Punch impulses inject large instantaneous momentum, so peak velocity is high. But between punches the ball coasted and can lose energy against walls under restitution &lt; 1. CAMEL's frequent low-force plod acts like continuous thrust, keeping average speed and wall-contact recovery higher, especially when restitution and friction values favor smoothness.</div>
+    </details>
+    <details>
+      <summary>How is "energy efficiency" calculated?</summary>
+      <div class="ans">Efficiency = distance travelled / total accumulated impulse magnitude. It measures how far a unit moves per unit of force delivered — a lower-efficiency unit is dumping force into walls or overshoot. Higher is better.</div>
+    </details>
+    <details>
+      <summary>What do the maze waypoints represent?</summary>
+      <div class="ans">The maze has five gold-ring waypoints. When either ball enters a ring it counts as a waypoint hit and the ring deactivates. "Maze Clear" is the percentage of rings consumed by both units combined. Waypoints are tracked per unit in the breakdown table.</div>
+    </details>
+    <details>
+      <summary>Can I share a specific tuning configuration?</summary>
+      <div class="ans">Yes. "Copy Scenario Link" writes the full slider configuration into the URL hash of the page. Opening that URL reloads the exact same physics parameters and auto-runs the preset state, so anyone can reproduce your scenario.</div>
+    </details>
+    <details>
+      <summary>Is the CSV export suitable for further analysis?</summary>
+      <div class="ans">The export contains per-frame telemetry for both MANTIS and CAMEL: time, x, y, vx, vy, speed, accumulated impulse, and distance. It opens in Excel, Sheets or pandas without any cleanup.</div>
+    </details>
+  </div>
+
+</div>
+
+<footer>
+  KINETICZEN LABS · Mantis vs Camel: Punch vs Plod Ball Maze Physics · canonical build.
+  <br>Portal: <a href="./index.html">./index.html</a> · Sandbox: <a href="https://ayodayanilukshana-alt.github.io/aether-empire" target="_blank" rel="noopener">aether-empire</a>
+</footer>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Canvas setup ----------
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // ---------- Physics state ----------
+  const state = {
+    running:false,
+    time:0,
+    gravity:1,
+    punchForce:48,
+    punchRate:6,
+    plodForce:16,
+    plodRate:14,
+    massA:1.0,
+    massB:1.8,
+    restitution:0.70,
+    friction:0.12,
+    a:{ x:80, y:120, vx:0, vy:0, r:14, dist:0, peak:0, impulse:0, wp:0, energyWasted:0, lastImpulseT:-1, color:'#22d3ee' },
+    b:{ x:80, y:H-80, vx:0, vy:0, r:16, dist:0, peak:0, impulse:0, wp:0, energyWasted:0, lastImpulseT:-1, color:'#f43f5e' },
+    waypoints:[],
+    telemetry:[]
+  };
+
+  // ---------- Maze geometry ----------
+  // Simple vertical "ball maze" columns with gaps + some diagonal baffles.
+  function buildWalls(){
+    const walls = [];
+    const pad = 20;
+    // Outer boundaries
+    walls.push({x:pad, y:pad, w:W-2*pad, h:10});                 // top
+    walls.push({x:pad, y:H-pad-10, w:W-2*pad, h:10});           // bottom
+    walls.push({x:pad, y:pad, w:10, h:H-2*pad});                // left
+    walls.push({x:W-pad-10, y:pad, w:10, h:H-2*pad});           // right
+
+    // Vertical columns with alternating gaps
+    const colX = [200, 340, 480, 620, 740];
+    colX.forEach((cx,i)=>{
+      const t = 12;
+      if(i % 2 === 0){
+        // gap near bottom
+        walls.push({x:cx, y:pad+10, w:t, h:H-2*pad-120});
+      } else {
+        // gap near top
+        walls.push({x:cx, y:pad+110, w:t, h:H-2*pad-120});
+      }
+    });
+
+    // A couple of angled baffles (rendered as rotated rects, collide as AABB approx)
+    walls.push({x:390, y:180, w:120, h:12, angle:-0.5});
+    walls.push({x:520, y:380, w:120, h:12, angle:0.5});
+
+    return walls;
+  }
+
+  function buildWaypoints(){
+    return [
+      {x:150, y:280, r:22, hit:false},
+      {x:300, y:120, r:22, hit:false},
+      {x:420, y:300, r:22, hit:false},
+      {x:560, y:460, r:22, hit:false},
+      {x:700, y:180, r:22, hit:false}
+    ];
+  }
+
+  let walls = buildWalls();
+  state.waypoints = buildWaypoints();
+
+  // ---------- Collision helpers ----------
+  function circleRectResolve(c, rect){
+    // approximate angle by transforming into rect space
+    const ang = rect.angle || 0;
+    const cx = c.x, cy = c.y;
+    let px = cx, py = cy;
+    if(ang !== 0){
+      const cosA = Math.cos(-ang), sinA = Math.sin(-ang);
+      const rx = rect.x + rect.w/2, ry = rect.y + rect.h/2;
+      const dx = cx - rx, dy = cy - ry;
+      px = rx + dx*cosA - dy*sinA;
+      py = ry + dx*sinA + dy*cosA;
+    }
+    const closestX = Math.max(rect.x, Math.min(px, rect.x + rect.w));
+    const closestY = Math.max(rect.y, Math.min(py, rect.y + rect.h));
+    let dx = px - closestX;
+    let dy = py - closestY;
+    const d2 = dx*dx + dy*dy;
+    if(d2 < c.r*c.r){
+      let d = Math.sqrt(d2) || 0.0001;
+      let nx = dx/d, ny = dy/d;
+      const overlap = c.r - d;
+      // undo rotation to get world normal
+      if(ang !== 0){
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        const nwx = nx*cosA - ny*sinA;
+        const nwy = nx*sinA + ny*cosA;
+        nx = nwx; ny = nwy;
+      }
+      c.x += nx * overlap;
+      c.y += ny * overlap;
+      // reflect velocity
+      const vn = c.vx*nx + c.vy*ny;
+      if(vn < 0){
+        const e = state.restitution;
+        c.vx -= (1+e) * vn * nx;
+        c.vy -= (1+e) * vn * ny;
+        // friction tangential
+        const tx = -ny, ty = nx;
+        const vt = c.vx*tx + c.vy*ty;
+        c.vx -= state.friction * vt * tx;
+        c.vy -= state.friction * vt * ty;
+        // energy loss accounting
+        const loss = 0.5 * (c===state.a?state.massA:state.massB) * vn*vn * (1 - e*e);
+        c.energyWasted += loss;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // ---------- Simulation step ----------
+  const SUBSTEPS = 4;
+  const DT = 1/60;
+
+  function stepSim(dt){
+    if(!state.running) return;
+    state.time += dt;
+
+    // Apply impulses to each unit based on rate
+    applyImpulseFor('a', state.punchForce, state.punchRate, dt);
+    applyImpulseFor('b', state.plodForce, state.plodRate, dt);
+
+    // Gravity + integration substeps
+    for(let s=0; s<SUBSTEPS; s++){
+      const h = dt/SUBSTEPS;
+      integrate('a', h);
+      integrate('b', h);
+      // collisions
+      for(const w of walls){ circleRectResolve(state.a, w); circleRectResolve(state.b, w); }
+      // waypoint check
+      checkWaypoints();
+    }
+
+    // record telemetry each frame for both units
+    const pa = state.a, pb = state.b;
+    state.telemetry.push({
+      t: +state.time.toFixed(3),
+      ax:+pa.x.toFixed(2), ay:+pa.y.toFixed(2),
+      avx:+pa.vx.toFixed(2), avy:+pa.vy.toFixed(2),
+      aspeed:+Math.hypot(pa.vx,pa.vy).toFixed(2),
+      aimp:+pa.impulse.toFixed(2),
+      adist:+pa.dist.toFixed(2),
+      bx:+pb.x.toFixed(2), by:+pb.y.toFixed(2),
+      bvx:+pb.vx.toFixed(2), bvy:+pb.vy.toFixed(2),
+      bspeed:+Math.hypot(pb.vx,pb.vy).toFixed(2),
+      bimp:+pb.impulse.toFixed(2),
+      bdist:+pb.dist.toFixed(2)
+    });
+    if(state.telemetry.length > 36000) state.telemetry.shift();
+  }
+
+  function applyImpulseFor(key, force, rate, dt){
+    const u = state[key];
+    const interval = 1 / rate;
+    if(state.time - u.lastImpulseT >= interval){
+      u.lastImpulseT = state.time;
+      // directional bias: point roughly toward next unhit waypoint
+      const target = pickTarget(u);
+      if(target){
+        const dx = target.x - u.x, dy = target.y - u.y;
+        const d = Math.hypot(dx,dy) || 1;
+        const mag = force / (key==='a'? state.massA : state.massB); // acceleration
+        const jitter = 0.35;
+        const ang = Math.atan2(dy,dx) + (Math.random()-0.5)*jitter;
+        u.vx += Math.cos(ang) * mag * dt * 4;
+        u.vy += Math.sin(ang) * mag * dt * 4;
+      }
+      u.impulse += force;
+    }
+  }
+
+  function pickTarget(u){
+    let best = null, bestD = Infinity;
+    for(const wp of state.waypoints){
+      if(wp.hit) continue;
+      const d = (wp.x-u.x)**2 + (wp.y-u.y)**2;
+      if(d < bestD){ bestD = d; best = wp; }
+    }
+    return best;
+  }
+
+  function integrate(key, h){
+    const u = state[key];
+    u.vy += 9.81 * 0.35 * state.gravity * h; // scaled gravity for visuals
+    // air drag
+    u.vx *= (1 - 0.02*h*60/60);
+    u.vy *= (1 - 0.02*h*60/60);
+    const px = u.x, py = u.y;
+    u.x += u.vx * h;
+    u.y += u.vy * h;
+    u.dist += Math.hypot(u.x-px, u.y-py);
+    const sp = Math.hypot(u.vx,u.vy);
+    if(sp > u.peak) u.peak = sp;
+  }
+
+  function checkWaypoints(){
+    ['a','b'].forEach(k=>{
+      const u = state[k];
+      for(const wp of state.waypoints){
+        if(wp.hit) continue;
+        const d = Math.hypot(u.x-wp.x, u.y-wp.y);
+        if(d < wp.r + u.r){
+          wp.hit = true;
+          u.wp++;
+        }
+      }
+    });
+  }
+
+  // ---------- Rendering ----------
+  let lastFrame = performance.now();
+  let acc = 0;
+
+  function render(now){
+    const dtReal = Math.min(0.1, (now - lastFrame)/1000);
+    lastFrame = now;
+    acc += dtReal;
+    while(acc >= DT){
+      stepSim(DT);
+      acc -= DT;
+    }
+
+    // background
+    ctx.fillStyle = '#03050a';
+    ctx.fillRect(0,0,W,H);
+
+    // subtle grid
+    ctx.strokeStyle = 'rgba(30,41,59,0.5)';
+    ctx.lineWidth = 1;
+    for(let x=0; x<W; x+=40){
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+    }
+    for(let y=0; y<H; y+=40){
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    }
+
+    // maze walls
+    for(const w of walls){
+      ctx.save();
+      if(w.angle){
+        ctx.translate(w.x + w.w/2, w.y + w.h/2);
+        ctx.rotate(w.angle);
+        ctx.fillStyle = 'rgba(30,41,59,0.95)';
+        ctx.strokeStyle = 'rgba(71,85,105,0.9)';
+        ctx.fillRect(-w.w/2, -w.h/2, w.w, w.h);
+        ctx.strokeRect(-w.w/2, -w.h/2, w.w, w.h);
+      } else {
+        ctx.fillStyle = w.h===10||w.w===10 ? '#0f172a' : 'rgba(30,41,59,0.95)';
+        ctx.strokeStyle = 'rgba(71,85,105,0.9)';
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+        ctx.strokeRect(w.x, w.y, w.w, w.h);
+      }
+      ctx.restore();
+    }
+
+    // waypoints
+    for(const wp of state.waypoints){
+      ctx.beginPath();
+      ctx.arc(wp.x, wp.y, wp.r, 0, Math.PI*2);
+      ctx.strokeStyle = wp.hit ? 'rgba(100,116,139,0.35)' : 'rgba(250,204,21,0.85)';
+      ctx.lineWidth = wp.hit ? 1.5 : 2.5;
+      ctx.stroke();
+      if(!wp.hit){
+        ctx.beginPath();
+        ctx.arc(wp.x, wp.y, 4, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(250,204,21,0.9)';
+        ctx.fill();
+      }
+    }
+
+    // units
+    drawUnit(state.a, '#22d3ee', 'M');
+    drawUnit(state.b, '#f43f5e', 'C');
+
+    // HUD time
+    document.getElementById('hudTime').textContent = 'T ' + state.time.toFixed(2) + 's';
+
+    // KPIs
+    updateKPIs();
+
+    requestAnimationFrame(render);
+  }
+
+  function drawUnit(u, color, tag){
+    // glow trail
+    ctx.beginPath();
+    ctx.arc(u.x, u.y, u.r+6, 0, Math.PI*2);
+    ctx.fillStyle = hexAlpha(color, 0.14);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(u.x, u.y, u.r, 0, Math.PI*2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#0b0f17';
+    ctx.stroke();
+
+    // velocity vector
+    const vm = 12;
+    ctx.beginPath();
+    ctx.moveTo(u.x, u.y);
+    ctx.lineTo(u.x + u.vx*vm, u.y + u.vy*vm);
+    ctx.strokeStyle = hexAlpha(color, 0.7);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // tag
+    ctx.fillStyle = '#0b0f17';
+    ctx.font = 'bold 11px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, u.x, u.y+1);
+  }
+
+  function hexAlpha(hex, a){
+    const n = parseInt(hex.slice(1),16);
+    const r = (n>>16)&255, g=(n>>8)&255, b=n&255;
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  function fmt(n, d=1){ return Number(n).toFixed(d); }
+
+  function updateKPIs(){
+    const a = state.a, b = state.b;
+    document.getElementById('kDistA').textContent = fmt(a.dist,1);
+    document.getElementById('kDistB').textContent = fmt(b.dist,1);
+    document.getElementById('kDistASub').textContent = 'peak ' + fmt(a.peak,1) + ' m/s';
+    document.getElementById('kDistBSub').textContent = 'peak ' + fmt(b.peak,1) + ' m/s';
+    const hit = state.waypoints.filter(w=>w.hit).length;
+    const pct = Math.round(hit / state.waypoints.length * 100);
+    document.getElementById('kClear').textContent = pct + '%';
+    document.getElementById('kClearSub').textContent = hit + ' / ' + state.waypoints.length + ' rings';
+
+    const effA = a.impulse > 0 ? a.dist / a.impulse : 0;
+    const effB = b.impulse > 0 ? b.dist / b.impulse : 0;
+    const effEl = document.getElementById('kEff');
+    const effSub = document.getElementById('kEffSub');
+    if(a.impulse>0 || b.impulse>0){
+      const leader = effA > effB ? 'M' : 'C';
+      effEl.textContent = leader;
+      effEl.style.color = leader === 'M' ? 'var(--mantis)' : 'var(--camel)';
+      effSub.textContent = 'M ' + fmt(effA,3) + ' · C ' + fmt(effB,3);
+    } else {
+      effEl.textContent = '—';
+      effEl.style.color = 'var(--text)';
+      effSub.textContent = 'dist / impulse';
+    }
+
+    // update breakdown
+    updateBreakdown(effA, effB);
+  }
+
+  function updateBreakdown(effA, effB){
+    const a = state.a, b = state.b;
+    document.getElementById('bdRateA').textContent = fmt(state.punchRate,1) + ' /s';
+    document.getElementById('bdRateB').textContent = fmt(state.plodRate,1) + ' /s';
+    document.getElementById('bdForceA').textContent = fmt(state.punchForce,0) + ' N';
+    document.getElementById('bdForceB').textContent = fmt(state.plodForce,0) + ' N';
+    document.getElementById('bdVelA').textContent = fmt(a.peak,1) + ' m/s';
+    document.getElementById('bdVelB').textContent = fmt(b.peak,1) + ' m/s';
+    document.getElementById('bdDistA').textContent = fmt(a.dist,1);
+    document.getElementById('bdDistB').textContent = fmt(b.dist,1);
+    document.getElementById('bdWasteA').textContent = fmt(a.energyWasted,0) + ' J';
+    document.getElementById('bdWasteB').textContent = fmt(b.energyWasted,0) + ' J';
+    document.getElementById('bdWpA').textContent = a.wp;
+    document.getElementById('bdWpB').textContent = b.wp;
+    document.getElementById('bdEffA').textContent = effA>0 ? fmt(effA,3) : '—';
+    document.getElementById('bdEffB').textContent = effB>0 ? fmt(effB,3) : '—';
+
+    const domA = a.dist + a.wp*50 + a.peak*2;
+    const domB = b.dist + b.wp*50 + b.peak*2;
+    document.getElementById('bdDomA').textContent = fmt(domA,1);
+    document.getElementById('bdDomB').textContent = fmt(domB,1);
+
+    const winMap = {
+      bdRateWin: state.punchRate > state.plodRate ? 'MANTIS' : (state.plodRate > state.punchRate ? 'CAMEL' : 'EVEN'),
+      bdForceWin: state.punchForce > state.plodForce ? 'MANTIS' : (state.plodForce > state.punchForce ? 'CAMEL' : 'EVEN'),
+      bdVelWin: a.peak > b.peak ? 'MANTIS' : (b.peak > a.peak ? 'CAMEL' : 'EVEN'),
+      bdDistWin: a.dist > b.dist ? 'MANTIS' : (b.dist > a.dist ? 'CAMEL' : 'EVEN'),
+      bdWasteWin: a.energyWasted < b.energyWasted ? 'MANTIS (less waste)' : (b.energyWasted < a.energyWasted ? 'CAMEL (less waste)' : 'EVEN'),
+      bdWpWin: a.wp > b.wp ? 'MANTIS' : (b.wp > a.wp ? 'CAMEL' : 'EVEN'),
+      bdEffWin: effA > effB ? 'MANTIS' : (effB > effA ? 'CAMEL' : 'EVEN'),
+      bdDomWin: domA > domB ? 'MANTIS' : (domB > domA ? 'CAMEL' : 'EVEN')
+    };
+    for(const id in winMap){
+      const el = document.getElementById(id);
+      if(!el) continue;
+      const v = winMap[id];
+      el.textContent = v;
+      el.style.color = v.startsWith('MANTIS') ? '#22d3ee' : v.startsWith('CAMEL') ? '#f43f5e' : '#64748b';
+    }
+  }
+
+  // ---------- Controls wiring ----------
+  function bindSlider(id, vid, key, fmtFn){
+    const s = document.getElementById(id);
+    const v = document.getElementById(vid);
+    const update = ()=>{
+      const val = parseFloat(s.value);
+      state[key] = val;
+      v.textContent = fmtFn ? fmtFn(val) : val;
+    };
+    s.addEventListener('input', update);
+    update();
+    return s;
+  }
+
+  bindSlider('sGravity','vGravity','gravity',v=>v.toFixed(2)+'×');
+  bindSlider('sPunch','vPunch','punchForce',v=>v.toFixed(0));
+  bindSlider('sPunchRate','vPunchRate','punchRate',v=>v.toFixed(1)+'/s');
+  bindSlider('sPlod','vPlod','plodForce',v=>v.toFixed(0));
+  bindSlider('sPlodRate','vPlodRate','plodRate',v=>v.toFixed(1)+'/s');
+  bindSlider('sMassA','vMassA','massA',v=>v.toFixed(2));
+  bindSlider('sMassB','vMassB','massB',v=>v.toFixed(2));
+  bindSlider('sRest','vRest','restitution',v=>v.toFixed(2));
+  bindSlider('sFric','vFric','friction',v=>v.toFixed(2));
+
+  // Presets
+  const presets = {
+    balanced: { gravity:1, punchForce:48, punchRate:6, plodForce:16, plodRate:14, massA:1.0, massB:1.8, restitution:0.70, friction:0.12 },
+    punch:    { gravity:1, punchForce:110, punchRate:9, plodForce:12, plodRate:12, massA:0.7, massB:1.8, restitution:0.82, friction:0.06 },
+    plod:     { gravity:1, punchForce:30, punchRate:4, plodForce:45, plodRate:26, massA:1.2, massB:1.2, restitution:0.55, friction:0.18 },
+    heavy:    { gravity:2.2, punchForce:70, punchRate:6, plodForce:40, plodRate:20, massA:1.2, massB:2.2, restitution:0.6, friction:0.25 },
+    slick:    { gravity:0.9, punchForce:40, punchRate:5, plodForce:14, plodRate:14, massA:1.0, massB:1.6, restitution:0.95, friction:0.0 },
+    chaos:    { gravity:1.6, punchForce:90, punchRate:15, plodForce:50, plodRate:30, massA:0.9, massB:1.4, restitution:0.88, friction:0.04 }
+  };
+
+  function applyPreset(name){
+    const p = presets[name]; if(!p) return;
+    state.gravity = p.gravity;
+    state.punchForce = p.punchForce;
+    state.punchRate = p.punchRate;
+    state.plodForce = p.plodForce;
+    state.plodRate = p.plodRate;
+    state.massA = p.massA;
+    state.massB = p.massB;
+    state.restitution = p.restitution;
+    state.friction = p.friction;
+    // reflect in sliders
+    document.getElementById('sGravity').value = p.gravity;
+    document.getElementById('sPunch').value = p.punchForce;
+    document.getElementById('sPunchRate').value = p.punchRate;
+    document.getElementById('sPlod').value = p.plodForce;
+    document.getElementById('sPlodRate').value = p.plodRate;
+    document.getElementById('sMassA').value = p.massA;
+    document.getElementById('sMassB').value = p.massB;
+    document.getElementById('sRest').value = p.restitution;
+    document.getElementById('sFric').value = p.friction;
+    // update labels
+    document.getElementById('vGravity').textContent = p.gravity.toFixed(2)+'×';
+    document.getElementById('vPunch').textContent = p.punchForce.toFixed(0);
+    document.getElementById('vPunchRate').textContent = p.punchRate.toFixed(1)+'/s';
+    document.getElementById('vPlod').textContent = p.plodForce.toFixed(0);
+    document.getElementById('vPlodRate').textContent = p.plodRate.toFixed(1)+'/s';
+    document.getElementById('vMassA').textContent = p.massA.toFixed(2);
+    document.getElementById('vMassB').textContent = p.massB.toFixed(2);
+    document.getElementById('vRest').textContent = p.restitution.toFixed(2);
+    document.getElementById('vFric').textContent = p.friction.toFixed(2);
+    // mark active
+    document.querySelectorAll('.preset-btn').forEach(b=>{
+      b.classList.toggle('active', b.dataset.preset === name);
+    });
+    resetSim();
+  }
+
+  document.querySelectorAll('.preset-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>applyPreset(btn.dataset.preset));
+  });
+
+  // Launch / reset
+  document.getElementById('btnLaunch').addEventListener('click', ()=>{
+    state.running = true;
+    state.a.lastImpulseT = state.time - 100; // force immediate impulse
+    state.b.lastImpulseT = state.time - 100;
+  });
+
+  document.getElementById('btnReset').addEventListener('click', resetSim);
+
+  function resetSim(){
+    state.running = false;
+    state.time = 0;
+    state.telemetry = [];
+    state.waypoints = buildWaypoints();
+    state.a = { x:80, y:120, vx:0, vy:0, r:14, dist:0, peak:0, impulse:0, wp:0, energyWasted:0, lastImpulseT:-1, color:'#22d3ee' };
+    state.b = { x:80, y:H-80, vx:0, vy:0, r:16, dist:0, peak:0, impulse:0, wp:0, energyWasted:0, lastImpulseT:-1, color:'#f43f5e' };
+  }
+
+  // Canvas click nudge
+  canvas.addEventListener('click', (e)=>{
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const my = (e.clientY - rect.top) * (H / rect.height);
+    ['a','b'].forEach(k=>{
+      const u = state[k];
+      const dx = mx - u.x, dy = my - u.y;
+      const d = Math.hypot(dx,dy)||1;
+      u.vx += (dx/d)*8;
+      u.vy += (dy/d)*8;
+    });
+    if(!state.running) state.running = true;
+  });
+
+  // ---------- CSV export ----------
+  function exportCSV(){
+    if(state.telemetry.length === 0){
+      showToast('No telemetry yet — launch units first');
+      return;
+    }
+    const header = ['t','mantis_x','mantis_y','mantis_vx','mantis_vy','mantis_speed','mantis_impulse','mantis_dist','camel_x','camel_y','camel_vx','camel_vy','camel_speed','camel_impulse','camel_dist'];
+    const rows = [header.join(',')];
+    for(const r of state.telemetry){
+      rows.push([r.t,r.ax,r.ay,r.avx,r.avy,r.aspeed,r.aimp,r.adist,r.bx,r.by,r.bvx,r.bvy,r.bspeed,r.bimp,r.bdist].join(','));
+    }
+    const blob = new Blob([rows.join('\n')], {type:'text/csv;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kineticzen_mantis_v_camel_telemetry_' + Date.now() + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('CSV exported · ' + state.telemetry.length + ' frames');
+  }
+  document.getElementById('btnCsv').addEventListener('click', exportCSV);
+
+  // ---------- Scenario link ----------
+  function encodeParams(){
+    const p = {
+      g: state.gravity, pf: state.punchForce, pr: state.punchRate,
+      cf: state.plodForce, cr: state.plodRate, ma: state.massA, mb: state.massB,
+      re: state.restitution, fr: state.friction
+    };
+    return btoa(JSON.stringify(p)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function decodeParams(str){
+    try{
+      const b = str.replace(/-/g,'+').replace(/_/g,'/');
+      const padded = b + '==='.slice((b.length+3)%4);
+      return JSON.parse(atob(padded));
+    }catch(e){ return null; }
+  }
+
+  function copyLink(){
+    const url = location.origin + location.pathname + '#s=' + encodeParams();
+    navigator.clipboard.writeText(url).then(()=>{
+      showToast('Scenario link copied');
+    }).catch(()=>{
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('Scenario link copied');
+    });
+  }
+  document.getElementById('btnLink').addEventListener('click', copyLink);
+
+  function loadFromHash(){
+    const h = location.hash;
+    if(h.startsWith('#s=')){
+      const p = decodeParams(h.slice(3));
+      if(p && typeof p.g === 'number'){
+        applyPresetValues(p);
+        showToast('Scenario restored from link');
+      }
+    }
+  }
+
+  function applyPresetValues(p){
+    state.gravity = p.g; state.punchForce = p.pf; state.punchRate = p.pr;
+    state.plodForce = p.cf; state.plodRate = p.cr;
+    state.massA = p.ma; state.massB = p.mb;
+    state.restitution = p.re; state.friction = p.fr;
+    setSlider('sGravity','vGravity',state.gravity, v=>v.toFixed(2)+'×');
+    setSlider('sPunch','vPunch',state.punchForce, v=>v.toFixed(0));
+    setSlider('sPunchRate','vPunchRate',state.punchRate, v=>v.toFixed(1)+'/s');
+    setSlider('sPlod','vPlod',state.plodForce, v=>v.toFixed(0));
+    setSlider('sPlodRate','vPlodRate',state.plodRate, v=>v.toFixed(1)+'/s');
+    setSlider('sMassA','vMassA',state.massA, v=>v.toFixed(2));
+    setSlider('sMassB','vMassB',state.massB, v=>v.toFixed(2));
+    setSlider('sRest','vRest',state.restitution, v=>v.toFixed(2));
+    setSlider('sFric','vFric',state.friction, v=>v.toFixed(2));
+    document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+    resetSim();
+  }
+
+  function setSlider(sid, vid, val, fmtFn){
+    document.getElementById(sid).value = val;
+    document.getElementById(vid).textContent = fmtFn(val);
+  }
+
+  // Toast
+  let toastTimer = null;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  // Init
+  resetSim();
+  loadFromHash();
+  requestAnimationFrame(render);
+
+})();
+</script>
+</body>
+</html>
