@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falcon vs Ostrich · Air vs Land Maze Physics · KINETICZEN LABS</title>
+    <meta name="description" content="Interactive rigid-body physics duel simulation. Falcon vs Ostrich maze physics with real-time telemetry, CSV export, and scenario sharing.">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/falcon-vs-ostrich-air-vs-land-ball-maze-physics-duel.html">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #05070b;
+            color: #e2e8f0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .app {
+            max-width: 1400px;
+            width: 100%;
+        }
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #1e293b;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: -0.02em;
+            color: #f43f5e;
+        }
+        .brand span {
+            color: #94a3b8;
+            font-weight: 400;
+            font-size: 0.85rem;
+            margin-left: 8px;
+        }
+        .portal-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.85rem;
+            border: 1px solid #1e293b;
+            padding: 6px 14px;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+        .portal-link:hover {
+            color: #f43f5e;
+            border-color: #f43f5e;
+        }
+        /* main grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* canvas panel */
+        .canvas-panel {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.7);
+        }
+        .canvas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .canvas-header h2 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            color: #cbd5e1;
+        }
+        .team-indicator {
+            display: flex;
+            gap: 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .team-a {
+            color: #f43f5e;
+        }
+        .team-b {
+            color: #facc15;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #05070b;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            aspect-ratio: 16/10;
+            cursor: crosshair;
+        }
+        /* controls panel */
+        .controls-panel {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 20px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.7);
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .control-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+        .control-group label span {
+            color: #f43f5e;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #1e293b;
+            border-radius: 4px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #f43f5e;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #05070b;
+            box-shadow: 0 0 0 1px #f43f5e;
+            transition: 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .preset-btn {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 8px 4px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+        .preset-btn:hover {
+            border-color: #f43f5e;
+            color: #f43f5e;
+            background: #0b0f17;
+        }
+        .preset-btn.active {
+            border-color: #f43f5e;
+            background: rgba(244, 63, 94, 0.12);
+            color: #f43f5e;
+        }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .kpi-card {
+            background: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 12px 10px;
+            text-align: center;
+        }
+        .kpi-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        .kpi-value {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.2;
+        }
+        .kpi-value small {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            font-weight: 400;
+            margin-left: 4px;
+        }
+        .kpi-sub {
+            font-size: 0.65rem;
+            color: #64748b;
+            margin-top: 4px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 10px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-width: 100px;
+        }
+        .btn:hover {
+            border-color: #f43f5e;
+            background: #0b0f17;
+            color: #f43f5e;
+        }
+        .btn-primary {
+            background: rgba(244, 63, 94, 0.1);
+            border-color: #f43f5e;
+            color: #f43f5e;
+        }
+        .btn-primary:hover {
+            background: rgba(244, 63, 94, 0.2);
+            color: #f43f5e;
+        }
+        /* table section */
+        .analytics-section {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 24px;
+        }
+        .analytics-section h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 14px;
+            color: #cbd5e1;
+            letter-spacing: 0.3px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        th {
+            text-align: left;
+            padding: 10px 8px;
+            color: #94a3b8;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.65rem;
+            border-bottom: 1px solid #1e293b;
+        }
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.78rem;
+        }
+        td:first-child {
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .badge-a {
+            color: #f43f5e;
+            font-weight: 600;
+        }
+        .badge-b {
+            color: #facc15;
+            font-weight: 600;
+        }
+        /* video / faq */
+        .dual-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 800px) {
+            .dual-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+        .video-panel, .faq-panel {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 20px;
+            padding: 18px;
+        }
+        .video-panel h3, .faq-panel h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 14px;
+            color: #cbd5e1;
+        }
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .faq-item {
+            margin-bottom: 14px;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 12px;
+        }
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+        .faq-question {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #f8fafc;
+            margin-bottom: 4px;
+            cursor: default;
+        }
+        .faq-answer {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        /* footer */
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #475569;
+            padding-top: 16px;
+            border-top: 1px solid #1e293b;
+            width: 100%;
+        }
+        .footer a {
+            color: #f43f5e;
+            text-decoration: none;
+        }
+        /* toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #0b0f17;
+            border: 1px solid #f43f5e;
+            color: #f43f5e;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: 0.3s ease;
+            z-index: 1000;
+            pointer-events: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- header -->
+    <div class="header">
+        <div class="brand">KINETICZEN LABS <span>AIR VS LAND</span></div>
+        <a class="portal-link" href="./index.html">← Portal</a>
+    </div>
+
+    <!-- main grid -->
+    <div class="grid">
+        <!-- canvas panel -->
+        <div class="canvas-panel">
+            <div class="canvas-header">
+                <h2>FALCON vs OSTRICH · MAZE PHYSICS</h2>
+                <div class="team-indicator">
+                    <span class="team-a">● FALCON</span>
+                    <span class="team-b">● OSTRICH</span>
+                </div>
+            </div>
+            <canvas id="physicsCanvas" width="800" height="500"></canvas>
+        </div>
+
+        <!-- controls panel -->
+        <div class="controls-panel">
+            <div class="control-group">
+                <label>GRAVITY <span id="gravityVal">0.50</span></label>
+                <input type="range" id="gravitySlider" min="0.1" max="2.0" step="0.01" value="0.50">
+            </div>
+            <div class="control-group">
+                <label>AIR RESISTANCE <span id="dragVal">0.12</span></label>
+                <input type="range" id="dragSlider" min="0.01" max="0.5" step="0.01" value="0.12">
+            </div>
+            <div class="control-group">
+                <label>RESTITUTION <span id="restitutionVal">0.75</span></label>
+                <input type="range" id="restitutionSlider" min="0.1" max="1.0" step="0.01" value="0.75">
+            </div>
+
+            <div class="control-group">
+                <label>SCENARIO PRESETS</label>
+                <div class="preset-row">
+                    <button class="preset-btn active" data-preset="default">DEFAULT</button>
+                    <button class="preset-btn" data-preset="air">AIR GAME</button>
+                    <button class="preset-btn" data-preset="land">LAND GAME</button>
+                </div>
+            </div>
+
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <div class="kpi-label">FALCON VEL</div>
+                    <div class="kpi-value" id="falconVel">0.00<small>m/s</small></div>
+                    <div class="kpi-sub" id="falconSub">Y: 0.00</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">OSTRICH VEL</div>
+                    <div class="kpi-value" id="ostrichVel">0.00<small>m/s</small></div>
+                    <div class="kpi-sub" id="ostrichSub">Y: 0.00</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">COLLISIONS</div>
+                    <div class="kpi-value" id="collisionCount">0</div>
+                    <div class="kpi-sub">total impacts</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">ENERGY</div>
+                    <div class="kpi-value" id="energyVal">0.00<small>J</small></div>
+                    <div class="kpi-sub">kinetic total</div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn" id="exportCsvBtn">⬇ EXPORT CSV</button>
+                <button class="btn btn-primary" id="copyLinkBtn">🔗 COPY SCENARIO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- analytics table -->
+    <div class="analytics-section">
+        <h3>ANALYTICAL BREAKDOWN · FALCON vs OSTRICH</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>METRIC</th>
+                    <th>FALCON (AIR)</th>
+                    <th>OSTRICH (LAND)</th>
+                    <th>DELTA</th>
+                </tr>
+            </thead>
+            <tbody id="analyticsBody">
+                <tr><td>Mass (kg)</td><td class="badge-a">1.20</td><td class="badge-b">2.80</td><td>+1.60</td></tr>
+                <tr><td>Drag Coefficient</td><td class="badge-a">0.04</td><td class="badge-b">0.12</td><td>+0.08</td></tr>
+                <tr><td>Restitution</td><td class="badge-a" id="tblFalconRest">0.75</td><td class="badge-b" id="tblOstrichRest">0.75</td><td id="tblRestDelta">0.00</td></tr>
+                <tr><td>Max Velocity (m/s)</td><td class="badge-a" id="tblFalconMaxVel">0.00</td><td class="badge-b" id="tblOstrichMaxVel">0.00</td><td id="tblVelDelta">0.00</td></tr>
+                <tr><td>Collision Count</td><td class="badge-a" id="tblFalconColl">0</td><td class="badge-b" id="tblOstrichColl">0</td><td id="tblCollDelta">0</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- video + faq -->
+    <div class="dual-panel">
+        <div class="video-panel">
+            <h3>LIVE SIMULATION STREAM</h3>
+            <div class="video-wrapper">
+                <iframe src="https://www.youtube.com/embed/NWjDSh6m71U" title="Falcon vs Ostrich Air vs Land Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+        <div class="faq-panel">
+            <h3>FREQUENTLY ASKED QUESTIONS</h3>
+            <div class="faq-item">
+                <div class="faq-question">What does the Falcon vs Ostrich simulation model?</div>
+                <div class="faq-answer">It models a rigid-body ball maze physics duel between an airborne entity (Falcon) and a ground-based entity (Ostrich), each with distinct mass, drag, and collision response profiles.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">How are the telemetry KPIs calculated?</div>
+                <div class="faq-answer">Velocity, collision counts, and kinetic energy are computed in real-time from the physics integration step using the current slider parameters (gravity, drag, restitution).</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Can I export the physics data?</div>
+                <div class="faq-answer">Yes. The "Export CSV Telemetry" button downloads a CSV snapshot of the current state including all KPI values and simulation parameters.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">What does "Copy Scenario Link" do?</div>
+                <div class="faq-answer">It copies a shareable URL containing the current slider values and preset to your clipboard, so you can reproduce the exact physics configuration.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- footer -->
+    <div class="footer">
+        KINETICZEN LABS · AETHER EMPIRE · <a href="./index.html">Portal</a> · Canonical: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/falcon-vs-ostrich-air-vs-land-ball-maze-physics-duel.html">falcon-vs-ostrich</a>
+    </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Falcon vs Ostrich: Air vs Land Ball Maze Physics Duel",
+    "description": "60FPS rigid-body physics rivalry simulation with interactive telemetry, CSV export, and scenario sharing.",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/falcon-vs-ostrich-air-vs-land-ball-maze-physics-duel.html",
+    "applicationCategory": "SimulationApplication",
+    "operatingSystem": "Any",
+    "author": {
+        "@type": "Organization",
+        "name": "KINETICZEN LABS"
+    },
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+    }
+}
+</script>
+
+<script>
+    (function() {
+        // --- DOM refs ---
+        const canvas = document.getElementById('physicsCanvas');
+        const ctx = canvas.getContext('2d');
+        const gravitySlider = document.getElementById('gravitySlider');
+        const dragSlider = document.getElementById('dragSlider');
+        const restitutionSlider = document.getElementById('restitutionSlider');
+        const gravityVal = document.getElementById('gravityVal');
+        const dragVal = document.getElementById('dragVal');
+        const restitutionVal = document.getElementById('restitutionVal');
+        const falconVelEl = document.getElementById('falconVel');
+        const ostrichVelEl = document.getElementById('ostrichVel');
+        const falconSubEl = document.getElementById('falconSub');
+        const ostrichSubEl = document.getElementById('ostrichSub');
+        const collisionCountEl = document.getElementById('collisionCount');
+        const energyValEl = document.getElementById('energyVal');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const toast = document.getElementById('toast');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+
+        // Table cells
+        const tblFalconRest = document.getElementById('tblFalconRest');
+        const tblOstrichRest = document.getElementById('tblOstrichRest');
+        const tblRestDelta = document.getElementById('tblRestDelta');
+        const tblFalconMaxVel = document.getElementById('tblFalconMaxVel');
+        const tblOstrichMaxVel = document.getElementById('tblOstrichMaxVel');
+        const tblVelDelta = document.getElementById('tblVelDelta');
+        const tblFalconColl = document.getElementById('tblFalconColl');
+        const tblOstrichColl = document.getElementById('tblOstrichColl');
+        const tblCollDelta = document.getElementById('tblCollDelta');
+
+        // --- Physics state ---
+        const params = {
+            gravity: 0.50,
+            drag: 0.12,
+            restitution: 0.75
+        };
+
+        // Ball entities
+        const falcon = {
+            x: 200, y: 250, vx: 1.8, vy: -0.5,
+            mass: 1.2, radius: 14, color: '#f43f5e',
+            maxVel: 0, collisions: 0
+        };
+        const ostrich = {
+            x: 600, y: 250, vx: -1.2, vy: 0.8,
+            mass: 2.8, radius: 18, color: '#facc15',
+            maxVel: 0, collisions: 0
+        };
+
+        // Maze walls (static rectangles)
+        const walls = [
+            // outer boundary
+            { x: 0, y: 0, w: 800, h: 12 },
+            { x: 0, y: 488, w: 800, h: 12 },
+            { x: 0, y: 0, w: 12, h: 500 },
+            { x: 788, y: 0, w: 12, h: 500 },
+            // internal maze obstacles
+            { x: 150, y: 80, w: 200, h: 14 },
+            { x: 450, y: 80, w: 200, h: 14 },
+            { x: 300, y: 180, w: 200, h: 14 },
+            { x: 100, y: 260, w: 160, h: 14 },
+            { x: 540, y: 260, w: 160, h: 14 },
+            { x: 200, y: 340, w: 180, h: 14 },
+            { x: 420, y: 340, w: 180, h: 14 },
+            { x: 350, y: 420, w: 100, h: 14 }
+        ];
+
+        // --- Utility ---
+        function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // --- Physics update ---
+        function updatePhysics() {
+            const g = params.gravity;
+            const d = params.drag;
+            const rest = params.restitution;
+
+            // Falcon (air: lower drag, lower mass)
+            falcon.vy += g * 0.6;
+            falcon.vx *= (1 - d * 0.6);
+            falcon.vy *= (1 - d * 0.6);
+            falcon.x += falcon.vx;
+            falcon.y += falcon.vy;
+
+            // Ostrich (land: higher drag, higher mass)
+            ostrich.vy += g * 1.2;
+            ostrich.vx *= (1 - d * 1.0);
+            ostrich.vy *= (1 - d * 1.0);
+            ostrich.x += ostrich.vx;
+            ostrich.y += ostrich.vy;
+
+            // Collision with walls
+            function resolveWalls(ball) {
+                let collided = false;
+                for (let w of walls) {
+                    const closestX = clamp(ball.x, w.x, w.x + w.w);
+                    const closestY = clamp(ball.y, w.y, w.y + w.h);
+                    const dx = ball.x - closestX;
+                    const dy = ball.y - closestY;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < ball.radius) {
+                        const overlap = ball.radius - dist;
+                        let nx = dx / (dist || 1);
+                        let ny = dy / (dist || 1);
+                        ball.x += nx * overlap;
+                        ball.y += ny * overlap;
+                        // reflect velocity
+                        const dot = ball.vx * nx + ball.vy * ny;
+                        if (dot < 0) {
+                            ball.vx -= (1 + rest) * dot * nx;
+                            ball.vy -= (1 + rest) * dot * ny;
+                            collided = true;
+                        }
+                    }
+                }
+                return collided;
+            }
+
+            if (resolveWalls(falcon)) falcon.collisions++;
+            if (resolveWalls(ostrich)) ostrich.collisions++;
+
+            // ball-to-ball collision (elastic with restitution)
+            const dx = ostrich.x - falcon.x;
+            const dy = ostrich.y - falcon.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const minDist = falcon.radius + ostrich.radius;
+            if (dist < minDist && dist > 0.01) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = minDist - dist;
+                falcon.x -= nx * overlap * 0.5;
+                falcon.y -= ny * overlap * 0.5;
+                ostrich.x += nx * overlap * 0.5;
+                ostrich.y += ny * overlap * 0.5;
+
+                const dvx = ostrich.vx - falcon.vx;
+                const dvy = ostrich.vy - falcon.vy;
+                const dot = dvx * nx + dvy * ny;
+                if (dot < 0) {
+                    const m1 = falcon.mass, m2 = ostrich.mass;
+                    const impulse = (2 * dot * rest) / (1/m1 + 1/m2);
+                    falcon.vx += (impulse / m1) * nx;
+                    falcon.vy += (impulse / m1) * ny;
+                    ostrich.vx -= (impulse / m2) * nx;
+                    ostrich.vy -= (impulse / m2) * ny;
+                }
+                falcon.collisions++;
+                ostrich.collisions++;
+            }
+
+            // Speed limits
+            const maxSpeed = 12;
+            falcon.vx = clamp(falcon.vx, -maxSpeed, maxSpeed);
+            falcon.vy = clamp(falcon.vy, -maxSpeed, maxSpeed);
+            ostrich.vx = clamp(ostrich.vx, -maxSpeed, maxSpeed);
+            ostrich.vy = clamp(ostrich.vy, -maxSpeed, maxSpeed);
+
+            // Track max velocities
+            const fSpeed = Math.sqrt(falcon.vx * falcon.vx + falcon.vy * falcon.vy);
+            const oSpeed = Math.sqrt(ostrich.vx * ostrich.vx + ostrich.vy * ostrich.vy);
+            if (fSpeed > falcon.maxVel) falcon.maxVel = fSpeed;
+            if (oSpeed > ostrich.maxVel) ostrich.maxVel = oSpeed;
+
+            // Wrap if out of bounds (fallback)
+            if (falcon.x < 0 || falcon.x > 800 || falcon.y < 0 || falcon.y > 500) {
+                falcon.x = 200; falcon.y = 250; falcon.vx = 1.8; falcon.vy = -0.5;
+            }
+            if (ostrich.x < 0 || ostrich.x > 800 || ostrich.y < 0 || ostrich.y > 500) {
+                ostrich.x = 600; ostrich.y = 250; ostrich.vx = -1.2; ostrich.vy = 0.8;
+            }
+        }
+
+        // --- Rendering ---
+        function draw() {
+            ctx.clearRect(0, 0, 800, 500);
+
+            // background grid
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < 800; i += 40) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 500); ctx.stroke();
+            }
+            for (let i = 0; i < 500; i += 40) {
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(800, i); ctx.stroke();
+            }
+
+            // walls
+            ctx.fillStyle = '#1e293b';
+            walls.forEach(w => {
+                ctx.fillRect(w.x, w.y, w.w, w.h);
+            });
+
+            // Falcon (air) - rose
+            ctx.shadowColor = '#f43f5e';
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.arc(falcon.x, falcon.y, falcon.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#fda4af';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Ostrich (land) - yellow
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.arc(ostrich.x, ostrich.y, ostrich.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // labels
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillText('FALCON', falcon.x - 24, falcon.y - 22);
+            ctx.fillStyle = '#facc15';
+            ctx.fillText('OSTRICH', ostrich.x - 28, ostrich.y - 26);
+
+            // collision flash effect (optional)
+        }
+
+        // --- UI update ---
+        function updateKPIs() {
+            const fSpeed = Math.sqrt(falcon.vx * falcon.vx + falcon.vy * falcon.vy);
+            const oSpeed = Math.sqrt(ostrich.vx * ostrich.vx + ostrich.vy * ostrich.vy);
+            falconVelEl.innerHTML = fSpeed.toFixed(2) + '<small>m/s</small>';
+            ostrichVelEl.innerHTML = oSpeed.toFixed(2) + '<small>m/s</small>';
+            falconSubEl.textContent = 'Y: ' + falcon.vy.toFixed(2);
+            ostrichSubEl.textContent = 'Y: ' + ostrich.vy.toFixed(2);
+
+            const totalColl = falcon.collisions + ostrich.collisions;
+            collisionCountEl.textContent = totalColl;
+
+            const totalKE = 0.5 * falcon.mass * fSpeed * fSpeed + 0.5 * ostrich.mass * oSpeed * oSpeed;
+            energyValEl.innerHTML = totalKE.toFixed(2) + '<small>J</small>';
+
+            // table
+            tblFalconRest.textContent = params.restitution.toFixed(2);
+            tblOstrichRest.textContent = (params.restitution * 0.8).toFixed(2); // ostrich slightly lower restitution (land)
+            tblRestDelta.textContent = (params.restitution - params.restitution * 0.8).toFixed(2);
+            tblFalconMaxVel.textContent = falcon.maxVel.toFixed(2);
+            tblOstrichMaxVel.textContent = ostrich.maxVel.toFixed(2);
+            tblVelDelta.textContent = (falcon.maxVel - ostrich.maxVel).toFixed(2);
+            tblFalconColl.textContent = falcon.collisions;
+            tblOstrichColl.textContent = ostrich.collisions;
+            tblCollDelta.textContent = (falcon.collisions - ostrich.collisions);
+        }
+
+        // --- animation loop ---
+        let lastTime = performance.now();
+        let accumulator = 0;
+        const STEP = 1 / 60;
+
+        function loop(now) {
+            const delta = Math.min((now - lastTime) / 1000, 0.1);
+            lastTime = now;
+            accumulator += delta;
+
+            while (accumulator >= STEP) {
+                updatePhysics();
+                accumulator -= STEP;
+            }
+
+            draw();
+            updateKPIs();
+            requestAnimationFrame(loop);
+        }
+
+        // --- sliders ---
+        gravitySlider.addEventListener('input', function() {
+            params.gravity = parseFloat(this.value);
+            gravityVal.textContent = params.gravity.toFixed(2);
+            deselectPresets();
+        });
+        dragSlider.addEventListener('input', function() {
+            params.drag = parseFloat(this.value);
+            dragVal.textContent = params.drag.toFixed(2);
+            deselectPresets();
+        });
+        restitutionSlider.addEventListener('input', function() {
+            params.restitution = parseFloat(this.value);
+            restitutionVal.textContent = params.restitution.toFixed(2);
+            deselectPresets();
+        });
+
+        function deselectPresets() {
+            presetBtns.forEach(b => b.classList.remove('active'));
+        }
+
+        // --- presets ---
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                presetBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const preset = this.dataset.preset;
+                if (preset === 'default') {
+                    gravitySlider.value = '0.50'; params.gravity = 0.50;
+                    dragSlider.value = '0.12'; params.drag = 0.12;
+                    restitutionSlider.value = '0.75'; params.restitution = 0.75;
+                } else if (preset === 'air') {
+                    gravitySlider.value = '0.30'; params.gravity = 0.30;
+                    dragSlider.value = '0.04'; params.drag = 0.04;
+                    restitutionSlider.value = '0.90'; params.restitution = 0.90;
+                } else if (preset === 'land') {
+                    gravitySlider.value = '1.20'; params.gravity = 1.20;
+                    dragSlider.value = '0.30'; params.drag = 0.30;
+                    restitutionSlider.value = '0.45'; params.restitution = 0.45;
+                }
+                gravityVal.textContent = params.gravity.toFixed(2);
+                dragVal.textContent = params.drag.toFixed(2);
+                restitutionVal.textContent = params.restitution.toFixed(2);
+            });
+        });
+
+        // --- export CSV ---
+        exportCsvBtn.addEventListener('click', function() {
+            const fSpeed = Math.sqrt(falcon.vx * falcon.vx + falcon.vy * falcon.vy);
+            const oSpeed = Math.sqrt(ostrich.vx * ostrich.vx + ostrich.vy * ostrich.vy);
+            const totalKE = 0.5 * falcon.mass * fSpeed * fSpeed + 0.5 * ostrich.mass * oSpeed * oSpeed;
+
+            const rows = [
+                ['Metric', 'Falcon', 'Ostrich', 'Combined'],
+                ['Velocity (m/s)', fSpeed.toFixed(4), oSpeed.toFixed(4), (fSpeed + oSpeed).toFixed(4)],
+                ['Velocity Y (m/s)', falcon.vy.toFixed(4), ostrich.vy.toFixed(4), ''],
+                ['Max Velocity (m/s)', falcon.maxVel.toFixed(4), ostrich.maxVel.toFixed(4), ''],
+                ['Collisions', falcon.collisions, ostrich.collisions, falcon.collisions + ostrich.collisions],
+                ['Kinetic Energy (J)', (0.5 * falcon.mass * fSpeed * fSpeed).toFixed(4), (0.5 * ostrich.mass * oSpeed * oSpeed).toFixed(4), totalKE.toFixed(4)],
+                ['Mass (kg)', falcon.mass, ostrich.mass, ''],
+                ['Gravity', params.gravity, params.gravity, ''],
+                ['Drag', params.drag, params.drag, ''],
+                ['Restitution', params.restitution, (params.restitution * 0.8).toFixed(2), '']
+            ];
+
+            let csv = rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'kineticzen_falcon_vs_ostrich_telemetry.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV telemetry exported');
+        });
+
+        // --- copy scenario link ---
+        copyLinkBtn.addEventListener('click', function() {
+            const base = window.location.href.split('?')[0];
+            const url = new URL(base);
+            url.searchParams.set('gravity', params.gravity.toFixed(2));
+            url.searchParams.set('drag', params.drag.toFixed(2));
+            url.searchParams.set('restitution', params.restitution.toFixed(2));
+            const link = url.toString();
+            navigator.clipboard.writeText(link).then(() => {
+                showToast('Scenario link copied to clipboard');
+            }).catch(() => {
+                // fallback
+                const ta = document.createElement('textarea');
+                ta.value = link;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Scenario link copied');
+            });
+        });
+
+        // --- load params from URL ---
+        (function loadFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const g = urlParams.get('gravity');
+            const d = urlParams.get('drag');
+            const r = urlParams.get('restitution');
+            if (g && !isNaN(parseFloat(g))) {
+                params.gravity = clamp(parseFloat(g), 0.1, 2.0);
+                gravitySlider.value = params.gravity;
+            }
+            if (d && !isNaN(parseFloat(d))) {
+                params.drag = clamp(parseFloat(d), 0.01, 0.5);
+                dragSlider.value = params.drag;
+            }
+            if (r && !isNaN(parseFloat(r))) {
+                params.restitution = clamp(parseFloat(r), 0.1, 1.0);
+                restitutionSlider.value = params.restitution;
+            }
+            gravityVal.textContent = params.gravity.toFixed(2);
+            dragVal.textContent = params.drag.toFixed(2);
+            restitutionVal.textContent = params.restitution.toFixed(2);
+            // deselect presets if values don't match default
+            if (Math.abs(params.gravity - 0.50) > 0.01 || Math.abs(params.drag - 0.12) > 0.01 || Math.abs(params.restitution - 0.75) > 0.01) {
+                presetBtns.forEach(b => b.classList.remove('active'));
+            }
+        })();
+
+        // --- start ---
+        requestAnimationFrame(loop);
+    })();
+</script>
+</body>
+</html>
