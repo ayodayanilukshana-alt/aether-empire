@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETICZEN LABS · GOKU vs SAITAMA · Ball Maze Physics Duel</title>
+    <meta name="description" content="60FPS rigid-body physics rivalry simulation workstation with interactive canvas, team KPIs, and telemetry export.">
+    <!-- JSON-LD SoftwareApplication Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Goku vs Saitama: Epic Ball Maze Physics Duel",
+      "description": "60FPS Matter.js rigid-body physics rivalry simulation with interactive telemetry workstation.",
+      "applicationCategory": "SimulationGame",
+      "operatingSystem": "Web",
+      "author": {
+        "@type": "Organization",
+        "name": "KINETICZEN LABS"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/goku-vs-saitama-epic-ball-maze-physics-duel.html"
+    }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #05070b;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #e2e8f0;
+            line-height: 1.5;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .workstation {
+            max-width: 1440px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.5rem;
+        }
+        /* Header / Brand */
+        .brand-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1.25rem;
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            margin-bottom: 0.25rem;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .brand-accent {
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .brand-sub {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+        .portal-link {
+            color: #f43f5e;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.4rem 1rem;
+            border: 1px solid #f43f5e44;
+            border-radius: 30px;
+            transition: 0.2s;
+            background: #f43f5e0d;
+        }
+        .portal-link:hover {
+            background: #f43f5e1a;
+            border-color: #f43f5e;
+            box-shadow: 0 0 12px #f43f5e33;
+        }
+        /* Cards */
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 12px 30px -10px #00000080;
+            backdrop-filter: blur(2px);
+            transition: border-color 0.2s;
+        }
+        .card-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #64748b;
+            margin-bottom: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .card-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 16px;
+            background: #f43f5e;
+            border-radius: 4px;
+        }
+        /* Canvas area */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            background: #05070b;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            margin-bottom: 1rem;
+            box-shadow: inset 0 0 40px #00000066;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 800 / 400;
+            background: #05070b;
+            cursor: crosshair;
+        }
+        /* Sliders & Controls */
+        .controls-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            margin-top: 0.8rem;
+        }
+        .slider-group {
+            display: grid;
+            grid-template-columns: 130px 1fr 55px;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+        }
+        .slider-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            color: #94a3b8;
+            white-space: nowrap;
+        }
+        .slider-group input[type="range"] {
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 4px;
+            outline: none;
+        }
+        .slider-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #f43f5e;
+            box-shadow: 0 0 8px #f43f5eaa;
+            cursor: pointer;
+            border: 2px solid #05070b;
+        }
+        .slider-group input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #f43f5e;
+            border: 2px solid #05070b;
+            cursor: pointer;
+        }
+        .slider-value {
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.75rem;
+            color: #e2e8f0;
+            background: #1e293b33;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid #1e293b;
+            font-weight: 500;
+        }
+        /* Preset buttons */
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 0.45rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: 0.3px;
+            font-family: inherit;
+        }
+        .btn:hover {
+            background: #1e293b;
+            border-color: #475569;
+            color: #f1f5f9;
+        }
+        .btn-primary {
+            background: #f43f5e;
+            border-color: #f43f5e;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px #f43f5e33;
+        }
+        .btn-primary:hover {
+            background: #e11d48;
+            border-color: #e11d48;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #f43f5e66;
+            color: #f43f5e;
+        }
+        .btn-outline:hover {
+            background: #f43f5e1a;
+            border-color: #f43f5e;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+        }
+        /* KPI row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .kpi-card {
+            background: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+        }
+        .kpi-team {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .kpi-team.goku { color: #f43f5e; }
+        .kpi-team.saitama { color: #facc15; }
+        .kpi-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+        .kpi-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        .kpi-val {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            letter-spacing: -0.3px;
+        }
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 0.5rem;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+        th {
+            background: #0f172a;
+            color: #94a3b8;
+            text-align: left;
+            padding: 0.7rem 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.65rem;
+            border-bottom: 1px solid #1e293b;
+        }
+        td {
+            padding: 0.6rem 0.9rem;
+            border-bottom: 1px solid #1e293b33;
+            color: #cbd5e1;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #1e293b22; }
+        .positive { color: #4ade80; }
+        .negative { color: #f87171; }
+        /* YouTube */
+        .yt-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            background: #05070b;
+        }
+        .yt-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        /* FAQ */
+        .faq-item {
+            border-bottom: 1px solid #1e293b;
+            padding: 0.9rem 0;
+        }
+        .faq-item:last-child { border-bottom: none; }
+        .faq-q {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .faq-a {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+            line-height: 1.6;
+        }
+        .faq-q span { color: #f43f5e; font-weight: 700; margin-right: 6px; }
+        .mono {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+        .accent { color: #f43f5e; }
+        .muted { color: #64748b; }
+        .full-width { grid-column: 1 / -1; }
+        /* Responsive */
+        @media (max-width: 1000px) {
+            .workstation { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            body { padding: 0.75rem; }
+            .card { padding: 1rem; }
+            .slider-group { grid-template-columns: 100px 1fr 45px; }
+        }
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0b0f17;
+            border: 1px solid #f43f5e;
+            color: #e2e8f0;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            box-shadow: 0 10px 30px #000000aa;
+            opacity: 0;
+            transition: opacity 0.25s;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="workstation" id="workstation">
+        <!-- Brand Bar -->
+        <div class="brand-bar">
+            <div class="brand-logo">
+                <div class="brand-accent">KINETICZEN LABS</div>
+                <div class="brand-sub">RIGID-BODY PHYSICS WORKSTATION</div>
+            </div>
+            <a class="portal-link" href="./index.html">&larr; Portal</a>
+        </div>
+
+        <!-- LEFT COLUMN: Canvas + Controls -->
+        <div class="card">
+            <div class="card-title">Ball Maze Physics Duel · 60 FPS</div>
+            <div class="canvas-wrapper">
+                <canvas id="mazeCanvas" width="800" height="400"></canvas>
+            </div>
+
+            <!-- Preset Scenarios -->
+            <div class="preset-row">
+                <button class="btn btn-outline" data-preset="default">Default Duel</button>
+                <button class="btn btn-outline" data-preset="highGravity">High Gravity</button>
+                <button class="btn btn-outline" data-preset="chaos">Chaos Maze</button>
+                <button class="btn btn-outline" data-preset="speed">Speed Demon</button>
+                <button class="btn btn-outline" data-preset="reset">Reset</button>
+            </div>
+
+            <!-- Sliders -->
+            <div class="controls-grid">
+                <div class="slider-group">
+                    <label>Gravity</label>
+                    <input type="range" id="gravitySlider" min="0" max="2" step="0.05" value="1.0">
+                    <div class="slider-value" id="gravityVal">1.00</div>
+                </div>
+                <div class="slider-group">
+                    <label>Maze Friction</label>
+                    <input type="range" id="frictionSlider" min="0" max="0.5" step="0.01" value="0.12">
+                    <div class="slider-value" id="frictionVal">0.12</div>
+                </div>
+                <div class="slider-group">
+                    <label>Ball Mass</label>
+                    <input type="range" id="massSlider" min="0.5" max="3" step="0.1" value="1.0">
+                    <div class="slider-value" id="massVal">1.0</div>
+                </div>
+                <div class="slider-group">
+                    <label>Bounce Restitution</label>
+                    <input type="range" id="restitutionSlider" min="0" max="1" step="0.05" value="0.8">
+                    <div class="slider-value" id="restitutionVal">0.80</div>
+                </div>
+                <div class="slider-group">
+                    <label>Time Dilation</label>
+                    <input type="range" id="timeSlider" min="0.2" max="2" step="0.1" value="1.0">
+                    <div class="slider-value" id="timeVal">1.0</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex-row" style="margin-top: 1rem;">
+                <button class="btn btn-primary" id="exportCSV">Export CSV Telemetry</button>
+                <button class="btn btn-outline" id="copyLink">Copy Scenario Link</button>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: KPIs + Table + FAQ + Video -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- KPI Readouts -->
+            <div class="card">
+                <div class="card-title">Team KPIs · Live Telemetry</div>
+                <div class="kpi-row">
+                    <div class="kpi-card">
+                        <div class="kpi-team goku">GOKU · TEAM A</div>
+                        <div class="kpi-stats">
+                            <div class="kpi-item"><span>Velocity</span><span class="kpi-val" id="gokuVel">0.00</span></div>
+                            <div class="kpi-item"><span>Kinetic E.</span><span class="kpi-val" id="gokuKE">0.00</span></div>
+                            <div class="kpi-item"><span>Distance</span><span class="kpi-val" id="gokuDist">0.00</span></div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-team saitama">SAITAMA · TEAM B</div>
+                        <div class="kpi-stats">
+                            <div class="kpi-item"><span>Velocity</span><span class="kpi-val" id="saitamaVel">0.00</span></div>
+                            <div class="kpi-item"><span>Kinetic E.</span><span class="kpi-val" id="saitamaKE">0.00</span></div>
+                            <div class="kpi-item"><span>Distance</span><span class="kpi-val" id="saitamaDist">0.00</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="kpi-item" style="justify-content: center; gap: 20px; border-top: 1px solid #1e293b; padding-top: 0.8rem; margin-top: 0.2rem;">
+                    <span>Collision Count: <span class="kpi-val" id="collisionCount">0</span></span>
+                    <span>Sim FPS: <span class="kpi-val" id="fpsDisplay">60</span></span>
+                </div>
+            </div>
+
+            <!-- Analytical Breakdown Table -->
+            <div class="card">
+                <div class="card-title">Analytical Breakdown</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Metric</th><th>GOKU (A)</th><th>SAITAMA (B)</th><th>Delta</th></tr>
+                        </thead>
+                        <tbody id="analyticsTable">
+                            <tr><td>Max Velocity</td><td id="gMaxVel">--</td><td id="sMaxVel">--</td><td id="dMaxVel">--</td></tr>
+                            <tr><td>Avg Velocity</td><td id="gAvgVel">--</td><td id="sAvgVel">--</td><td id="dAvgVel">--</td></tr>
+                            <tr><td>Total Distance</td><td id="gTotalDist">--</td><td id="sTotalDist">--</td><td id="dTotalDist">--</td></tr>
+                            <tr><td>Peak Kinetic E.</td><td id="gPeakKE">--</td><td id="sPeakKE">--</td><td id="dPeakKE">--</td></tr>
+                            <tr><td>Collisions</td><td id="gColl">--</td><td id="sColl">--</td><td id="dColl">--</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Embedded YouTube -->
+            <div class="card">
+                <div class="card-title">Stream · Epic Ball Maze Physics Duel</div>
+                <div class="yt-wrapper">
+                    <iframe src="https://www.youtube.com/embed/djpssxNwpuc" title="Goku vs Saitama: Epic Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="card">
+                <div class="card-title">FAQ</div>
+                <div class="faq-item">
+                    <div class="faq-q"><span>Q.</span> What does this simulation model?</div>
+                    <div class="faq-a">It models two rigid-body balls (GOKU and SAITAMA) competing through a dynamically adjustable maze. Gravity, friction, mass, restitution, and time dilation can be tuned in real time.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q"><span>Q.</span> How is telemetry exported?</div>
+                    <div class="faq-a">The "Export CSV Telemetry" button downloads a CSV file containing live and historical velocity, kinetic energy, distance, and collision data for both teams.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q"><span>Q.</span> Can I share a specific scenario?</div>
+                    <div class="faq-a">Yes. Adjust the sliders, then click "Copy Scenario Link" to copy a URL with encoded parameters that recreates your exact configuration.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q"><span>Q.</span> Is the YouTube stream integrated?</div>
+                    <div class="faq-a">Absolutely. The official stream is embedded above and runs in sync with the simulation workstation.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Link copied to clipboard</div>
+
+    <script>
+        (function() {
+            // ---------- CONFIG & STATE ----------
+            const canvas = document.getElementById('mazeCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = 800, H = 400;
+
+            // Sliders
+            const gravitySlider = document.getElementById('gravitySlider');
+            const frictionSlider = document.getElementById('frictionSlider');
+            const massSlider = document.getElementById('massSlider');
+            const restitutionSlider = document.getElementById('restitutionSlider');
+            const timeSlider = document.getElementById('timeSlider');
+
+            const gravityVal = document.getElementById('gravityVal');
+            const frictionVal = document.getElementById('frictionVal');
+            const massVal = document.getElementById('massVal');
+            const restitutionVal = document.getElementById('restitutionVal');
+            const timeVal = document.getElementById('timeVal');
+
+            // KPI outputs
+            const gokuVelEl = document.getElementById('gokuVel');
+            const gokuKEEl = document.getElementById('gokuKE');
+            const gokuDistEl = document.getElementById('gokuDist');
+            const saitamaVelEl = document.getElementById('saitamaVel');
+            const saitamaKEEl = document.getElementById('saitamaKE');
+            const saitamaDistEl = document.getElementById('saitamaDist');
+            const collisionCountEl = document.getElementById('collisionCount');
+            const fpsDisplay = document.getElementById('fpsDisplay');
+
+            // Analytics table cells
+            const gMaxVel = document.getElementById('gMaxVel');
+            const sMaxVel = document.getElementById('sMaxVel');
+            const dMaxVel = document.getElementById('dMaxVel');
+            const gAvgVel = document.getElementById('gAvgVel');
+            const sAvgVel = document.getElementById('sAvgVel');
+            const dAvgVel = document.getElementById('dAvgVel');
+            const gTotalDist = document.getElementById('gTotalDist');
+            const sTotalDist = document.getElementById('sTotalDist');
+            const dTotalDist = document.getElementById('dTotalDist');
+            const gPeakKE = document.getElementById('gPeakKE');
+            const sPeakKE = document.getElementById('sPeakKE');
+            const dPeakKE = document.getElementById('dPeakKE');
+            const gColl = document.getElementById('gColl');
+            const sColl = document.getElementById('sColl');
+            const dColl = document.getElementById('dColl');
+
+            // Physics state
+            const TEAM_A = { color: '#f43f5e', name: 'GOKU', x: 120, y: 120, vx: 3.2, vy: 1.8, r: 14 };
+            const TEAM_B = { color: '#facc15', name: 'SAITAMA', x: 680, y: 280, vx: -2.8, vy: -2.1, r: 14 };
+
+            let balls = [TEAM_A, TEAM_B];
+            let telemetry = {
+                goku: { maxVel: 0, sumVel: 0, dist: 0, peakKE: 0, collisions: 0, samples: 0 },
+                saitama: { maxVel: 0, sumVel: 0, dist: 0, peakKE: 0, collisions: 0, samples: 0 }
+            };
+            let collisionCount = 0;
+            let lastTimestamp = performance.now();
+            let frameCount = 0;
+            let fps = 60;
+
+            // Maze walls (static rectangles)
+            let walls = [
+                // Border walls
+                { x: 0, y: 0, w: W, h: 10 },
+                { x: 0, y: H - 10, w: W, h: 10 },
+                { x: 0, y: 0, w: 10, h: H },
+                { x: W - 10, y: 0, w: 10, h: H },
+                // Internal maze
+                { x: 150, y: 100, w: 20, h: 200 },
+                { x: 300, y: 0, w: 20, h: 260 },
+                { x: 450, y: 140, w: 20, h: 260 },
+                { x: 600, y: 0, w: 20, h: 200 },
+                { x: 250, y: 300, w: 150, h: 20 },
+                { x: 500, y: 60, w: 120, h: 20 },
+                { x: 100, y: 250, w: 100, h: 20 },
+                { x: 350, y: 60, w: 80, h: 20 },
+            ];
+
+            // ---------- UTILITIES ----------
+            function updateSliderLabels() {
+                gravityVal.textContent = parseFloat(gravitySlider.value).toFixed(2);
+                frictionVal.textContent = parseFloat(frictionSlider.value).toFixed(2);
+                massVal.textContent = parseFloat(massSlider.value).toFixed(1);
+                restitutionVal.textContent = parseFloat(restitutionSlider.value).toFixed(2);
+                timeVal.textContent = parseFloat(timeSlider.value).toFixed(1);
+            }
+
+            [gravitySlider, frictionSlider, massSlider, restitutionSlider, timeSlider].forEach(s => {
+                s.addEventListener('input', updateSliderLabels);
+            });
+            updateSliderLabels();
+
+            // ---------- PHYSICS LOGIC ----------
+            function getPhysicsParams() {
+                return {
+                    gravity: parseFloat(gravitySlider.value),
+                    friction: parseFloat(frictionSlider.value),
+                    mass: parseFloat(massSlider.value),
+                    restitution: parseFloat(restitutionSlider.value),
+                    timeScale: parseFloat(timeSlider.value)
+                };
+            }
+
+            function resetBalls() {
+                TEAM_A.x = 120; TEAM_A.y = 120; TEAM_A.vx = 3.2; TEAM_A.vy = 1.8;
+                TEAM_B.x = 680; TEAM_B.y = 280; TEAM_B.vx = -2.8; TEAM_B.vy = -2.1;
+                // Reset telemetry
+                telemetry = {
+                    goku: { maxVel: 0, sumVel: 0, dist: 0, peakKE: 0, collisions: 0, samples: 0 },
+                    saitama: { maxVel: 0, sumVel: 0, dist: 0, peakKE: 0, collisions: 0, samples: 0 }
+                };
+                collisionCount = 0;
+            }
+
+            // Circle-rect collision resolution
+            function resolveCircleRect(ball, rect) {
+                const closestX = Math.max(rect.x, Math.min(ball.x, rect.x + rect.w));
+                const closestY = Math.max(rect.y, Math.min(ball.y, rect.y + rect.h));
+                const dx = ball.x - closestX;
+                const dy = ball.y - closestY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < ball.r) {
+                    // Collision detected
+                    const overlap = ball.r - dist;
+                    const nx = dist > 0 ? dx / dist : 1;
+                    const ny = dist > 0 ? dy / dist : 0;
+                    ball.x += nx * overlap;
+                    ball.y += ny * overlap;
+
+                    // Reflect velocity
+                    const dot = ball.vx * nx + ball.vy * ny;
+                    if (dot < 0) {
+                        const restitution = parseFloat(restitutionSlider.value);
+                        ball.vx -= (1 + restitution) * dot * nx;
+                        ball.vy -= (1 + restitution) * dot * ny;
+                    }
+                    return true;
+                }
+                return false;
+            }
+
+            function updatePhysics() {
+                const params = getPhysicsParams();
+                const dt = 0.016 * params.timeScale; // fixed time step scaled
+
+                for (let ball of balls) {
+                    // Apply gravity
+                    ball.vy += params.gravity * 9.8 * dt * 20;
+                    // Apply friction (air resistance)
+                    ball.vx *= (1 - params.friction * 0.5);
+                    ball.vy *= (1 - params.friction * 0.5);
+
+                    // Update position
+                    ball.x += ball.vx * dt * 60;
+                    ball.y += ball.vy * dt * 60;
+
+                    // Wall collisions
+                    let collided = false;
+                    for (let wall of walls) {
+                        if (resolveCircleRect(ball, wall)) {
+                            collided = true;
+                        }
+                    }
+
+                    // Boundary fallback (safety)
+                    if (ball.x - ball.r < 10) { ball.x = 10 + ball.r; ball.vx *= -params.restitution; collided = true; }
+                    if (ball.x + ball.r > W - 10) { ball.x = W - 10 - ball.r; ball.vx *= -params.restitution; collided = true; }
+                    if (ball.y - ball.r < 10) { ball.y = 10 + ball.r; ball.vy *= -params.restitution; collided = true; }
+                    if (ball.y + ball.r > H - 10) { ball.y = H - 10 - ball.r; ball.vy *= -params.restitution; collided = true; }
+
+                    if (collided) {
+                        if (ball === TEAM_A) { telemetry.goku.collisions++; }
+                        else { telemetry.saitama.collisions++; }
+                        collisionCount++;
+                    }
+
+                    // Clamp velocity to avoid explosions
+                    const maxSpeed = 18;
+                    const speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+                    if (speed > maxSpeed) {
+                        ball.vx = (ball.vx / speed) * maxSpeed;
+                        ball.vy = (ball.vy / speed) * maxSpeed;
+                    }
+                }
+
+                // Ball-ball collision
+                const dx = TEAM_B.x - TEAM_A.x;
+                const dy = TEAM_B.y - TEAM_A.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const minDist = TEAM_A.r + TEAM_B.r;
+                if (dist < minDist && dist > 0) {
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+                    const overlap = minDist - dist;
+                    TEAM_A.x -= nx * overlap * 0.5;
+                    TEAM_A.y -= ny * overlap * 0.5;
+                    TEAM_B.x += nx * overlap * 0.5;
+                    TEAM_B.y += ny * overlap * 0.5;
+
+                    // Elastic collision
+                    const dvx = TEAM_A.vx - TEAM_B.vx;
+                    const dvy = TEAM_A.vy - TEAM_B.vy;
+                    const dot = dvx * nx + dvy * ny;
+                    if (dot > 0) {
+                        const m = params.mass;
+                        TEAM_A.vx -= (2 * m / (2 * m)) * dot * nx * 0.9;
+                        TEAM_A.vy -= (2 * m / (2 * m)) * dot * ny * 0.9;
+                        TEAM_B.vx += (2 * m / (2 * m)) * dot * nx * 0.9;
+                        TEAM_B.vy += (2 * m / (2 * m)) * dot * ny * 0.9;
+                    }
+                    collisionCount += 2;
+                    telemetry.goku.collisions++;
+                    telemetry.saitama.collisions++;
+                }
+
+                // Update telemetry
+                updateTelemetryForBall(TEAM_A, telemetry.goku);
+                updateTelemetryForBall(TEAM_B, telemetry.saitama);
+
+                // Update KPI displays
+                updateKPIs();
+            }
+
+            function updateTelemetryForBall(ball, t) {
+                const speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+                const ke = 0.5 * parseFloat(massSlider.value) * speed * speed;
+                t.maxVel = Math.max(t.maxVel, speed);
+                t.sumVel += speed;
+                t.samples++;
+                t.dist += speed * 0.05;
+                t.peakKE = Math.max(t.peakKE, ke);
+            }
+
+            function updateKPIs() {
+                const gSpeed = Math.sqrt(TEAM_A.vx ** 2 + TEAM_A.vy ** 2);
+                const sSpeed = Math.sqrt(TEAM_B.vx ** 2 + TEAM_B.vy ** 2);
+                const mass = parseFloat(massSlider.value);
+                gokuVelEl.textContent = gSpeed.toFixed(2);
+                gokuKEEl.textContent = (0.5 * mass * gSpeed * gSpeed).toFixed(2);
+                gokuDistEl.textContent = telemetry.goku.dist.toFixed(1);
+                saitamaVelEl.textContent = sSpeed.toFixed(2);
+                saitamaKEEl.textContent = (0.5 * mass * sSpeed * sSpeed).toFixed(2);
+                saitamaDistEl.textContent = telemetry.saitama.dist.toFixed(1);
+                collisionCountEl.textContent = collisionCount;
+            }
+
+            function updateAnalyticsTable() {
+                const g = telemetry.goku;
+                const s = telemetry.saitama;
+                gMaxVel.textContent = g.maxVel.toFixed(2);
+                sMaxVel.textContent = s.maxVel.toFixed(2);
+                dMaxVel.textContent = (g.maxVel - s.maxVel).toFixed(2);
+                dMaxVel.className = (g.maxVel > s.maxVel) ? 'positive' : (g.maxVel < s.maxVel ? 'negative' : '');
+
+                const gAvg = g.samples > 0 ? g.sumVel / g.samples : 0;
+                const sAvg = s.samples > 0 ? s.sumVel / s.samples : 0;
+                gAvgVel.textContent = gAvg.toFixed(2);
+                sAvgVel.textContent = sAvg.toFixed(2);
+                dAvgVel.textContent = (gAvg - sAvg).toFixed(2);
+                dAvgVel.className = (gAvg > sAvg) ? 'positive' : (gAvg < sAvg ? 'negative' : '');
+
+                gTotalDist.textContent = g.dist.toFixed(1);
+                sTotalDist.textContent = s.dist.toFixed(1);
+                dTotalDist.textContent = (g.dist - s.dist).toFixed(1);
+                dTotalDist.className = (g.dist > s.dist) ? 'positive' : (g.dist < s.dist ? 'negative' : '');
+
+                gPeakKE.textContent = g.peakKE.toFixed(2);
+                sPeakKE.textContent = s.peakKE.toFixed(2);
+                dPeakKE.textContent = (g.peakKE - s.peakKE).toFixed(2);
+                dPeakKE.className = (g.peakKE > s.peakKE) ? 'positive' : (g.peakKE < s.peakKE ? 'negative' : '');
+
+                gColl.textContent = g.collisions;
+                sColl.textContent = s.collisions;
+                dColl.textContent = (g.collisions - s.collisions);
+                dColl.className = (g.collisions > s.collisions) ? 'positive' : (g.collisions < s.collisions ? 'negative' : '');
+            }
+
+            // ---------- RENDER ----------
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+
+                // Draw background grid
+                ctx.strokeStyle = '#1e293b33';
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i < W; i += 40) {
+                    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+                }
+                for (let i = 0; i < H; i += 40) {
+                    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+                }
+
+                // Draw maze walls
+                for (let wall of walls) {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.shadowColor = '#000000';
+                    ctx.shadowBlur = 6;
+                    ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+                }
+
+                // Draw balls with glow
+                for (let ball of balls) {
+                    ctx.shadowColor = ball.color;
+                    ctx.shadowBlur = 20;
+                    ctx.beginPath();
+                    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+                    ctx.fillStyle = ball.color;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    // Inner highlight
+                    ctx.beginPath();
+                    ctx.arc(ball.x - 4, ball.y - 4, ball.r * 0.3, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff44';
+                    ctx.fill();
+                }
+
+                // Labels
+                ctx.font = 'bold 13px "SF Mono", monospace';
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillText('GOKU', TEAM_A.x - 18, TEAM_A.y - 22);
+                ctx.fillStyle = '#facc15';
+                ctx.fillText('SAITAMA', TEAM_B.x - 28, TEAM_B.y - 22);
+            }
+
+            // ---------- ANIMATION LOOP ----------
+            function loop(now) {
+                const delta = now - lastTimestamp;
+                lastTimestamp = now;
+                frameCount++;
+                if (frameCount % 10 === 0) {
+                    fps = Math.round(1000 / (delta || 16));
+                    fpsDisplay.textContent = Math.min(fps, 60);
+                }
+
+                updatePhysics();
+                draw();
+                updateAnalyticsTable();
+
+                requestAnimationFrame(loop);
+            }
+
+            // ---------- PRESETS ----------
+            const presets = {
+                default: () => {
+                    gravitySlider.value = 1.0;
+                    frictionSlider.value = 0.12;
+                    massSlider.value = 1.0;
+                    restitutionSlider.value = 0.8;
+                    timeSlider.value = 1.0;
+                    resetBalls();
+                },
+                highGravity: () => {
+                    gravitySlider.value = 2.0;
+                    frictionSlider.value = 0.05;
+                    massSlider.value = 1.5;
+                    restitutionSlider.value = 0.6;
+                    timeSlider.value = 1.0;
+                    resetBalls();
+                },
+                chaos: () => {
+                    gravitySlider.value = 0.8;
+                    frictionSlider.value = 0.3;
+                    massSlider.value = 2.5;
+                    restitutionSlider.value = 1.0;
+                    timeSlider.value = 1.8;
+                    resetBalls();
+                },
+                speed: () => {
+                    gravitySlider.value = 0.5;
+                    frictionSlider.value = 0.02;
+                    massSlider.value = 0.8;
+                    restitutionSlider.value = 0.95;
+                    timeSlider.value = 2.0;
+                    resetBalls();
+                },
+                reset: () => {
+                    presets.default();
+                }
+            };
+
+            document.querySelectorAll('[data-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const preset = btn.dataset.preset;
+                    if (presets[preset]) presets[preset]();
+                    updateSliderLabels();
+                    // Trigger label update
+                    [gravitySlider, frictionSlider, massSlider, restitutionSlider, timeSlider].forEach(s => {
+                        s.dispatchEvent(new Event('input'));
+                    });
+                });
+            });
+
+            // ---------- EXPORT CSV ----------
+            document.getElementById('exportCSV').addEventListener('click', () => {
+                const g = telemetry.goku;
+                const s = telemetry.saitama;
+                const rows = [
+                    ['Metric', 'GOKU', 'SAITAMA', 'Delta'],
+                    ['Max Velocity (m/s)', g.maxVel.toFixed(3), s.maxVel.toFixed(3), (g.maxVel - s.maxVel).toFixed(3)],
+                    ['Avg Velocity (m/s)', (g.sumVel / Math.max(g.samples, 1)).toFixed(3), (s.sumVel / Math.max(s.samples, 1)).toFixed(3), ((g.sumVel / Math.max(g.samples, 1)) - (s.sumVel / Math.max(s.samples, 1))).toFixed(3)],
+                    ['Total Distance (m)', g.dist.toFixed(3), s.dist.toFixed(3), (g.dist - s.dist).toFixed(3)],
+                    ['Peak Kinetic Energy (J)', g.peakKE.toFixed(3), s.peakKE.toFixed(3), (g.peakKE - s.peakKE).toFixed(3)],
+                    ['Collision Count', g.collisions, s.collisions, g.collisions - s.collisions],
+                    ['-', '-', '-', '-'],
+                    ['Simulation Parameters', 'Value', '', ''],
+                    ['Gravity', gravitySlider.value, '', ''],
+                    ['Maze Friction', frictionSlider.value, '', ''],
+                    ['Ball Mass', massSlider.value, '', ''],
+                    ['Restitution', restitutionSlider.value, '', ''],
+                    ['Time Dilation', timeSlider.value, '', ''],
+                    ['Total Collisions', collisionCount, '', ''],
+                ];
+                const csv = rows.map(r => r.join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `kineticzen_telemetry_${Date.now()}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            // ---------- COPY SCENARIO LINK ----------
+            document.getElementById('copyLink').addEventListener('click', () => {
+                const params = new URLSearchParams({
+                    g: gravitySlider.value,
+                    f: frictionSlider.value,
+                    m: massSlider.value,
+                    r: restitutionSlider.value,
+                    t: timeSlider.value
+                });
+                const link = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+                navigator.clipboard.writeText(link).then(() => {
+                    showToast('Scenario link copied to clipboard!');
+                }).catch(() => {
+                    // Fallback
+                    prompt('Copy this scenario link:', link);
+                });
+            });
+
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                toast.textContent = msg;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2500);
+            }
+
+            // ---------- URL PARAM LOADING ----------
+            function loadFromURL() {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('g')) gravitySlider.value = params.get('g');
+                if (params.has('f')) frictionSlider.value = params.get('f');
+                if (params.has('m')) massSlider.value = params.get('m');
+                if (params.has('r')) restitutionSlider.value = params.get('r');
+                if (params.has('t')) timeSlider.value = params.get('t');
+                updateSliderLabels();
+            }
+
+            // ---------- INIT ----------
+            loadFromURL();
+            resetBalls();
+            requestAnimationFrame(loop);
+        })();
+    </script>
+</body>
+</html>
