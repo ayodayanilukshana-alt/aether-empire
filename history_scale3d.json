@@ -40,7 +40,8 @@
     "5 Deepest Human Holes: 3D Depth Shock",
     "5 Biggest Stadiums: Capacity Scale Shock!",
     "5 Largest Empires: 3D Land Area Shock!",
-    "5 Subsea Giants: From Tiny Subs to Underwater Cities"
+    "5 Subsea Giants: From Tiny Subs to Underwater Cities",
+    "Submarine Giants & Underwater Habitats: 3D Size Shock"
   ],
   "used_items": [
     "V-2 Rocket",
@@ -81,12 +82,6 @@
   "used_domains": [],
   "playlist_id": "PLUPlT-3KTRy4",
   "published_videos": [
-    {
-      "video_id": "MXYyct0WRJQ",
-      "title": "Stadium Giants: 5 Colossal Arenas Compared #shorts",
-      "published_at": 1794928794,
-      "ab_tested": true
-    },
     {
       "video_id": "W1Ir0h-y928",
       "title": "Tiny Shrew to Blue Whale: Mind-Blowing Mammal Scale #shorts",
@@ -312,12 +307,19 @@
     {
       "video_id": "OUmHqM3ptUk",
       "title": "5 Largest Empires: 3D Land Area Shock! #shorts",
-      "published_at": 1796578906
+      "published_at": 1796578906,
+      "ab_tested": true
     },
     {
       "video_id": "S3PuTLSdV3A",
       "title": "5 Subsea Giants: From Tiny Subs to Underwater Cities #shorts",
-      "published_at": 1796607616
+      "published_at": 1796607616,
+      "ab_tested": true
+    },
+    {
+      "video_id": "Ekw33gMFh54",
+      "title": "Submarine Giants & Underwater Habitats: 3D Size Shock #shorts",
+      "published_at": 1796665640
     }
   ]
 }
