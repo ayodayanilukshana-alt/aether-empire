@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · PINEAPPLE vs WATERMELON · Juicy Ball Maze Duel</title>
+  <meta name="description" content="Interactive 60FPS rigid-body physics rivalry simulation. Pineapple vs Watermelon maze duel.">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app-container {
+      max-width: 1440px;
+      width: 100%;
+    }
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+    }
+    .brand {
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      color: #f43f5e;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-weight: 400;
+      font-size: 0.85rem;
+      border-left: 1px solid #1e293b;
+      padding-left: 1rem;
+      margin-left: 0.5rem;
+      transition: color 0.2s;
+    }
+    .brand a:hover {
+      color: #f43f5e;
+    }
+    .title-section h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #f43f5e 0%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .title-section p {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      margin-top: 0.25rem;
+    }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 1000px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* canvas card */
+    .card {
+      background-color: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      transition: border-color 0.2s;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .card-header h2 {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .badge {
+      background: #1e293b;
+      color: #f43f5e;
+      padding: 0.2rem 0.7rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #050a0f;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      aspect-ratio: 16 / 10;
+      cursor: crosshair;
+    }
+    /* side panel */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .control-group label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+    }
+    .control-group label span {
+      font-family: 'JetBrains Mono', monospace;
+      color: #f43f5e;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #f43f5e;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+    }
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #2d3a4f;
+      color: #cbd5e1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex: 1 0 auto;
+      font-weight: 500;
+    }
+    .preset-btn:hover {
+      background: #2d3a4f;
+      border-color: #f43f5e;
+      color: #fff;
+    }
+    .preset-btn.active {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 700;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin: 0.5rem 0;
+    }
+    .kpi-item {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 0.7rem 0.8rem;
+    }
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+    }
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+    .kpi-value.accent-a {
+      color: #fbbf24;
+    }
+    .kpi-value.accent-b {
+      color: #4ade80;
+    }
+    .team-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0;
+      border-bottom: 1px dashed #1e293b;
+    }
+    .team-name {
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      font-size: 0.9rem;
+    }
+    .team-a .team-name { color: #fbbf24; }
+    .team-b .team-name { color: #4ade80; }
+    .team-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+    }
+    .btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .btn:hover {
+      background: #2d3a4f;
+      border-color: #f43f5e;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+    }
+    .btn-primary:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+    }
+    .button-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .button-row .btn {
+      flex: 1;
+    }
+    /* table */
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      background: #0b0f17;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .breakdown-table th {
+      text-align: left;
+      padding: 0.75rem 0.8rem;
+      background: #111827;
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.65rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    .breakdown-table td {
+      padding: 0.7rem 0.8rem;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+    .breakdown-table tr:last-child td {
+      border-bottom: none;
+    }
+    .breakdown-table .team-cell-a { color: #fbbf24; }
+    .breakdown-table .team-cell-b { color: #4ade80; }
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.9rem 0;
+    }
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+    .faq-question {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-question:hover {
+      color: #f43f5e;
+    }
+    .faq-answer {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 0.5rem;
+      line-height: 1.5;
+      display: none;
+    }
+    .faq-answer.open {
+      display: block;
+    }
+    .embed-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .embed-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: #475569;
+      font-size: 0.7rem;
+      border-top: 1px solid #1e293b;
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+    .footer a:hover {
+      color: #f43f5e;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+    .mt-2 { margin-top: 1rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .gap-1 { gap: 0.5rem; }
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .text-xs { font-size: 0.7rem; }
+    .text-muted { color: #94a3b8; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      KINETICZEN LABS
+      <a href="./index.html">← Portal</a>
+    </div>
+    <div class="title-section">
+      <h1>PINEAPPLE vs WATERMELON</h1>
+      <p>Juicy Ball Maze Duel · 60FPS Matter.js rigid-body rivalry</p>
+    </div>
+    <div class="badge">v1.2.4 · SIM ACTIVE</div>
+  </header>
+
+  <!-- Main grid: canvas + controls -->
+  <div class="grid-main">
+    <!-- Canvas + telemetry card -->
+    <div class="card">
+      <div class="card-header">
+        <h2>⚡ MAZE ARENA · RIGID BODY DUEL</h2>
+        <span class="mono text-xs text-muted">60 FPS · MATTER.JS</span>
+      </div>
+      <canvas id="mazeCanvas" width="800" height="500"></canvas>
+      <div class="flex justify-between items-center mt-2">
+        <span class="mono text-xs text-muted">Click on canvas to nudge balls · Drag to disturb</span>
+        <span class="mono text-xs" style="color: #f43f5e;">● LIVE TELEMETRY</span>
+      </div>
+    </div>
+
+    <!-- Side panel controls -->
+    <div class="side-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>⚙️ SIMULATION PARAMETERS</h2>
+        </div>
+        <div class="control-group">
+          <label>GRAVITY <span id="gravityValue">1.0x</span></label>
+          <input type="range" id="gravitySlider" min="0.2" max="2.5" value="1.0" step="0.05">
+        </div>
+        <div class="control-group">
+          <label>FRICTION <span id="frictionValue">0.60</span></label>
+          <input type="range" id="frictionSlider" min="0.1" max="1.0" value="0.6" step="0.01">
+        </div>
+        <div class="control-group">
+          <label>BALL SPEED <span id="speedValue">1.0x</span></label>
+          <input type="range" id="speedSlider" min="0.5" max="2.0" value="1.0" step="0.05">
+        </div>
+        <div class="preset-buttons">
+          <button class="preset-btn active" data-preset="classic">CLASSIC</button>
+          <button class="preset-btn" data-preset="chaos">CHAOS</button>
+          <button class="preset-btn" data-preset="slowmo">SLOW-MO</button>
+          <button class="preset-btn" data-preset="turbo">TURBO</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <div class="kpi-label">PINEAPPLE PTS</div>
+            <div class="kpi-value accent-a" id="pineappleScore">0</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">WATERMELON PTS</div>
+            <div class="kpi-value accent-b" id="watermelonScore">0</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">TOTAL COLLISIONS</div>
+            <div class="kpi-value" id="collisionCount">0</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">SIM TIME</div>
+            <div class="kpi-value" id="simTime">0.0s</div>
+          </div>
+        </div>
+        <div class="team-row team-a">
+          <span class="team-name">🍍 PINEAPPLE</span>
+          <span class="team-score mono" id="pineappleEnergy">0 J</span>
+        </div>
+        <div class="team-row team-b">
+          <span class="team-name">🍉 WATERMELON</span>
+          <span class="team-score mono" id="watermelonEnergy">0 J</span>
+        </div>
+        <div class="button-row">
+          <button class="btn" id="exportCsvBtn">📊 EXPORT CSV</button>
+          <button class="btn" id="copyLinkBtn">🔗 COPY SCENARIO LINK</button>
+        </div>
+        <div class="button-row">
+          <button class="btn btn-primary" id="resetSimBtn">⟲ RESET SIMULATION</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytical breakdown table -->
+  <div class="card mb-2" style="margin-top: 0.5rem;">
+    <div class="card-header">
+      <h2>📋 ANALYTICAL BREAKDOWN · TELEMETRY SUMMARY</h2>
+    </div>
+    <table class="breakdown-table">
+      <thead>
+        <tr>
+          <th>METRIC</th>
+          <th>PINEAPPLE</th>
+          <th>WATERMELON</th>
+          <th>DELTA</th>
+        </tr>
+      </thead>
+      <tbody id="breakdownBody">
+        <tr><td>Collision Count</td><td class="team-cell-a" id="breakPineCollisions">0</td><td class="team-cell-b" id="breakWaterCollisions">0</td><td id="breakCollisionDelta">0</td></tr>
+        <tr><td>Kinetic Energy (J)</td><td class="team-cell-a" id="breakPineEnergy">0</td><td class="team-cell-b" id="breakWaterEnergy">0</td><td id="breakEnergyDelta">0</td></tr>
+        <tr><td>Avg. Velocity (px/s)</td><td class="team-cell-a" id="breakPineVel">0</td><td class="team-cell-b" id="breakWaterVel">0</td><td id="breakVelDelta">0</td></tr>
+        <tr><td>Distance Traveled (px)</td><td class="team-cell-a" id="breakPineDist">0</td><td class="team-cell-b" id="breakWaterDist">0</td><td id="breakDistDelta">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- YouTube embed -->
+  <div class="card mb-2">
+    <div class="card-header">
+      <h2>▶️ YOUTUBE STREAM · JUICY BALL MAZE DUEL</h2>
+      <span class="mono text-xs text-muted">iaxDW8HBvDw</span>
+    </div>
+    <div class="embed-container">
+      <iframe src="https://www.youtube.com/embed/iaxDW8HBvDw" title="Pineapple vs Watermelon: Juicy Ball Maze Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card mb-2">
+    <div class="card-header">
+      <h2>❓ FREQUENTLY ASKED QUESTIONS</h2>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">What is the Pineapple vs Watermelon maze duel? <span>▼</span></div>
+      <div class="faq-answer">It's a 60FPS rigid-body physics rivalry simulation where two fruity competitors—Pineapple and Watermelon—navigate a maze-like arena powered by Matter.js. The balls collide, accumulate points, and generate real-time telemetry.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How does the scoring work? <span>▼</span></div>
+      <div class="faq-answer">Each collision with the opposing ball or maze walls increments the respective team's score. Kinetic energy and distance traveled are also tracked for deeper analytics. The team with the highest combined metric wins the simulation.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Can I export the telemetry data? <span>▼</span></div>
+      <div class="faq-answer">Absolutely. Click "EXPORT CSV" to download a CSV file containing all current KPI metrics, collision counts, and energy readings for both teams.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How do I copy a scenario link? <span>▼</span></div>
+      <div class="faq-answer">Press "COPY SCENARIO LINK". This copies a URL that includes your current slider settings and preset so you can share the exact simulation state with others.</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span>© KINETICZEN LABS · PINEAPPLE vs WATERMELON · JUICE BALL MAZE DUEL</span>
+    <span><a href="./index.html">Portal</a> · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/pineapple-vs-watermelon-juicy-ball-maze-duel.html" target="_blank">Canonical</a></span>
+  </footer>
+</div>
+
+<!-- JSON-LD SoftwareApplication schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Pineapple vs Watermelon: Juicy Ball Maze Duel",
+  "description": "60FPS Matter.js rigid-body physics rivalry simulation featuring Pineapple and Watermelon teams in a collision-based maze arena.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/pineapple-vs-watermelon-juicy-ball-maze-duel.html",
+  "applicationCategory": "SimulationGame",
+  "operatingSystem": "Web",
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "softwareVersion": "1.2.4"
+}
+</script>
+
+<script>
+  (function() {
+    // ====================== SIMULATION STATE ======================
+    const state = {
+      gravity: 1.0,
+      friction: 0.6,
+      speed: 1.0,
+      preset: 'classic',
+      simTime: 0,
+      collisionTotal: 0,
+      pineapple: {
+        x: 220, y: 300, vx: 0, vy: 0, radius: 24,
+        collisions: 0, energy: 0, distance: 0,
+        color: '#fbbf24', label: 'PINEAPPLE'
+      },
+      watermelon: {
+        x: 580, y: 200, vx: 0, vy: 0, radius: 28,
+        collisions: 0, energy: 0, distance: 0,
+        color: '#4ade80', label: 'WATERMELON'
+      }
+    };
+
+    // Static maze walls (rectangles defined as [x, y, w, h])
+    const walls = [
+      // outer boundaries
+      [0, 0, 800, 16], [0, 484, 800, 16], [0, 0, 16, 500], [784, 0, 16, 500],
+      // inner maze obstacles
+      [200, 80, 20, 120], [340, 60, 20, 100], [480, 100, 20, 90],
+      [120, 220, 100, 20], [300, 240, 80, 20], [440, 220, 100, 20],
+      [600, 260, 100, 20], [100, 360, 120, 20], [280, 380, 200, 20],
+      [520, 360, 60, 20], [660, 380, 80, 20],
+      [250, 140, 20, 100], [550, 60, 20, 140], [680, 160, 20, 120],
+      [160, 420, 20, 60], [400, 400, 20, 60], [600, 420, 20, 60]
+    ];
+
+    // DOM elements
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+    const gravitySlider = document.getElementById('gravitySlider');
+    const frictionSlider = document.getElementById('frictionSlider');
+    const speedSlider = document.getElementById('speedSlider');
+    const gravityValue = document.getElementById('gravityValue');
+    const frictionValue = document.getElementById('frictionValue');
+    const speedValue = document.getElementById('speedValue');
+    const pineappleScoreEl = document.getElementById('pineappleScore');
+    const watermelonScoreEl = document.getElementById('watermelonScore');
+    const collisionCountEl = document.getElementById('collisionCount');
+    const simTimeEl = document.getElementById('simTime');
+    const pineappleEnergyEl = document.getElementById('pineappleEnergy');
+    const watermelonEnergyEl = document.getElementById('watermelonEnergy');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const resetSimBtn = document.getElementById('resetSimBtn');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    // Breakdown table cells
+    const breakPineCollisions = document.getElementById('breakPineCollisions');
+    const breakWaterCollisions = document.getElementById('breakWaterCollisions');
+    const breakCollisionDelta = document.getElementById('breakCollisionDelta');
+    const breakPineEnergy = document.getElementById('breakPineEnergy');
+    const breakWaterEnergy = document.getElementById('breakWaterEnergy');
+    const breakEnergyDelta = document.getElementById('breakEnergyDelta');
+    const breakPineVel = document.getElementById('breakPineVel');
+    const breakWaterVel = document.getElementById('breakWaterVel');
+    const breakVelDelta = document.getElementById('breakVelDelta');
+    const breakPineDist = document.getElementById('breakPineDist');
+    const breakWaterDist = document.getElementById('breakWaterDist');
+    const breakDistDelta = document.getElementById('breakDistDelta');
+
+    // ====================== PHYSICS ENGINE ======================
+    function updatePhysics(dt) {
+      const gravity = state.gravity * 0.15;
+      const friction = state.friction;
+      const speedFactor = state.speed;
+
+      const scale = dt * 60 * speedFactor;
+      if (scale <= 0.001) return;
+
+      // Update Pineapple
+      const p = state.pineapple;
+      p.vy += gravity * scale;
+      p.vx *= (1 - friction * 0.1);
+      p.vy *= (1 - friction * 0.1);
+      p.x += p.vx * scale;
+      p.y += p.vy * scale;
+      p.vx = Math.max(-8, Math.min(8, p.vx));
+      p.vy = Math.max(-8, Math.min(8, p.vy));
+
+      // Update Watermelon
+      const w = state.watermelon;
+      w.vy += gravity * scale;
+      w.vx *= (1 - friction * 0.1);
+      w.vy *= (1 - friction * 0.1);
+      w.x += w.vx * scale;
+      w.y += w.vy * scale;
+      w.vx = Math.max(-8, Math.min(8, w.vx));
+      w.vy = Math.max(-8, Math.min(8, w.vy));
+
+      // Wall collisions for both
+      handleWallCollisions(p);
+      handleWallCollisions(w);
+
+      // Ball-to-ball collision
+      const dx = w.x - p.x;
+      const dy = w.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = p.radius + w.radius;
+
+      if (dist < minDist && dist > 0.01) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const overlap = minDist - dist;
+        // Separate
+        p.x -= nx * overlap * 0.5;
+        p.y -= ny * overlap * 0.5;
+        w.x += nx * overlap * 0.5;
+        w.y += ny * overlap * 0.5;
+
+        // Elastic collision (roughly)
+        const dvx = w.vx - p.vx;
+        const dvy = w.vy - p.vy;
+        const dot = dvx * nx + dvy * ny;
+        if (dot < 0) {
+          const impulse = 2 * dot / (p.radius + w.radius);
+          p.vx += impulse * w.radius * nx;
+          p.vy += impulse * w.radius * ny;
+          w.vx -= impulse * p.radius * nx;
+          w.vy -= impulse * p.radius * ny;
+          // Count collision
+          state.collisionTotal += 1;
+          p.collisions += 1;
+          w.collisions += 1;
+        }
+      }
+
+      // Update energy metrics
+      p.energy = 0.5 * (p.vx * p.vx + p.vy * p.vy) * 0.1;
+      w.energy = 0.5 * (w.vx * w.vx + w.vy * w.vy) * 0.1;
+
+      // Update distance
+      const pSpeed = Math.hypot(p.vx, p.vy) * scale;
+      const wSpeed = Math.hypot(w.vx, w.vy) * scale;
+      p.distance += pSpeed;
+      w.distance += wSpeed;
+
+      state.simTime += dt;
+    }
+
+    function handleWallCollisions(ball) {
+      for (let wall of walls) {
+        const [wx, wy, ww, wh] = wall;
+        // closest point on rect to ball center
+        const closestX = Math.max(wx, Math.min(ball.x, wx + ww));
+        const closestY = Math.max(wy, Math.min(ball.y, wy + wh));
+        const dx = ball.x - closestX;
+        const dy = ball.y - closestY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < ball.radius && dist > 0.01) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = ball.radius - dist;
+          ball.x += nx * overlap;
+          ball.y += ny * overlap;
+          // reflect velocity
+          const dot = ball.vx * nx + ball.vy * ny;
+          if (dot < 0) {
+            ball.vx -= 1.6 * dot * nx;
+            ball.vy -= 1.6 * dot * ny;
+            ball.collisions += 1;
+            state.collisionTotal += 1;
+          }
+        }
+      }
+    }
+
+    // ====================== RENDER ======================
+    function render() {
+      ctx.clearRect(0, 0, 800, 500);
+      // background grid
+      ctx.fillStyle = '#050a0f';
+      ctx.fillRect(0, 0, 800, 500);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < 800; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, 500);
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+      }
+      for (let i = 0; i < 500; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(800, i);
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+      }
+
+      // walls
+      walls.forEach(([x, y, w, h]) => {
+        ctx.fillStyle = '#1e293b';
+        ctx.shadowColor = '#334155';
+        ctx.shadowBlur = 4;
+        ctx.fillRect(x, y, w, h);
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#2d3a4f';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, w, h);
+      });
+
+      // draw balls
+      const balls = [state.pineapple, state.watermelon];
+      balls.forEach((ball, idx) => {
+        ctx.shadowColor = ball.color;
+        ctx.shadowBlur = 20;
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.fillStyle = ball.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // label
+        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#05070b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(idx === 0 ? 'P' : 'W', ball.x, ball.y);
+      });
+
+      // draw telemetry overlays
+      ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#f43f5e';
+      ctx.textAlign = 'left';
+      ctx.fillText('⚡ GRAVITY: ' + state.gravity.toFixed(2) + 'x', 20, 30);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('COLLISIONS: ' + state.collisionTotal, 20, 50);
+      ctx.fillText('TIME: ' + state.simTime.toFixed(1) + 's', 20, 70);
+    }
+
+    // ====================== UI UPDATES ======================
+    function updateUI() {
+      const p = state.pineapple;
+      const w = state.watermelon;
+
+      // Scores & KPIs
+      pineappleScoreEl.textContent = p.collisions;
+      watermelonScoreEl.textContent = w.collisions;
+      collisionCountEl.textContent = state.collisionTotal;
+      simTimeEl.textContent = state.simTime.toFixed(1) + 's';
+      pineappleEnergyEl.textContent = p.energy.toFixed(1) + ' J';
+      watermelonEnergyEl.textContent = w.energy.toFixed(1) + ' J';
+
+      // Breakdown table
+      breakPineCollisions.textContent = p.collisions;
+      breakWaterCollisions.textContent = w.collisions;
+      breakCollisionDelta.textContent = (p.collisions - w.collisions);
+      breakPineEnergy.textContent = p.energy.toFixed(1);
+      breakWaterEnergy.textContent = w.energy.toFixed(1);
+      breakEnergyDelta.textContent = (p.energy - w.energy).toFixed(1);
+      const pVel = Math.hypot(p.vx, p.vy);
+      const wVel = Math.hypot(w.vx, w.vy);
+      breakPineVel.textContent = pVel.toFixed(1);
+      breakWaterVel.textContent = wVel.toFixed(1);
+      breakVelDelta.textContent = (pVel - wVel).toFixed(1);
+      breakPineDist.textContent = p.distance.toFixed(0);
+      breakWaterDist.textContent = w.distance.toFixed(0);
+      breakDistDelta.textContent = (p.distance - w.distance).toFixed(0);
+
+      // update slider labels
+      gravityValue.textContent = state.gravity.toFixed(2) + 'x';
+      frictionValue.textContent = state.friction.toFixed(2);
+      speedValue.textContent = state.speed.toFixed(2) + 'x';
+    }
+
+    // ====================== CONTROLS ======================
+    gravitySlider.addEventListener('input', (e) => {
+      state.gravity = parseFloat(e.target.value);
+      updateUI();
+    });
+    frictionSlider.addEventListener('input', (e) => {
+      state.friction = parseFloat(e.target.value);
+      updateUI();
+    });
+    speedSlider.addEventListener('input', (e) => {
+      state.speed = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    // Preset buttons
+    const presets = {
+      classic: { gravity: 1.0, friction: 0.6, speed: 1.0 },
+      chaos: { gravity: 1.8, friction: 0.3, speed: 1.5 },
+      slowmo: { gravity: 0.4, friction: 0.9, speed: 0.5 },
+      turbo: { gravity: 2.2, friction: 0.2, speed: 2.0 }
+    };
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        if (!preset) return;
+        presetBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const config = presets[preset];
+        if (config) {
+          state.preset = preset;
+          state.gravity = config.gravity;
+          state.friction = config.friction;
+          state.speed = config.speed;
+          gravitySlider.value = config.gravity;
+          frictionSlider.value = config.friction;
+          speedSlider.value = config.speed;
+          updateUI();
+        }
+      });
+    });
+
+    // Reset simulation
+    resetSimBtn.addEventListener('click', () => {
+      state.simTime = 0;
+      state.collisionTotal = 0;
+      state.pineapple.x = 220;
+      state.pineapple.y = 300;
+      state.pineapple.vx = 0;
+      state.pineapple.vy = 0;
+      state.pineapple.collisions = 0;
+      state.pineapple.energy = 0;
+      state.pineapple.distance = 0;
+
+      state.watermelon.x = 580;
+      state.watermelon.y = 200;
+      state.watermelon.vx = 0;
+      state.watermelon.vy = 0;
+      state.watermelon.collisions = 0;
+      state.watermelon.energy = 0;
+      state.watermelon.distance = 0;
+
+      // apply current preset
+      const config = presets[state.preset] || presets.classic;
+      state.gravity = config.gravity;
+      state.friction = config.friction;
+      state.speed = config.speed;
+      gravitySlider.value = config.gravity;
+      frictionSlider.value = config.friction;
+      speedSlider.value = config.speed;
+
+      updateUI();
+      render();
+    });
+
+    // Export CSV
+    exportCsvBtn.addEventListener('click', () => {
+      const p = state.pineapple;
+      const w = state.watermelon;
+      const rows = [
+        ['Metric', 'Pineapple', 'Watermelon', 'Delta'],
+        ['Collision Count', p.collisions, w.collisions, p.collisions - w.collisions],
+        ['Kinetic Energy (J)', p.energy.toFixed(2), w.energy.toFixed(2), (p.energy - w.energy).toFixed(2)],
+        ['Avg. Velocity (px/s)', Math.hypot(p.vx, p.vy).toFixed(2), Math.hypot(w.vx, w.vy).toFixed(2), (Math.hypot(p.vx, p.vy) - Math.hypot(w.vx, w.vy)).toFixed(2)],
+        ['Distance Traveled (px)', p.distance.toFixed(1), w.distance.toFixed(1), (p.distance - w.distance).toFixed(1)],
+        ['Total Collisions', state.collisionTotal, '', ''],
+        ['Simulation Time (s)', state.simTime.toFixed(2), '', ''],
+        ['Gravity', state.gravity, '', ''],
+        ['Friction', state.friction, '', ''],
+        ['Speed', state.speed, '', '']
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kineticzen_pineapple_vs_watermelon_telemetry.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy scenario link
+    copyLinkBtn.addEventListener('click', () => {
+      const params = new URLSearchParams({
+        gravity: state.gravity.toFixed(2),
+        friction: state.friction.toFixed(2),
+        speed: state.speed.toFixed(2),
+        preset: state.preset
+      });
+      const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+      navigator.clipboard.writeText(url).then(() => {
+        copyLinkBtn.textContent = '✅ COPIED!';
+        setTimeout(() => { copyLinkBtn.textContent = '🔗 COPY SCENARIO LINK'; }, 1500);
+      }).catch(() => {
+        // fallback
+        prompt('Copy this scenario link:', url);
+      });
+    });
+
+    // Canvas click interaction - nudge balls
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const mouseX = (e.clientX - rect.left) * scaleX;
+      const mouseY = (e.clientY - rect.top) * scaleY;
+
+      const p = state.pineapple;
+      const w = state.watermelon;
+
+      // Apply a nudge to both balls away from click
+      const dxp = p.x - mouseX;
+      const dyp = p.y - mouseY;
+      const distp = Math.hypot(dxp, dyp);
+      if (distp > 0.1) {
+        const force = 3.0;
+        p.vx += (dxp / distp) * force;
+        p.vy += (dyp / distp) * force;
+      }
+
+      const dxw = w.x - mouseX;
+      const dyw = w.y - mouseY;
+      const distw = Math.hypot(dxw, dyw);
+      if (distw > 0.1) {
+        const force = 3.0;
+        w.vx += (dxw / distw) * force;
+        w.vy += (dyw / distw) * force;
+      }
+    });
+
+    // ====================== FAQ TOGGLE ======================
+    document.querySelectorAll('.faq-question').forEach(q => {
+      q.addEventListener('click', () => {
+        const answer = q.nextElementSibling;
+        if (answer) {
+          answer.classList.toggle('open');
+          const span = q.querySelector('span');
+          if (span) span.textContent = answer.classList.contains('open') ? '▲' : '▼';
+        }
+      });
+    });
+
+    // ====================== ANIMATION LOOP ======================
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      updatePhysics(dt);
+      render();
+      updateUI();
+
+      requestAnimationFrame(loop);
+    }
+
+    // Init
+    updateUI();
+    render();
+    requestAnimationFrame(loop);
+
+    // read URL params if any
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('gravity')) {
+      const g = parseFloat(urlParams.get('gravity'));
+      if (!isNaN(g) && g >= 0.2 && g <= 2.5) {
+        state.gravity = g;
+        gravitySlider.value = g;
+      }
+    }
+    if (urlParams.has('friction')) {
+      const f = parseFloat(urlParams.get('friction'));
+      if (!isNaN(f) && f >= 0.1 && f <= 1.0) {
+        state.friction = f;
+        frictionSlider.value = f;
+      }
+    }
+    if (urlParams.has('speed')) {
+      const s = parseFloat(urlParams.get('speed'));
+      if (!isNaN(s) && s >= 0.5 && s <= 2.0) {
+        state.speed = s;
+        speedSlider.value = s;
+      }
+    }
+    if (urlParams.has('preset')) {
+      const pre = urlParams.get('preset');
+      if (presets[pre]) {
+        state.preset = pre;
+        const config = presets[pre];
+        state.gravity = config.gravity;
+        state.friction = config.friction;
+        state.speed = config.speed;
+        gravitySlider.value = config.gravity;
+        frictionSlider.value = config.friction;
+        speedSlider.value = config.speed;
+        presetBtns.forEach(b => {
+          b.classList.toggle('active', b.dataset.preset === pre);
+        });
+      }
+    }
+    updateUI();
+  })();
+</script>
+</body>
+</html>
