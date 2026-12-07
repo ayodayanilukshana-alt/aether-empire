@@ -48,7 +48,8 @@
     "Scorpion vs Tarantula: Venom Ball Arena Physics",
     "Narwhal vs Axolotl: Tusk vs Regeneration Ball Maze",
     "Falcon vs Ostrich: Air vs Land Ball Maze Physics Duel!",
-    "Goku vs Saitama: Epic Ball Maze Physics Duel"
+    "Goku vs Saitama: Epic Ball Maze Physics Duel",
+    "Pineapple vs Watermelon: Juicy Ball Maze Duel"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -63,12 +64,6 @@
   "used_domains": [],
   "playlist_id": "PLa-eIeoLvXlk",
   "published_videos": [
-    {
-      "video_id": "5WYfVljaCLA",
-      "title": "Volcano vs Glacier: Molten Ball vs Ice Maze Physics #shorts",
-      "published_at": 1794928639,
-      "ab_tested": true
-    },
     {
       "video_id": "ovF1IxjgS6E",
       "title": "Sun vs Moon: Epic Physics Showdown #shorts",
@@ -294,12 +289,19 @@
     {
       "video_id": "NWjDSh6m71U",
       "title": "Falcon vs Ostrich: Air vs Land Ball Maze Physics Duel! #shorts",
-      "published_at": 1796578707
+      "published_at": 1796578707,
+      "ab_tested": true
     },
     {
       "video_id": "djpssxNwpuc",
       "title": "Goku vs Saitama: Epic Ball Maze Physics Duel #shorts",
-      "published_at": 1796607602
+      "published_at": 1796607602,
+      "ab_tested": true
+    },
+    {
+      "video_id": "iaxDW8HBvDw",
+      "title": "Pineapple vs Watermelon: Juicy Ball Maze Duel #shorts",
+      "published_at": 1796665675
     }
   ]
 }
