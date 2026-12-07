@@ -2,6 +2,16 @@
   {
     "pod": "SCALE3D",
     "channel_slug": "scaleverse",
+    "video_id": "jlDa1EqewH8",
+    "title": "Speed Kings: Land, Sea & Air in 3D Scale",
+    "slug": "speed-kings-land-sea-air-in-3d-scale",
+    "summary": "A 3D visual journey comparing the top speeds of Earth's fastest animals across land, sea, and air, from a sprinting cheetah to a diving peregrine falcon.\n\nTry o",
+    "views": 1,
+    "published_at": "2026-12-07"
+  },
+  {
+    "pod": "SCALE3D",
+    "channel_slug": "scaleverse",
     "video_id": "S3PuTLSdV3A",
     "title": "5 Subsea Giants: From Tiny Subs to Underwater Cities",
     "slug": "5-subsea-giants-from-tiny-subs-to-underwater-cities",
@@ -588,15 +598,5 @@
     "summary": "See the true scale of history's greatest rockets side by side, from the V-2 to the colossal Starship.\n\nTry our Free Interactive Calculators & 3D Sandbox: https:",
     "views": 1,
     "published_at": "2026-11-15"
-  },
-  {
-    "pod": "SCALE3D",
-    "channel_slug": "scaleverse",
-    "video_id": "fv45STPO1W4",
-    "title": "Rockets From V-2 to Starship: 3D Size Showdown",
-    "slug": "rockets-from-v-2-to-starship-3d-size-showdown",
-    "summary": "A 3D scale comparison of five historic rockets, from the V-2 to SpaceX Starship, revealing their mind-blowing size differences.\n\nTry our Free Interactive Calcul",
-    "views": 1,
-    "published_at": "2026-11-14"
   }
 ]
