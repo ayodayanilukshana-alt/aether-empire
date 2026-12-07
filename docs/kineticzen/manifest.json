@@ -2,6 +2,16 @@
   {
     "pod": "PHYSICS",
     "channel_slug": "kineticzen",
+    "video_id": "djpssxNwpuc",
+    "title": "Goku vs Saitama: Epic Ball Maze Physics Duel",
+    "slug": "goku-vs-saitama-epic-ball-maze-physics-duel",
+    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
+    "views": 1,
+    "published_at": "2026-12-07"
+  },
+  {
+    "pod": "PHYSICS",
+    "channel_slug": "kineticzen",
     "video_id": "NWjDSh6m71U",
     "title": "Falcon vs Ostrich: Air vs Land Ball Maze Physics Duel!",
     "slug": "falcon-vs-ostrich-air-vs-land-ball-maze-physics-duel",
@@ -588,15 +598,5 @@
     "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
     "views": 1,
     "published_at": "2026-11-17"
-  },
-  {
-    "pod": "PHYSICS",
-    "channel_slug": "kineticzen",
-    "video_id": "cvE4Zx8Vois",
-    "title": "MARVEL vs DC: Hero Ball Physics Escape!",
-    "slug": "marvel-vs-dc-hero-ball-physics-escape",
-    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
-    "views": 1,
-    "published_at": "2026-11-16"
   }
 ]
