@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Speed Kings: Land, Sea & Air</title>
+  <meta name="description" content="Interactive 3D scale simulation of Earth's fastest animals across land, sea, and air. Compare top speeds with real-time canvas telemetry.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/speed-kings-land-sea-air-in-3d-scale.html">
+  <!-- Fonts & base styling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05070b;
+      --card: #0b0f17;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-dim: #0e4c6b;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding: 24px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app {
+      max-width: 1440px;
+      width: 100%;
+    }
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-weight: 700;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .brand h1 span {
+      color: var(--accent);
+    }
+    .brand .badge {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 100px;
+      border: 1px solid var(--accent);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .canvas-wrap {
+      grid-column: span 2;
+      position: relative;
+      background: #050a0f;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 6px;
+      overflow: hidden;
+    }
+    canvas#simCanvas {
+      width: 100%;
+      height: 380px;
+      display: block;
+      border-radius: 8px;
+      background: radial-gradient(circle at 20% 20%, #0f1a2b, #05070b);
+    }
+    /* KPIs */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi .label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .kpi .value {
+      font-family: var(--mono);
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .kpi .sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: var(--mono);
+    }
+    /* Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .slider-row label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 100px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 100px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .val-badge {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      background: #1e293b;
+      padding: 4px 12px;
+      border-radius: 6px;
+      color: var(--accent);
+      min-width: 70px;
+      text-align: center;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      background: #2d3a4f;
+      border-color: var(--accent);
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #05070b;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover {
+      background: #7dd3fc;
+    }
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      background: #0f172a;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #1a2332;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+    }
+    td:first-child {
+      font-family: var(--sans);
+      font-weight: 600;
+      color: #fff;
+    }
+    .accent {
+      color: var(--accent);
+    }
+    tr:hover td {
+      background: #0f172a;
+    }
+    /* FAQ & analysis */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .faq-item {
+      margin-bottom: 16px;
+    }
+    .faq-item h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .faq-item p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .video-embed {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    .video-embed iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* Footer */
+    .footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    /* responsive */
+    @media (max-width: 900px) {
+      .grid-main { grid-template-columns: 1fr; }
+      .canvas-wrap { grid-column: span 1; }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .kpi-row { grid-template-columns: 1fr; }
+    }
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 8px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <h1>SCALEVERSE <span>3D</span></h1>
+      <span class="badge">SPEED KINGS</span>
+    </div>
+    <nav class="nav-links">
+      <a href="./index.html">← Portal</a>
+      <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/" target="_blank">Aether Empire</a>
+    </nav>
+  </header>
+
+  <!-- Main grid -->
+  <div class="grid-main">
+    <!-- Canvas -->
+    <div class="canvas-wrap">
+      <canvas id="simCanvas" width="1200" height="380"></canvas>
+    </div>
+
+    <!-- Controls & KPIs side panel -->
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+      <!-- KPI readouts -->
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="label">Top Speed</div>
+          <div class="value" id="kpiTopSpeed">389</div>
+          <div class="sub">km/h · Peregrine</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Max Altitude</div>
+          <div class="value" id="kpiAltitude">3200</div>
+          <div class="sub">m · Falcon stoop</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Fastest Land</div>
+          <div class="value" id="kpiLand">104</div>
+          <div class="sub">km/h · Cheetah</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Fastest Sea</div>
+          <div class="value" id="kpiSea">110</div>
+          <div class="sub">km/h · Sailfish</div>
+        </div>
+      </div>
+
+      <!-- Slider controls -->
+      <div class="card control-group">
+        <div class="slider-row">
+          <label for="scaleSlider">Scale Factor</label>
+          <input type="range" id="scaleSlider" min="0.2" max="2.0" step="0.05" value="1.0">
+          <span class="val-badge" id="scaleVal">1.00x</span>
+        </div>
+        <div class="slider-row">
+          <label for="timeSlider">Time Dilation</label>
+          <input type="range" id="timeSlider" min="0.2" max="2.0" step="0.1" value="1.0">
+          <span class="val-badge" id="timeVal">1.0x</span>
+        </div>
+        <div class="slider-row">
+          <label for="zoomSlider">Viewport Zoom</label>
+          <input type="range" id="zoomSlider" min="0.8" max="2.5" step="0.1" value="1.0">
+          <span class="val-badge" id="zoomVal">1.0x</span>
+        </div>
+
+        <!-- Preset buttons -->
+        <div class="btn-group">
+          <button class="btn" data-preset="default">Reset</button>
+          <button class="btn" data-preset="land">Land Focus</button>
+          <button class="btn" data-preset="sea">Sea Focus</button>
+          <button class="btn" data-preset="air">Air Focus</button>
+        </div>
+        <div class="btn-group" style="margin-top: 4px;">
+          <button class="btn btn-accent" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+          <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytical Table -->
+  <div class="card" style="margin-top: 18px;">
+    <h3 style="font-size: 1.0rem; font-weight: 600; margin-bottom: 12px; color: #fff;">Speed & Scale Breakdown</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Species</th>
+            <th>Metric</th>
+            <th>Reference Distance (m)</th>
+            <th>Speed (km/h)</th>
+            <th>Speed (m/s)</th>
+            <th>Domain</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Bottom grid: FAQ + Video -->
+  <div class="bottom-grid">
+    <div class="card">
+      <h3 style="font-size: 1.0rem; font-weight: 600; margin-bottom: 16px; color: #fff;">Analytical Breakdown & FAQ</h3>
+      <div class="faq-item">
+        <h4>Why does the peregrine falcon dominate?</h4>
+        <p>The peregrine falcon's stooping dive reaches 389 km/h (108.1 m/s), using gravity and a streamlined body. Its reference distance of 3,200 m highlights the extreme altitude and scale of its hunting stoop compared to land sprints.</p>
+      </div>
+      <div class="faq-item">
+        <h4>How do we compare land, sea, and air?</h4>
+        <p>Land speeds (cheetah, pronghorn) are measured over short sprints. Sea speeds (sailfish) use peak swimming bursts, while air speeds (hummingbird dive, falcon stoop) involve gravity-assisted descents. The simulation normalizes all to a 3D scale view.</p>
+      </div>
+      <div class="faq-item">
+        <h4>What does the "Scale Factor" slider control?</h4>
+        <p>It changes the visual representation of each animal's reference distance on the canvas. Higher scale exaggerates the spatial relationship, making the peregrine's 3,200 m stoop tower over the cheetah's 1.5 m sprint.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Can I export the telemetry?</h4>
+        <p>Yes. The "Export CSV Telemetry" button generates a CSV file with all species, speeds, and reference distances from the current simulation state.</p>
+      </div>
+    </div>
+
+    <div class="card" style="display: flex; flex-direction: column;">
+      <h3 style="font-size: 1.0rem; font-weight: 600; margin-bottom: 12px; color: #fff;">Original Video Stream</h3>
+      <div class="video-embed">
+        <iframe src="https://www.youtube.com/embed/jlDa1EqewH8" title="Speed Kings: Land, Sea & Air in 3D Scale" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 12px; font-family: var(--mono);">YouTube · SCALEVERSE 3D</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span>© 2025 SCALEVERSE 3D · All data simulated.</span>
+    <span><a href="./index.html">Portal</a> · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/speed-kings-land-sea-air-in-3d-scale.html" target="_blank">Canonical</a></span>
+  </footer>
+</div>
+
+<!-- JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D · Speed Kings",
+  "description": "Interactive 3D scale simulation comparing the top speeds of Earth's fastest animals across land, sea, and air.",
+  "applicationCategory": "Simulation",
+  "operatingSystem": "Web",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/speed-kings-land-sea-air-in-3d-scale.html",
+  "author": {
+    "@type": "Organization",
+    "name": "SCALEVERSE 3D"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+
+<!-- Main Script -->
+<script>
+(function() {
+  // Exact data from payload
+  const SPECIES = [
+    { name: "Cheetah (Sprint)", meters: 1.5, metric: "104 km/h (28.9 m/s)", speedKmh: 104, speedMs: 28.9, domain: "Land" },
+    { name: "Pronghorn Antelope (Sustained)", meters: 12, metric: "88.5 km/h (24.6 m/s)", speedKmh: 88.5, speedMs: 24.6, domain: "Land" },
+    { name: "Sailfish (Swimming)", meters: 85, metric: "110 km/h (30.6 m/s)", speedKmh: 110, speedMs: 30.6, domain: "Sea" },
+    { name: "Anna's Hummingbird (Diving)", meters: 450, metric: "98.6 km/h (27.4 m/s)", speedKmh: 98.6, speedMs: 27.4, domain: "Air" },
+    { name: "Peregrine Falcon (Stooping)", meters: 3200, metric: "389 km/h (108.1 m/s)", speedKmh: 389, speedMs: 108.1, domain: "Air" }
+  ];
+
+  // DOM elements
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const scaleSlider = document.getElementById('scaleSlider');
+  const timeSlider = document.getElementById('timeSlider');
+  const zoomSlider = document.getElementById('zoomSlider');
+  const scaleVal = document.getElementById('scaleVal');
+  const timeVal = document.getElementById('timeVal');
+  const zoomVal = document.getElementById('zoomVal');
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const copyLinkBtn = document.getElementById('copyLinkBtn');
+  const tableBody = document.getElementById('tableBody');
+  const kpiTopSpeed = document.getElementById('kpiTopSpeed');
+  const kpiAltitude = document.getElementById('kpiAltitude');
+  const kpiLand = document.getElementById('kpiLand');
+  const kpiSea = document.getElementById('kpiSea');
+
+  // State
+  let scaleFactor = 1.0;
+  let timeDilation = 1.0;
+  let zoomFactor = 1.0;
+  let animFrame = 0;
+  let animationSpeed = 0.02; // for motion
+
+  // Populate table
+  function renderTable() {
+    tableBody.innerHTML = SPECIES.map(s => `
+      <tr>
+        <td>${s.name}</td>
+        <td>${s.metric}</td>
+        <td>${s.meters.toLocaleString()}</td>
+        <td class="accent">${s.speedKmh}</td>
+        <td>${s.speedMs}</td>
+        <td>${s.domain}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Update KPI from data (max values)
+  function updateKPIs() {
+    const maxSpeed = Math.max(...SPECIES.map(s => s.speedKmh));
+    const maxMeters = Math.max(...SPECIES.map(s => s.meters));
+    const land = SPECIES.filter(s => s.domain === 'Land').reduce((a,b) => a.speedKmh > b.speedKmh ? a : b);
+    const sea = SPECIES.filter(s => s.domain === 'Sea').reduce((a,b) => a.speedKmh > b.speedKmh ? a : b);
+    kpiTopSpeed.textContent = maxSpeed;
+    kpiAltitude.textContent = maxMeters.toLocaleString();
+    kpiLand.textContent = land.speedKmh;
+    kpiSea.textContent = sea.speedKmh;
+  }
+
+  // Format slider labels
+  function updateLabels() {
+    scaleVal.textContent = scaleFactor.toFixed(2) + 'x';
+    timeVal.textContent = timeDilation.toFixed(1) + 'x';
+    zoomVal.textContent = zoomFactor.toFixed(1) + 'x';
+  }
+
+  // ---- Canvas drawing ----
+  function draw() {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Background grid lines
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 0.8;
+    for (let x = 0; x < w; x += 40) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.strokeStyle = '#1a2332';
+      ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.strokeStyle = '#1a2332';
+      ctx.stroke();
+    }
+
+    // Domain lanes (y positions)
+    const lanes = {
+      Land: 120,
+      Sea: 200,
+      Air: 280
+    };
+
+    // Draw lane labels
+    ctx.font = '600 13px Inter, sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'right';
+    ctx.fillText('LAND', 80, lanes.Land + 5);
+    ctx.fillText('SEA', 80, lanes.Sea + 5);
+    ctx.fillText('AIR', 80, lanes.Air + 5);
+
+    // Draw horizontal lane lines
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    Object.values(lanes).forEach(y => {
+      ctx.beginPath();
+      ctx.moveTo(90, y);
+      ctx.lineTo(w - 40, y);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // Scale mapping: reference distance to x-position (log scale for visibility)
+    const minM = 0.5, maxM = 5000;
+    const minX = 140, maxX = w - 120;
+    function metersToX(m) {
+      // log scale: map 0.5 -> minX, 5000 -> maxX
+      const logMin = Math.log10(minM);
+      const logMax = Math.log10(maxM);
+      const logVal = Math.log10(Math.max(m, minM));
+      const t = (logVal - logMin) / (logMax - logMin);
+      return minX + t * (maxX - minX);
+    }
+
+    // Apply scale factor (visual exaggeration of distances)
+    const scaleVis = scaleFactor;
+
+    // Animated time
+    const t = performance.now() * 0.001 * timeDilation;
+    const pulse = Math.sin(t * 2) * 0.5 + 0.5;
+
+    SPECIES.forEach((s, idx) => {
+      const laneY = lanes[s.domain];
+      const baseX = metersToX(s.meters);
+      // Apply zoom and scale factor around center
+      const centerX = w / 2;
+      const zoomedX = centerX + (baseX - centerX) * zoomFactor;
+      const scaledX = centerX + (zoomedX - centerX) * scaleVis * 0.8 + (idx - 2) * 8;
+      const x = Math.min(Math.max(scaledX, 100), w - 60);
+
+      // Draw marker / animal representation
+      const colors = {
+        Land: '#f59e0b',
+        Sea: '#38bdf8',
+        Air: '#a78bfa'
+      };
+      const color = colors[s.domain] || '#38bdf8';
+
+      // Glow
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(x, laneY, 8 + pulse * 3, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Inner dot
+      ctx.beginPath();
+      ctx.arc(x, laneY, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+
+      // Label
+      ctx.font = '500 11px JetBrains Mono, monospace';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'center';
+      const label = s.name.split(' ')[0];
+      ctx.fillText(label, x, laneY - 22);
+
+      // Speed label
+      ctx.font = '600 10px JetBrains Mono, monospace';
+      ctx.fillStyle = color;
+      ctx.fillText(s.speedKmh + ' km/h', x, laneY + 28);
+
+      // Reference distance
+      ctx.font = '400 9px JetBrains Mono, monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(s.meters.toLocaleString() + ' m', x, laneY + 42);
+    });
+
+    // Draw axis annotation
+    ctx.font = '400 10px JetBrains Mono, monospace';
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'left';
+    ctx.fillText('log scale · reference distance (m)', 110, h - 20);
+    ctx.fillText('0.5', minX - 18, h - 6);
+    ctx.fillText('5k', maxX - 10, h - 6);
+
+    // Title
+    ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.textAlign = 'left';
+    ctx.fillText('SPEED KINGS · 3D SCALE TELEMETRY', 110, 32);
+
+    // Live animation loop
+    animationSpeed = 0.02 * timeDilation;
+  }
+
+  // Animation loop
+  function loop() {
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // ---- Event listeners ----
+  scaleSlider.addEventListener('input', (e) => {
+    scaleFactor = parseFloat(e.target.value);
+    updateLabels();
+  });
+  timeSlider.addEventListener('input', (e) => {
+    timeDilation = parseFloat(e.target.value);
+    updateLabels();
+  });
+  zoomSlider.addEventListener('input', (e) => {
+    zoomFactor = parseFloat(e.target.value);
+    updateLabels();
+  });
+
+  // Preset buttons
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.preset;
+      if (preset === 'default') {
+        scaleSlider.value = '1.0';
+        timeSlider.value = '1.0';
+        zoomSlider.value = '1.0';
+        scaleFactor = 1.0;
+        timeDilation = 1.0;
+        zoomFactor = 1.0;
+      } else if (preset === 'land') {
+        scaleSlider.value = '0.8';
+        zoomSlider.value = '1.6';
+        scaleFactor = 0.8;
+        zoomFactor = 1.6;
+      } else if (preset === 'sea') {
+        scaleSlider.value = '1.2';
+        zoomSlider.value = '1.2';
+        scaleFactor = 1.2;
+        zoomFactor = 1.2;
+      } else if (preset === 'air') {
+        scaleSlider.value = '2.0';
+        zoomSlider.value = '0.9';
+        scaleFactor = 2.0;
+        zoomFactor = 0.9;
+      }
+      updateLabels();
+    });
+  });
+
+  // Export CSV
+  exportCsvBtn.addEventListener('click', () => {
+    const headers = ['Species', 'Metric', 'Reference Distance (m)', 'Speed (km/h)', 'Speed (m/s)', 'Domain'];
+    const rows = SPECIES.map(s => [
+      s.name,
+      s.metric,
+      s.meters,
+      s.speedKmh,
+      s.speedMs,
+      s.domain
+    ]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'scaleverse_speed_telemetry.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Copy Scenario Link
+  copyLinkBtn.addEventListener('click', () => {
+    const params = new URLSearchParams({
+      scale: scaleFactor.toFixed(2),
+      time: timeDilation.toFixed(1),
+      zoom: zoomFactor.toFixed(1)
+    });
+    const url = window.location.origin + window.location.pathname + '?' + params.toString();
+    navigator.clipboard.writeText(url).then(() => {
+      copyLinkBtn.textContent = '✓ Copied!';
+      setTimeout(() => { copyLinkBtn.textContent = '🔗 Copy Scenario Link'; }, 1800);
+    }).catch(() => {
+      // fallback
+      prompt('Copy this link:', url);
+    });
+  });
+
+  // Read URL params on load
+  function loadFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('scale')) {
+      scaleFactor = parseFloat(params.get('scale')) || 1.0;
+      scaleSlider.value = scaleFactor;
+    }
+    if (params.has('time')) {
+      timeDilation = parseFloat(params.get('time')) || 1.0;
+      timeSlider.value = timeDilation;
+    }
+    if (params.has('zoom')) {
+      zoomFactor = parseFloat(params.get('zoom')) || 1.0;
+      zoomSlider.value = zoomFactor;
+    }
+    updateLabels();
+  }
+
+  // Initialize
+  renderTable();
+  updateKPIs();
+  updateLabels();
+  loadFromURL();
+  loop();
+
+  // Resize canvas to fit
+  function resizeCanvas() {
+    const parent = canvas.parentElement;
+    canvas.width = parent.clientWidth - 12;
+    canvas.height = 380;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+})();
+</script>
+</body>
+</html>
