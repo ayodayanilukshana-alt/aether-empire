@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D — Submarine Giants · Size Shock Workstation</title>
+  <meta name="description" content="Interactive scale telemetry workstation for DSV Alvin, SEALAB II, NR-1, USS Nautilus, and Typhoon-class submarine. 3D canvas, presets, KPI readouts, CSV export.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/submarine-giants-underwater-habitats-3d-size-shock.html">
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D — Submarine Giants & Underwater Habitats: 3D Size Shock",
+    "description": "Interactive scale telemetry workstation for DSV Alvin, SEALAB II, NR-1, USS Nautilus, and Typhoon-class submarine. 3D canvas, presets, KPI readouts, CSV export.",
+    "applicationCategory": "Simulation",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "SCALEVERSE 3D"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/submarine-giants-underwater-habitats-3d-size-shock.html"
+  }
+  </script>
+  <style>
+    /* ── RESET & GLOBAL ── */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+      line-height: 1.5;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .app-wrapper {
+      max-width: 1440px;
+      width: 100%;
+    }
+
+    /* ── TYPOGRAPHY & ACCENTS ── */
+    h1, h2, h3, h4 {
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #f1f5f9;
+    }
+    h1 {
+      font-size: 1.9rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 4px solid #38bdf8;
+      padding-left: 16px;
+      margin-bottom: 8px;
+    }
+    h1 span {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #94a3b8;
+      letter-spacing: 0.3px;
+      margin-left: auto;
+    }
+    .brand-tag {
+      display: inline-block;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 40px;
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .subhead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 16px;
+    }
+    .subhead p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      max-width: 700px;
+    }
+    a.portal-link {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 8px 18px;
+      border-radius: 30px;
+      transition: 0.2s;
+      background: #0b0f17;
+    }
+    a.portal-link:hover {
+      border-color: #38bdf8;
+      background: #0f172a;
+    }
+
+    /* ── CARDS & CONTAINERS ── */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .grid-3col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+    @media (max-width: 1000px) {
+      .grid-3col, .grid-2col { grid-template-columns: 1fr; }
+    }
+
+    /* ── KPI ROW ── */
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px 18px;
+      flex: 1 1 150px;
+      text-align: center;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #38bdf8;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    /* ── SLIDERS & CONTROLS ── */
+    .control-group {
+      margin-bottom: 20px;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .control-label span:last-child {
+      font-family: 'JetBrains Mono', monospace;
+      color: #38bdf8;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 10px rgba(56,189,248,0.6);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b0f17;
+      cursor: pointer;
+    }
+
+    /* ── PRESET BUTTONS ── */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 0 0;
+    }
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 30px;
+      padding: 8px 18px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+    .preset-btn:hover {
+      border-color: #38bdf8;
+      color: #f1f5f9;
+      background: #1e293b;
+    }
+    .preset-btn.active {
+      border-color: #38bdf8;
+      background: #0c4a6e;
+      color: white;
+      box-shadow: 0 0 12px rgba(56,189,248,0.3);
+    }
+
+    /* ── CANVAS ── */
+    .canvas-container {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 10px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #05070b;
+    }
+
+    /* ── TABLE ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      padding: 12px 10px;
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border-bottom: 1px solid #1e293b;
+    }
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #1e293b;
+      color: #e2e8f0;
+    }
+    td:last-child {
+      font-family: 'JetBrains Mono', monospace;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    .highlight-row {
+      background: rgba(56,189,248,0.08);
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 40px;
+      padding: 10px 22px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: 0.15s;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+    .btn:hover {
+      border-color: #38bdf8;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    /* ── FAQ ── */
+    details {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #f1f5f9;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details summary::after {
+      content: '+';
+      color: #38bdf8;
+      font-size: 1.3rem;
+      font-weight: 400;
+    }
+    details[open] summary::after {
+      content: '−';
+    }
+    details p {
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      padding-left: 4px;
+    }
+
+    /* ── YOUTUBE ── */
+    .yt-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .yt-wrapper iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+
+    /* ── MONO NUMBERS ── */
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── UTILITY ── */
+    .text-muted { color: #64748b; }
+    .text-accent { color: #38bdf8; }
+    .mt-2 { margin-top: 8px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    .flex-wrap { flex-wrap: wrap; }
+    .justify-between { justify-content: space-between; }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="subhead">
+      <div>
+        <span class="brand-tag">SCALEVERSE 3D</span>
+        <h1 style="margin-top:12px;">Submarine Giants & Underwater Habitats <span>3D Size Shock</span></h1>
+        <p>From compact research subs to sprawling underwater habitats, these five engineered marvels reveal the astonishing scale of humanity's deepest dwellings.</p>
+      </div>
+      <a href="./index.html" class="portal-link">← Portal</a>
+    </div>
+  </header>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Selected Object</div>
+      <div class="kpi-value" id="kpiSelectedName">—</div>
+      <div class="kpi-sub" id="kpiSelectedLen">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Scale Factor</div>
+      <div class="kpi-value" id="kpiScaleFactor">1.00</div>
+      <div class="kpi-sub">relative to DSV Alvin</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Largest Object</div>
+      <div class="kpi-value" id="kpiLargest">Typhoon</div>
+      <div class="kpi-sub">175 m</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Ratio (Max/Min)</div>
+      <div class="kpi-value" id="kpiRatio">24.65x</div>
+      <div class="kpi-sub">Typhoon ÷ Alvin</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID: CANVAS + CONTROLS -->
+  <div class="grid-2col">
+    <!-- CANVAS CARD -->
+    <div class="card" style="padding:16px;">
+      <div class="flex justify-between items-center mb-2">
+        <h3 style="font-size:1rem;">Scale Visualization</h3>
+        <span class="text-muted" style="font-size:0.75rem;">1 px ≈ 0.5 m (auto-scaled)</span>
+      </div>
+      <div class="canvas-container">
+        <canvas id="scaleCanvas" width="800" height="500"></canvas>
+      </div>
+      <div class="flex items-center gap-2 mt-2 flex-wrap" style="font-size:0.7rem; color:#94a3b8;">
+        <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px;height:10px;background:#38bdf8;border-radius:2px;"></span> Selected</span>
+        <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px;height:10px;background:#475569;border-radius:2px;"></span> Other</span>
+        <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px;height:10px;background:#f97316;border-radius:2px;"></span> Highlight</span>
+        <span style="margin-left:auto;">Scroll → adjust scale</span>
+      </div>
+    </div>
+
+    <!-- CONTROLS CARD -->
+    <div class="card">
+      <h3 style="margin-bottom:16px;">Parameter Controls</h3>
+      <div class="control-group">
+        <div class="control-label">
+          <span>Scale Multiplier</span>
+          <span id="scaleMultiplierVal">1.00x</span>
+        </div>
+        <input type="range" id="scaleMultiplier" min="0.5" max="3.0" step="0.05" value="1.00">
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>Vertical Offset</span>
+          <span id="verticalOffsetVal">0 px</span>
+        </div>
+        <input type="range" id="verticalOffset" min="-60" max="60" step="1" value="0">
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>Highlight Object</span>
+          <span id="highlightName">All</span>
+        </div>
+        <select id="highlightSelect" style="width:100%; background:#0b0f17; border:1px solid #1e293b; border-radius:10px; padding:10px; color:#e2e8f0; font-family:inherit; margin-top:4px;">
+          <option value="all">All Objects</option>
+          <option value="0">DSV Alvin</option>
+          <option value="1">SEALAB II Habitat</option>
+          <option value="2">NR-1 Submarine</option>
+          <option value="3">USS Nautilus (SSN-571)</option>
+          <option value="4">Typhoon-class Submarine</option>
+        </select>
+      </div>
+
+      <div class="control-label" style="margin-top:8px;">Preset Scenarios</div>
+      <div class="preset-row">
+        <button class="preset-btn active" data-preset="default">Default View</button>
+        <button class="preset-btn" data-preset="compact">Compact Subs</button>
+        <button class="preset-btn" data-preset="giants">Giants Only</button>
+        <button class="preset-btn" data-preset="all">All Five</button>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" id="exportCSV">⬇ Export CSV Telemetry</button>
+        <button class="btn" id="copyLink">🔗 Copy Scenario Link</button>
+      </div>
+      <div id="copyFeedback" style="font-size:0.75rem; color:#38bdf8; margin-top:8px; height:16px;"></div>
+    </div>
+  </div>
+
+  <!-- TABLE + VIDEO -->
+  <div class="grid-2col" style="margin-top:8px;">
+    <!-- ANALYTICAL BREAKDOWN TABLE -->
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Analytical Breakdown</h3>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Object</th><th>Length (m)</th><th>Metric</th></tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- populated by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- YOUTUBE EMBED -->
+    <div class="card" style="padding:16px;">
+      <h3 style="margin-bottom:12px;">Video Reference</h3>
+      <div class="yt-wrapper">
+        <iframe src="https://www.youtube.com/embed/Ekw33gMFh54" title="Submarine Giants & Underwater Habitats" allowfullscreen></iframe>
+      </div>
+      <p class="text-muted mt-2" style="font-size:0.8rem;">Source: SCALEVERSE 3D — comparative scale analysis.</p>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <h3 style="margin-bottom:16px;">Frequently Asked Questions</h3>
+    <details open>
+      <summary>How is the scale multiplier applied?</summary>
+      <p>The scale multiplier adjusts the visual representation on the canvas. A value of 1.0 shows objects at a consistent relative scale. Values above 1.0 exaggerate differences for visibility; below 1.0 compress them.</p>
+    </details>
+    <details>
+      <summary>What does the "Highlight Object" control do?</summary>
+      <p>It visually emphasizes a single object in the canvas with an orange border and full opacity, while dimming the others. This helps isolate the size shock between any two craft.</p>
+    </details>
+    <details>
+      <summary>Can I export the current view?</summary>
+      <p>Yes. The "Export CSV Telemetry" button downloads a CSV containing all five objects, their lengths, your current scale multiplier, and highlight selection.</p>
+    </details>
+    <details>
+      <summary>What is the ratio shown in the KPIs?</summary>
+      <p>It is the length of the largest object (Typhoon-class, 175 m) divided by the smallest (DSV Alvin, 7.1 m), giving 24.65× — a stark illustration of scale.</p>
+    </details>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="text-align:center; color:#334155; font-size:0.75rem; padding:24px 0;">
+    SCALEVERSE 3D · Canonical: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/submarine-giants-underwater-habitats-3d-size-shock.html" style="color:#38bdf8; text-decoration:none;">submarine-giants-underwater-habitats-3d-size-shock</a>
+  </div>
+
+</div>
+
+<script>
+  // ── DATA PAYLOAD (exact) ──
+  const DATA = {
+    title: "Submarine Giants & Underwater Habitats: 3D Size Shock",
+    summary: "From compact research subs to sprawling underwater habitats, these five engineered marvels reveal the astonishing scale of humanity's deepest dwellings.\n\nTry ou",
+    items: [
+      { name: "DSV Alvin", meters: 7.1, metric: "7.1 m long" },
+      { name: "SEALAB II Habitat", meters: 17.4, metric: "17.4 m long" },
+      { name: "NR-1 Submarine", meters: 43.9, metric: "43.9 m long" },
+      { name: "USS Nautilus (SSN-571)", meters: 97.5, metric: "97.5 m long" },
+      { name: "Typhoon-class Submarine", meters: 175, metric: "175 m long" }
+    ]
+  };
+
+  // ── STATE ──
+  const state = {
+    scaleMultiplier: 1.00,
+    verticalOffset: 0,
+    highlightIndex: -1, // -1 = all
+    preset: 'default'
+  };
+
+  // ── DOM REFERENCES ──
+  const canvas = document.getElementById('scaleCanvas');
+  const ctx = canvas.getContext('2d');
+  const scaleMultiplierSlider = document.getElementById('scaleMultiplier');
+  const scaleMultiplierVal = document.getElementById('scaleMultiplierVal');
+  const verticalOffsetSlider = document.getElementById('verticalOffset');
+  const verticalOffsetVal = document.getElementById('verticalOffsetVal');
+  const highlightSelect = document.getElementById('highlightSelect');
+  const highlightName = document.getElementById('highlightName');
+  const kpiSelectedName = document.getElementById('kpiSelectedName');
+  const kpiSelectedLen = document.getElementById('kpiSelectedLen');
+  const kpiScaleFactor = document.getElementById('kpiScaleFactor');
+  const tableBody = document.getElementById('tableBody');
+  const exportCSVBtn = document.getElementById('exportCSV');
+  const copyLinkBtn = document.getElementById('copyLink');
+  const copyFeedback = document.getElementById('copyFeedback');
+  const presetButtons = document.querySelectorAll('.preset-btn');
+
+  // ── CORE RENDER ──
+  function drawCanvas() {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // background grid
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < w; i += 50) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, h);
+      ctx.stroke();
+    }
+    for (let i = 0; i < h; i += 50) {
+      ctx.beginPath();
+      ctx.moveTo(0, i);
+      ctx.lineTo(w, i);
+      ctx.stroke();
+    }
+
+    // horizontal baseline (waterline)
+    ctx.beginPath();
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.moveTo(0, h * 0.75);
+    ctx.lineTo(w, h * 0.75);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // label
+    ctx.fillStyle = '#475569';
+    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.fillText('WATERLINE', 16, h * 0.75 - 8);
+
+    const items = DATA.items;
+    const maxMeters = Math.max(...items.map(i => i.meters));
+    const padding = 80;
+    const usableWidth = w - padding * 2;
+
+    // Draw each object as a horizontal rectangle
+    const barHeight = 34;
+    const spacing = 74;
+    const startY = h * 0.30 + state.verticalOffset;
+
+    items.forEach((item, idx) => {
+      const lengthPx = (item.meters / maxMeters) * usableWidth * state.scaleMultiplier;
+      const x = padding;
+      const y = startY + idx * spacing;
+
+      const isHighlighted = state.highlightIndex === -1 || state.highlightIndex === idx;
+      const baseColor = '#475569';
+      const accentColor = '#38bdf8';
+      const highlightColor = '#f97316';
+
+      ctx.globalAlpha = isHighlighted ? 1.0 : 0.25;
+
+      // Main body
+      ctx.fillStyle = state.highlightIndex === idx ? highlightColor : accentColor;
+      ctx.shadowColor = state.highlightIndex === idx ? 'rgba(249,115,22,0.5)' : 'rgba(56,189,248,0.2)';
+      ctx.shadowBlur = 12;
+      ctx.fillRect(x, y, lengthPx, barHeight);
+      ctx.shadowBlur = 0;
+
+      // Border
+      ctx.strokeStyle = state.highlightIndex === idx ? '#f97316' : '#0b0f17';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, lengthPx, barHeight);
+
+      // Label
+      ctx.font = '13px "JetBrains Mono", monospace';
+      ctx.fillStyle = isHighlighted ? '#f1f5f9' : '#64748b';
+      ctx.fillText(item.name, x, y - 10);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.fillText(`${item.meters} m`, x + lengthPx + 12, y + 22);
+
+      ctx.globalAlpha = 1.0;
+    });
+
+    // Draw scale legend
+    ctx.fillStyle = '#334155';
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.fillText('SCALEVERSE 3D · canvas auto-scaled', 16, h - 16);
+  }
+
+  // ── KPI UPDATE ──
+  function updateKPIs() {
+    const selected = state.highlightIndex >= 0 ? DATA.items[state.highlightIndex] : null;
+    kpiSelectedName.textContent = selected ? selected.name : 'All Objects';
+    kpiSelectedLen.textContent = selected ? `${selected.meters} m` : '—';
+
+    const min = Math.min(...DATA.items.map(i => i.meters));
+    const max = Math.max(...DATA.items.map(i => i.meters));
+    const ratio = (max / min).toFixed(2);
+    document.getElementById('kpiRatio').textContent = `${ratio}x`;
+
+    const largest = DATA.items.reduce((a, b) => a.meters > b.meters ? a : b);
+    document.getElementById('kpiLargest').textContent = largest.name.split(' ')[0];
+    document.getElementById('kpiLargest').nextElementSibling.textContent = `${largest.meters} m`;
+
+    // scale factor relative to Alvin
+    const alvin = DATA.items[0].meters;
+    const ref = selected ? selected.meters : alvin;
+    kpiScaleFactor.textContent = (ref / alvin).toFixed(2);
+  }
+
+  // ── RENDER TABLE ──
+  function renderTable() {
+    tableBody.innerHTML = DATA.items.map((item, i) => {
+      const isHighlighted = state.highlightIndex === i;
+      return `<tr class="${isHighlighted ? 'highlight-row' : ''}">
+        <td>${i + 1}</td>
+        <td>${item.name}</td>
+        <td class="mono">${item.meters.toFixed(1)}</td>
+        <td class="mono">${item.metric}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── MAIN UPDATE ──
+  function updateAll() {
+    drawCanvas();
+    updateKPIs();
+    renderTable();
+
+    // Update UI labels
+    scaleMultiplierVal.textContent = state.scaleMultiplier.toFixed(2) + 'x';
+    verticalOffsetVal.textContent = state.verticalOffset + ' px';
+    highlightName.textContent = state.highlightIndex >= 0 ? DATA.items[state.highlightIndex].name : 'All';
+
+    // Update slider positions
+    scaleMultiplierSlider.value = state.scaleMultiplier;
+    verticalOffsetSlider.value = state.verticalOffset;
+    highlightSelect.value = state.highlightIndex === -1 ? 'all' : state.highlightIndex;
+  }
+
+  // ── EVENT LISTENERS ──
+  scaleMultiplierSlider.addEventListener('input', (e) => {
+    state.scaleMultiplier = parseFloat(e.target.value);
+    updateAll();
+  });
+
+  verticalOffsetSlider.addEventListener('input', (e) => {
+    state.verticalOffset = parseInt(e.target.value);
+    updateAll();
+  });
+
+  highlightSelect.addEventListener('change', (e) => {
+    const val = e.target.value;
+    state.highlightIndex = val === 'all' ? -1 : parseInt(val);
+    updateAll();
+  });
+
+  // ── PRESET SCENARIOS ──
+  presetButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.preset;
+      presetButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      switch (preset) {
+        case 'default':
+          state.scaleMultiplier = 1.00;
+          state.verticalOffset = 0;
+          state.highlightIndex = -1;
+          break;
+        case 'compact':
+          state.scaleMultiplier = 1.80;
+          state.verticalOffset = 20;
+          state.highlightIndex = 0; // Alvin
+          break;
+        case 'giants':
+          state.scaleMultiplier = 0.80;
+          state.verticalOffset = -20;
+          state.highlightIndex = 4; // Typhoon
+          break;
+        case 'all':
+          state.scaleMultiplier = 1.00;
+          state.verticalOffset = 0;
+          state.highlightIndex = -1;
+          break;
+      }
+      updateAll();
+    });
+  });
+
+  // ── EXPORT CSV ──
+  exportCSVBtn.addEventListener('click', () => {
+    const rows = [
+      ['Object', 'Length (m)', 'Metric', 'Highlighted', 'ScaleMultiplier', 'VerticalOffset']
+    ];
+    DATA.items.forEach((item, i) => {
+      rows.push([
+        item.name,
+        item.meters,
+        item.metric,
+        state.highlightIndex === i ? 'YES' : 'NO',
+        state.scaleMultiplier.toFixed(2),
+        state.verticalOffset
+      ]);
+    });
+    // Add summary row
+    const min = Math.min(...DATA.items.map(i => i.meters));
+    const max = Math.max(...DATA.items.map(i => i.meters));
+    rows.push(['---', '---', '---', '---', '---', '---']);
+    rows.push(['Ratio (Max/Min)', (max/min).toFixed(2), '', '', '', '']);
+    rows.push(['Largest', DATA.items.reduce((a,b)=>a.meters>b.meters?a:b).name, '', '', '', '']);
+    rows.push(['Smallest', DATA.items.reduce((a,b)=>a.meters<b.meters?a:b).name, '', '', '', '']);
+
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `scaleverse_submarine_telemetry_${Date.now()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(link.href);
+  });
+
+  // ── COPY SCENARIO LINK ──
+  copyLinkBtn.addEventListener('click', () => {
+    const params = new URLSearchParams({
+      scale: state.scaleMultiplier.toFixed(2),
+      offset: state.verticalOffset,
+      highlight: state.highlightIndex === -1 ? 'all' : state.highlightIndex
+    });
+    const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    navigator.clipboard.writeText(url).then(() => {
+      copyFeedback.textContent = '✓ Scenario link copied to clipboard';
+      setTimeout(() => { copyFeedback.textContent = ''; }, 2500);
+    }).catch(() => {
+      copyFeedback.textContent = '⚠ Copy failed. Use the URL bar.';
+      setTimeout(() => { copyFeedback.textContent = ''; }, 2500);
+    });
+  });
+
+  // ── PARSE URL PARAMS ON LOAD ──
+  function loadFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('scale')) {
+      const v = parseFloat(params.get('scale'));
+      if (!isNaN(v)) state.scaleMultiplier = Math.min(3.0, Math.max(0.5, v));
+    }
+    if (params.has('offset')) {
+      const v = parseInt(params.get('offset'));
+      if (!isNaN(v)) state.verticalOffset = Math.min(60, Math.max(-60, v));
+    }
+    if (params.has('highlight')) {
+      const h = params.get('highlight');
+      if (h === 'all') state.highlightIndex = -1;
+      else {
+        const idx = parseInt(h);
+        if (!isNaN(idx) && idx >= 0 && idx < DATA.items.length) state.highlightIndex = idx;
+      }
+    }
+    // Sync preset button active state (default if matches)
+    if (params.has('scale') || params.has('offset') || params.has('highlight')) {
+      presetButtons.forEach(b => b.classList.remove('active'));
+    }
+  }
+
+  // ── INIT ──
+  loadFromURL();
+  updateAll();
+
+  // Re-render on resize for crispness (canvas fixed size, but keep)
+  window.addEventListener('resize', () => {
+    // Canvas uses fixed internal resolution for consistent drawing
+    updateAll();
+  });
+
+</script>
+</body>
+</html>
