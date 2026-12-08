@@ -2,6 +2,16 @@
   {
     "pod": "SCALE3D",
     "channel_slug": "scaleverse",
+    "video_id": "OpymY9npaFc",
+    "title": "5 Oldest Living Trees & Organisms: 3D Age Shock",
+    "slug": "5-oldest-living-trees-organisms-3d-age-shock",
+    "summary": "Journey through time from a 1.5-meter shrub to a 3,200-meter-wide fungal network, revealing Earth's most ancient living wonders.\n\nTry our Free Interactive Calcu",
+    "views": 1,
+    "published_at": "2026-12-08"
+  },
+  {
+    "pod": "SCALE3D",
+    "channel_slug": "scaleverse",
     "video_id": "50WoLC9__Vg",
     "title": "Flying Giants: 5 Largest Birds & Pterosaurs in 3D",
     "slug": "flying-giants-5-largest-birds-pterosaurs-in-3d",
@@ -588,15 +598,5 @@
     "summary": "A 3D scale comparison of five historic rockets, from the V-2 to the SpaceX Starship, revealing their true monumental sizes.\n\nTry our Free Interactive Calculator",
     "views": 1,
     "published_at": "2026-11-16"
-  },
-  {
-    "pod": "SCALE3D",
-    "channel_slug": "scaleverse",
-    "video_id": "Ts0Bg7wMOPE",
-    "title": "Rockets: V-2 to Starship 3D Size Loop",
-    "slug": "rockets-v-2-to-starship-3d-size-loop",
-    "summary": "A 3D size comparison of the largest rockets and spacecraft in history, from the V-2 to the Starship, revealing surprising scale jumps.\n\nTry our Free Interactive",
-    "views": 1,
-    "published_at": "2026-11-15"
   }
 ]
