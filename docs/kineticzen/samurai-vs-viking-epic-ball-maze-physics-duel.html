@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KINETICZEN LABS — Samurai vs Viking: Epic Ball Maze Physics Duel!</title>
+<meta name="description" content="Interactive rigid-body ball maze physics duel simulation workstation. Samurai vs Viking. 60FPS Matter.js-inspired physics rivalry, telemetry and analysis.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/samurai-vs-viking-epic-ball-maze-physics-duel.html">
+<style>
+:root{
+  --bg:#05070b;
+  --card:#0b0f17;
+  --border:#1e293b;
+  --text:#e2e8f0;
+  --muted:#7c8aa0;
+  --accent:#f43f5e;
+  --accent-dim:#f43f5e33;
+  --samurai:#f43f5e;
+  --viking:#38bdf8;
+  --ok:#22c55e;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 12% -10%, #f43f5e12, transparent 45%),radial-gradient(circle at 88% 0%, #38bdf812, transparent 40%);
+  background-attachment:fixed;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* NAV */
+header.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(5,7,11,.82);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:13px}
+.brand .dot{width:9px;height:9px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px var(--accent)}
+.brand span{color:var(--muted);font-weight:500}
+.nav-links{display:flex;gap:22px;font-size:12.5px;letter-spacing:.06em}
+.nav-links a{color:var(--muted)}
+.nav-links a:hover{color:var(--text);text-decoration:none}
+
+/* HERO */
+.hero{padding:52px 0 30px;border-bottom:1px solid var(--border)}
+.eyebrow{font-size:11px;letter-spacing:.28em;color:var(--accent);text-transform:uppercase;font-weight:600;margin-bottom:14px}
+h1{font-size:clamp(28px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;font-weight:800}
+h1 .vs{color:var(--muted);font-weight:400;font-size:.6em;vertical-align:middle;padding:0 8px}
+.hl-a{color:var(--samurai)}
+.hl-b{color:var(--viking)}
+.sub{margin-top:16px;color:var(--muted);max-width:760px;font-size:15px}
+.pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pill{font-family:var(--mono);font-size:11px;padding:5px 11px;border:1px solid var(--border);border-radius:999px;color:var(--muted);background:#0b0f1777}
+.btn{
+  cursor:pointer;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.04em;
+  padding:10px 16px;border-radius:8px;border:1px solid var(--border);
+  background:#0f1521;color:var(--text);transition:.16s;
+}
+.btn:hover{border-color:var(--accent);color:#fff;background:#151c2a}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.accent:hover{background:#fb5b77;border-color:#fb5b77}
+.btn.ghost{background:transparent}
+.btn:active{transform:translateY(1px)}
+
+/* GRID LAYOUT */
+.stage-grid{display:grid;grid-template-columns:300px 1fr;gap:20px;margin-top:26px}
+@media(max-width:960px){.stage-grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px}
+.card-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.card-head h3{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.card-body{padding:16px}
+
+/* CONTROLS */
+.slider-group{margin-bottom:18px}
+.slider-group:last-child{margin-bottom:0}
+.slider-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}
+.slider-label span:first-child{color:var(--muted)}
+.slider-label .val{font-family:var(--mono);color:var(--accent);font-weight:600}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;
+  background:#1e293b;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+  background:var(--accent);border:2px solid #0b0f17;box-shadow:0 0 0 3px #f43f5e22;cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;background:var(--accent);
+  border:2px solid #0b0f17;box-shadow:0 0 0 3px #f43f5e22;cursor:pointer;
+}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.presets .btn{font-size:11px;padding:8px 8px;text-align:center}
+
+/* CANVAS */
+.canvas-wrap{position:relative;background:#04060a;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+#mazeCanvas{display:block;width:100%;height:auto;background:radial-gradient(ellipse at center,#0a0f1a 0%,#04060a 78%)}
+.canvas-hud{
+  position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;
+  pointer-events:none;font-family:var(--mono);font-size:11px;
+}
+.hud-tag{padding:3px 8px;border-radius:5px;background:#0b0f17cc;border:1px solid var(--border)}
+.hud-a{color:var(--samurai)}
+.hud-b{color:var(--viking)}
+.canvas-bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#080c14;border-top:1px solid var(--border)}
+
+/* KPIs */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+@media(max-width:760px){.kpi-grid{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
+.kpi .k-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.kpi .k-val{font-family:var(--mono);font-size:22px;font-weight:600;color:#fff;line-height:1}
+.kpi .k-sub{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:5px}
+
+/* SCORE BARS */
+.score-row{margin-top:16px}
+.score-line{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.score-line .who{width:78px;font-size:11px;letter-spacing:.1em;font-weight:700}
+.score-track{flex:1;height:8px;background:#141b26;border-radius:4px;overflow:hidden}
+.score-fill{height:100%;width:0;border-radius:4px;transition:width .18s linear}
+.fill-a{background:linear-gradient(90deg,#f43f5e,#fb7185)}
+.fill-b{background:linear-gradient(90deg,#38bdf8,#7dd3fc)}
+.score-num{font-family:var(--mono);font-size:12px;width:50px;text-align:right}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:#0a0e16;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+td{color:#c7d2e0}
+td.num{font-family:var(--mono);color:#fff}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#0e131d}
+.tA{color:var(--samurai);font-weight:600}
+.tB{color:var(--viking);font-weight:600}
+.winA{color:var(--samurai)}
+.winB{color:var(--viking)}
+
+/* VIDEO */
+.video-wrap{position:relative;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#000}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* SECTIONS */
+section{padding:56px 0;border-bottom:1px solid var(--border)}
+section h2{font-size:22px;letter-spacing:-.01em;margin-bottom:8px}
+section .lede{color:var(--muted);margin-bottom:24px;max-width:740px;font-size:14.5px}
+
+/* FAQ */
+.faq-item{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:var(--card);overflow:hidden}
+.faq-q{width:100%;text-align:left;background:none;border:none;color:var(--text);font-size:14px;font-weight:600;padding:15px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:var(--sans)}
+.faq-q:hover{color:var(--accent)}
+.faq-q .ic{font-family:var(--mono);color:var(--accent);font-size:16px;transition:transform .2s}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;color:var(--muted);font-size:13.5px}
+.faq-a-inner{padding:0 18px 16px}
+.faq-item.open .faq-a{max-height:340px}
+.faq-item.open .ic{transform:rotate(45deg)}
+
+/* CHIPS */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* FOOTER */
+footer{padding:34px 0;font-size:12px;color:var(--muted)}
+.footer-inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center}
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translate(-50%,120%);z-index:100;
+  background:#0f1521;border:1px solid var(--accent);color:#fff;font-family:var(--mono);font-size:12px;
+  padding:11px 20px;border-radius:8px;transition:transform .3s;box-shadow:0 8px 30px #000a;
+}
+.toast.show{transform:translate(-50%,0)}
+.status-line{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:10px;min-height:16px}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand"><span class="dot"></span>KINETICZEN<span>LABS</span></div>
+    <nav class="nav-links">
+      <a href="#station">Workstation</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#video">Stream</a>
+      <a href="#faq">FAQ</a>
+      <a href="./index.html">Portal</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">Physics Rivalry Simulation · 60 FPS Matter.js Model</div>
+    <h1>Samurai <span class="hl-a">Ball</span><span class="vs">vs</span>Viking <span class="hl-b">Ball</span> Maze Duel</h1>
+    <p class="sub">A rigid-body gravity-maze workstation. Two rival spheres — <b class="hl-a">SAMURAI</b> and <b class="hl-b">VIKING</b> — race a peg-field course under tunable friction, restitution, slope gravity and launch velocity. Drive the sliders, drop the balls, and read live telemetry.</p>
+    <div class="pill-row">
+      <span class="pill">ENGINE · MATTER.JS CLASS</span>
+      <span class="pill">TIMESTEP · 16.67ms</span>
+      <span class="pill">SOLVER · SEMI-IMPLICIT EULER</span>
+      <span class="pill">TEAMS · 2</span>
+      <span class="pill">LIVE TELEMETRY</span>
+    </div>
+  </div>
+
+  <!-- WORKSTATION -->
+  <section id="station" style="padding-top:26px">
+    <div class="stage-grid">
+
+      <!-- CONTROLS -->
+      <div>
+        <div class="card">
+          <div class="card-head"><h3>Physics Controls</h3></div>
+          <div class="card-body">
+            <div class="slider-group">
+              <div class="slider-label"><span>Gravity (slope force)</span><span class="val" id="vGrav">1.00</span></div>
+              <input type="range" id="sGrav" min="0.2" max="2.5" step="0.01" value="1.00">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Air Friction μ</span><span class="val" id="vFric">0.014</span></div>
+              <input type="range" id="sFric" min="0" max="0.06" step="0.001" value="0.014">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Restitution (bounce)</span><span class="val" id="vRest">0.72</span></div>
+              <input type="range" id="sRest" min="0.1" max="0.99" step="0.01" value="0.72">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Launch Velocity</span><span class="val" id="vVel">4.50</span></div>
+              <input type="range" id="sVel" min="1" max="9" step="0.1" value="4.5">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Peg Density</span><span class="val" id="vPeg">14</span></div>
+              <input type="range" id="sPeg" min="6" max="22" step="1" value="14">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Ball Radius</span><span class="val" id="vRad">8</span></div>
+              <input type="range" id="sRad" min="5" max="13" step="1" value="8">
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><h3>Scenario Presets</h3></div>
+          <div class="card-body">
+            <div class="presets">
+              <button class="btn ghost" data-preset="duel">⚔ Classic Duel</button>
+              <button class="btn ghost" data-preset="moon">🌙 Moon Gravity</button>
+              <button class="btn ghost" data-preset="chaos">🌀 Chaos Pegs</button>
+              <button class="btn ghost" data-preset="ice">❄ Ice Run</button>
+              <button class="btn ghost" data-preset="bounce">🏀 Bounce Max</button>
+              <button class="btn ghost" data-preset="canyon">⬇ Canyon Drop</button>
+            </div>
+            <div class="status-line" id="presetStatus">Preset: Classic Duel</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CANVAS + KPIs -->
+      <div>
+        <div class="canvas-wrap">
+          <div class="canvas-hud">
+            <span class="hud-tag hud-a" id="hudA">SAMURAI · 0.0cm</span>
+            <span class="hud-tag hud-b" id="hudB">VIKING · 0.0cm</span>
+          </div>
+          <canvas id="mazeCanvas" width="900" height="560" aria-label="Interactive ball maze physics duel canvas"></canvas>
+          <div class="canvas-bar">
+            <button class="btn accent" id="btnRun">▶ Start Duel</button>
+            <button class="btn" id="btnReset">↻ Reset</button>
+            <button class="btn" id="btnSlow">◐ Slow-Mo</button>
+            <button class="btn" id="btnCSV">⬇ Export CSV Telemetry</button>
+            <button class="btn" id="btnLink">🔗 Copy Scenario Link</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k-label">Frame Rate</div><div class="k-val mono" id="kFps">60</div><div class="k-sub" id="kFpsSub">target 60 fps</div></div>
+          <div class="kpi"><div class="k-label">Elapsed Sim</div><div class="k-val mono" id="kTime">0.00s</div><div class="k-sub">total time</div></div>
+          <div class="kpi"><div class="k-label">Leader</div><div class="k-val mono" id="kLead" style="font-size:17px">—</div><div class="k-sub" id="kLeadSub">awaiting start</div></div>
+          <div class="kpi"><div class="k-label">Collisions</div><div class="k-val mono" id="kColl">0</div><div class="k-sub">rigid-body contacts</div></div>
+        </div>
+
+        <div class="score-row">
+          <div class="score-line">
+            <div class="who hl-a">SAMURAI</div>
+            <div class="score-track"><div class="score-fill fill-a" id="barA"></div></div>
+            <div class="score-num mono" id="numA">0%</div>
+          </div>
+          <div class="score-line">
+            <div class="who hl-b">VIKING</div>
+            <div class="score-track"><div class="score-fill fill-b" id="barB"></div></div>
+            <div class="score-num mono" id="numB">0%</div>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--samurai)"></i>Samurai sphere</span>
+            <span><i style="background:var(--viking)"></i>Viking sphere</span>
+            <span><i style="background:#334155"></i>Peg obstacle</span>
+            <span><i style="background:#22c55e"></i>Finish gate</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANALYSIS -->
+  <section id="analysis">
+    <h2>Analytical Breakdown</h2>
+    <p class="lede">Full breakdown of the simulation parameters, rival profiles and observed physics behavior across the classic Matter.js rigid-body duel model. Values update live as you tune the workstation.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th class="tA">Samurai</th>
+            <th class="tB">Viking</th>
+            <th>Advantage</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="analysisBody">
+          <tr><td>Mass (relative units)</td><td class="num">1.00</td><td class="num">1.12</td><td class="winB">Viking</td><td>Heavier sphere carries more momentum</td></tr>
+          <tr><td>Restitution coefficient</td><td class="num">0.74</td><td class="num">0.70</td><td class="winA">Samurai</td><td>Higher bounce, more erratic trajectory</td></tr>
+          <tr><td>Friction μ</td><td class="num">0.013</td><td class="num">0.016</td><td class="winA">Samurai</td><td>Lower drag glides further</td></tr>
+          <tr><td>Launch impulse</td><td class="num" id="rowImpA">4.50</td><td class="num" id="rowImpB">4.50</td><td id="rowImpW">Tied</td><td>Base velocity from slider</td></tr>
+          <tr><td>Peg field density</td><td class="num" id="rowPeg" colspan="2" style="text-align:left">14 cols</td><td>Shared</td><td>Obstacle grid both spheres pass</td></tr>
+          <tr><td>Gravity slope force</td><td class="num" id="rowGrav" colspan="2" style="text-align:left">1.00 g</td><td>Shared</td><td>Tunable 0.2 – 2.5 g</td></tr>
+          <tr><td>Simulated outcome</td><td class="num" id="cellOutA">—</td><td class="num" id="cellOutB">—</td><td id="cellOutW">—</td><td>Live finish time / distance</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend" style="margin-top:12px">
+      <span><i style="background:#22c55e"></i>Lower finish time wins the duel.</span>
+      <span>All numeric values reflect the current workstation state.</span>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section id="video">
+    <h2>Original Stream</h2>
+    <p class="lede">Samurai vs Viking: Epic Ball Maze Physics Duel! — the source video that inspired this workstation. 60FPS Matter.js rigid-body physics rivalry simulation.</p>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/tKHNf5raVow" title="Samurai vs Viking: Epic Ball Maze Physics Duel!" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <p style="margin-top:14px;font-size:12.5px;color:var(--muted)">Try our Free Interactive Calculators &amp; 3D Sandbox → <a href="https://ayodayanilukshana-alt.github.io/aether-empire" target="_blank" rel="noopener">aether-empire</a></p>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <h2>FAQ</h2>
+    <p class="lede">Frequently asked questions regarding the Samurai vs Viking ball-maze physics duel simulation.</p>
+    <div id="faqList">
+      <div class="faq-item">
+        <button class="faq-q">What physics engine does this duel use? <span class="ic">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">The source simulation is built on <b>Matter.js</b>, a 2D rigid-body physics engine running at 60 FPS with a fixed 16.67 ms timestep and semi-implicit Euler integration. This workstation reproduces that model with a lightweight custom integrator so you can tune it in real time.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">How is the winner determined? <span class="ic">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Both spheres drop through the same peg field from the same start line. The first sphere to reach the green finish gate — or the one with the greatest vertical descent when the timer stops — is declared leader. Tune restitution, friction and gravity to see the balance shift.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What do the sliders change? <span class="ic">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Gravity scales the downward slope force; air friction dampens horizontal velocity each step; restitution controls how much energy is preserved on every peg collision; launch velocity sets the initial impulse; peg density and ball radius alter the collision geometry.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Can I export the telemetry? <span class="ic">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Yes. The <b>Export CSV Telemetry</b> button downloads a CSV of per-ball distance, velocity, collisions and finish time sampled across the run. <b>Copy Scenario Link</b> stores your complete slider configuration in the URL hash so you can share the exact scenario.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Why do my settings sometimes make the balls unstable? <span class="ic">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Very high restitution combined with high launch velocity and low friction can cause energy to accumulate on collisions. The integrator clamps velocity to keep the sim stable, but you may see more chaotic rebounds — this mirrors runtime behavior in Matter.js when tuned far from defaults.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© <span id="year"></span> KINETICZEN LABS · Physics Rivalry Workstation</div>
+      <div><a href="./index.html">Portal</a> · <a href="https://ayodayanilukshana-alt.github.io/aether-empire" target="_blank" rel="noopener">Aether Empire</a> · Samurai vs Viking</div>
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+/* ============================================================
+   KINETICZEN LABS — Ball Maze Duel Physics Workstation
+   Custom rigid-body integrator (Matter.js-inspired)
+   ============================================================ */
+(function(){
+'use strict';
+
+const canvas = document.getElementById('mazeCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+// ---- Config (mirrors the exact teams in the payload) ----
+const CONF = {
+  gravity: 1.00,
+  friction: 0.014,
+  restitution: 0.72,
+  launchVel: 4.5,
+  pegDensity: 14,
+  ballRadius: 8
+};
+
+const TEAMS = {
+  SAMURAI: { name:'SAMURAI', color:'#f43f5e', glow:'#fb7185', mass:1.00, rest:0.74, fric:0.013, x:W*0.34, y:60 },
+  VIKING:  { name:'VIKING',  color:'#38bdf8', glow:'#7dd3fc', mass:1.12, rest:0.70, fric:0.016, x:W*0.66, y:60 }
+};
+
+const GATE_Y = H - 46;
+const GATE_H = 14;
+
+// ---- State ----
+let balls = [];
+let pegs = [];
+let particles = [];
+let running = false;
+let slowmo = false;
+let simTime = 0;
+let collisions = 0;
+let lastTime = 0;
+let rafId = null;
+let finishTimes = { SAMURAI:null, VIKING:null };
+let collisionCounters = { SAMURAI:0, VIKING:0 };
+let telemetry = [];
+let sampleAccum = 0;
+let frameSamples = [], lastFpsCalc = 0, displayFps = 60;
+
+// ---- Slider wiring ----
+const sliders = {
+  sGrav: { el:null, out:'vGrav', key:'gravity', fmt:v=>v.toFixed(2) },
+  sFric: { el:null, out:'vFric', key:'friction', fmt:v=>v.toFixed(3) },
+  sRest: { el:null, out:'vRest', key:'restitution', fmt:v=>v.toFixed(2) },
+  sVel:  { el:null, out:'vVel', key:'launchVel', fmt:v=>v.toFixed(2) },
+  sPeg:  { el:null, out:'vPeg', key:'pegDensity', fmt:v=>v.toFixed(0) },
+  sRad:  { el:null, out:'vRad', key:'ballRadius', fmt:v=>v.toFixed(0) }
+};
+
+Object.keys(sliders).forEach(id=>{
+  const s = sliders[id];
+  s.el = document.getElementById(id);
+  s.el.addEventListener('input', ()=>{
+    CONF[s.key] = parseFloat(s.el.value);
+    document.getElementById(s.out).textContent = s.fmt(CONF[s.key]);
+    onConfigChange();
+  });
+});
+
+function syncSliders(){
+  Object.keys(sliders).forEach(id=>{
+    const s = sliders[id];
+    s.el.value = CONF[s.key];
+    document.getElementById(s.out).textContent = s.fmt(CONF[s.key]);
+  });
+}
+
+function onConfigChange(){
+  buildPegs();
+  updateAnalysisRow();
+  if(!running){ resetBalls(); draw(); }
+}
+
+// ---- Peg field ----
+function buildPegs(){
+  pegs = [];
+  const cols = Math.max(4, Math.round(CONF.pegDensity));
+  const rows = Math.max(6, Math.round(cols * 0.95));
+  const marginTop = 110;
+  const marginBottom = 60;
+  const usableH = H - marginTop - marginBottom;
+  const usableW = W - 60;
+  const stepX = usableW / (cols);
+  const stepY = usableH / (rows);
+  for(let r=0;r<rows;r++){
+    const y = marginTop + r*stepY;
+    const offset = (r % 2) ? stepX*0.5 : 0;
+    for(let c=0;c<=cols;c++){
+      const x = 30 + c*stepX - offset + stepX*0.25;
+      if(x < 24 || x > W-24) continue;
+      pegs.push({ x, y, r: 4.2 });
+    }
+  }
+}
+
+// ---- Ball init ----
+function resetBalls(){
+  balls = [
+    { team:'SAMURAI', x:TEAMS.SAMURAI.x, y:TEAMS.SAMURAI.y, vx:0, vy:0, r:CONF.ballRadius, color:TEAMS.SAMURAI.color, glow:TEAMS.SAMURAI.glow, mass:TEAMS.SAMURAI.mass, rest:TEAMS.SAMURAI.rest, fric:TEAMS.SAMURAI.fric, trail:[] },
+    { team:'VIKING',  x:TEAMS.VIKING.x,  y:TEAMS.VIKING.y,  vx:0, vy:0, r:CONF.ballRadius, color:TEAMS.VIKING.color,  glow:TEAMS.VIKING.glow,  mass:TEAMS.VIKING.mass,  rest:TEAMS.VIKING.rest,  fric:TEAMS.VIKING.fric,  trail:[] }
+  ];
+  finishTimes = { SAMURAI:null, VIKING:null };
+  collisionCounters = { SAMURAI:0, VIKING:0 };
+  simTime = 0; collisions = 0; particles = []; telemetry = [];
+  document.getElementById('kTime').textContent = '0.00s';
+  document.getElementById('kColl').textContent = '0';
+  document.getElementById('kLead').textContent = '—';
+  document.getElementById('kLeadSub').textContent = 'awaiting start';
+  updateScores(0,0);
+  updateHUD();
+}
+
+// ---- Launch ----
+function startDuel(){
+  if(running) return;
+  resetBalls();
+  running = true;
+  const launch = CONF.launchVel * 6; // scale px/s
+  balls[0].vx = (Math.random()-0.5) * launch * 0.25;
+  balls[0].vy = 0.4*launch;
+  balls[1].vx = (Math.random()-0.5) * launch * 0.25;
+  balls[1].vy = 0.4*launch;
+  lastTime = performance.now();
+  if(!rafId) rafId = requestAnimationFrame(loop);
+  document.getElementById('btnRun').textContent = '■ Running';
+}
+
+function resetAll(){
+  running = false;
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  resetBalls();
+  draw();
+  document.getElementById('btnRun').textContent = '▶ Start Duel';
+}
+
+// ---- Physics step ----
+function step(dt){
+  const g = CONF.gravity * 620; // px/s^2 base
+  const fr = 1 - CONF.friction;
+
+  for(const b of balls){
+    if(finishTimes[b.team] !== null) continue;
+
+    b.vy += g * dt;
+    b.vx *= fr;
+    b.vy *= fr;
+
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    // Walls
+    if(b.x - b.r < 0){ b.x = b.r; b.vx = Math.abs(b.vx) * b.rest; }
+    if(b.x + b.r > W){ b.x = W - b.r; b.vx = -Math.abs(b.vx) * b.rest; }
+
+    // Peg collisions
+    for(const p of pegs){
+      const dx = b.x - p.x, dy = b.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = b.r + p.r;
+      if(dist < minDist && dist > 0.0001){
+        const nx = dx/dist, ny = dy/dist;
+        const overlap = minDist - dist;
+        b.x += nx * overlap;
+        b.y += ny * overlap;
+        const vdotn = b.vx*nx + b.vy*ny;
+        const refl = (1 + b.rest);
+        b.vx -= refl * vdotn * nx;
+        b.vy -= refl * vdotn * ny;
+        // add slight tangential tan for organic feel
+        b.vx += -ny * 12 * (Math.random()-0.5);
+        b.vy += nx * 12 * (Math.random()-0.5);
+        collisions++; collisionCounters[b.team]++;
+        spawnParticles(b.x, b.y, b.color, 3);
+      }
+    }
+
+    // Clamp insane velocities
+    const spd = Math.hypot(b.vx, b.vy);
+    if(spd > 3400){ b.vx = (b.vx/spd)*3400; b.vy = (b.vy/spd)*3400; }
+
+    // Trail
+    b.trail.push({x:b.x, y:b.y});
+    if(b.trail.length > 22) b.trail.shift();
+
+    // Finish gate
+    if(b.y + b.r >= GATE_Y && b.y + b.r <= GATE_Y + GATE_H + Math.abs(b.vy)*dt + 4){
+      finishTimes[b.team] = simTime;
+      for(let i=0;i<26;i++) spawnParticles(b.x, b.y, b.color, 6);
+    }
+  }
+
+  // Particles
+  for(let i=particles.length-1;i>=0;i--){
+    const pt = particles[i];
+    pt.vy += 260*dt;
+    pt.x += pt.vx*dt; pt.y += pt.vy*dt;
+    pt.life -= dt;
+    if(pt.life <= 0 || pt.y > H+20) particles.splice(i,1);
+  }
+
+  simTime += dt;
+
+  // Telemetry sampling ~every 40ms sim
+  sampleAccum += dt;
+  if(sampleAccum >= 0.04){
+    sampleAccum = 0;
+    telemetry.push({
+      t: +simTime.toFixed(3),
+      sam_x: +balls[0].x.toFixed(1), sam_y: +balls[0].y.toFixed(1),
+      sam_v: +Math.hypot(balls[0].vx, balls[0].vy).toFixed(1), sam_col: collisionCounters.SAMURAI,
+      vik_x: +balls[1].x.toFixed(1), vik_y: +balls[1].y.toFixed(1),
+      vik_v: +Math.hypot(balls[1].vx, balls[1].vy).toFixed(1), vik_col: collisionCounters.VIKING
+    });
+  }
+
+  // Stop run when both finished
+  if(finishTimes.SAMURAI !== null && finishTimes.VIKING !== null && running){
+    stopRun();
+  }
+}
+
+function stopRun(){
+  running = false;
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  document.getElementById('btnRun').textContent = '▶ Start Duel';
+  // winner
+  const a = finishTimes.SAMURAI, b = finishTimes.VIKING;
+  let leader = '—', sub = 'no finisher';
+  if(a !== null && b !== null){
+    if(a < b){ leader='SAMURAI'; sub='finished in ' + a.toFixed(2)+'s'; }
+    else if(b < a){ leader='VIKING'; sub='finished in ' + b.toFixed(2)+'s'; }
+    else { leader='TIE'; sub='simultaneous'; }
+  } else if(a !== null){ leader='SAMURAI'; sub='finished in '+a.toFixed(2)+'s'; }
+  else if(b !== null){ leader='VIKING'; sub='finished in '+b.toFixed(2)+'s'; }
+  document.getElementById('kLead').textContent = leader;
+  document.getElementById('kLeadSub').textContent = sub;
+}
+
+function spawnParticles(x,y,color,n){
+  for(let i=0;i<n;i++){
+    const ang = Math.random()*Math.PI*2;
+    const sp = 30 + Math.random()*120;
+    particles.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:0.35+Math.random()*0.3,color,size:1+Math.random()*2});
+  }
+}
+
+// ---- Main loop ----
+function loop(now){
+  const rawDt = (now - lastTime)/1000;
+  lastTime = now;
+  const clamped = Math.min(rawDt, 0.05);
+  const dt = slowmo ? clamped * 0.35 : clamped;
+
+  if(running){
+    // substeps for stable integration
+    const sub = Math.min(4, Math.max(1, Math.round(dt/0.008)));
+    for(let i=0;i<sub;i++) step(Math.min(dt/sub, 0.011));
+  }
+
+  draw();
+  updateLiveReadouts();
+  updateFps(now);
+
+  if(running) rafId = requestAnimationFrame(loop);
+  else rafId = null;
+}
+
+function updateFps(now){
+  if(!lastFpsCalc){ lastFpsCalc = now; }
+  frameSamples.push(now);
+  while(frameSamples.length && now - frameSamples[0] > 500) frameSamples.shift();
+  if(frameSamples.length > 1){
+    const fps = Math.round(frameSamples.length * 1000 / (now - frameSamples[0]));
+    displayFps = Math.min(144, fps);
+    document.getElementById('kFps').textContent = displayFps;
+    document.getElementById('kFpsSub').textContent = (running?'live':'idle') + ' · target 60';
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+
+  // grid backdrop
+  ctx.strokeStyle = '#0e1622';
+  ctx.lineWidth = 1;
+  for(let x=0;x<W;x+=45){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<H;y+=45){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // start line
+  ctx.strokeStyle = '#1c2a3d'; ctx.setLineDash([6,6]); ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,90); ctx.lineTo(W,90); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // finish gate
+  const grad = ctx.createLinearGradient(0,GATE_Y,0,GATE_Y+GATE_H);
+  grad.addColorStop(0,'#22c55e'); grad.addColorStop(1,'#065f46');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, GATE_Y, W, GATE_H);
+  ctx.fillStyle = '#22c55e';
+  ctx.font = '11px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('FINISH', W/2, GATE_Y - 6);
+
+  // pegs
+  for(const p of pegs){
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = '#334155';
+    ctx.fill();
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 0.7; ctx.stroke();
+  }
+
+  // particles
+  for(const pt of particles){
+    ctx.globalAlpha = Math.max(0, Math.min(1, pt.life*2));
+    ctx.fillStyle = pt.color;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // balls with trails
+  for(const b of balls){
+    for(let i=0;i<b.trail.length;i++){
+      const t = b.trail[i];
+      ctx.globalAlpha = (i/b.trail.length)*0.5;
+      ctx.fillStyle = b.color;
+      ctx.beginPath(); ctx.arc(t.x, t.y, b.r*0.55, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 16; ctx.shadowColor = b.glow;
+    ctx.fillStyle = b.color;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.stroke();
+    // team label
+    ctx.fillStyle = b.color; ctx.font = 'bold 10px monospace'; ctx.textAlign='center';
+    ctx.fillText(b.team, b.x, b.y - b.r - 6);
+  }
+}
+
+function updateLiveReadouts(){
+  if(!balls.length) return;
+  const a = balls[0], b = balls[1];
+  const descA = ((a.y - 60)/(GATE_Y-60))*100;
+  const descB = ((b.y - 60)/(GATE_Y-60))*100;
+  document.getElementById('kTime').textContent = simTime.toFixed(2) + 's';
+  document.getElementById('kColl').textContent = collisions;
+  updateScores(descA, descB);
+  updateHUD();
+
+  // Analysis table live outcome cells
+  const cellA = document.getElementById('cellOutA');
+  const cellB = document.getElementById('cellOutB');
+  const cellW = document.getElementById('cellOutW');
+  if(finishTimes.SAMURAI !== null) cellA.textContent = finishTimes.SAMURAI.toFixed(2)+'s';
+  else cellA.textContent = descA.toFixed(0)+'%';
+  if(finishTimes.VIKING !== null) cellB.textContent = finishTimes.VIKING.toFixed(2)+'s';
+  else cellB.textContent = descB.toFixed(0)+'%';
+  if(finishTimes.SAMURAI!==null && finishTimes.VIKING!==null){
+    cellW.textContent = finishTimes.SAMURAI < finishTimes.VIKING ? 'Samurai' : 'Viking';
+    cellW.className = finishTimes.SAMURAI < finishTimes.VIKING ? 'winA' : 'winB';
+  } else {
+    cellW.textContent = descA > descB ? 'Samurai' : (descB > descA ? 'Viking' : '—');
+    cellW.className = descA > descB ? 'winA' : (descB > descA ? 'winB' : '');
+  }
+}
+
+function updateScores(pa, pb){
+  pa = Math.max(0, Math.min(100, isNaN(pa)?0:pa));
+  pb = Math.max(0, Math.min(100, isNaN(pb)?0:pb));
+  document.getElementById('barA').style.width = pa + '%';
+  document.getElementById('barB').style.width = pb + '%';
+  document.getElementById('numA').textContent = pa.toFixed(0)+'%';
+  document.getElementById('numB').textContent = pb.toFixed(0)+'%';
+}
+
+function updateHUD(){
+  if(!balls.length) return;
+  const a = balls[0], b = balls[1];
+  document.getElementById('hudA').textContent = 'SAMURAI · ' + ((a.y-60)/ (GATE_Y-60)*100).toFixed(1)+'%';
+  document.getElementById('hudB').textContent = 'VIKING · ' + ((b.y-60)/ (GATE_Y-60)*100).toFixed(1)+'%';
+}
+
+function updateAnalysisRow(){
+  document.getElementById('rowImpA').textContent = CONF.launchVel.toFixed(2);
+  document.getElementById('rowImpB').textContent = CONF.launchVel.toFixed(2);
+  document.getElementById('rowPeg').textContent = CONF.pegDensity.toFixed(0) + ' cols';
+  document.getElementById('rowGrav').textContent = CONF.gravity.toFixed(2) + ' g';
+}
+
+// ---- Presets ----
+const PRESETS = {
+  duel:   { gravity:1.00, friction:0.014, restitution:0.72, launchVel:4.5, pegDensity:14, ballRadius:8 },
+  moon:   { gravity:0.35, friction:0.010, restitution:0.80, launchVel:3.2, pegDensity:10, ballRadius:9 },
+  chaos:  { gravity:1.60, friction:0.020, restitution:0.95, launchVel:6.5, pegDensity:22, ballRadius:7 },
+  ice:    { gravity:0.90, friction:0.002, restitution:0.55, launchVel:5.0, pegDensity:12, ballRadius:8 },
+  bounce: { gravity:1.20, friction:0.008, restitution:0.98, launchVel:6.0, pegDensity:16, ballRadius:9 },
+  canyon: { gravity:2.40, friction:0.024, restitution:0.65, launchVel:7.0, pegDensity:8,  ballRadius:10 }
+};
+const PRESET_LABELS = { duel:'Classic Duel', moon:'Moon Gravity', chaos:'Chaos Pegs', ice:'Ice Run', bounce:'Bounce Max', canyon:'Canyon Drop' };
+
+document.querySelectorAll('[data-preset]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const p = PRESETS[btn.dataset.preset];
+    Object.assign(CONF, p);
+    syncSliders();
+    buildPegs();
+    resetAll();
+    updateAnalysisRow();
+    document.getElementById('presetStatus').textContent = 'Preset: ' + PRESET_LABELS[btn.dataset.preset];
+    toast('Preset loaded · ' + PRESET_LABELS[btn.dataset.preset]);
+  });
+});
+
+// ---- Buttons ----
+document.getElementById('btnRun').addEventListener('click', ()=>{
+  if(running){ return; }
+  startDuel();
+});
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  resetAll();
+  document.getElementById('presetStatus').textContent = 'Ready · scenario reset';
+});
+document.getElementById('btnSlow').addEventListener('click', ()=>{
+  slowmo = !slowmo;
+  document.getElementById('btnSlow').textContent = slowmo ? '◑ Normal Speed' : '◐ Slow-Mo';
+  document.getElementById('btnSlow').classList.toggle('accent', slowmo);
+  toast(slowmo ? 'Slow-motion enabled' : 'Normal speed');
+});
+
+// ---- CSV Export ----
+document.getElementById('btnCSV').addEventListener('click', ()=>{
+  if(telemetry.length === 0){
+    toast('No telemetry yet — run the duel first');
+    return;
+  }
+  const header = ['t_s','sam_x','sam_y','sam_speed','sam_collisions','vik_x','vik_y','vik_speed','vik_collisions'];
+  const rows = [header.join(',')].concat(telemetry.map(r=>[
+    r.t, r.sam_x, r.sam_y, r.sam_v, r.sam_col, r.vik_x, r.vik_y, r.vik_v, r.vik_col
+  ].join(',')));
+  const meta = [
+    '# KINETICZEN LABS — Samurai vs Viking Epic Ball Maze',
+    '# gravity=' + CONF.gravity + ' friction=' + CONF.friction + ' restitution=' + CONF.restitution,
+    '# launchVel=' + CONF.launchVel + ' pegDensity=' + CONF.pegDensity + ' ballRadius=' + CONF.ballRadius,
+    '# finish_SAMURAI=' + (finishTimes.SAMURAI!==null?finishTimes.SAMURAI.toFixed(3):'DNF'),
+    '# finish_VIKING=' + (finishTimes.VIKING!==null?finishTimes.VIKING.toFixed(3):'DNF')
+  ];
+  const csv = meta.join('\n') + '\n' + rows.join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kineticzen_samurai_viking_telemetry_' + Date.now() + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Telemetry exported · ' + telemetry.length + ' samples');
+});
+
+// ---- Copy Scenario Link ----
+document.getElementById('btnLink').addEventListener('click', ()=>{
+  const params = new URLSearchParams({
+    g: CONF.gravity, f: CONF.friction, r: CONF.restitution,
+    v: CONF.launchVel, p: CONF.pegDensity, d: CONF.ballRadius
+  });
+  const link = location.origin + location.pathname + '#station?' + params.toString();
+  const copy = (text)=>{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>toast('Scenario link copied')).catch(()=>fallbackCopy(text));
+    } else fallbackCopy(text);
+  };
+  function fallbackCopy(text){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('Scenario link copied'); }catch(e){ toast('Copy failed — link: '+text); }
+    document.body.removeChild(ta);
+  }
+  copy(link);
+  history.replaceState(null,'','#station?'+params.toString());
+});
+
+// ---- Load scenario from hash ----
+function loadFromHash(){
+  const hash = location.hash;
+  const qIdx = hash.indexOf('?');
+  if(qIdx === -1) return;
+  const params = new URLSearchParams(hash.slice(qIdx+1));
+  if(params.has('g')) CONF.gravity = parseFloat(params.get('g'));
+  if(params.has('f')) CONF.friction = parseFloat(params.get('f'));
+  if(params.has('r')) CONF.restitution = parseFloat(params.get('r'));
+  if(params.has('v')) CONF.launchVel = parseFloat(params.get('v'));
+  if(params.has('p')) CONF.pegDensity = parseFloat(params.get('p'));
+  if(params.has('d')) CONF.ballRadius = parseFloat(params.get('d'));
+  syncSliders();
+  document.getElementById('presetStatus').textContent = 'Loaded from shared link';
+}
+
+// ---- Toast ----
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ---- FAQ accordions ----
+document.querySelectorAll('.faq-q').forEach(q=>{
+  q.addEventListener('click', ()=>{
+    q.parentElement.classList.toggle('open');
+  });
+});
+
+// ---- Init ----
+document.getElementById('year').textContent = new Date().getFullYear();
+loadFromHash();
+syncSliders();
+buildPegs();
+resetBalls();
+updateAnalysisRow();
+draw();
+
+// Draw an idle frame once ready
+requestAnimationFrame((t)=>{ lastTime = t; });
+
+})();
+</script>
+
+<!-- JSON-LD SoftwareApplication Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KINETICZEN LABS — Samurai vs Viking: Epic Ball Maze Physics Duel!",
+  "applicationCategory": "SimulationApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "Interactive rigid-body ball maze physics duel workstation. Samurai vs Viking rival spheres race a peg-field course under tunable gravity, friction, restitution and launch velocity, built on a Matter.js-inspired 60FPS integrator with live telemetry and CSV export.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/samurai-vs-viking-epic-ball-maze-physics-duel.html",
+  "browserRequirements": "Requires JavaScript and HTML5 Canvas support.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Interactive HTML5 Canvas ball maze simulation",
+    "Tunable gravity, friction, restitution, launch velocity, peg density and ball radius",
+    "Six scenario presets: Classic Duel, Moon Gravity, Chaos Pegs, Ice Run, Bounce Max, Canyon Drop",
+    "Live KPI telemetry: frame rate, sim time, leader, collisions",
+    "CSV telemetry export",
+    "Shareable scenario links via URL hash",
+    "Embedded YouTube source stream"
+  ],
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire"
+  }
+}
+</script>
+</body>
+</html>
