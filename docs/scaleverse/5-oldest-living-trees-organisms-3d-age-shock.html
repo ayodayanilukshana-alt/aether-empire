@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D — Oldest Living Trees & Organisms</title>
+    <meta name="description" content="Interactive 3D workstation for the 5 oldest living trees and organisms. Compare scale, age, and telemetry.">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-oldest-living-trees-organisms-3d-age-shock.html">
+    <style>
+        :root {
+            --bg: #05070b;
+            --card: #0b0f17;
+            --border: #1e293b;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-dim: #0ea5e9;
+            --danger: #f87171;
+            --mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 0.08em;
+        }
+
+        .brand .dot {
+            width: 10px; height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        .brand a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .brand a:hover { background: #111827; border-color: var(--accent); }
+
+        .hero {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p { color: var(--muted); font-size: 0.95rem; max-width: 900px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card h2 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            background: #070a0f;
+            border: 1px solid var(--border);
+            cursor: crosshair;
+        }
+
+        .controls { display: flex; flex-direction: column; gap: 16px; }
+
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-family: var(--mono);
+        }
+
+        .control-group label span:last-child { color: var(--accent); }
+
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px; height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(56,189,248,0.6);
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        button {
+            background: #111827;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        button:hover { background: #1e293b; border-color: var(--accent); }
+        button.primary { background: var(--accent); color: #05070b; border-color: var(--accent); }
+        button.primary:hover { background: var(--accent-dim); }
+        button.accent { border-color: var(--accent); color: var(--accent); }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .kpi {
+            background: #070a0f;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .kpi .label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .kpi .value {
+            font-family: var(--mono);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .kpi .unit { font-size: 0.75rem; color: var(--muted); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+
+        td.num { font-family: var(--mono); color: var(--accent); }
+        tr.active-row { background: rgba(56,189,248,0.07); }
+        tr:hover { background: #0f172a; cursor: pointer; }
+
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
+        }
+
+        .faq-item:last-child { border-bottom: none; }
+
+        .faq-q {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-q::after { content: '+'; color: var(--accent); font-family: var(--mono); }
+        .faq-item.open .faq-q::after { content: '−'; }
+
+        .faq-a {
+            display: none;
+            color: var(--muted);
+            font-size: 0.85rem;
+            padding-top: 6px;
+        }
+
+        .faq-item.open .faq-a { display: block; }
+
+        iframe {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .telemetry-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .telemetry-bar button { flex: 1; min-width: 140px; }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 0.72rem;
+            font-family: var(--mono);
+            color: var(--muted);
+        }
+
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--accent);
+            color: #05070b;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-align: center;
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+
+        .section-spacer { margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <header>
+        <div class="brand">
+            <span class="dot"></span>
+            SCALEVERSE 3D
+            <span style="color:var(--muted); font-weight:400; font-size:0.75rem;">/ WORKSTATION</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <a href="./index.html">← Portal</a>
+            <span style="color:var(--border);">|</span>
+            <span style="font-size:0.7rem; color:var(--muted); font-family:var(--mono);">5-OLDEST-LIVING</span>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>5 Oldest Living Trees &amp; Organisms: 3D Age Shock</h1>
+        <p>Journey through time from a 1.5-meter shrub to a 3,200-meter-wide fungal network, revealing Earth's most ancient living wonders. Drag the timeline slider, hover the canvas, and click organisms to inspect their scale and age telemetry.</p>
+    </section>
+
+    <div class="grid">
+        <!-- LEFT COLUMN -->
+        <div class="controls" style="gap:24px;">
+            <div class="card">
+                <h2>Interactive Scale Canvas</h2>
+                <canvas id="scaleCanvas" width="900" height="520"></canvas>
+                <div class="legend" id="legend"></div>
+            </div>
+
+            <div class="card">
+                <h2>Analytical Breakdown</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Organism</th>
+                            <th>Scale (m)</th>
+                            <th>Age (yrs)</th>
+                            <th>Metric</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="controls">
+            <div class="card">
+                <h2>Telemetry Controls</h2>
+
+                <div class="control-group">
+                    <label>Timeline Scale <span id="scaleVal">1.00×</span></label>
+                    <input type="range" id="scaleSlider" min="0.3" max="2.5" step="0.05" value="1.0">
+                </div>
+
+                <div class="control-group">
+                    <label>Age Filter (years) <span id="ageVal">8,650</span></label>
+                    <input type="range" id="ageSlider" min="100" max="100000" step="100" value="100000">
+                </div>
+
+                <div class="preset-buttons">
+                    <button data-preset="all" class="accent">ALL SPECIMENS</button>
+                    <button data-preset="oldest">OLDEST FIRST</button>
+                    <button data-preset="largest">LARGEST SCALE</button>
+                    <button data-preset="shrub">METHUSELAH PINE</button>
+                </div>
+
+                <div class="telemetry-bar" style="margin-top:16px;">
+                    <button id="exportCsv" class="primary">⬇ Export CSV Telemetry</button>
+                    <button id="copyLink">🔗 Copy Scenario Link</button>
+                </div>
+
+                <div class="kpi-grid" style="margin-top:16px;">
+                    <div class="kpi">
+                        <div class="label">Selected Specimen</div>
+                        <div class="value" id="kpiName" style="font-size:0.85rem;">All</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">Max Age</div>
+                        <div class="value"><span id="kpiAge">100,000</span><span class="unit"> yrs</span></div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">Max Span</div>
+                        <div class="value"><span id="kpiSpan">3,200</span><span class="unit"> m</span></div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">Visible Count</div>
+                        <div class="value" id="kpiCount">5</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>YouTube Stream</h2>
+                <iframe src="https://www.youtube.com/embed/OpymY9npaFc" title="Oldest Living Trees & Organisms" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="card section-spacer" style="margin-top:24px;">
+        <h2>Analytical FAQ</h2>
+        <div class="faq-item">
+            <div class="faq-q">How can a 1.5 m pine be 4,850 years old?</div>
+            <div class="faq-a">Methuselah Pine (Pinus longaeva) grows extremely slowly in harsh, high-altitude environments. Its short stature is a survival adaptation, while its dense, resin-rich wood resists decay for millennia.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">Why is Pando listed as a single organism if it spans 43 hectares?</div>
+            <div class="faq-a">Pando is a clonal colony of Quaking Aspen (Populus tremuloides) where all 47,000 stems share a single connected root system and identical genetic makeup. It functions as one organism despite its vast spread.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">Is Posidonia seagrass older than the Armillaria fungus?</div>
+            <div class="faq-a">Yes. Posidonia oceanica clones near Ibiza have been dated to ~100,000 years, making them the oldest known living organism. Armillaria ostoyae, while enormous, is "only" ~8,650 years old.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">How does the scale canvas map 3,200 m to a screen?</div>
+            <div class="faq-a">The canvas uses a logarithmic-ish normalized scale to keep all five specimens visible. The 1.5 m pine is exaggerated for visibility, while the 3,200 m fungal network is compressed — use the timeline slider to expand and compare.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">Can I export the filtered telemetry?</div>
+            <div class="faq-a">Yes. The "Export CSV Telemetry" button downloads a CSV file containing the currently visible specimens, including name, scale in meters, age, and metric description.</div>
+        </div>
+    </div>
+
+    <footer>
+        SCALEVERSE 3D — Interactive data workstation.
+        <a href="./index.html">Portal</a> · Canonical: ayodayanilukshana-alt.github.io
+    </footer>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D — 5 Oldest Living Trees & Organisms Workstation",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web Browser",
+    "description": "Interactive 3D scale and age comparison workstation for the five oldest living trees and organisms on Earth.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-oldest-living-trees-organisms-3d-age-shock.html",
+    "author": { "@type": "Organization", "name": "SCALEVERSE 3D" }
+}
+</script>
+
+<script>
+(function() {
+    'use strict';
+
+    // ── DATA PAYLOAD ──────────────────────────────────────────────
+    const DATA = [
+        { name: "Methuselah Pine",       meters: 1.5,  age: 4850,   metric: "1.5 m tall • 4,850 years old",  color: "#4ade80" },
+        { name: "Llangernyw Yew",        meters: 12,   age: 5000,   metric: "12 m tall • ~5,000 years old",  color: "#a3e635" },
+        { name: "Pando Aspen Clone",     meters: 85,   age: 80000,  metric: "43 ha • 80,000 years old",      color: "#38bdf8" },
+        { name: "Posidonia Seagrass",    meters: 450,  age: 100000, metric: "15 km wide • 100,000 years old",color: "#818cf8" },
+        { name: "Armillaria Ostoyae",    meters: 3200, age: 8650,   metric: "3,200 m wide • 8,650 years old",color: "#f472b6" }
+    ];
+
+    // ── STATE ────────────────────────────────────────────────────
+    let selectedIndex = -1;         // -1 = all
+    let scaleFactor = 1.0;
+    let ageFilter = 100000;
+    let hoveredIndex = -1;
+
+    // ── DOM REFS ─────────────────────────────────────────────────
+    const canvas = document.getElementById('scaleCanvas');
+    const ctx = canvas.getContext('2d');
+    const scaleSlider = document.getElementById('scaleSlider');
+    const ageSlider = document.getElementById('ageSlider');
+    const scaleVal = document.getElementById('scaleVal');
+    const ageVal = document.getElementById('ageVal');
+    const kpiName = document.getElementById('kpiName');
+    const kpiAge = document.getElementById('kpiAge');
+    const kpiSpan = document.getElementById('kpiSpan');
+    const kpiCount = document.getElementById('kpiCount');
+    const tableBody = document.getElementById('tableBody');
+    const legendEl = document.getElementById('legend');
+    const toast = document.getElementById('toast');
+
+    // ── HELPERS ──────────────────────────────────────────────────
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function getVisibleItems() {
+        return DATA.filter(d => d.age <= ageFilter);
+    }
+
+    function getMaxAge() {
+        const vis = getVisibleItems();
+        return vis.length ? Math.max(...vis.map(d => d.age)) : 0;
+    }
+
+    function getMaxSpan() {
+        const vis = getVisibleItems();
+        return vis.length ? Math.max(...vis.map(d => d.meters)) : 0;
+    }
+
+    // ── KPI UPDATE ───────────────────────────────────────────────
+    function updateKPIs() {
+        const vis = getVisibleItems();
+        kpiCount.textContent = vis.length;
+        kpiName.textContent = selectedIndex >= 0 && DATA[selectedIndex] ? DATA[selectedIndex].name : 'All';
+        kpiAge.textContent = getMaxAge().toLocaleString();
+        kpiSpan.textContent = getMaxSpan().toLocaleString();
+    }
+
+    // ── TABLE ────────────────────────────────────────────────────
+    function renderTable() {
+        const vis = getVisibleItems();
+        tableBody.innerHTML = '';
+        DATA.forEach((d, i) => {
+            const isVis = vis.includes(d);
+            const tr = document.createElement('tr');
+            if (i === selectedIndex) tr.classList.add('active-row');
+            if (!isVis) tr.style.opacity = '0.35';
+            tr.innerHTML = `
+                <td>${d.name}</td>
+                <td class="num">${d.meters.toLocaleString()}</td>
+                <td class="num">${d.age.toLocaleString()}</td>
+                <td style="color:var(--muted); font-size:0.78rem;">${d.metric}</td>
+            `;
+            tr.addEventListener('click', () => {
+                selectedIndex = (selectedIndex === i) ? -1 : i;
+                updateKPIs();
+                renderTable();
+                drawCanvas();
+            });
+            tableBody.appendChild(tr);
+        });
+    }
+
+    // ── LEGEND ───────────────────────────────────────────────────
+    function renderLegend() {
+        legendEl.innerHTML = '';
+        const vis = getVisibleItems();
+        DATA.forEach((d) => {
+            if (!vis.includes(d)) return;
+            const span = document.createElement('span');
+            span.className = 'legend-item';
+            span.innerHTML = `<span class="legend-swatch" style="background:${d.color}"></span>${d.name}`;
+            legendEl.appendChild(span);
+        });
+    }
+
+    // ── CANVAS DRAW ──────────────────────────────────────────────
+    function drawCanvas() {
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Background grid
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1;
+        const gridStep = 50;
+        for (let x = 0; x <= W; x += gridStep) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y <= H; y += gridStep) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        const vis = getVisibleItems();
+        if (vis.length === 0) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '16px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('No specimens match the age filter.', W/2, H/2);
+            return;
+        }
+
+        // Layout: 5 vertical columns
+        const maxSpan = Math.max(...DATA.map(d => d.meters));
+        const maxAge = Math.max(...DATA.map(d => d.age));
+        const logMaxSpan = Math.log10(maxSpan + 1);
+        const logMaxAge = Math.log10(maxAge + 1);
+
+        const marginLeft = 80;
+        const marginRight = 40;
+        const marginTop = 40;
+        const marginBottom = 60;
+        const plotW = W - marginLeft - marginRight;
+        const plotH = H - marginTop - marginBottom;
+
+        const colW = plotW / DATA.length;
+        const baseY = H - marginBottom;
+
+        // Axis labels
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('← SCALE (log) →', W/2, H - 12);
+
+        // Draw each specimen
+        DATA.forEach((d, i) => {
+            const isVis = vis.includes(d);
+            const isSelected = i === selectedIndex;
+            const isHovered = i === hoveredIndex;
+
+            const cx = marginLeft + colW * i + colW / 2;
+
+            // Scale bar height using log scale, clamped
+            const logSpan = Math.log10(d.meters + 1);
+            const normalizedSpan = logSpan / logMaxSpan;
+            const barH = Math.max(20, normalizedSpan * plotH * 0.85) * Math.sqrt(scaleFactor);
+
+            const barTop = baseY - barH;
+            const barW = Math.min(colW * 0.55, 70);
+
+            // Draw bar
+            ctx.globalAlpha = isVis ? 1.0 : 0.18;
+            ctx.fillStyle = d.color;
+            ctx.shadowColor = d.color;
+            ctx.shadowBlur = (isSelected || isHovered) ? 24 : 8;
+            ctx.fillRect(cx - barW/2, barTop, barW, barH);
+            ctx.shadowBlur = 0;
+
+            // Border for selection
+            if (isSelected) {
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(cx - barW/2 - 2, barTop - 2, barW + 4, barH + 4);
+            }
+
+            // Age ring (small circle on top)
+            const ageNorm = Math.log10(d.age + 1) / logMaxAge;
+            const ringR = 8 + ageNorm * 14;
+            ctx.beginPath();
+            ctx.arc(cx, barTop - ringR - 8, ringR, 0, Math.PI * 2);
+            ctx.strokeStyle = d.color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(7,10,15,0.8)';
+            ctx.fill();
+
+            // Age number
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(d.age.toLocaleString(), cx, barTop - ringR - 12);
+
+            // Name label
+            ctx.fillStyle = isVis ? '#e2e8f0' : '#475569';
+            ctx.font = '11px monospace';
+            ctx.textAlign = 'center';
+            const shortName = d.name.length > 14 ? d.name.substring(0, 13) + '…' : d.name;
+            ctx.fillText(shortName, cx, baseY + 20);
+
+            // Scale value
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '10px monospace';
+            ctx.fillText(d.meters >= 1000 ? (d.meters/1000).toFixed(1) + ' km' : d.meters + ' m', cx, baseY + 36);
+        });
+
+        ctx.globalAlpha = 1.0;
+
+        // Hover tooltip
+        if (hoveredIndex >= 0 && DATA[hoveredIndex]) {
+            const d = DATA[hoveredIndex];
+            const text = `${d.name} — ${d.metrics || d.metric}`;
+            ctx.font = '12px monospace';
+            const tw = ctx.measureText(text).width;
+            const tx = Math.min(W - tw - 20, Math.max(20, marginLeft + colW * hoveredIndex + colW/2 - tw/2));
+            ctx.fillStyle = 'rgba(5,7,11,0.92)';
+            ctx.fillRect(tx - 8, H - 28, tw + 16, 22);
+            ctx.strokeStyle = d.color;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(tx - 8, H - 28, tw + 16, 22);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.textAlign = 'left';
+            ctx.fillText(text, tx, H - 13);
+        }
+    }
+
+    // ── CANVAS INTERACTION ───────────────────────────────────────
+    canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const mx = (e.clientX - rect.left) * scaleX;
+
+        const W = canvas.width;
+        const marginLeft = 80;
+        const marginRight = 40;
+        const plotW = W - marginLeft - marginRight;
+        const colW = plotW / DATA.length;
+
+        let found = -1;
+        for (let i = 0; i < DATA.length; i++) {
+            const cx = marginLeft + colW * i + colW / 2;
+            if (Math.abs(mx - cx) < colW / 2) { found = i; break; }
+        }
+        if (found !== hoveredIndex) {
+            hoveredIndex = found;
+            canvas.style.cursor = found >= 0 ? 'pointer' : 'crosshair';
+            drawCanvas();
+        }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+        hoveredIndex = -1;
+        canvas.style.cursor = 'crosshair';
+        drawCanvas();
+    });
+
+    canvas.addEventListener('click', () => {
+        if (hoveredIndex >= 0) {
+            selectedIndex = (selectedIndex === hoveredIndex) ? -1 : hoveredIndex;
+            updateKPIs();
+            renderTable();
+            drawCanvas();
+        }
+    });
+
+    // ── SLIDER EVENTS ────────────────────────────────────────────
+    scaleSlider.addEventListener('input', () => {
+        scaleFactor = parseFloat(scaleSlider.value);
+        scaleVal.textContent = scaleFactor.toFixed(2) + '×';
+        drawCanvas();
+    });
+
+    ageSlider.addEventListener('input', () => {
+        ageFilter = parseInt(ageSlider.value, 10);
+        ageVal.textContent = ageFilter.toLocaleString();
+        updateKPIs();
+        renderTable();
+        renderLegend();
+        drawCanvas();
+    });
+
+    // ── PRESET BUTTONS ───────────────────────────────────────────
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const preset = btn.dataset.preset;
+            if (preset === 'all') {
+                selectedIndex = -1;
+                ageFilter = 100000;
+                ageSlider.value = 100000;
+                ageVal.textContent = '100,000';
+            } else if (preset === 'oldest') {
+                // Select the oldest visible
+                const vis = getVisibleItems();
+                if (vis.length) {
+                    const oldest = vis.reduce((a, b) => a.age > b.age ? a : b);
+                    selectedIndex = DATA.indexOf(oldest);
+                }
+            } else if (preset === 'largest') {
+                const vis = getVisibleItems();
+                if (vis.length) {
+                    const largest = vis.reduce((a, b) => a.meters > b.meters ? a : b);
+                    selectedIndex = DATA.indexOf(largest);
+                }
+            } else if (preset === 'shrub') {
+                selectedIndex = 0;
+                ageFilter = 4850;
+                ageSlider.value = 4850;
+                ageVal.textContent = '4,850';
+            }
+            updateKPIs();
+            renderTable();
+            renderLegend();
+            drawCanvas();
+        });
+    });
+
+    // ── EXPORT CSV ───────────────────────────────────────────────
+    document.getElementById('exportCsv').addEventListener('click', () => {
+        const vis = getVisibleItems();
+        let csv = 'Name,Scale (m),Age (years),Metric\n';
+        vis.forEach(d => {
+            csv += `"${d.name}",${d.meters},${d.age},"${d.metric.replace(/"/g, '""')}"\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'scaleverse-oldest-organisms-telemetry.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV telemetry exported');
+    });
+
+    // ── COPY SCENARIO LINK ───────────────────────────────────────
+    document.getElementById('copyLink').addEventListener('click', () => {
+        const params = new URLSearchParams();
+        params.set('scale', scaleFactor.toFixed(2));
+        params.set('ageFilter', ageFilter);
+        if (selectedIndex >= 0) params.set('selected', DATA[selectedIndex].name);
+        const link = window.location.origin + window.location.pathname + '?' + params.toString();
+        navigator.clipboard.writeText(link).then(() => {
+            showToast('Scenario link copied');
+        }).catch(() => {
+            // Fallback
+            const ta = document.createElement('textarea');
+            ta.value = link;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Scenario link copied');
+        });
+    });
+
+    // ── URL PARAMS RESTORE ───────────────────────────────────────
+    function restoreFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('scale')) {
+            scaleFactor = parseFloat(params.get('scale'));
+            scaleFactor = Math.min(2.5, Math.max(0.3, scaleFactor));
+            scaleSlider.value = scaleFactor;
+            scaleVal.textContent = scaleFactor.toFixed(2) + '×';
+        }
+        if (params.has('ageFilter')) {
+            ageFilter = parseInt(params.get('ageFilter'), 10);
+            ageFilter = Math.min(100000, Math.max(100, ageFilter));
+            ageSlider.value = ageFilter;
+            ageVal.textContent = ageFilter.toLocaleString();
+        }
+        if (params.has('selected')) {
+            const name = params.get('selected');
+            const idx = DATA.findIndex(d => d.name === name);
+            if (idx >= 0) selectedIndex = idx;
+        }
+    }
+
+    // ── FAQ TOGGLE ───────────────────────────────────────────────
+    document.querySelectorAll('.faq-q').forEach(q => {
+        q.addEventListener('click', () => {
+            q.parentElement.classList.toggle('open');
+        });
+    });
+
+    // ── INIT ─────────────────────────────────────────────────────
+    restoreFromURL();
+    updateKPIs();
+    renderTable();
+    renderLegend();
+    drawCanvas();
+
+    // Redraw on resize (canvas has fixed internal resolution)
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(drawCanvas, 150);
+    });
+
+})();
+</script>
+</body>
+</html>
