@@ -42,7 +42,8 @@
     "5 Largest Empires: 3D Land Area Shock!",
     "5 Subsea Giants: From Tiny Subs to Underwater Cities",
     "Submarine Giants & Underwater Habitats: 3D Size Shock",
-    "Flying Giants: 5 Largest Birds & Pterosaurs in 3D"
+    "Flying Giants: 5 Largest Birds & Pterosaurs in 3D",
+    "Superyachts to Supertankers: 5-Stage Ocean Size Shock"
   ],
   "used_items": [
     "V-2 Rocket",
@@ -83,12 +84,6 @@
   "used_domains": [],
   "playlist_id": "PLUPlT-3KTRy4",
   "published_videos": [
-    {
-      "video_id": "EtOLGhTExyc",
-      "title": "Mining Machines: From Giant to Gigantic #shorts",
-      "published_at": 1794965786,
-      "ab_tested": true
-    },
     {
       "video_id": "nuhLKZq8HRI",
       "title": "Most Expensive Objects Ever Built: 5-Stage 3D Scale #shorts",
@@ -314,12 +309,19 @@
     {
       "video_id": "Ekw33gMFh54",
       "title": "Submarine Giants & Underwater Habitats: 3D Size Shock #shorts",
-      "published_at": 1796665640
+      "published_at": 1796665640,
+      "ab_tested": true
     },
     {
       "video_id": "50WoLC9__Vg",
       "title": "Flying Giants: 5 Largest Birds & Pterosaurs in 3D #shorts",
-      "published_at": 1796694161
+      "published_at": 1796694161,
+      "ab_tested": true
+    },
+    {
+      "video_id": "JF8s6k2bwLQ",
+      "title": "Superyachts to Supertankers: 5-Stage Ocean Size Shock #shorts",
+      "published_at": 1796751953
     }
   ]
 }
