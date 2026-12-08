@@ -50,7 +50,8 @@
     "Falcon vs Ostrich: Air vs Land Ball Maze Physics Duel!",
     "Goku vs Saitama: Epic Ball Maze Physics Duel",
     "Pineapple vs Watermelon: Juicy Ball Maze Duel",
-    "Samurai vs Viking: Epic Ball Maze Physics Duel!"
+    "Samurai vs Viking: Epic Ball Maze Physics Duel!",
+    "Rattlesnake vs Trapdoor: Deadly Ball Maze Duel"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -65,12 +66,6 @@
   "used_domains": [],
   "playlist_id": "PLa-eIeoLvXlk",
   "published_videos": [
-    {
-      "video_id": "pBI3xR2oap4",
-      "title": "Fire vs Ice: Epic Physics Ball Race Showdown #shorts",
-      "published_at": 1794965671,
-      "ab_tested": true
-    },
     {
       "video_id": "uVKnwOiKJQY",
       "title": "Dragon vs Unicorn: Mythic Ball Maze Physics #shorts",
@@ -296,12 +291,19 @@
     {
       "video_id": "iaxDW8HBvDw",
       "title": "Pineapple vs Watermelon: Juicy Ball Maze Duel #shorts",
-      "published_at": 1796665675
+      "published_at": 1796665675,
+      "ab_tested": true
     },
     {
       "video_id": "tKHNf5raVow",
       "title": "Samurai vs Viking: Epic Ball Maze Physics Duel! #shorts",
-      "published_at": 1796694134
+      "published_at": 1796694134,
+      "ab_tested": true
+    },
+    {
+      "video_id": "D1fnp6Luj6M",
+      "title": "Rattlesnake vs Trapdoor: Deadly Ball Maze Duel #shorts",
+      "published_at": 1796751791
     }
   ]
 }
