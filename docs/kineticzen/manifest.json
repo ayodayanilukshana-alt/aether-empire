@@ -2,6 +2,16 @@
   {
     "pod": "PHYSICS",
     "channel_slug": "kineticzen",
+    "video_id": "D1fnp6Luj6M",
+    "title": "Rattlesnake vs Trapdoor: Deadly Ball Maze Duel",
+    "slug": "rattlesnake-vs-trapdoor-deadly-ball-maze-duel",
+    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
+    "views": 1,
+    "published_at": "2026-12-08"
+  },
+  {
+    "pod": "PHYSICS",
+    "channel_slug": "kineticzen",
     "video_id": "kvo7FIHpPaE",
     "title": "Wasp vs Ant: Stinger vs Strength Physics Duel",
     "slug": "wasp-vs-ant-stinger-vs-strength-physics-duel",
@@ -588,15 +598,5 @@
     "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
     "views": 1,
     "published_at": "2026-11-18"
-  },
-  {
-    "pod": "PHYSICS",
-    "channel_slug": "kineticzen",
-    "video_id": "ovF1IxjgS6E",
-    "title": "Sun vs Moon: Epic Physics Showdown",
-    "slug": "sun-vs-moon-epic-physics-showdown",
-    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
-    "views": 1,
-    "published_at": "2026-11-17"
   }
 ]
