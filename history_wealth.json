@@ -34,7 +34,10 @@
     "Earth's $62 Trillion Secret: Gold vs Antimatter?",
     "How Deep Can a Human Survive?",
     "1,000-Ton Stones Moved Without Wheels?",
-    "From 17,468 Tubes to a Quantum Brain: 90 Years of Power"
+    "From 17,468 Tubes to a Quantum Brain: 90 Years of Power",
+    "You Can't Survive Antarctica's Secret Lake",
+    "Sleep Deprivation: 24 Hours vs 11 Days",
+    "What If You Buried $1M Gold in Space?"
   ],
   "used_items": [],
   "used_domains": [],
@@ -139,12 +142,19 @@
     {
       "video_id": "7JVSw1GLBuo",
       "title": "Earth's $62 Trillion Secret: Gold vs Antimatter?",
-      "published_at": 1796561228
+      "published_at": 1796561228,
+      "ab_tested": true
     },
     {
       "video_id": "tj7pKCU1CBE",
       "title": "From 17,468 Tubes to a Quantum Brain: 90 Years of Power #shorts",
-      "published_at": 1796578773
+      "published_at": 1796578773,
+      "ab_tested": true
+    },
+    {
+      "video_id": "uLm5BI9m7QM",
+      "title": "You Can't Survive Antarctica's Secret Lake",
+      "published_at": 1796734079
     }
   ]
 }
