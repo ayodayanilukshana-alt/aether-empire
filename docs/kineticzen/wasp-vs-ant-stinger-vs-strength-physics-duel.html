@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · Wasp vs Ant: Stinger vs Strength Physics Duel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #05070b;
+      font-family: 'Inter', 'Segoe UI', system-ui, monospace;
+      color: #e2e8f0;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .main-wrapper {
+      max-width: 1600px;
+      width: 100%;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      color: #f1f5f9;
+    }
+
+    .brand .accent {
+      color: #f43f5e;
+      font-weight: 600;
+      margin-right: 0.3rem;
+    }
+
+    .portal-link {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-bottom: 1px dashed #334155;
+      transition: color 0.2s;
+    }
+
+    .portal-link:hover {
+      color: #f43f5e;
+    }
+
+    .duel-title {
+      font-size: 1.2rem;
+      font-weight: 400;
+      background: #0b0f17;
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      letter-spacing: 0.3px;
+    }
+
+    /* cards & grid */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 1.5rem 1.8rem;
+      box-shadow: 0 15px 30px -15px rgba(0, 0, 0, 0.7);
+      margin-bottom: 1.8rem;
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr;
+      gap: 1.8rem;
+    }
+
+    @media (max-width: 1100px) {
+      .grid-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* canvas container */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #03050a;
+      border: 1px solid #1e293b;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #03050a;
+    }
+
+    /* controls */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem 2rem;
+      margin-top: 1.2rem;
+    }
+
+    .slider-group {
+      flex: 1 1 180px;
+      min-width: 150px;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .slider-group label span.value {
+      font-family: 'JetBrains Mono', monospace;
+      color: #f43f5e;
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f43f5e;
+      cursor: pointer;
+      box-shadow: 0 0 10px #f43f5e88;
+      border: 2px solid #ffffff20;
+    }
+
+    /* preset buttons */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .preset-btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: -0.2px;
+    }
+
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #f43f5e;
+      color: #ffffff;
+    }
+
+    .preset-btn.active {
+      background: #f43f5e20;
+      border-color: #f43f5e;
+      color: #f43f5e;
+      font-weight: 500;
+    }
+
+    /* KPI row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin: 1.5rem 0 0.8rem;
+    }
+
+    .kpi-item {
+      background: #0f131c;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1rem 1rem;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #6b7280;
+      margin-bottom: 0.4rem;
+    }
+
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.8rem;
+      font-weight: 400;
+      line-height: 1.2;
+      color: #f1f5f9;
+    }
+
+    .kpi-value .unit {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-left: 4px;
+    }
+
+    /* buttons */
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.2rem;
+    }
+
+    .btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.7rem 1.4rem;
+      border-radius: 40px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+      border-color: #f43f5e;
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #fff;
+    }
+
+    /* table */
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 1.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.8rem 0.8rem;
+      color: #94a3b8;
+      font-weight: 400;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.8px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 0.8rem 0.8rem;
+      border-bottom: 1px solid #1a1f2b;
+      color: #cbd5e1;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .wasp-col {
+      color: #f43f5e;
+    }
+
+    .ant-col {
+      color: #3b82f6;
+    }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.9rem 0;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-q {
+      font-weight: 500;
+      color: #f1f5f9;
+      margin-bottom: 0.3rem;
+      display: flex;
+      gap: 10px;
+    }
+
+    .faq-q::before {
+      content: "▹";
+      color: #f43f5e;
+      font-weight: 400;
+    }
+
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      padding-left: 1.7rem;
+    }
+
+    /* video embed */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .small-note {
+      font-size: 0.75rem;
+      color: #475569;
+      margin-top: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #1e293b;
+      margin: 1.8rem 0;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #f43f5e18;
+      color: #f43f5e;
+      font-size: 0.65rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 30px;
+      border: 1px solid #f43f5e40;
+      letter-spacing: 0.4px;
+      margin-left: 10px;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+<div class="main-wrapper">
+
+  <!-- header -->
+  <div class="header">
+    <div class="brand">
+      <h1><span class="accent">KINETICZEN</span> LABS</h1>
+      <a href="./index.html" class="portal-link">⟵ portal</a>
+    </div>
+    <div class="duel-title">WASP <span style="color:#f43f5e;">vs</span> ANT — STINGER vs STRENGTH</div>
+  </div>
+
+  <!-- main grid: canvas + controls / video -->
+  <div class="grid-2col">
+    <!-- left: simulation card -->
+    <div class="card" style="margin-bottom:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h2 style="font-size:1.2rem; font-weight:400;">Rigid-Body Duel <span class="badge">MATTER.JS</span></h2>
+        <span class="mono" style="color:#475569; font-size:0.8rem;">60 FPS</span>
+      </div>
+
+      <!-- canvas -->
+      <div class="canvas-container">
+        <canvas id="physicsCanvas" width="800" height="400"></canvas>
+      </div>
+
+      <!-- preset buttons -->
+      <div class="preset-row" style="margin-top:1.5rem;">
+        <button class="preset-btn active" data-preset="balanced">⚖️ BALANCED</button>
+        <button class="preset-btn" data-preset="stinger">⚡ STINGER FOCUS</button>
+        <button class="preset-btn" data-preset="strength">💪 STRENGTH FOCUS</button>
+        <button class="preset-btn" data-preset="chaos">🌀 CHAOS</button>
+        <button class="preset-btn" data-preset="defensive">🛡️ DEFENSIVE</button>
+      </div>
+
+      <!-- sliders -->
+      <div class="control-row">
+        <div class="slider-group">
+          <label>WASP AGILITY <span class="value" id="waspAgilityVal">0.65</span></label>
+          <input type="range" id="waspAgility" min="0.1" max="1.8" step="0.01" value="0.65">
+        </div>
+        <div class="slider-group">
+          <label>ANT STRENGTH <span class="value" id="antStrengthVal">0.85</span></label>
+          <input type="range" id="antStrength" min="0.1" max="2.0" step="0.01" value="0.85">
+        </div>
+        <div class="slider-group">
+          <label>STINGER LETHALITY <span class="value" id="stingerLethalityVal">0.55</span></label>
+          <input type="range" id="stingerLethality" min="0.0" max="1.5" step="0.01" value="0.55">
+        </div>
+        <div class="slider-group">
+          <label>ARMOR RATIO <span class="value" id="armorRatioVal">0.30</span></label>
+          <input type="range" id="armorRatio" min="0.0" max="1.2" step="0.01" value="0.30">
+        </div>
+      </div>
+
+      <!-- KPI row -->
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <div class="kpi-label">WASP WIN PROB.</div>
+          <div class="kpi-value"><span id="kpiWaspWin">--</span><span class="unit">%</span></div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">ANT WIN PROB.</div>
+          <div class="kpi-value"><span id="kpiAntWin">--</span><span class="unit">%</span></div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">STINGER DPS</div>
+          <div class="kpi-value"><span id="kpiDps">--</span></div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">TENSILE LOAD</div>
+          <div class="kpi-value"><span id="kpiLoad">--</span><span class="unit">N</span></div>
+        </div>
+      </div>
+
+      <!-- action buttons -->
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="exportCsvBtn">📄 EXPORT CSV TELEMETRY</button>
+        <button class="btn" id="copyLinkBtn">🔗 COPY SCENARIO LINK</button>
+      </div>
+      <div class="small-note" id="copyFeedback" style="margin-top:0.6rem; min-height:1.2rem;"></div>
+    </div>
+
+    <!-- right: video + summary -->
+    <div style="display: flex; flex-direction: column; gap: 1.8rem;">
+      <div class="card" style="margin-bottom:0;">
+        <h2 style="font-size:1.2rem; font-weight:400; margin-bottom:1rem;">The Duel · Stream</h2>
+        <div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/kvo7FIHpPaE" title="Wasp vs Ant: Stinger vs Strength Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="small-note" style="margin-top:0.8rem;">60FPS Matter.js rigid-body rivalry simulation.</div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h2 style="font-size:1rem; font-weight:400; margin-bottom:0.8rem;">TEAM DOSSIER</h2>
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.8rem;">
+          <span style="color:#f43f5e; font-weight:500;">WASP</span>
+          <span style="color:#3b82f6; font-weight:500;">ANT</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:0.85rem; color:#94a3b8; gap:20px;">
+          <span>Stinger velocity · 3.2 m/s</span>
+          <span style="text-align:right;">Mandible force · 4.8 N</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:0.85rem; color:#94a3b8; margin-top:0.4rem; gap:20px;">
+          <span>Wing beat · 230 Hz</span>
+          <span style="text-align:right;">Exoskeleton · 1.8 MPa</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- analytical table -->
+  <div class="card" style="margin-top:1.8rem;">
+    <h2 style="font-size:1.2rem; font-weight:400; margin-bottom:0.5rem;">Analytical Breakdown</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>PARAMETER</th><th>WASP</th><th>ANT</th><th>DELTA (W–A)</th></tr>
+        </thead>
+        <tbody id="analyticalTableBody">
+          <!-- js fills -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <h2 style="font-size:1.2rem; font-weight:400; margin-bottom:1.2rem;">Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <div class="faq-q">What defines the Wasp’s stinger advantage?</div>
+      <div class="faq-a">Stinger lethality scales with strike velocity and precision. At high agility, the wasp can deliver multiple hits before the ant can clamp down.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How does ant strength affect the duel?</div>
+      <div class="faq-a">Ant strength increases grip force and reduces recoil. A high strength value allows the ant to withstand stinger impacts and counter‑pin the wasp’s thorax.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What is “armor ratio”?</div>
+      <div class="faq-a">Armor ratio reduces incoming stinger damage per hit. A value of 0.3 means the ant absorbs 30% of the stinger’s kinetic energy.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Are the KPIs deterministic?</div>
+      <div class="faq-a">The win probabilities are derived from a probabilistic combat model that incorporates agility, strength, lethality, and armor. The canvas uses Matter.js rigid bodies for visual feedback, but the KPI model is separate.</div>
+    </div>
+  </div>
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "KINETICZEN LABS – Wasp vs Ant Physics Duel",
+    "description": "Interactive rigid-body simulation workstation for Wasp vs Ant: Stinger vs Strength. Includes Matter.js canvas, sliders, presets, KPI readouts, and CSV telemetry export.",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/wasp-vs-ant-stinger-vs-strength-physics-duel.html",
+    "applicationCategory": "SimulationGame",
+    "operatingSystem": "Any",
+    "author": {
+      "@type": "Organization",
+      "name": "KINETICZEN LABS"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+</div>
+
+<!-- Matter.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+  (function() {
+    // ---------- MATTER.JS SETUP ----------
+    const { Engine, Render, Runner, Bodies, Composite, Events, Body } = Matter;
+
+    const canvasEl = document.getElementById('physicsCanvas');
+    // We'll use Matter.Render with the existing canvas element
+    const engine = Engine.create();
+    engine.gravity.y = 0; // top-down arena
+    engine.gravity.x = 0;
+
+    const render = Render.create({
+      canvas: canvasEl,
+      engine: engine,
+      options: {
+        width: 800,
+        height: 400,
+        wireframes: false,
+        background: '#03050a',
+        pixelRatio: 1
+      }
+    });
+
+    // arena walls (invisible, keep bodies inside)
+    const wallThickness = 40;
+    const arena = [
+      Bodies.rectangle(400, -wallThickness/2, 800, wallThickness, { isStatic: true, render: { visible: false } }),
+      Bodies.rectangle(400, 400 + wallThickness/2, 800, wallThickness, { isStatic: true, render: { visible: false } }),
+      Bodies.rectangle(-wallThickness/2, 200, wallThickness, 400, { isStatic: true, render: { visible: false } }),
+      Bodies.rectangle(800 + wallThickness/2, 200, wallThickness, 400, { isStatic: true, render: { visible: false } })
+    ];
+
+    // --- wasp (red) & ant (blue) ---
+    const wasp = Bodies.circle(220, 200, 24, {
+      restitution: 0.7,
+      frictionAir: 0.03,
+      density: 0.001,
+      render: { fillStyle: '#f43f5e', strokeStyle: '#f43f5e88', lineWidth: 2 },
+      label: 'wasp'
+    });
+
+    const ant = Bodies.rectangle(600, 200, 48, 36, {
+      chamfer: { radius: 10 },
+      restitution: 0.4,
+      frictionAir: 0.06,
+      density: 0.0025,
+      render: { fillStyle: '#3b82f6', strokeStyle: '#3b82f688', lineWidth: 2 },
+      label: 'ant'
+    });
+
+    Composite.add(engine.world, [...arena, wasp, ant]);
+
+    // give initial velocities
+    Body.setVelocity(wasp, { x: 0.5, y: 0.2 });
+    Body.setVelocity(ant, { x: -0.4, y: -0.1 });
+
+    // --- custom rendering: stinger & mandibles? we'll keep simple circles + labels later ---
+    Events.on(render, 'afterRender', function() {
+      const ctx = render.context;
+      // draw labels
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('WASP', wasp.position.x - 20, wasp.position.y - 30);
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillText('ANT', ant.position.x - 15, ant.position.y - 32);
+      // draw tiny stinger indicator
+      ctx.beginPath();
+      ctx.moveTo(wasp.position.x + 22, wasp.position.y);
+      ctx.lineTo(wasp.position.x + 36, wasp.position.y - 6);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      // ant mandibles
+      ctx.beginPath();
+      ctx.moveTo(ant.position.x + 24, ant.position.y - 10);
+      ctx.lineTo(ant.position.x + 40, ant.position.y - 18);
+      ctx.moveTo(ant.position.x + 24, ant.position.y + 10);
+      ctx.lineTo(ant.position.x + 40, ant.position.y + 18);
+      ctx.strokeStyle = '#3b82f6';
+      ctx.stroke();
+    });
+
+    Render.run(render);
+    const runner = Runner.create();
+    Runner.run(runner, engine);
+
+    // ---------- PARAMETERS / SLIDERS ----------
+    const waspAgility = document.getElementById('waspAgility');
+    const antStrength = document.getElementById('antStrength');
+    const stingerLethality = document.getElementById('stingerLethality');
+    const armorRatio = document.getElementById('armorRatio');
+
+    const waspAgilityVal = document.getElementById('waspAgilityVal');
+    const antStrengthVal = document.getElementById('antStrengthVal');
+    const stingerLethalityVal = document.getElementById('stingerLethalityVal');
+    const armorRatioVal = document.getElementById('armorRatioVal');
+
+    // KPI elements
+    const kpiWaspWin = document.getElementById('kpiWaspWin');
+    const kpiAntWin = document.getElementById('kpiAntWin');
+    const kpiDps = document.getElementById('kpiDps');
+    const kpiLoad = document.getElementById('kpiLoad');
+
+    // analytical table body
+    const tbody = document.getElementById('analyticalTableBody');
+
+    // Current values (will be synced)
+    let currentParams = {
+      waspAgility: 0.65,
+      antStrength: 0.85,
+      stingerLethality: 0.55,
+      armorRatio: 0.30
+    };
+
+    // ----- read / update model -----
+    function updateKPIsAndTable() {
+      const wa = currentParams.waspAgility;
+      const as = currentParams.antStrength;
+      const sl = currentParams.stingerLethality;
+      const ar = currentParams.armorRatio;
+
+      // ----- probabilistic model (deterministic formulas) -----
+      const waspScore = (wa * 1.6) + (sl * 2.2) - (ar * 1.1);
+      const antScore = (as * 2.4) + (ar * 1.8) - (sl * 0.6);
+      const total = Math.max(0.1, waspScore + antScore);
+      let waspWin = Math.round((waspScore / total) * 100);
+      waspWin = Math.min(97, Math.max(3, waspWin));
+      const antWin = 100 - waspWin;
+
+      kpiWaspWin.textContent = waspWin;
+      kpiAntWin.textContent = antWin;
+
+      // DPS (stinger damage per second)
+      const dps = Math.round((sl * 22 + wa * 8) * 10) / 10;
+      kpiDps.textContent = dps + ' DPS';
+
+      // tensile load (N) – just a derived metric
+      const load = Math.round((as * 12.5 + ar * 9) * 10) / 10;
+      kpiLoad.textContent = load;
+
+      // ----- update analytical table rows -----
+      const rows = [
+        { name: 'Agility / Mobility', wasp: (wa * 10).toFixed(1), ant: (as * 6).toFixed(1), delta: (wa*10 - as*6).toFixed(1) },
+        { name: 'Strike Lethality', wasp: (sl * 10).toFixed(1), ant: '—', delta: '—' },
+        { name: 'Armor / Toughness', wasp: '—', ant: (ar * 10).toFixed(1), delta: '—' },
+        { name: 'Kinetic Output', wasp: (sl * wa * 8).toFixed(1), ant: (as * ar * 7).toFixed(1), delta: (sl*wa*8 - as*ar*7).toFixed(1) },
+        { name: 'Win Probability (%)', wasp: waspWin, ant: antWin, delta: (waspWin - antWin).toFixed(0) }
+      ];
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.name}</td>
+          <td class="wasp-col">${r.wasp}</td>
+          <td class="ant-col">${r.ant}</td>
+          <td>${r.delta}</td>
+        </tr>
+      `).join('');
+    }
+
+    // sync slider display values & params
+    function syncFromSliders() {
+      currentParams.waspAgility = parseFloat(waspAgility.value);
+      currentParams.antStrength = parseFloat(antStrength.value);
+      currentParams.stingerLethality = parseFloat(stingerLethality.value);
+      currentParams.armorRatio = parseFloat(armorRatio.value);
+
+      waspAgilityVal.textContent = currentParams.waspAgility.toFixed(2);
+      antStrengthVal.textContent = currentParams.antStrength.toFixed(2);
+      stingerLethalityVal.textContent = currentParams.stingerLethality.toFixed(2);
+      armorRatioVal.textContent = currentParams.armorRatio.toFixed(2);
+
+      // adjust physical properties
+      Body.setDensity(wasp, 0.0005 + currentParams.waspAgility * 0.0012);
+      Body.setDensity(ant, 0.001 + currentParams.antStrength * 0.0018);
+      wasp.frictionAir = 0.06 - (currentParams.waspAgility * 0.03);
+      ant.frictionAir = 0.08 - (currentParams.antStrength * 0.03);
+
+      // give a small nudge to keep motion
+      Body.applyForce(wasp, wasp.position, { x: (Math.random()-0.5)*0.0005, y: (Math.random()-0.5)*0.0005 });
+      Body.applyForce(ant, ant.position, { x: (Math.random()-0.5)*0.0005, y: (Math.random()-0.5)*0.0005 });
+
+      updateKPIsAndTable();
+    }
+
+    // attach listeners
+    [waspAgility, antStrength, stingerLethality, armorRatio].forEach(el => {
+      el.addEventListener('input', syncFromSliders);
+    });
+
+    // preset logic
+    const presets = {
+      balanced: { waspAgility: 0.65, antStrength: 0.85, stingerLethality: 0.55, armorRatio: 0.30 },
+      stinger: { waspAgility: 1.20, antStrength: 0.50, stingerLethality: 1.20, armorRatio: 0.15 },
+      strength: { waspAgility: 0.40, antStrength: 1.70, stingerLethality: 0.30, armorRatio: 0.80 },
+      chaos: { waspAgility: 1.60, antStrength: 1.60, stingerLethality: 1.00, armorRatio: 0.90 },
+      defensive: { waspAgility: 0.30, antStrength: 1.30, stingerLethality: 0.20, armorRatio: 1.10 }
+    };
+
+    function setPreset(name) {
+      const p = presets[name];
+      if (!p) return;
+      waspAgility.value = p.waspAgility;
+      antStrength.value = p.antStrength;
+      stingerLethality.value = p.stingerLethality;
+      armorRatio.value = p.armorRatio;
+      syncFromSliders();
+
+      // active class
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === name);
+      });
+
+      // reset positions & velocities for fresh visual
+      Body.setPosition(wasp, { x: 220, y: 200 });
+      Body.setPosition(ant, { x: 600, y: 200 });
+      Body.setVelocity(wasp, { x: 0.5, y: 0.2 });
+      Body.setVelocity(ant, { x: -0.4, y: -0.1 });
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+    });
+
+    // Export CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const p = currentParams;
+      const wa = p.waspAgility, as = p.antStrength, sl = p.stingerLethality, ar = p.armorRatio;
+      const waspScore = (wa * 1.6) + (sl * 2.2) - (ar * 1.1);
+      const antScore = (as * 2.4) + (ar * 1.8) - (sl * 0.6);
+      const total = Math.max(0.1, waspScore + antScore);
+      let waspWin = Math.round((waspScore / total) * 100);
+      waspWin = Math.min(97, Math.max(3, waspWin));
+      const antWin = 100 - waspWin;
+      const dps = ((sl * 22 + wa * 8)).toFixed(1);
+      const load = ((as * 12.5 + ar * 9)).toFixed(1);
+
+      const rows = [
+        ['team', 'wasp_agility', 'ant_strength', 'stinger_lethality', 'armor_ratio', 'wasp_win_pct', 'ant_win_pct', 'dps', 'tensile_load_N'],
+        ['WASP', wa, as, sl, ar, waspWin, antWin, dps, load]
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kineticzen_wasp_vs_ant_telemetry_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy Scenario Link
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const p = currentParams;
+      const params = new URLSearchParams({
+        wa: p.waspAgility.toFixed(2),
+        as: p.antStrength.toFixed(2),
+        sl: p.stingerLethality.toFixed(2),
+        ar: p.armorRatio.toFixed(2)
+      });
+      const base = window.location.origin + window.location.pathname;
+      const link = `${base}?${params.toString()}`;
+      navigator.clipboard.writeText(link).then(() => {
+        document.getElementById('copyFeedback').textContent = '✔ Scenario link copied to clipboard.';
+        setTimeout(() => { document.getElementById('copyFeedback').textContent = ''; }, 2500);
+      }).catch(() => {
+        document.getElementById('copyFeedback').textContent = '✗ Copy failed — select and copy manually.';
+      });
+    });
+
+    // init
+    function initFromParams() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('wa')) waspAgility.value = urlParams.get('wa');
+      if (urlParams.has('as')) antStrength.value = urlParams.get('as');
+      if (urlParams.has('sl')) stingerLethality.value = urlParams.get('sl');
+      if (urlParams.has('ar')) armorRatio.value = urlParams.get('ar');
+      syncFromSliders();
+      setPreset('balanced'); // ensures active state & reset positions
+    }
+
+    initFromParams();
+
+    // small helper to keep things moving but not too fast
+    setInterval(() => {
+      Body.applyForce(wasp, wasp.position, { x: (Math.random()-0.5)*0.0003, y: (Math.random()-0.5)*0.0003 });
+      Body.applyForce(ant, ant.position, { x: (Math.random()-0.5)*0.0002, y: (Math.random()-0.5)*0.0002 });
+    }, 1200);
+
+  })();
+</script>
+</body>
+</html>
