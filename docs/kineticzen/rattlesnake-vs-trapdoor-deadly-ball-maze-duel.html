@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KineticZen Labs · Rattlesnake vs Trapdoor · Deadly Ball Maze Duel</title>
+  <meta name="description" content="Interactive 60FPS Matter.js rigid-body physics rivalry simulation. Rattlesnake vs Trapdoor ball maze duel.">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      line-height: 1.5;
+      padding: 24px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      max-width: 1440px;
+      width: 100%;
+    }
+    /* header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 18px;
+    }
+    .brand {
+      font-weight: 600;
+      font-size: 1.3rem;
+      letter-spacing: 1.5px;
+      color: #f43f5e;
+      text-transform: uppercase;
+    }
+    .brand span {
+      color: #e2e8f0;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+    .portal-link {
+      color: #94a3b8;
+      text-decoration: none;
+      border: 1px solid #1e293b;
+      padding: 8px 18px;
+      border-radius: 36px;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+    .portal-link:hover {
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+    /* title */
+    .title-section {
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-weight: 500;
+      font-size: 2.2rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .subhead {
+      color: #94a3b8;
+      font-size: 1rem;
+      border-left: 3px solid #f43f5e;
+      padding-left: 16px;
+    }
+    .duel-badge {
+      display: inline-flex;
+      gap: 24px;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 48px;
+      padding: 10px 28px;
+      margin: 16px 0 8px;
+      font-family: 'SF Mono', 'Cascadia Code', 'Courier New', monospace;
+    }
+    .team-a { color: #f43f5e; font-weight: 700; letter-spacing: 1px; }
+    .team-b { color: #60a5fa; font-weight: 700; letter-spacing: 1px; }
+    .vs { color: #475569; }
+    /* main layout */
+    .workstation {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 1024px) {
+      .workstation { grid-template-columns: 1fr; }
+    }
+    /* canvas */
+    .canvas-panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .canvas-wrap {
+      width: 100%;
+      aspect-ratio: 800 / 500;
+      background: #0a0e15;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .canvas-footer {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 16px;
+      color: #64748b;
+      font-size: 0.85rem;
+      font-family: 'SF Mono', 'Courier New', monospace;
+    }
+    /* control panel */
+    .control-panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #64748b;
+      margin-bottom: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+    }
+    .slider-group {
+      margin-bottom: 18px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+      font-family: 'SF Mono', 'Courier New', monospace;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f43f5e;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 0 1px #f43f5e;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .preset-btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: 0.15s;
+      text-align: center;
+    }
+    .preset-btn:hover {
+      border-color: #f43f5e;
+      background: #1a1f2c;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .kpi-card {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.5px;
+    }
+    .kpi-value {
+      font-family: 'SF Mono', 'Courier New', monospace;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-top: 2px;
+    }
+    .kpi-value.a { color: #f43f5e; }
+    .kpi-value.b { color: #60a5fa; }
+    .btn {
+      background: #f43f5e;
+      border: none;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn:hover {
+      background: #e11d48;
+      transform: scale(1.01);
+    }
+    .btn.outline {
+      background: transparent;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+    .btn.outline:hover {
+      border-color: #f43f5e;
+      color: #f43f5e;
+      background: transparent;
+    }
+    /* tables */
+    .analytics-section {
+      margin: 32px 0;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 20px;
+    }
+    .section-header {
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      padding: 14px 8px;
+      border-bottom: 1px solid #1e293b;
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 14px 8px;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+    td:first-child {
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+    .mono {
+      font-family: 'SF Mono', 'Courier New', monospace;
+    }
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 18px;
+    }
+    @media (max-width: 768px) {
+      .faq-grid { grid-template-columns: 1fr; }
+    }
+    .faq-item {
+      border-left: 2px solid #f43f5e;
+      padding-left: 18px;
+      margin-bottom: 20px;
+    }
+    .faq-q {
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    .embed-wrapper {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 20px;
+      margin: 28px 0;
+    }
+    iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      background: #000;
+    }
+    footer {
+      margin-top: 32px;
+      font-size: 0.8rem;
+      color: #475569;
+      text-align: center;
+      border-top: 1px solid #1e293b;
+      padding-top: 20px;
+    }
+    a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">KINETICZEN <span>LABS</span></div>
+    <a class="portal-link" href="./index.html">← Back to Portal</a>
+  </div>
+
+  <!-- Title -->
+  <div class="title-section">
+    <h1>Rattlesnake vs Trapdoor: Deadly Ball Maze Duel</h1>
+    <div class="subhead">60FPS Matter.js rigid-body physics rivalry simulation.</div>
+    <div class="duel-badge">
+      <span class="team-a">RATTLESNAK</span>
+      <span class="vs">VS</span>
+      <span class="team-b">TRAPDOOR</span>
+    </div>
+  </div>
+
+  <!-- Workstation -->
+  <div class="workstation">
+    <!-- Canvas panel -->
+    <div class="canvas-panel">
+      <div class="canvas-wrap">
+        <canvas id="mazeCanvas" width="800" height="500"></canvas>
+      </div>
+      <div class="canvas-footer">
+        <span>⚡ 60 FPS · Matter.js rigid-body</span>
+        <span id="fpsDisplay">FPS: 60</span>
+      </div>
+    </div>
+
+    <!-- Control panel -->
+    <div class="control-panel">
+      <div>
+        <div class="section-title">PARAMETERS</div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Gravity</span><span id="gravityVal">1.0</span></div>
+          <input type="range" id="gravitySlider" min="0.2" max="2.5" step="0.1" value="1.0">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Bounce</span><span id="bounceVal">0.8</span></div>
+          <input type="range" id="bounceSlider" min="0.1" max="1.5" step="0.1" value="0.8">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Ball Mass</span><span id="massVal">1.0</span></div>
+          <input type="range" id="massSlider" min="0.3" max="3.0" step="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">SCENARIO PRESETS</div>
+        <div class="preset-grid">
+          <button class="preset-btn" data-preset="classic">Classic</button>
+          <button class="preset-btn" data-preset="fast">Fast</button>
+          <button class="preset-btn" data-preset="heavy">Heavy</button>
+          <button class="preset-btn" data-preset="chaos">Chaos</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">LIVE TELEMETRY</div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">A: Rattlesnak</div>
+            <div class="kpi-value a" id="kpiA">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">B: Trapdoor</div>
+            <div class="kpi-value b" id="kpiB">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+        <button class="btn outline" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytical table -->
+  <div class="analytics-section">
+    <div class="section-header">📊 Match Analytical Breakdown</div>
+    <table>
+      <thead>
+        <tr><th>Metric</th><th>RATTLESNAK (A)</th><th>TRAPDOOR (B)</th><th>Delta</th></tr>
+      </thead>
+      <tbody id="analyticsTableBody">
+        <tr><td>Ball collisions</td><td class="mono" id="colA">—</td><td class="mono" id="colB">—</td><td class="mono" id="colDelta">—</td></tr>
+        <tr><td>Max velocity (px/s)</td><td class="mono" id="velA">—</td><td class="mono" id="velB">—</td><td class="mono" id="velDelta">—</td></tr>
+        <tr><td>Maze traversal time (s)</td><td class="mono" id="timeA">—</td><td class="mono" id="timeB">—</td><td class="mono" id="timeDelta">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FAQ -->
+  <div class="analytics-section">
+    <div class="section-header">❓ Frequently Asked Questions</div>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <div class="faq-q">What is this simulation?</div>
+        <div class="faq-a">A 60FPS Matter.js rigid-body ball maze duel between Rattlesnak and Trapdoor. Adjust physics parameters in real time.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How are the KPIs calculated?</div>
+        <div class="faq-a">Collision counts and velocities are sampled from the physics engine and updated every frame.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I export the telemetry?</div>
+        <div class="faq-a">Yes — use the "Export CSV Telemetry" button to download a CSV of current physics state and KPIs.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What do the presets do?</div>
+        <div class="faq-a">Presets instantly apply tuned gravity, bounce, and mass values for different maze dynamics.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YouTube embed -->
+  <div class="embed-wrapper">
+    <div class="section-header" style="margin-bottom: 14px;">🎬 Watch the Original Duel</div>
+    <iframe src="https://www.youtube.com/embed/D1fnp6Luj6M" title="Rattlesnake vs Trapdoor: Deadly Ball Maze Duel" allowfullscreen></iframe>
+  </div>
+
+  <footer>
+    KineticZen Labs · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/rattlesnake-vs-trapdoor-deadly-ball-maze-duel.html">Canonical</a> · <a href="./index.html">Portal</a>
+  </footer>
+</div>
+
+<!-- Matter.js from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+  (function() {
+    // ---- Matter.js setup ----
+    const Engine = Matter.Engine,
+          Render = Matter.Render,
+          Runner = Matter.Runner,
+          Bodies = Matter.Bodies,
+          Composite = Matter.Composite,
+          Events = Matter.Events,
+          Vector = Matter.Vector,
+          Body = Matter.Body;
+
+    const engine = Engine.create();
+    const world = engine.world;
+
+    // Canvas
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Custom renderer (draw only, we don't use Matter.Render)
+    // We'll draw walls, balls, and goal zones manually.
+
+    // ---- Physics config ----
+    let config = {
+      gravityY: 1.0,
+      restitution: 0.8,
+      ballMass: 1.0
+    };
+
+    // Update gravity
+    function updateGravity() {
+      engine.gravity.y = config.gravityY;
+    }
+    updateGravity();
+
+    // ---- Build the maze (walls) ----
+    // We'll create a set of static bodies forming a maze.
+    // Coordinates in 800x500 space.
+    const wallOptions = { isStatic: true, render: { fillStyle: '#1e293b' }, restitution: 0.4, friction: 0.1 };
+    const wallThickness = 18;
+
+    // Helper to create wall
+    function createWall(x, y, w, h, angle = 0) {
+      return Bodies.rectangle(x, y, w, h, { ...wallOptions, angle });
+    }
+
+    // Outer walls (boundaries)
+    const walls = [
+      // Boundary
+      createWall(400, 5, 800, 10),          // top
+      createWall(400, 495, 800, 10),        // bottom
+      createWall(5, 250, 10, 500),          // left
+      createWall(795, 250, 10, 500),        // right
+
+      // Inner maze walls (Rattlesnake side - left)
+      createWall(200, 100, 10, 160),        // vertical left top
+      createWall(200, 400, 10, 160),        // vertical left bottom
+      createWall(100, 200, 120, 10),        // horizontal left
+      createWall(300, 300, 120, 10),        // horizontal left mid
+
+      // Inner maze walls (Trapdoor side - right)
+      createWall(600, 100, 10, 160),        // vertical right top
+      createWall(600, 400, 10, 160),        // vertical right bottom
+      createWall(700, 200, 120, 10),        // horizontal right
+      createWall(500, 300, 120, 10),        // horizontal right mid
+
+      // Central divider with gap
+      createWall(400, 180, 10, 120),        // upper central
+      createWall(400, 340, 10, 120),        // lower central
+    ];
+
+    // Add a few angled walls for interest
+    const angledWall1 = createWall(150, 280, 80, 10, -0.4);
+    const angledWall2 = createWall(650, 280, 80, 10, 0.4);
+    walls.push(angledWall1, angledWall2);
+
+    Composite.add(world, walls);
+
+    // ---- Balls ----
+    // Team A: Rattlesnake (red) - start left side
+    // Team B: Trapdoor (blue) - start right side
+    const ballRadiusA = 16;
+    const ballRadiusB = 16;
+
+    let ballA = Bodies.circle(120, 80, ballRadiusA, {
+      restitution: config.restitution,
+      mass: config.ballMass,
+      friction: 0.05,
+      frictionAir: 0.005,
+      render: { fillStyle: '#f43f5e' }
+    });
+
+    let ballB = Bodies.circle(680, 80, ballRadiusB, {
+      restitution: config.restitution,
+      mass: config.ballMass,
+      friction: 0.05,
+      frictionAir: 0.005,
+      render: { fillStyle: '#60a5fa' }
+    });
+
+    Composite.add(world, [ballA, ballB]);
+
+    // Goal zones (sensors)
+    const goalA = Bodies.rectangle(60, 420, 50, 50, { isStatic: true, isSensor: true, render: { fillStyle: 'rgba(244,63,94,0.2)' } });
+    const goalB = Bodies.rectangle(740, 420, 50, 50, { isStatic: true, isSensor: true, render: { fillStyle: 'rgba(96,165,250,0.2)' } });
+    Composite.add(world, [goalA, goalB]);
+
+    // ---- Telemetry ----
+    let telemetry = {
+      colA: 0,
+      colB: 0,
+      maxVelA: 0,
+      maxVelB: 0,
+      startTime: performance.now(),
+      scoreA: 0,
+      scoreB: 0,
+      timeA: 0,
+      timeB: 0,
+      goalReachedA: false,
+      goalReachedB: false
+    };
+
+    // Collision events
+    Events.on(engine, 'collisionStart', function(event) {
+      const pairs = event.pairs;
+      for (let pair of pairs) {
+        if (pair.bodyA === ballA || pair.bodyB === ballA) telemetry.colA++;
+        if (pair.bodyA === ballB || pair.bodyB === ballB) telemetry.colB++;
+      }
+    });
+
+    // Goal detection
+    Events.on(engine, 'collisionActive', function(event) {
+      const pairs = event.pairs;
+      for (let pair of pairs) {
+        if ((pair.bodyA === ballA && pair.bodyB === goalB) || (pair.bodyB === ballA && pair.bodyA === goalB)) {
+          if (!telemetry.goalReachedA) {
+            telemetry.goalReachedA = true;
+            telemetry.timeA = (performance.now() - telemetry.startTime) / 1000;
+            telemetry.scoreA = 1;
+          }
+        }
+        if ((pair.bodyA === ballB && pair.bodyB === goalA) || (pair.bodyB === ballB && pair.bodyA === goalA)) {
+          if (!telemetry.goalReachedB) {
+            telemetry.goalReachedB = true;
+            telemetry.timeB = (performance.now() - telemetry.startTime) / 1000;
+            telemetry.scoreB = 1;
+          }
+        }
+      }
+    });
+
+    // ---- Runner ----
+    const runner = Runner.create();
+    Runner.run(runner, engine);
+
+    // ---- Custom rendering loop (60fps) ----
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fpsTime = 0;
+    let fps = 60;
+
+    function renderFrame() {
+      // Clear canvas
+      ctx.clearRect(0, 0, 800, 500);
+      
+      // Draw background grid pattern
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 800; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, 500);
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+      }
+      for (let i = 0; i < 500; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(800, i);
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+      }
+
+      // Draw goals
+      ctx.fillStyle = 'rgba(244,63,94,0.15)';
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(60, 420, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      
+      ctx.fillStyle = 'rgba(96,165,250,0.15)';
+      ctx.strokeStyle = '#60a5fa';
+      ctx.beginPath();
+      ctx.arc(740, 420, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Draw walls
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      walls.forEach(wall => {
+        const vertices = wall.vertices;
+        ctx.beginPath();
+        ctx.moveTo(vertices[0].x, vertices[0].y);
+        for (let i = 1; i < vertices.length; i++) {
+          ctx.lineTo(vertices[i].x, vertices[i].y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Draw balls
+      const ballAVertices = ballA.vertices;
+      ctx.beginPath();
+      ctx.arc(ballA.position.x, ballA.position.y, ballRadiusA, 0, Math.PI * 2);
+      ctx.fillStyle = '#f43f5e';
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.beginPath();
+      ctx.arc(ballB.position.x, ballB.position.y, ballRadiusB, 0, Math.PI * 2);
+      ctx.fillStyle = '#60a5fa';
+      ctx.shadowColor = '#60a5fa';
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.font = 'bold 16px "SF Mono", monospace';
+      ctx.fillStyle = '#fff';
+      ctx.shadowBlur = 0;
+      ctx.fillText('A', ballA.position.x - 5, ballA.position.y + 5);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('B', ballB.position.x - 5, ballB.position.y + 5);
+
+      // Update max velocity telemetry
+      const velA = Math.hypot(ballA.velocity.x, ballA.velocity.y) * 60;
+      const velB = Math.hypot(ballB.velocity.x, ballB.velocity.y) * 60;
+      if (velA > telemetry.maxVelA) telemetry.maxVelA = velA;
+      if (velB > telemetry.maxVelB) telemetry.maxVelB = velB;
+
+      // ---- Update UI ----
+      // FPS
+      const now = performance.now();
+      frameCount++;
+      if (now - fpsTime >= 1000) {
+        fps = frameCount;
+        frameCount = 0;
+        fpsTime = now;
+      }
+      document.getElementById('fpsDisplay').textContent = `FPS: ${fps}`;
+
+      // KPI counts (collisions)
+      document.getElementById('kpiA').textContent = telemetry.colA;
+      document.getElementById('kpiB').textContent = telemetry.colB;
+
+      // Analytics table
+      document.getElementById('colA').textContent = telemetry.colA;
+      document.getElementById('colB').textContent = telemetry.colB;
+      document.getElementById('colDelta').textContent = Math.abs(telemetry.colA - telemetry.colB);
+
+      document.getElementById('velA').textContent = telemetry.maxVelA.toFixed(1);
+      document.getElementById('velB').textContent = telemetry.maxVelB.toFixed(1);
+      document.getElementById('velDelta').textContent = Math.abs(telemetry.maxVelA - telemetry.maxVelB).toFixed(1);
+
+      const tA = telemetry.goalReachedA ? telemetry.timeA.toFixed(2) : '—';
+      const tB = telemetry.goalReachedB ? telemetry.timeB.toFixed(2) : '—';
+      document.getElementById('timeA').textContent = tA;
+      document.getElementById('timeB').textContent = tB;
+      document.getElementById('timeDelta').textContent = (telemetry.goalReachedA && telemetry.goalReachedB) ? Math.abs(telemetry.timeA - telemetry.timeB).toFixed(2) : '—';
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    // Start render loop
+    requestAnimationFrame(renderFrame);
+    fpsTime = performance.now();
+
+    // ---- Presets ----
+    const presets = {
+      classic: { gravity: 1.0, bounce: 0.8, mass: 1.0 },
+      fast:    { gravity: 1.8, bounce: 0.6, mass: 0.7 },
+      heavy:   { gravity: 2.2, bounce: 0.3, mass: 2.5 },
+      chaos:   { gravity: 0.8, bounce: 1.4, mass: 1.8 }
+    };
+
+    function applyPreset(name) {
+      const p = presets[name];
+      if (!p) return;
+      config.gravityY = p.gravity;
+      config.restitution = p.bounce;
+      config.ballMass = p.mass;
+      updatePhysicsFromConfig();
+      // Update sliders
+      document.getElementById('gravitySlider').value = p.gravity;
+      document.getElementById('gravityVal').textContent = p.gravity.toFixed(1);
+      document.getElementById('bounceSlider').value = p.bounce;
+      document.getElementById('bounceVal').textContent = p.bounce.toFixed(1);
+      document.getElementById('massSlider').value = p.mass;
+      document.getElementById('massVal').textContent = p.mass.toFixed(1);
+    }
+
+    function updatePhysicsFromConfig() {
+      engine.gravity.y = config.gravityY;
+      Body.set(ballA, { restitution: config.restitution, mass: config.ballMass });
+      Body.set(ballB, { restitution: config.restitution, mass: config.ballMass });
+      // Reset max velocity and scores for new run? No, we keep telemetry but reset goals maybe.
+      // We'll reset goals for a new scenario start.
+      telemetry.goalReachedA = false;
+      telemetry.goalReachedB = false;
+      telemetry.timeA = 0;
+      telemetry.timeB = 0;
+      telemetry.startTime = performance.now();
+    }
+
+    // Slider events
+    document.getElementById('gravitySlider').addEventListener('input', function(e) {
+      config.gravityY = parseFloat(e.target.value);
+      document.getElementById('gravityVal').textContent = config.gravityY.toFixed(1);
+      engine.gravity.y = config.gravityY;
+    });
+
+    document.getElementById('bounceSlider').addEventListener('input', function(e) {
+      config.restitution = parseFloat(e.target.value);
+      document.getElementById('bounceVal').textContent = config.restitution.toFixed(1);
+      Body.set(ballA, { restitution: config.restitution });
+      Body.set(ballB, { restitution: config.restitution });
+    });
+
+    document.getElementById('massSlider').addEventListener('input', function(e) {
+      config.ballMass = parseFloat(e.target.value);
+      document.getElementById('massVal').textContent = config.ballMass.toFixed(1);
+      Body.set(ballA, { mass: config.ballMass });
+      Body.set(ballB, { mass: config.ballMass });
+    });
+
+    // Preset buttons
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        applyPreset(this.dataset.preset);
+      });
+    });
+
+    // Export CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', function() {
+      const csvRows = [
+        ['Metric', 'RATTLESNAK (A)', 'TRAPDOOR (B)'],
+        ['Collisions', telemetry.colA, telemetry.colB],
+        ['Max Velocity (px/s)', telemetry.maxVelA.toFixed(1), telemetry.maxVelB.toFixed(1)],
+        ['Goal Time (s)', telemetry.goalReachedA ? telemetry.timeA.toFixed(2) : 'N/A', telemetry.goalReachedB ? telemetry.timeB.toFixed(2) : 'N/A'],
+        ['Score', telemetry.scoreA, telemetry.scoreB],
+        ['Gravity', config.gravityY, config.gravityY],
+        ['Bounce', config.restitution, config.restitution],
+        ['Ball Mass', config.ballMass, config.ballMass]
+      ];
+      const csvContent = csvRows.map(row => row.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kineticzen_rattlesnake_vs_trapdoor_telemetry_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy Scenario Link
+    document.getElementById('copyLinkBtn').addEventListener('click', function() {
+      const params = new URLSearchParams({
+        gravity: config.gravityY,
+        bounce: config.restitution,
+        mass: config.ballMass
+      });
+      const link = window.location.origin + window.location.pathname + '?' + params.toString();
+      navigator.clipboard.writeText(link).then(() => {
+        this.textContent = '✓ Link Copied!';
+        setTimeout(() => { this.textContent = '🔗 Copy Scenario Link'; }, 2000);
+      }).catch(() => {
+        prompt('Copy this link:', link);
+      });
+    });
+
+    // Parse URL params on load
+    function parseUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('gravity')) {
+        const g = parseFloat(params.get('gravity'));
+        if (!isNaN(g) && g >= 0.2 && g <= 2.5) {
+          config.gravityY = g;
+          document.getElementById('gravitySlider').value = g;
+          document.getElementById('gravityVal').textContent = g.toFixed(1);
+          engine.gravity.y = g;
+        }
+      }
+      if (params.has('bounce')) {
+        const b = parseFloat(params.get('bounce'));
+        if (!isNaN(b) && b >= 0.1 && b <= 1.5) {
+          config.restitution = b;
+          document.getElementById('bounceSlider').value = b;
+          document.getElementById('bounceVal').textContent = b.toFixed(1);
+          Body.set(ballA, { restitution: b });
+          Body.set(ballB, { restitution: b });
+        }
+      }
+      if (params.has('mass')) {
+        const m = parseFloat(params.get('mass'));
+        if (!isNaN(m) && m >= 0.3 && m <= 3.0) {
+          config.ballMass = m;
+          document.getElementById('massSlider').value = m;
+          document.getElementById('massVal').textContent = m.toFixed(1);
+          Body.set(ballA, { mass: m });
+          Body.set(ballB, { mass: m });
+        }
+      }
+    }
+    parseUrlParams();
+
+  })();
+</script>
+
+<!-- JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Rattlesnake vs Trapdoor: Deadly Ball Maze Duel",
+  "description": "60FPS Matter.js rigid-body physics rivalry simulation with interactive parameters.",
+  "applicationCategory": "Simulation",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/rattlesnake-vs-trapdoor-deadly-ball-maze-duel.html",
+  "author": {
+    "@type": "Organization",
+    "name": "KineticZen Labs"
+  }
+}
+</script>
+</body>
+</html>
