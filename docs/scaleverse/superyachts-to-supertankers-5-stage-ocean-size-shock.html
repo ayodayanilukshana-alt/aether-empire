@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Superyachts to Supertankers · Ocean Size Shock</title>
+  <meta name="description" content="Interactive scale comparison: Harbor Tugboat to Seawise Giant. Adjust, simulate, export telemetry.">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #f1f5f9;
+    }
+
+    .accent {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      background: #38bdf8;
+      border-radius: 50%;
+      box-shadow: 0 0 15px #38bdf8;
+    }
+
+    .portal-link {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-bottom: 1px dashed #334155;
+      padding-bottom: 2px;
+      transition: color 0.2s;
+    }
+
+    .portal-link:hover {
+      color: #38bdf8;
+      border-bottom-color: #38bdf8;
+    }
+
+    /* Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 1100px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: #2d3b52;
+    }
+
+    .card-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Canvas */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: #05070b;
+      border: 1px solid #1e293b;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #05070b;
+      cursor: crosshair;
+    }
+
+    /* Controls */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.25rem;
+      align-items: center;
+    }
+
+    .slider-group {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 0.35rem;
+    }
+
+    .slider-label span:last-child {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 3px;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #38bdf8;
+      border-radius: 50%;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Preset buttons */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .preset-btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.35rem 0.9rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .preset-btn:hover {
+      border-color: #38bdf8;
+      color: #f1f5f9;
+      background: #1a2332;
+    }
+
+    .preset-btn.active {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+      font-weight: 700;
+    }
+
+    /* KPI row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .kpi-item {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 0.2rem;
+    }
+
+    .kpi-value {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .kpi-value.accent {
+      color: #38bdf8;
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 0.6rem 1.2rem;
+      border-radius: 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover {
+      background: #2d3b52;
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+
+    .btn.primary {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+    }
+
+    .btn.primary:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      background: #111827;
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #1a2332;
+      color: #cbd5e1;
+    }
+
+    tr:hover td {
+      background: #0f1622;
+    }
+
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-weight: 500;
+    }
+
+    .accent-text {
+      color: #38bdf8;
+    }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.75rem 0;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-q {
+      font-weight: 600;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+
+    /* Video */
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .video-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #64748b;
+      gap: 0.5rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #f1f5f9;
+      padding: 0.6rem 1.5rem;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #0f1622;
+      border: 1px solid #1e293b;
+      border-radius: 2rem;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.65rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #94a3b8;
+      margin-left: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <h1><span class="accent">SCALEVERSE</span> 3D <span class="badge">v2.4</span></h1>
+      </div>
+      <a class="portal-link" href="./index.html">← Portal</a>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="grid-2">
+      <!-- Left: Canvas + Controls -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>Ocean Scale Simulator</span>
+            <span class="mono" id="canvasReadout">—</span>
+          </div>
+
+          <div class="canvas-container">
+            <canvas id="scaleCanvas" width="900" height="360"></canvas>
+          </div>
+
+          <!-- Slider -->
+          <div class="controls-row">
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Vessel Length (meters)</span>
+                <span id="sliderValue">458 m</span>
+              </div>
+              <input type="range" id="lengthSlider" min="10" max="500" value="458" step="1">
+            </div>
+          </div>
+
+          <!-- Presets -->
+          <div class="preset-row">
+            <button class="preset-btn" data-meters="30">Tugboat (30m)</button>
+            <button class="preset-btn" data-meters="69">Damen YSV (69m)</button>
+            <button class="preset-btn" data-meters="345">Queen Mary 2 (345m)</button>
+            <button class="preset-btn" data-meters="365">Icon of the Seas (365m)</button>
+            <button class="preset-btn active" data-meters="458">Seawise Giant (458m)</button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="kpi-row">
+          <div class="kpi-item">
+            <div class="kpi-label">Selected Vessel</div>
+            <div class="kpi-value accent" id="kpiName">Seawise Giant</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">Length (m)</div>
+            <div class="kpi-value mono" id="kpiMeters">458</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">Length (ft)</div>
+            <div class="kpi-value mono" id="kpiFeet">1,504</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">vs Tugboat</div>
+            <div class="kpi-value mono" id="kpiRatio">15.3×</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Video + Analytics -->
+      <div>
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-title">Video Brief</div>
+          <div class="video-wrap">
+            <iframe src="https://www.youtube.com/embed/JF8s6k2bwLQ" title="Superyachts to Supertankers" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="card">
+          <div class="card-title">Telemetry &amp; Sharing</div>
+          <div class="btn-group">
+            <button class="btn primary" id="exportCsvBtn">⤓ Export CSV Telemetry</button>
+            <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+          </div>
+          <div style="margin-top: 0.75rem; font-size: 0.75rem; color: #64748b;">
+            Current scenario: <span class="mono" id="scenarioLabel">Seawise Giant · 458 m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytical Table -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <div class="card-title">
+        <span>Analytical Breakdown · Five Ocean Titans</span>
+        <span class="mono">reference: 458 m</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vessel</th>
+              <th>Length (m)</th>
+              <th>Length (ft)</th>
+              <th>Ratio vs Tug</th>
+              <th>Relative Scale</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="card">
+      <div class="card-title">Frequently Asked Questions</div>
+      <div class="faq-item">
+        <div class="faq-q">How does the slider affect the visualization?</div>
+        <div class="faq-a">The slider adjusts the reference vessel length from 10 m to 500 m. The canvas redraws the scale silhouette and updates all KPIs and the comparison table in real time.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What do the preset buttons do?</div>
+        <div class="faq-a">Presets snap the slider to the exact length of each vessel in the dataset — from the 30 m harbor tugboat to the 458 m Seawise Giant.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I export the current scenario data?</div>
+        <div class="faq-a">Yes. The "Export CSV Telemetry" button downloads a CSV containing all five vessels, their lengths in meters and feet, and the current selected vessel's ratio versus the tugboat.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How is the "Copy Scenario Link" button useful?</div>
+        <div class="faq-a">It copies a shareable URL that encodes the current slider position, so anyone opening the link sees the exact same scale simulation.</div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>SCALEVERSE 3D · Superyachts to Supertankers</span>
+      <span>Data: Harbor Tugboat 30m · Damen YSV 69m · Queen Mary 2 345m · Icon of the Seas 365m · Seawise Giant 458m</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D · Superyachts to Supertankers",
+    "description": "Interactive scale simulation comparing five iconic ocean vessels: Harbor Tugboat, Damen Yacht Support Vessel, RMS Queen Mary 2, Icon of the Seas, and Seawise Giant.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "SCALEVERSE 3D"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/superyachts-to-supertankers-5-stage-ocean-size-shock.html"
+  }
+  </script>
+
+  <script>
+    (function() {
+      // ---------- DATA ----------
+      const VESSELS = [
+        { name: "Harbor Tugboat", meters: 30, metric: "30 m (98 ft)" },
+        { name: "Damen Yacht Support Vessel", meters: 69, metric: "69 m (226 ft)" },
+        { name: "RMS Queen Mary 2", meters: 345, metric: "345 m (1,132 ft)" },
+        { name: "Icon of the Seas", meters: 365, metric: "365 m (1,198 ft)" },
+        { name: "Seawise Giant", meters: 458, metric: "458 m (1,504 ft)" }
+      ];
+      const TUG_METERS = 30;
+
+      // DOM refs
+      const canvas = document.getElementById('scaleCanvas');
+      const ctx = canvas.getContext('2d');
+      const slider = document.getElementById('lengthSlider');
+      const sliderValue = document.getElementById('sliderValue');
+      const canvasReadout = document.getElementById('canvasReadout');
+      const kpiName = document.getElementById('kpiName');
+      const kpiMeters = document.getElementById('kpiMeters');
+      const kpiFeet = document.getElementById('kpiFeet');
+      const kpiRatio = document.getElementById('kpiRatio');
+      const tableBody = document.getElementById('tableBody');
+      const scenarioLabel = document.getElementById('scenarioLabel');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const toast = document.getElementById('toast');
+
+      let currentMeters = 458; // default
+
+      // ---------- HELPERS ----------
+      function metersToFeet(m) {
+        return Math.round(m * 3.28084);
+      }
+
+      function formatNumber(n) {
+        return n.toLocaleString('en-US');
+      }
+
+      function findClosestVessel(m) {
+        let closest = VESSELS[0];
+        let minDiff = Infinity;
+        VESSELS.forEach(v => {
+          const diff = Math.abs(v.meters - m);
+          if (diff < minDiff) { minDiff = diff; closest = v; }
+        });
+        return closest;
+      }
+
+      // ---------- CANVAS RENDER ----------
+      function drawCanvas(selectedMeters) {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // background grid
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 40) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 40) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // water line
+        const waterY = h * 0.65;
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
+        ctx.fillRect(0, waterY, w, h - waterY);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, waterY);
+        ctx.lineTo(w, waterY);
+        ctx.stroke();
+
+        // scale: max 500m mapped to canvas width minus margins
+        const maxMeters = 500;
+        const margin = 40;
+        const drawableW = w - margin * 2;
+
+        // draw small reference marker (tugboat 30m)
+        const tugPx = Math.max(6, (TUG_METERS / maxMeters) * drawableW);
+        const tugX = margin;
+        const tugY = waterY - 14;
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(tugX, tugY, tugPx, 12);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "SF Mono", monospace';
+        ctx.fillText('TUG 30m', tugX, tugY - 6);
+
+        // draw selected vessel
+        const vesselPx = Math.max(4, (selectedMeters / maxMeters) * drawableW);
+        const vesselX = margin;
+        const vesselY = waterY - 30;
+        const vesselH = 24;
+
+        // glow
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(vesselX, vesselY, vesselPx, vesselH);
+        ctx.shadowBlur = 0;
+
+        // hull detail
+        ctx.fillStyle = '#0b0f17';
+        ctx.fillRect(vesselX + 2, vesselY + vesselH - 6, vesselPx - 4, 4);
+
+        // label
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = 'bold 13px "SF Mono", monospace';
+        const closest = findClosestVessel(selectedMeters);
+        const label = closest.name + ' · ' + selectedMeters + 'm';
+        const labelW = ctx.measureText(label).width;
+        let labelX = vesselX + vesselPx / 2 - labelW / 2;
+        labelX = Math.max(10, Math.min(w - labelW - 10, labelX));
+        ctx.fillText(label, labelX, vesselY - 10);
+
+        // dimension line
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(vesselX, waterY + 20);
+        ctx.lineTo(vesselX + vesselPx, waterY + 20);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // ticks
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px "SF Mono", monospace';
+        ctx.fillText(selectedMeters + ' m', vesselX + vesselPx / 2 - 12, waterY + 38);
+      }
+
+      // ---------- UPDATE UI ----------
+      function updateAll(meters) {
+        currentMeters = Math.round(meters);
+        const closest = findClosestVessel(currentMeters);
+
+        // slider
+        slider.value = currentMeters;
+        sliderValue.textContent = currentMeters + ' m';
+
+        // KPIs
+        kpiName.textContent = closest.name;
+        kpiMeters.textContent = currentMeters;
+        kpiFeet.textContent = formatNumber(metersToFeet(currentMeters));
+        const ratio = (currentMeters / TUG_METERS).toFixed(1);
+        kpiRatio.textContent = ratio + '×';
+
+        // Canvas readout
+        canvasReadout.textContent = currentMeters + ' m · ' + formatNumber(metersToFeet(currentMeters)) + ' ft';
+
+        // Scenario label
+        scenarioLabel.textContent = closest.name + ' · ' + currentMeters + ' m';
+
+        // Active preset
+        presetBtns.forEach(btn => {
+          const val = parseInt(btn.dataset.meters);
+          btn.classList.toggle('active', val === currentMeters);
+        });
+
+        // Canvas
+        drawCanvas(currentMeters);
+
+        // Table
+        renderTable();
+      }
+
+      // ---------- TABLE ----------
+      function renderTable() {
+        const maxM = 458;
+        tableBody.innerHTML = VESSELS.map(v => {
+          const ratio = (v.meters / TUG_METERS).toFixed(1);
+          const pct = (v.meters / maxM) * 100;
+          const isSelected = findClosestVessel(currentMeters).name === v.name;
+          const rowStyle = isSelected ? 'style="background:#0f1622;"' : '';
+          return `<tr ${rowStyle}>
+            <td style="color:${isSelected ? '#38bdf8' : '#e2e8f0'};font-weight:${isSelected ? '600' : '400'};">${v.name}</td>
+            <td class="mono">${v.meters}</td>
+            <td class="mono">${formatNumber(metersToFeet(v.meters))}</td>
+            <td class="mono">${ratio}×</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <div style="width:120px;height:6px;background:#1e293b;border-radius:3px;overflow:hidden;">
+                  <div style="width:${pct}%;height:100%;background:#38bdf8;border-radius:3px;"></div>
+                </div>
+                <span class="mono" style="font-size:0.7rem;color:#94a3b8;">${Math.round(pct)}%</span>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      // ---------- TOAST ----------
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      // ---------- CSV EXPORT ----------
+      function exportCSV() {
+        const closest = findClosestVessel(currentMeters);
+        const headers = ['Vessel', 'Length (m)', 'Length (ft)', 'Ratio vs Tug'];
+        const rows = VESSELS.map(v => {
+          const ratio = (v.meters / TUG_METERS).toFixed(2);
+          return [v.name, v.meters, metersToFeet(v.meters), ratio];
+        });
+        // add current scenario row
+        rows.push(['CURRENT SCENARIO', currentMeters, metersToFeet(currentMeters), (currentMeters / TUG_METERS).toFixed(2)]);
+
+        let csv = headers.join(',') + '\n';
+        rows.forEach(r => { csv += r.join(',') + '\n'; });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'scaleverse_telemetry_' + currentMeters + 'm.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+        showToast('CSV exported · ' + currentMeters + ' m');
+      }
+
+      // ---------- COPY LINK ----------
+      function copyScenarioLink() {
+        const base = window.location.origin + window.location.pathname;
+        const url = base + '?length=' + currentMeters;
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('Scenario link copied · ' + currentMeters + ' m');
+        }).catch(() => {
+          // fallback
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Scenario link copied');
+        });
+      }
+
+      // ---------- URL PARAM ----------
+      function loadFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        const len = params.get('length');
+        if (len) {
+          const parsed = parseInt(len, 10);
+          if (!isNaN(parsed) && parsed >= 10 && parsed <= 500) {
+            return parsed;
+          }
+        }
+        return 458; // default
+      }
+
+      // ---------- EVENTS ----------
+      slider.addEventListener('input', (e) => {
+        updateAll(parseInt(e.target.value, 10));
+      });
+
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = parseInt(btn.dataset.meters, 10);
+          updateAll(m);
+        });
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('copyLinkBtn').addEventListener('click', copyScenarioLink);
+
+      // ---------- INIT ----------
+      const initialMeters = loadFromURL();
+      updateAll(initialMeters);
+    })();
+  </script>
+</body>
+</html>
