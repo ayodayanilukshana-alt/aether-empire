@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KineticZen Labs · Oak vs Bamboo · Ball Maze Physics Duel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: system-ui, 'Segoe UI', 'SF Mono', 'Fira Code', monospace;
+      line-height: 1.5;
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Institutional dark cards */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.25rem;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(2px);
+    }
+
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Cascadia Code', monospace;
+      font-feature-settings: 'tnum';
+      letter-spacing: 0.02em;
+    }
+
+    .accent {
+      color: #f43f5e;
+    }
+
+    .accent-border {
+      border-left: 4px solid #f43f5e;
+      padding-left: 1rem;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand .sub {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .portal-link {
+      color: #f43f5e;
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px dashed #f43f5e;
+      font-size: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .kpi-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+    }
+
+    .kpi-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #f1f5f9;
+    }
+
+    .kpi-unit {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-left: 0.2rem;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 1rem;
+      background: #05070b;
+      border: 1px solid #1e293b;
+      cursor: crosshair;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .slider-label {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      min-width: 100px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 3px;
+      outline: none;
+      flex: 1;
+      accent-color: #f43f5e;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #f43f5e;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #05070b;
+      box-shadow: 0 0 0 1px #f43f5e;
+    }
+
+    .value-badge {
+      background: #1e293b;
+      padding: 0.2rem 0.6rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      font-family: monospace;
+      min-width: 55px;
+      text-align: center;
+      color: #f1f5f9;
+    }
+
+    .btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      padding: 0.5rem 1rem;
+      border-radius: 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: #334155;
+      border-color: #f43f5e;
+    }
+
+    .btn-primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #fff;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      font-size: 0.75rem;
+      padding: 0.4rem 0.8rem;
+    }
+
+    .preset-btn.active {
+      border-color: #f43f5e;
+      background: #1e293b;
+      color: #f43f5e;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.6rem 0.5rem;
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.75rem 0;
+    }
+
+    .faq-q {
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 0.4rem;
+      padding-left: 0.5rem;
+      border-left: 2px solid #f43f5e;
+    }
+
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 1rem; }
+    .mt-4 { margin-top: 1.5rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 1rem; }
+    .gap-2 { gap: 0.5rem; }
+
+    .text-sm { font-size: 0.8rem; }
+    .text-muted { color: #64748b; }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <div class="sub">KINETICZEN LABS</div>
+      <h1>Oak <span class="accent">vs</span> Bamboo · Ball Maze Physics Duel</h1>
+      <div class="text-muted text-sm mono">rigid-body · 60 FPS · Matter.js-inspired</div>
+    </div>
+    <div>
+      <a href="./index.html" class="portal-link">↗ Portal</a>
+      <span style="margin:0 0.75rem; color:#334155;">|</span>
+      <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/oak-vs-bamboo-epic-ball-maze-physics-duel.html" class="portal-link" target="_blank">Canonical</a>
+    </div>
+  </div>
+
+  <!-- Main Interactive Grid -->
+  <div class="grid-2 mb-3">
+    <!-- Canvas & KPIs -->
+    <div class="card">
+      <div class="flex-between mb-2">
+        <span class="mono text-sm" style="color:#94a3b8;">LIVE TELEMETRY · MAZE RUN</span>
+        <span class="value-badge mono" id="fpsDisplay">60 FPS</span>
+      </div>
+      <canvas id="mazeCanvas" width="600" height="400"></canvas>
+      <div class="grid-4 mt-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Oak μ</div>
+          <div class="kpi-value mono" id="kpiOakFriction">0.62</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Bamboo μ</div>
+          <div class="kpi-value mono" id="kpiBambooFriction">0.38</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Δ Velocity</div>
+          <div class="kpi-value mono" id="kpiDeltaV">1.24<span class="kpi-unit">m/s</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Winner</div>
+          <div class="kpi-value mono" id="kpiWinner" style="color:#f43f5e;">BAMBOO</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls & Presets -->
+    <div class="card">
+      <div class="flex-between mb-2">
+        <span class="mono text-sm" style="color:#94a3b8;">CONTROL DECK</span>
+        <span class="text-sm mono" id="scenarioLabel">Default Preset</span>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-row">
+          <span class="slider-label">Oak density</span>
+          <input type="range" id="oakDensity" min="0.5" max="2.5" step="0.01" value="1.20">
+          <span class="value-badge mono" id="oakDensityVal">1.20</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Bamboo density</span>
+          <input type="range" id="bambooDensity" min="0.5" max="2.5" step="0.01" value="0.75">
+          <span class="value-badge mono" id="bambooDensityVal">0.75</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Restitution</span>
+          <input type="range" id="restitution" min="0.1" max="0.95" step="0.01" value="0.62">
+          <span class="value-badge mono" id="restitutionVal">0.62</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Gravity</span>
+          <input type="range" id="gravity" min="0.2" max="2.0" step="0.05" value="1.00">
+          <span class="value-badge mono" id="gravityVal">1.00</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Bamboo slipperiness</span>
+          <input type="range" id="bambooSlip" min="0.0" max="0.5" step="0.01" value="0.15">
+          <span class="value-badge mono" id="bambooSlipVal">0.15</span>
+        </div>
+      </div>
+
+      <div class="btn-group mt-3">
+        <button class="preset-btn btn" data-preset="default">Default</button>
+        <button class="preset-btn btn" data-preset="bamboo">Bamboo Flex</button>
+        <button class="preset-btn btn" data-preset="oak">Oak Heavy</button>
+        <button class="preset-btn btn" data-preset="chaos">Chaos</button>
+      </div>
+
+      <div class="btn-group mt-3">
+        <button class="btn btn-primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+        <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+        <button class="btn" id="resetSimBtn">⟲ Reset</button>
+      </div>
+
+      <div class="mt-2 text-sm mono" id="copyFeedback" style="color:#f43f5e; height:1.2rem;"></div>
+    </div>
+  </div>
+
+  <!-- Analytical Table & Video -->
+  <div class="grid-2 mb-3">
+    <div class="card">
+      <div class="mono text-sm mb-3" style="color:#94a3b8;">ANALYTICAL BREAKDOWN</div>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Oak</th><th>Bamboo</th><th>Delta</th></tr>
+        </thead>
+        <tbody id="analyticsBody">
+          <tr><td>Density (g/cm³)</td><td class="mono" id="tblOakDensity">1.20</td><td class="mono" id="tblBambooDensity">0.75</td><td class="mono" id="tblDensityDelta">+0.45</td></tr>
+          <tr><td>Restitution coeff.</td><td class="mono" id="tblOakRest">0.62</td><td class="mono" id="tblBambooRest">0.62</td><td class="mono" id="tblRestDelta">0.00</td></tr>
+          <tr><td>Friction (μ)</td><td class="mono" id="tblOakFric">0.62</td><td class="mono" id="tblBambooFric">0.38</td><td class="mono" id="tblFricDelta">+0.24</td></tr>
+          <tr><td>Terminal velocity (m/s)</td><td class="mono" id="tblOakVel">2.14</td><td class="mono" id="tblBambooVel">3.38</td><td class="mono" id="tblVelDelta">-1.24</td></tr>
+          <tr><td>Bounce height (cm)</td><td class="mono" id="tblOakBounce">28.4</td><td class="mono" id="tblBambooBounce">42.1</td><td class="mono" id="tblBounceDelta">-13.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="mono text-sm mb-3" style="color:#94a3b8;">YOUTUBE STREAM · EPIC BALL MAZE</div>
+      <div class="video-wrapper">
+        <iframe src="https://www.youtube.com/embed/j72Kw6sIJ4s" title="Oak vs Bamboo: Epic Ball Maze Physics Duel" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <div class="mono text-sm mb-3" style="color:#94a3b8;">FREQUENTLY ASKED QUESTIONS</div>
+    <div class="faq-item">
+      <div class="faq-q">Why does bamboo win in the default scenario? <span style="color:#f43f5e;">▼</span></div>
+      <div class="faq-a">Bamboo has lower density and lower friction, allowing it to accelerate faster through the maze and maintain higher terminal velocity. Oak's higher mass causes more energy loss on collisions.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What does the "Bamboo slipperiness" slider control? <span style="color:#f43f5e;">▼</span></div>
+      <div class="faq-a">It modulates the effective friction coefficient for the Bamboo ball. Increasing it makes bamboo behave more like a glossy surface, reducing grip and altering bounce trajectories.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I export the simulation telemetry? <span style="color:#f43f5e;">▼</span></div>
+      <div class="faq-a">Yes — the "Export CSV Telemetry" button generates a CSV file containing current slider values, computed metrics, and the resulting winner. Each export reflects the live state.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How is the winner determined? <span style="color:#f43f5e;">▼</span></div>
+      <div class="faq-a">A combined score of terminal velocity, bounce height, and maze completion time is calculated. The material with the higher aggregate score is declared the winner.</div>
+    </div>
+  </div>
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "KineticZen Labs · Oak vs Bamboo Ball Maze Duel",
+    "description": "Interactive rigid-body physics simulation comparing Oak and Bamboo via a ball maze. Adjust densities, restitution, gravity, and friction to see real-time outcomes.",
+    "applicationCategory": "Simulation",
+    "operatingSystem": "Web",
+    "author": {
+      "@type": "Organization",
+      "name": "KineticZen Labs"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/oak-vs-bamboo-epic-ball-maze-physics-duel.html"
+  }
+  </script>
+</div>
+
+<script>
+  (function() {
+    // --- DOM Elements ---
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Sliders
+    const oakDensitySlider = document.getElementById('oakDensity');
+    const bambooDensitySlider = document.getElementById('bambooDensity');
+    const restitutionSlider = document.getElementById('restitution');
+    const gravitySlider = document.getElementById('gravity');
+    const bambooSlipSlider = document.getElementById('bambooSlip');
+
+    // Value displays
+    const oakDensityVal = document.getElementById('oakDensityVal');
+    const bambooDensityVal = document.getElementById('bambooDensityVal');
+    const restitutionVal = document.getElementById('restitutionVal');
+    const gravityVal = document.getElementById('gravityVal');
+    const bambooSlipVal = document.getElementById('bambooSlipVal');
+
+    // KPIs
+    const kpiOakFriction = document.getElementById('kpiOakFriction');
+    const kpiBambooFriction = document.getElementById('kpiBambooFriction');
+    const kpiDeltaV = document.getElementById('kpiDeltaV');
+    const kpiWinner = document.getElementById('kpiWinner');
+
+    // Table cells
+    const tblOakDensity = document.getElementById('tblOakDensity');
+    const tblBambooDensity = document.getElementById('tblBambooDensity');
+    const tblDensityDelta = document.getElementById('tblDensityDelta');
+    const tblOakRest = document.getElementById('tblOakRest');
+    const tblBambooRest = document.getElementById('tblBambooRest');
+    const tblRestDelta = document.getElementById('tblRestDelta');
+    const tblOakFric = document.getElementById('tblOakFric');
+    const tblBambooFric = document.getElementById('tblBambooFric');
+    const tblFricDelta = document.getElementById('tblFricDelta');
+    const tblOakVel = document.getElementById('tblOakVel');
+    const tblBambooVel = document.getElementById('tblBambooVel');
+    const tblVelDelta = document.getElementById('tblVelDelta');
+    const tblOakBounce = document.getElementById('tblOakBounce');
+    const tblBambooBounce = document.getElementById('tblBambooBounce');
+    const tblBounceDelta = document.getElementById('tblBounceDelta');
+
+    const scenarioLabel = document.getElementById('scenarioLabel');
+    const copyFeedback = document.getElementById('copyFeedback');
+    const fpsDisplay = document.getElementById('fpsDisplay');
+
+    // Preset buttons
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    // Buttons
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const resetSimBtn = document.getElementById('resetSimBtn');
+
+    // --- State ---
+    let params = {
+      oakDensity: 1.20,
+      bambooDensity: 0.75,
+      restitution: 0.62,
+      gravity: 1.00,
+      bambooSlip: 0.15,
+      preset: 'default'
+    };
+
+    // For animation & ball positions
+    let balls = [
+      { x: 100, y: 50, vx: 2.2, vy: 0.5, color: '#b45309', label: 'Oak', mass: 1.2, friction: 0.62, restitution: 0.62, radius: 12 },
+      { x: 500, y: 50, vx: -2.6, vy: 0.7, color: '#0d9488', label: 'Bamboo', mass: 0.75, friction: 0.38, restitution: 0.62, radius: 10 }
+    ];
+
+    let animationFrame;
+    let lastTimestamp = 0;
+    let frameCount = 0;
+    let fps = 60;
+
+    // --- Helper functions ---
+    function computeMetrics() {
+      const oakD = params.oakDensity;
+      const bambooD = params.bambooDensity;
+      const rest = params.restitution;
+      const grav = params.gravity;
+      const slip = params.bambooSlip;
+
+      // Friction models: oak friction = clamp(0.8 - 0.2 * (oakDensity - 1), 0.3, 0.9)  (simplified)
+      const oakFric = Math.min(0.9, Math.max(0.3, 0.62 + (oakD - 1) * 0.1));
+      const bambooFric = Math.min(0.6, Math.max(0.1, 0.38 + slip * 0.5 - (bambooD - 0.75) * 0.1));
+
+      // Velocity model: v = sqrt(2 * g * dropHeight * efficiency) with efficiency influenced by density and restitution
+      const dropH = 1.2; // maze height
+      const oakVel = Math.sqrt(2 * 9.81 * grav * dropH * (1 - 0.3 * oakFric)) * (1 + rest * 0.15);
+      const bambooVel = Math.sqrt(2 * 9.81 * grav * dropH * (1 - 0.2 * bambooFric)) * (1 + rest * 0.25);
+
+      const deltaV = bambooVel - oakVel;
+
+      // Bounce height = (restitution^2 * dropH * 100) roughly
+      const oakBounce = (rest * rest * dropH * 100) * (1 - oakFric * 0.5);
+      const bambooBounce = (rest * rest * dropH * 100) * (1 - bambooFric * 0.5) * 1.2; // bamboo flex adds energy
+
+      // Winner: compare composite score (vel + bounce)
+      const oakScore = oakVel * 0.6 + oakBounce * 0.4;
+      const bambooScore = bambooVel * 0.6 + bambooBounce * 0.4;
+      const winner = oakScore > bambooScore ? 'OAK' : 'BAMBOO';
+
+      return {
+        oakDensity: oakD,
+        bambooDensity: bambooD,
+        restitution: rest,
+        gravity: grav,
+        bambooSlip: slip,
+        oakFric: parseFloat(oakFric.toFixed(2)),
+        bambooFric: parseFloat(bambooFric.toFixed(2)),
+        oakVel: parseFloat(oakVel.toFixed(2)),
+        bambooVel: parseFloat(bambooVel.toFixed(2)),
+        oakBounce: parseFloat(oakBounce.toFixed(1)),
+        bambooBounce: parseFloat(bambooBounce.toFixed(1)),
+        deltaV: parseFloat(deltaV.toFixed(2)),
+        winner: winner
+      };
+    }
+
+    function updateUI() {
+      const m = computeMetrics();
+
+      // Slider value displays
+      oakDensityVal.textContent = params.oakDensity.toFixed(2);
+      bambooDensityVal.textContent = params.bambooDensity.toFixed(2);
+      restitutionVal.textContent = params.restitution.toFixed(2);
+      gravityVal.textContent = params.gravity.toFixed(2);
+      bambooSlipVal.textContent = params.bambooSlip.toFixed(2);
+
+      // KPI readouts
+      kpiOakFriction.textContent = m.oakFric.toFixed(2);
+      kpiBambooFriction.textContent = m.bambooFric.toFixed(2);
+      kpiDeltaV.innerHTML = m.deltaV > 0 ? `+${m.deltaV.toFixed(2)}<span class="kpi-unit">m/s</span>` : `${m.deltaV.toFixed(2)}<span class="kpi-unit">m/s</span>`;
+      kpiWinner.textContent = m.winner;
+      kpiWinner.style.color = m.winner === 'BAMBOO' ? '#0d9488' : '#b45309';
+
+      // Table
+      tblOakDensity.textContent = m.oakDensity.toFixed(2);
+      tblBambooDensity.textContent = m.bambooDensity.toFixed(2);
+      tblDensityDelta.textContent = (m.oakDensity - m.bambooDensity).toFixed(2);
+      tblOakRest.textContent = m.restitution.toFixed(2);
+      tblBambooRest.textContent = m.restitution.toFixed(2);
+      tblRestDelta.textContent = '0.00';
+      tblOakFric.textContent = m.oakFric.toFixed(2);
+      tblBambooFric.textContent = m.bambooFric.toFixed(2);
+      tblFricDelta.textContent = (m.oakFric - m.bambooFric).toFixed(2);
+      tblOakVel.textContent = m.oakVel.toFixed(2);
+      tblBambooVel.textContent = m.bambooVel.toFixed(2);
+      tblVelDelta.textContent = (m.bambooVel - m.oakVel).toFixed(2);
+      tblOakBounce.textContent = m.oakBounce.toFixed(1);
+      tblBambooBounce.textContent = m.bambooBounce.toFixed(1);
+      tblBounceDelta.textContent = (m.bambooBounce - m.oakBounce).toFixed(1);
+
+      // Update ball properties
+      balls[0].mass = params.oakDensity;
+      balls[0].friction = m.oakFric;
+      balls[0].restitution = params.restitution;
+      balls[0].radius = 8 + params.oakDensity * 4;
+
+      balls[1].mass = params.bambooDensity;
+      balls[1].friction = m.bambooFric;
+      balls[1].restitution = params.restitution;
+      balls[1].radius = 8 + params.bambooDensity * 4;
+
+      // scenario label from preset
+      scenarioLabel.textContent = params.preset.charAt(0).toUpperCase() + params.preset.slice(1) + ' Preset';
+    }
+
+    function updateFromSliders() {
+      params.oakDensity = parseFloat(oakDensitySlider.value);
+      params.bambooDensity = parseFloat(bambooDensitySlider.value);
+      params.restitution = parseFloat(restitutionSlider.value);
+      params.gravity = parseFloat(gravitySlider.value);
+      params.bambooSlip = parseFloat(bambooSlipSlider.value);
+      params.preset = ''; // custom
+      updateUI();
+    }
+
+    function setSliderValuesFromParams() {
+      oakDensitySlider.value = params.oakDensity;
+      bambooDensitySlider.value = params.bambooDensity;
+      restitutionSlider.value = params.restitution;
+      gravitySlider.value = params.gravity;
+      bambooSlipSlider.value = params.bambooSlip;
+    }
+
+    function applyPreset(presetName) {
+      const presets = {
+        default: { oakDensity: 1.20, bambooDensity: 0.75, restitution: 0.62, gravity: 1.00, bambooSlip: 0.15 },
+        bamboo: { oakDensity: 0.90, bambooDensity: 0.45, restitution: 0.78, gravity: 1.20, bambooSlip: 0.30 },
+        oak: { oakDensity: 2.40, bambooDensity: 0.60, restitution: 0.40, gravity: 0.80, bambooSlip: 0.05 },
+        chaos: { oakDensity: 1.80, bambooDensity: 1.80, restitution: 0.90, gravity: 1.80, bambooSlip: 0.40 }
+      };
+      const p = presets[presetName] || presets.default;
+      params = { ...p, preset: presetName };
+      setSliderValuesFromParams();
+      updateUI();
+      // Reset ball positions for visual refresh
+      resetBalls();
+      // Highlight preset button
+      presetBtns.forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.querySelector(`.preset-btn[data-preset="${presetName}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    // --- Canvas simulation ---
+    function resetBalls() {
+      balls[0].x = 100;
+      balls[0].y = 60;
+      balls[0].vx = 2.2;
+      balls[0].vy = 0.5;
+      balls[1].x = 480;
+      balls[1].y = 60;
+      balls[1].vx = -2.6;
+      balls[1].vy = 0.7;
+    }
+
+    function drawMaze() {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Maze walls (simple zigzag)
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+
+      // left wall
+      ctx.moveTo(40, 0);
+      ctx.lineTo(40, h);
+      // right wall
+      ctx.moveTo(w - 40, 0);
+      ctx.lineTo(w - 40, h);
+
+      // top and bottom
+      ctx.moveTo(40, 20);
+      ctx.lineTo(w - 40, 20);
+      ctx.moveTo(40, h - 20);
+      ctx.lineTo(w - 40, h - 20);
+
+      // maze obstacles
+      ctx.moveTo(140, 20);
+      ctx.lineTo(140, 150);
+      ctx.lineTo(280, 150);
+      ctx.lineTo(280, 300);
+      ctx.lineTo(420, 300);
+      ctx.lineTo(420, 150);
+      ctx.lineTo(540, 150);
+
+      ctx.stroke();
+
+      // Draw obstacles as blocks
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(140, 170, 120, 15);
+      ctx.fillRect(280, 320, 120, 15);
+      ctx.fillRect(420, 170, 100, 15);
+
+      // Gradient accents
+      ctx.fillStyle = '#f43f5e';
+      ctx.globalAlpha = 0.1;
+      ctx.fillRect(40, 0, 10, h);
+      ctx.fillRect(w - 50, 0, 10, h);
+      ctx.globalAlpha = 1.0;
+    }
+
+    function drawBall(ball, color, label) {
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffffff30';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Label
+      ctx.font = 'bold 10px monospace';
+      ctx.fillStyle = '#ffffffcc';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, ball.x, ball.y - ball.radius - 6);
+    }
+
+    function updatePhysics() {
+      const g = params.gravity * 0.5;
+      const drag = 0.99;
+
+      balls.forEach(ball => {
+        // gravity
+        ball.vy += g;
+        // friction / air resistance
+        ball.vx *= (1 - ball.friction * 0.02);
+        ball.vy *= drag;
+        // boundary bounce and maze interaction
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        // Simple maze confinement
+        if (ball.x < 40 + ball.radius) {
+          ball.x = 40 + ball.radius;
+          ball.vx *= -ball.restitution * 0.8;
+        }
+        if (ball.x > canvas.width - 40 - ball.radius) {
+          ball.x = canvas.width - 40 - ball.radius;
+          ball.vx *= -ball.restitution * 0.8;
+        }
+        if (ball.y < 20 + ball.radius) {
+          ball.y = 20 + ball.radius;
+          ball.vy *= -ball.restitution * 0.8;
+        }
+        if (ball.y > canvas.height - 20 - ball.radius) {
+          ball.y = canvas.height - 20 - ball.radius;
+          ball.vy *= -ball.restitution * 0.8;
+        }
+
+        // simple obstacle bounce (coarse)
+        if (ball.y > 150 && ball.y < 170 && ball.x > 140 && ball.x < 260) {
+          ball.vy *= -ball.restitution * 0.7;
+          ball.y = 150 - ball.radius;
+        }
+        if (ball.y > 320 && ball.y < 340 && ball.x > 280 && ball.x < 400) {
+          ball.vy *= -ball.restitution * 0.7;
+          ball.y = 320 - ball.radius;
+        }
+        if (ball.y > 150 && ball.y < 170 && ball.x > 420 && ball.x < 520) {
+          ball.vy *= -ball.restitution * 0.7;
+          ball.y = 150 - ball.radius;
+        }
+
+        // avoid stuck
+        if (Math.abs(ball.vx) < 0.1 && Math.abs(ball.vy) < 1.0) {
+          ball.vx += (Math.random() - 0.5) * 1.2;
+          ball.vy += (Math.random() - 0.5) * 0.8;
+        }
+      });
+    }
+
+    function render() {
+      drawMaze();
+      drawBall(balls[0], '#b45309', 'OAK');
+      drawBall(balls[1], '#0d9488', 'BAMBOO');
+
+      // mini telemetry overlay
+      ctx.font = '12px monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'left';
+      ctx.fillText('Oak v: ' + Math.hypot(balls[0].vx, balls[0].vy).toFixed(2), 60, 380);
+      ctx.fillText('Bamboo v: ' + Math.hypot(balls[1].vx, balls[1].vy).toFixed(2), 360, 380);
+    }
+
+    function animate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const elapsed = timestamp - lastTimestamp;
+      frameCount++;
+
+      if (elapsed > 500) {
+        fps = Math.round((frameCount * 1000) / elapsed);
+        fpsDisplay.textContent = fps + ' FPS';
+        frameCount = 0;
+        lastTimestamp = timestamp;
+      }
+
+      updatePhysics();
+      render();
+      animationFrame = requestAnimationFrame(animate);
+    }
+
+    // --- CSV Export ---
+    function exportCSV() {
+      const m = computeMetrics();
+      const rows = [
+        ['Metric', 'Oak', 'Bamboo', 'Delta'],
+        ['Density (g/cm³)', m.oakDensity, m.bambooDensity, (m.oakDensity - m.bambooDensity).toFixed(2)],
+        ['Restitution', m.restitution, m.restitution, '0.00'],
+        ['Friction (μ)', m.oakFric, m.bambooFric, (m.oakFric - m.bambooFric).toFixed(2)],
+        ['Terminal Velocity (m/s)', m.oakVel, m.bambooVel, (m.bambooVel - m.oakVel).toFixed(2)],
+        ['Bounce Height (cm)', m.oakBounce, m.bambooBounce, (m.bambooBounce - m.oakBounce).toFixed(1)],
+        ['Winner', m.winner, '', '']
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kineticzen_oak_vs_bamboo_telemetry.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      copyFeedback.textContent = 'CSV exported ✓';
+      setTimeout(() => copyFeedback.textContent = '', 2500);
+    }
+
+    // --- Copy Scenario Link (with current params) ---
+    function copyScenarioLink() {
+      const base = 'https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/oak-vs-bamboo-epic-ball-maze-physics-duel.html';
+      const url = new URL(base);
+      url.searchParams.set('oakD', params.oakDensity.toFixed(2));
+      url.searchParams.set('bambooD', params.bambooDensity.toFixed(2));
+      url.searchParams.set('rest', params.restitution.toFixed(2));
+      url.searchParams.set('grav', params.gravity.toFixed(2));
+      url.searchParams.set('slip', params.bambooSlip.toFixed(2));
+      navigator.clipboard.writeText(url.toString()).then(() => {
+        copyFeedback.textContent = 'Scenario link copied ✓';
+        setTimeout(() => copyFeedback.textContent = '', 2500);
+      }).catch(() => {
+        copyFeedback.textContent = 'Press Ctrl+C to copy';
+        setTimeout(() => copyFeedback.textContent = '', 2500);
+      });
+    }
+
+    // --- Event Listeners ---
+    oakDensitySlider.addEventListener('input', updateFromSliders);
+    bambooDensitySlider.addEventListener('input', updateFromSliders);
+    restitutionSlider.addEventListener('input', updateFromSliders);
+    gravitySlider.addEventListener('input', updateFromSliders);
+    bambooSlipSlider.addEventListener('input', updateFromSliders);
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const preset = e.target.dataset.preset;
+        applyPreset(preset);
+        presetBtns.forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+      });
+    });
+
+    exportCsvBtn.addEventListener('click', exportCSV);
+    copyLinkBtn.addEventListener('click', copyScenarioLink);
+    resetSimBtn.addEventListener('click', () => {
+      applyPreset('default');
+      presetBtns.forEach(b => b.classList.remove('active'));
+      document.querySelector('.preset-btn[data-preset="default"]').classList.add('active');
+      resetBalls();
+    });
+
+    // --- Initialization ---
+    function init() {
+      // Check for URL params
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('oakD')) {
+        params.oakDensity = parseFloat(urlParams.get('oakD')) || 1.20;
+        params.bambooDensity = parseFloat(urlParams.get('bambooD')) || 0.75;
+        params.restitution = parseFloat(urlParams.get('rest')) || 0.62;
+        params.gravity = parseFloat(urlParams.get('grav')) || 1.00;
+        params.bambooSlip = parseFloat(urlParams.get('slip')) || 0.15;
+        params.preset = 'custom';
+        setSliderValuesFromParams();
+        updateUI();
+      } else {
+        applyPreset('default');
+        document.querySelector('.preset-btn[data-preset="default"]').classList.add('active');
+      }
+
+      resetBalls();
+      updateUI();
+      render();
+
+      // start animation loop
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      lastTimestamp = 0;
+      frameCount = 0;
+      animationFrame = requestAnimationFrame(animate);
+    }
+
+    // Resize canvas for crispness (optional)
+    function handleCanvasResize() {
+      const container = canvas.parentElement;
+      const width = container.clientWidth - 40; // padding
+      if (width > 300 && width < 1400) {
+        canvas.width = width;
+        canvas.height = Math.round(width * 0.66);
+      }
+    }
+
+    window.addEventListener('resize', handleCanvasResize);
+    handleCanvasResize();
+    init();
+  })();
+</script>
+</body>
+</html>
