@@ -44,7 +44,8 @@
     "Submarine Giants & Underwater Habitats: 3D Size Shock",
     "Flying Giants: 5 Largest Birds & Pterosaurs in 3D",
     "Superyachts to Supertankers: 5-Stage Ocean Size Shock",
-    "5 Prehistoric Killers: 3D Size Shock Unlocked!"
+    "5 Prehistoric Killers: 3D Size Shock Unlocked!",
+    "World's Largest Insects & Arthropods: 3D Size Shock"
   ],
   "used_items": [
     "V-2 Rocket",
@@ -85,12 +86,6 @@
   "used_domains": [],
   "playlist_id": "PLUPlT-3KTRy4",
   "published_videos": [
-    {
-      "video_id": "GJV6ubVkHn0",
-      "title": "Smallest to Largest Exoplanets & Rogue Planets #shorts",
-      "published_at": 1795052283,
-      "ab_tested": true
-    },
     {
       "video_id": "mlJ4Osu-liY",
       "title": "Neutron Stars vs White Dwarfs vs Hypergiants: 3D Size Shock #shorts",
@@ -316,12 +311,19 @@
     {
       "video_id": "JF8s6k2bwLQ",
       "title": "Superyachts to Supertankers: 5-Stage Ocean Size Shock #shorts",
-      "published_at": 1796751953
+      "published_at": 1796751953,
+      "ab_tested": true
     },
     {
       "video_id": "yorqD9klnUs",
       "title": "5 Prehistoric Killers: 3D Size Shock Unlocked! #shorts",
-      "published_at": 1796780601
+      "published_at": 1796780601,
+      "ab_tested": true
+    },
+    {
+      "video_id": "uWIq4yWi72w",
+      "title": "World's Largest Insects & Arthropods: 3D Size Shock #shorts",
+      "published_at": 1796837769
     }
   ]
 }
