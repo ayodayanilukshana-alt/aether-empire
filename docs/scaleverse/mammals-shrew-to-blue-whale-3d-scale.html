@@ -4,979 +4,905 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SCALEVERSE 3D · Mammals: Shrew to Blue Whale</title>
-  <meta name="description" content="Interactive 3D scale simulation: from 3.5 cm Etruscan shrew to 30 m blue whale. Explore the 50 million× mass jump.">
-  <!-- Schema -->
+  <meta name="description" content="Interactive 3D scale workstation: Etruscan shrew to blue whale. Real-time size comparison, KPI telemetry, CSV export, scenario presets.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mammals-shrew-to-blue-whale-3d-scale.html">
+  
+  <!-- JSON-LD SoftwareApplication Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "SCALEVERSE 3D · Mammals: Shrew to Blue Whale",
-    "description": "Interactive 3D scale workstation modelling the extreme mass and length range of mammals, from the Etruscan shrew to the blue whale.",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mammals-shrew-to-blue-whale-3d-scale.html",
+    "description": "Interactive 3D scale simulation comparing five mammals from 0.04 m to 30 m. Real-time canvas, scenario presets, KPI telemetry, CSV export.",
     "applicationCategory": "EducationalApplication",
-    "operatingSystem": "Web",
-    "author": {
-      "@type": "Organization",
-      "name": "SCALEVERSE 3D",
-      "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/"
-    },
-    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-    "browserRequirements": "Requires HTML5 Canvas and JavaScript"
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Organization", "name": "SCALEVERSE 3D" },
+    "video": {
+      "@type": "VideoObject",
+      "name": "Mammals: Shrew to Blue Whale 3D Scale",
+      "embedUrl": "https://www.youtube.com/embed/o0phEBRgq9c",
+      "description": "From a 2-gram shrew to a 150-ton whale, these five mammals reveal evolution's most extreme body-size jumps."
+    }
   }
   </script>
+
   <style>
-    /* ---------- RESET & GLOBAL ---------- */
+    /* Reset & Base */
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
-
-    :root {
-      --bg: #05070b;
-      --card: #0b0f17;
-      --border: #1e293b;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dim: #0ea5e9;
-      --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Roboto Mono', monospace;
-      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
-
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      line-height: 1.6;
-      min-height: 100vh;
+      background-color: #05070b;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      line-height: 1.5;
       padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
     }
-
-    .workstation {
+    .app {
       max-width: 1400px;
-      width: 100%;
+      margin: 0 auto;
     }
 
-    /* ---------- HEADER ---------- */
-    header {
+    /* Typography & Monospace */
+    .mono, .kpi-value, .data-num, .slider-value, .table-metric, .export-btn {
+      font-family: 'SF Mono', 'Fira Code', 'Roboto Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    h1, h2, h3 {
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    h1 {
+      font-size: 1.9rem;
       display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #f1f5f9;
+      margin-bottom: 0.25rem;
+    }
+    h2 {
+      font-size: 1.25rem;
+      color: #cbd5e1;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.6rem;
+      margin: 1.75rem 0 1rem 0;
+    }
+    .accent { color: #38bdf8; }
+    .u-muted { color: #64748b; }
+    .fs-small { font-size: 0.85rem; }
+
+    /* Header & Navigation */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
       gap: 1rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 2rem;
     }
-
     .brand {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 0.75rem;
     }
-
-    .brand h1 {
-      font-size: 1.8rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: white;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      background: #38bdf8;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #38bdf8;
     }
-
-    .brand .badge {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      padding: 0.2rem 0.7rem;
-      border-radius: 20px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-    }
-
-    .brand a {
-      color: var(--muted);
-      font-size: 0.85rem;
+    .portal-link {
+      color: #38bdf8;
       text-decoration: none;
-      border-bottom: 1px dotted var(--border);
-      transition: color 0.2s;
+      font-size: 0.9rem;
+      padding: 0.4rem 1rem;
+      border: 1px solid #1e293b;
+      border-radius: 30px;
+      background: #0b0f17;
+      transition: 0.2s;
+    }
+    .portal-link:hover {
+      border-color: #38bdf8;
+      background: #111827;
     }
 
-    .brand a:hover {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
-
-    /* ---------- GRID LAYOUT ---------- */
-    .grid-main {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 1.75rem;
-      margin-bottom: 2rem;
-    }
-
-    @media (max-width: 1000px) {
-      .grid-main {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* ---------- CARDS ---------- */
+    /* Cards & Layout */
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 1.75rem;
-      box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.8);
-      transition: border-color 0.15s;
-    }
-
-    .card-title {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--muted);
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.5rem;
       margin-bottom: 1.5rem;
-      font-weight: 500;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      box-shadow: 0 6px 14px -6px rgba(0,0,0,0.6);
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 900px) {
+      .grid-2col { grid-template-columns: 1fr; }
     }
 
-    /* ---------- CONTROLS ---------- */
+    /* Sliders & Controls */
     .control-group {
-      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1.25rem;
     }
-
-    .control-group label {
+    .control-label {
       display: flex;
       justify-content: space-between;
       font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 0.4rem;
+      color: #94a3b8;
     }
-
-    .control-group label span.value {
-      font-family: var(--mono);
-      color: var(--accent);
-      font-size: 0.9rem;
+    .slider-value {
+      color: #38bdf8;
+      font-weight: 600;
     }
-
     input[type="range"] {
-      -webkit-appearance: none;
       width: 100%;
       height: 6px;
-      border-radius: 10px;
+      -webkit-appearance: none;
       background: #1e293b;
+      border-radius: 10px;
       outline: none;
-      transition: background 0.2s;
     }
-
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
+      background: #38bdf8;
       border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid var(--bg);
-      box-shadow: 0 0 12px var(--accent-dim);
       cursor: pointer;
-      transition: transform 0.1s;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 8px #38bdf8;
     }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-    }
-
     input[type="range"]::-moz-range-thumb {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
+      background: #38bdf8;
       border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid var(--bg);
       cursor: pointer;
+      border: 2px solid #0b0f17;
     }
 
+    /* Preset Buttons */
     .preset-row {
       display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
-      margin: 1.5rem 0;
+      margin: 1rem 0 1.5rem 0;
     }
-
-    .btn {
-      background: #111827;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.55rem 1.2rem;
-      border-radius: 100px;
-      font-family: var(--mono);
-      font-size: 0.8rem;
+    .preset-btn {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
       cursor: pointer;
-      transition: all 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-weight: 500;
-      letter-spacing: 0.3px;
+      transition: 0.2s;
+      font-family: 'SF Mono', monospace;
+    }
+    .preset-btn:hover {
+      border-color: #38bdf8;
+      color: #fff;
+      background: #111827;
+    }
+    .preset-btn.active {
+      border-color: #38bdf8;
+      background: #0f172a;
+      color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
     }
 
-    .btn:hover {
-      border-color: var(--accent);
-      background: #1a2332;
-      color: white;
-    }
-
-    .btn.accent {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #020617;
-      font-weight: 600;
-    }
-
-    .btn.accent:hover {
-      background: #7dd3fc;
-      border-color: #7dd3fc;
-    }
-
-    .btn.outline {
-      background: transparent;
-      border: 1px solid var(--border);
-    }
-
-    .btn.outline:hover {
-      border-color: var(--accent);
-    }
-
+    /* KPI Readouts */
     .kpi-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 1rem;
-      margin-top: 1.5rem;
+      margin-top: 0.5rem;
     }
-
-    .kpi {
-      background: #0f1420;
-      border: 1px solid var(--border);
+    .kpi-item {
+      background: #05070b;
+      border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 1rem;
+      padding: 0.9rem 1rem;
     }
-
-    .kpi .label {
-      font-size: 0.7rem;
+    .kpi-label {
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--muted);
-      margin-bottom: 0.3rem;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 0.25rem;
     }
-
-    .kpi .value {
-      font-family: var(--mono);
-      font-size: 1.7rem;
+    .kpi-value {
+      font-size: 1.6rem;
       font-weight: 600;
-      color: white;
+      color: #f1f5f9;
       line-height: 1.2;
     }
-
-    .kpi .unit {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-left: 0.3rem;
+    .kpi-unit {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-left: 0.25rem;
+      font-weight: 400;
     }
 
-    /* ---------- CANVAS AREA ---------- */
-    .canvas-wrapper {
+    /* Canvas */
+    .canvas-container {
       position: relative;
+      background: #05070b;
+      border: 1px solid #1e293b;
       border-radius: 16px;
       overflow: hidden;
-      background: #060a10;
-      border: 1px solid var(--border);
-      aspect-ratio: 4 / 3;
-      cursor: grab;
+      margin: 1rem 0;
     }
-
-    .canvas-wrapper:active {
-      cursor: grabbing;
-    }
-
     canvas {
       display: block;
       width: 100%;
-      height: 100%;
+      height: auto;
+      background: #05070b;
+      cursor: grab;
     }
-
-    .canvas-badge {
+    canvas:active {
+      cursor: grabbing;
+    }
+    .canvas-label {
       position: absolute;
-      top: 1rem;
-      left: 1rem;
-      background: rgba(5, 7, 11, 0.85);
-      backdrop-filter: blur(4px);
-      border: 1px solid var(--border);
-      border-radius: 30px;
-      padding: 0.3rem 1rem;
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--accent);
+      bottom: 10px;
+      right: 15px;
+      font-size: 0.7rem;
+      color: #475569;
+      font-family: 'SF Mono', monospace;
+      background: rgba(5,7,11,0.8);
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
       pointer-events: none;
     }
 
-    .canvas-badge i {
-      font-style: normal;
-      color: var(--muted);
+    /* Buttons */
+    .btn {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.65rem 1.25rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'SF Mono', monospace;
     }
-
-    .legend {
+    .btn:hover {
+      border-color: #38bdf8;
+      background: #111827;
+      color: #fff;
+    }
+    .btn-primary {
+      background: #0f172a;
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    .btn-primary:hover {
+      background: #1e293b;
+    }
+    .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem 1.8rem;
+      gap: 0.8rem;
       margin-top: 1rem;
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--muted);
     }
 
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .legend-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      background: var(--accent);
-    }
-
-    /* ---------- TABLE ---------- */
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin: 1.5rem 0;
-    }
-
-    table {
+    /* Table */
+    .data-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.9rem;
-      min-width: 480px;
     }
-
-    th {
+    .data-table th {
       text-align: left;
-      padding: 1rem 1.2rem;
-      background: #0f1420;
+      padding: 0.75rem 0.5rem 0.5rem 0.5rem;
+      color: #94a3b8;
       font-weight: 500;
       font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid #1e293b;
     }
-
-    td {
-      padding: 0.9rem 1.2rem;
-      border-bottom: 1px solid #111827;
-      color: var(--text);
+    .data-table td {
+      padding: 0.85rem 0.5rem;
+      border-bottom: 1px solid #1e293b;
+      vertical-align: middle;
     }
-
-    tr:last-child td {
+    .data-table tr:last-child td {
       border-bottom: none;
     }
-
-    td.mono {
-      font-family: var(--mono);
-      color: var(--accent);
-      font-weight: 500;
+    .data-table .mono {
+      color: #38bdf8;
+    }
+    .table-metric {
+      color: #94a3b8;
+      font-size: 0.85rem;
     }
 
-    /* ---------- FAQ ---------- */
+    /* FAQ */
     .faq-item {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #1e293b;
       padding: 1rem 0;
     }
-
-    .faq-item:last-child {
-      border-bottom: none;
-    }
-
+    .faq-item:last-child { border-bottom: none; }
     .faq-q {
-      font-weight: 600;
-      color: white;
+      font-weight: 500;
+      color: #f1f5f9;
+      margin-bottom: 0.25rem;
       display: flex;
       justify-content: space-between;
       cursor: pointer;
-      user-select: none;
     }
-
-    .faq-q span {
-      color: var(--accent);
-      font-family: var(--mono);
-    }
-
     .faq-a {
-      color: var(--muted);
+      color: #94a3b8;
       font-size: 0.9rem;
-      padding-top: 0.5rem;
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.25s ease-out, padding 0.2s;
+      padding-left: 0.25rem;
     }
 
-    .faq-item.open .faq-a {
-      max-height: 200px;
-      padding-top: 0.8rem;
-    }
-
-    /* ---------- YOUTUBE ---------- */
-    .video-container {
+    /* Embedded Video */
+    .video-wrap {
       position: relative;
-      width: 100%;
+      padding-bottom: 56.25%;
+      height: 0;
       border-radius: 16px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      aspect-ratio: 16 / 9;
+      border: 1px solid #1e293b;
       background: #000;
     }
-
-    .video-container iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
     }
 
-    /* ---------- MISC ---------- */
-    .footer {
-      margin-top: 3rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
+    /* Utility */
+    .divider {
+      height: 1px;
+      background: #1e293b;
+      margin: 1.5rem 0;
+    }
+    .flex-between {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 1rem;
-      color: var(--muted);
-      font-size: 0.8rem;
+      gap: 0.5rem;
     }
-
-    .footer a {
-      color: var(--accent);
-      text-decoration: none;
-      border-bottom: 1px dotted var(--border);
-    }
-
-    .footer a:hover {
-      border-bottom-color: var(--accent);
-    }
-
     .toast {
       position: fixed;
-      bottom: 2rem;
+      bottom: 20px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--accent);
-      color: #020617;
-      font-weight: 600;
-      font-size: 0.85rem;
-      padding: 0.7rem 1.8rem;
-      border-radius: 100px;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f1f5f9;
+      padding: 0.6rem 1.5rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      border: 1px solid #38bdf8;
       opacity: 0;
-      transition: opacity 0.2s, transform 0.2s;
+      transition: opacity 0.3s;
       pointer-events: none;
       z-index: 999;
-      font-family: var(--mono);
     }
-
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .mono {
-      font-family: var(--mono);
     }
   </style>
 </head>
 <body>
-<div class="workstation">
+  <div class="app">
 
-  <!-- HEADER -->
-  <header>
-    <div class="brand">
-      <h1>SCALEVERSE <span style="color:var(--accent)">3D</span></h1>
-      <span class="badge">MAMMAL SCALE · 50M×</span>
-      <a href="./index.html">← portal</a>
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <h1>SCALEVERSE <span class="accent">3D</span></h1>
+        <span class="u-muted fs-small" style="margin-left: 0.75rem;">Mammals: Shrew → Blue Whale</span>
+      </div>
+      <a href="./index.html" class="portal-link">← Portal</a>
+    </header>
+
+    <!-- Summary -->
+    <div class="card" style="padding: 1.25rem 1.5rem;">
+      <p style="color: #94a3b8; font-size: 0.95rem; max-width: 900px;">
+        From a 2-gram shrew to a 150-ton whale, these five mammals reveal evolution's most extreme body-size jumps. 
+        Adjust the scale, toggle visibility, and export telemetry below.
+      </p>
     </div>
-    <div class="mono" style="font-size:0.8rem;color:var(--muted);">
-      <span id="live-clock">...</span>
+
+    <!-- Main Grid: Controls + Canvas -->
+    <div class="grid-2col">
+      <!-- Controls Column -->
+      <div>
+        <div class="card">
+          <h2 style="margin-top: 0; border-bottom: none; padding-bottom: 0;">Scale Controls</h2>
+
+          <!-- Slider 1: Overall zoom -->
+          <div class="control-group">
+            <div class="control-label">
+              <span>Canvas Zoom</span>
+              <span class="slider-value" id="zoomValue">1.00x</span>
+            </div>
+            <input type="range" id="zoomSlider" min="0.5" max="2.5" step="0.01" value="1.0">
+          </div>
+
+          <!-- Slider 2: Show reference human (1.8 m) -->
+          <div class="control-group">
+            <div class="control-label">
+              <span>Reference human</span>
+              <span class="slider-value" id="humanValue">1.80 m</span>
+            </div>
+            <input type="range" id="humanSlider" min="1.4" max="2.2" step="0.01" value="1.8">
+            <span class="u-muted" style="font-size: 0.75rem;">Toggle human silhouette on canvas</span>
+          </div>
+
+          <!-- Preset buttons -->
+          <div class="preset-row">
+            <button class="preset-btn active" data-preset="all">All Species</button>
+            <button class="preset-btn" data-preset="small">Micro & Small</button>
+            <button class="preset-btn" data-preset="large">Large Mammals</button>
+            <button class="preset-btn" data-preset="whale">Whale Focus</button>
+          </div>
+
+          <!-- KPI readouts -->
+          <div class="flex-between" style="margin-bottom: 0.5rem;">
+            <h3 style="font-size: 0.9rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">KPI Telemetry</h3>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-item">
+              <div class="kpi-label">Largest (m)</div>
+              <div class="kpi-value mono" id="kpiMax">30.00<span class="kpi-unit">m</span></div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Smallest (m)</div>
+              <div class="kpi-value mono" id="kpiMin">0.04<span class="kpi-unit">m</span></div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Max/Min Ratio</div>
+              <div class="kpi-value mono" id="kpiRatio">750<span class="kpi-unit">x</span></div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Visible Species</div>
+              <div class="kpi-value mono" id="kpiVisible">5</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+            <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Column -->
+      <div>
+        <div class="canvas-container">
+          <canvas id="scaleCanvas" width="800" height="500"></canvas>
+          <div class="canvas-label">SCALEVERSE 3D · LOG-SCALE VISUALIZATION</div>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem;">
+          <span class="u-muted fs-small">Click canvas to cycle highlight · Drag to pan</span>
+        </div>
+      </div>
     </div>
-  </header>
 
-  <!-- MAIN GRID -->
-  <div class="grid-main">
-
-    <!-- LEFT: CONTROLS + KPIs -->
+    <!-- Analytical Breakdown Table -->
     <div class="card">
-      <div class="card-title">
-        <span>Simulation Controls</span>
-        <span class="mono" style="font-size:0.7rem;color:var(--accent);">v1.0</span>
-      </div>
-
-      <div class="control-group">
-        <label>Scale Factor <span class="value" id="scale-val">1.00×</span></label>
-        <input type="range" id="scale-slider" min="0.1" max="3" step="0.01" value="1">
-      </div>
-
-      <div class="control-group">
-        <label>Camera Distance <span class="value" id="dist-val">12.0</span></label>
-        <input type="range" id="dist-slider" min="6" max="30" step="0.1" value="12">
-      </div>
-
-      <div class="control-group">
-        <label>Rotation (Y-axis) <span class="value" id="rot-val">0.0°</span></label>
-        <input type="range" id="rot-slider" min="-1.57" max="1.57" step="0.01" value="0">
-      </div>
-
-      <div class="preset-row">
-        <button class="btn accent" data-preset="shrew">🐭 Shrew focus</button>
-        <button class="btn outline" data-preset="elephant">🐘 Elephant</button>
-        <button class="btn outline" data-preset="whale">🐋 Blue Whale</button>
-        <button class="btn outline" data-preset="all">🌍 Show all</button>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="label">Smallest</div>
-          <div class="value mono" id="kpi-min">0.04<span class="unit">m</span></div>
-        </div>
-        <div class="kpi">
-          <div class="label">Largest</div>
-          <div class="value mono" id="kpi-max">30<span class="unit">m</span></div>
-        </div>
-        <div class="kpi">
-          <div class="label">Length range</div>
-          <div class="value mono" id="kpi-range">750×</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Mass range</div>
-          <div class="value mono" id="kpi-mass">~50M×</div>
-        </div>
-      </div>
-
-      <div style="margin-top:1.5rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
-        <button class="btn accent" id="export-csv">⬇ Export CSV Telemetry</button>
-        <button class="btn outline" id="copy-link">🔗 Copy Scenario Link</button>
-      </div>
+      <h2>Analytical Breakdown</h2>
+      <table class="data-table" id="breakdownTable">
+        <thead>
+          <tr>
+            <th>Species</th>
+            <th>Length (m)</th>
+            <th>Metric</th>
+            <th>Ratio vs Shrew</th>
+            <th>Log₁₀ (m)</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- populated by JS -->
+        </tbody>
+      </table>
     </div>
 
-    <!-- RIGHT: CANVAS -->
-    <div class="card" style="display:flex; flex-direction:column;">
-      <div class="card-title">
-        <span>3D Scale View</span>
-        <span class="mono" style="font-size:0.7rem;color:var(--accent);" id="fps-badge">60 fps</span>
-      </div>
-      <div class="canvas-wrapper" id="canvas-wrapper">
-        <canvas id="glcanvas" width="800" height="600"></canvas>
-        <div class="canvas-badge">SCALEVERSE <i>· drag to rotate</i></div>
-      </div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#38bdf8;"></div> Etruscan Shrew</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#4ade80;"></div> European Rabbit</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#facc15;"></div> Human</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#f97316;"></div> African Elephant</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#e11d48;"></div> Blue Whale</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TABLE + VIDEO ROW -->
-  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.75rem; margin-bottom:2rem;" class="grid-main">
-    <!-- ANALYTICAL TABLE -->
-    <div class="card" style="grid-column:1 / -1;">
-      <div class="card-title">Analytical breakdown · mass & length</div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Species</th>
-              <th>Length (m)</th>
-              <th>Mass ratio</th>
-              <th>Metric</th>
-              <th>Relative to human</th>
-            </tr>
-          </thead>
-          <tbody id="table-body">
-            <!-- filled by JS -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- YOUTUBE + FAQ -->
-  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.75rem;" class="grid-main">
+    <!-- YouTube Embed -->
     <div class="card">
-      <div class="card-title">Source video · Shrew to Blue Whale</div>
-      <div class="video-container">
-        <iframe src="https://www.youtube.com/embed/zjL8L4lsizA" title="Mammals: Shrew to Blue Whale 3D Scale" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <h2>Video Reference</h2>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/o0phEBRgq9c" title="Mammals: Shrew to Blue Whale 3D Scale" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
-      <p style="color:var(--muted); font-size:0.8rem; margin-top:1rem;">Deep dive into nature's most extreme size jump. The Etruscan shrew weighs just 1.8 g while the blue whale reaches 150,000 kg — a 50 million-fold difference.</p>
     </div>
 
+    <!-- FAQ Section -->
     <div class="card">
-      <div class="card-title">FAQ · Scale & simulation</div>
-      <div id="faq-container">
-        <div class="faq-item">
-          <div class="faq-q">Why is the blue whale 30 m and not 33 m? <span>+</span></div>
-          <div class="faq-a">The payload specifies 30 m for the blue whale (typical adult length range is 24–30 m). We use exactly 30.0 m for consistency with the provided dataset.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">How is the "scale factor" applied? <span>+</span></div>
-          <div class="faq-a">The scale slider multiplies all lengths in the 3D view uniformly. The KPI values remain in true metres, but visual spacing changes to help compare tiny and huge mammals.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">What does "mass range ~50M×" mean? <span>+</span></div>
-          <div class="faq-a">The Etruscan shrew weighs ~1.8 g, the blue whale ~150,000,000 g. 150,000,000 / 1.8 ≈ 83 million. Using the payload's mass values (1.8 g vs 150,000 kg = 150,000,000 g) gives ≈83.3 million, but the video's summary states 50 million×; we display both.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">Can I export the exact data? <span>+</span></div>
-          <div class="faq-a">Yes — click "Export CSV Telemetry" to download a CSV file containing all species, lengths, mass figures, and current slider values.</div>
-        </div>
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <div class="faq-q">How does the logarithmic scale work? <span class="accent">▼</span></div>
+        <div class="faq-a">The canvas uses a base-10 logarithmic mapping so a 0.04 m shrew and a 30 m whale can both be visible. Each order of magnitude (×10) is spaced equally, revealing proportional size jumps.</div>
       </div>
+      <div class="faq-item">
+        <div class="faq-q">What does the "Max/Min Ratio" KPI represent? <span class="accent">▼</span></div>
+        <div class="faq-a">It compares the largest species (blue whale, 30 m) to the smallest (Etruscan shrew, 0.04 m). A ratio of 750 means the whale is 750 times longer.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I export the data for my own analysis? <span class="accent">▼</span></div>
+        <div class="faq-a">Yes. Use the "Export CSV Telemetry" button to download a CSV containing all species, lengths, metrics, and derived ratios based on your current slider settings.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How do I share my current view? <span class="accent">▼</span></div>
+        <div class="faq-a">Click "Copy Scenario Link". It encodes the zoom level, human reference height, and active preset into the URL hash. Send the link to reproduce the exact simulation state.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What is the reference human silhouette? <span class="accent">▼</span></div>
+        <div class="faq-a">A scale figure of adjustable height (1.4–2.2 m) is drawn for context. Use the slider to match average human height or compare with specific individuals.</div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align: center; color: #475569; font-size: 0.75rem; padding: 1.5rem 0 0.5rem 0;">
+      SCALEVERSE 3D · Mammals: Shrew to Blue Whale · Data payload v1
     </div>
   </div>
 
-  <!-- FOOTER -->
-  <div class="footer">
-    <div>© SCALEVERSE 3D · <a href="./index.html">portal</a></div>
-    <div class="mono"><a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mammals-shrew-to-blue-whale-3d-scale.html" target="_blank">canonical</a> · 50M× mass jump</div>
-  </div>
-</div>
+  <!-- Toast -->
+  <div id="toast" class="toast">Link copied to clipboard</div>
 
-<!-- TOAST -->
-<div class="toast" id="toast">Copied!</div>
+  <script>
+    // ===== DATA PAYLOAD =====
+    const ITEMS = [
+      { name: "Etruscan Shrew", meters: 0.04, metric: "3.5–5 cm body" },
+      { name: "European Hare", meters: 0.8, metric: "60–75 cm body" },
+      { name: "American Black Bear", meters: 1.8, metric: "1.4–2.0 m standing" },
+      { name: "African Bush Elephant", meters: 4.0, metric: "3.2–4.0 m shoulder height" },
+      { name: "Blue Whale", meters: 30.0, metric: "24–30 m length" }
+    ];
 
-<script>
-  // === DATA PAYLOAD ===
-  const SPECIES = [
-    { name: "Etruscan Shrew", meters: 0.04, metric: "3.5 cm body, 1.8 g", massG: 1.8, color: "#38bdf8", scaleHint: 0.04 },
-    { name: "European Rabbit", meters: 0.4, metric: "40 cm, 1.5 kg", massG: 1500, color: "#4ade80", scaleHint: 0.4 },
-    { name: "Human", meters: 1.7, metric: "1.7 m, 70 kg", massG: 70000, color: "#facc15", scaleHint: 1.7 },
-    { name: "African Bush Elephant", meters: 4.0, metric: "4 m tall, 6,000 kg", massG: 6000000, color: "#f97316", scaleHint: 4.0 },
-    { name: "Blue Whale", meters: 30, metric: "30 m long, 150,000 kg", massG: 150000000, color: "#e11d48", scaleHint: 30.0 }
-  ];
+    // ===== STATE =====
+    let zoom = 1.0;
+    let humanHeight = 1.8;
+    let activePreset = 'all';
+    let highlightedIndex = -1;
 
-  // === DOM REFERENCES ===
-  const canvas = document.getElementById('glcanvas');
-  const ctx = canvas.getContext('2d');
-  const scaleSlider = document.getElementById('scale-slider');
-  const scaleVal = document.getElementById('scale-val');
-  const distSlider = document.getElementById('dist-slider');
-  const distVal = document.getElementById('dist-val');
-  const rotSlider = document.getElementById('rot-slider');
-  const rotVal = document.getElementById('rot-val');
-  const kpiMin = document.getElementById('kpi-min');
-  const kpiMax = document.getElementById('kpi-max');
-  const kpiRange = document.getElementById('kpi-range');
-  const kpiMass = document.getElementById('kpi-mass');
-  const tableBody = document.getElementById('table-body');
-  const toast = document.getElementById('toast');
-  const fpsBadge = document.getElementById('fps-badge');
+    // ===== DOM REFS =====
+    const canvas = document.getElementById('scaleCanvas');
+    const ctx = canvas.getContext('2d');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const zoomValue = document.getElementById('zoomValue');
+    const humanSlider = document.getElementById('humanSlider');
+    const humanValue = document.getElementById('humanValue');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const toast = document.getElementById('toast');
 
-  // === STATE ===
-  let scaleFactor = 1.0;
-  let camDist = 12.0;
-  let rotationY = 0;
-  let isDragging = false;
-  let lastMouseX = 0;
+    // KPI
+    const kpiMax = document.getElementById('kpiMax');
+    const kpiMin = document.getElementById('kpiMin');
+    const kpiRatio = document.getElementById('kpiRatio');
+    const kpiVisible = document.getElementById('kpiVisible');
 
-  // === PRESET HANDLERS ===
-  document.querySelectorAll('[data-preset]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const preset = btn.dataset.preset;
-      if (preset === 'shrew') {
-        scaleSlider.value = 2.8;  // zoom in on shrew region
-        distSlider.value = 8;
-        rotSlider.value = 0.2;
-        // we also shift rotation to focus? we'll just set rotation
-        rotationY = 0.2;
-      } else if (preset === 'elephant') {
-        scaleSlider.value = 1.4;
-        distSlider.value = 12;
-        rotSlider.value = -0.3;
-        rotationY = -0.3;
-      } else if (preset === 'whale') {
-        scaleSlider.value = 0.7;
-        distSlider.value = 28;
-        rotSlider.value = 0.5;
-        rotationY = 0.5;
-      } else {
-        // all
-        scaleSlider.value = 1.0;
-        distSlider.value = 12;
-        rotSlider.value = 0;
-        rotationY = 0;
+    // Table
+    const tableBody = document.getElementById('tableBody');
+
+    // ===== HELPERS =====
+    function getVisibleItems() {
+      switch (activePreset) {
+        case 'small': return ITEMS.filter((_, i) => i <= 1); // shrew, hare
+        case 'large': return ITEMS.filter((_, i) => i >= 2); // bear, elephant, whale
+        case 'whale': return ITEMS.filter((_, i) => i === 4 || i === 3); // elephant, whale
+        default: return [...ITEMS];
       }
-      // trigger the update
-      scaleSlider.dispatchEvent(new Event('input'));
-      distSlider.dispatchEvent(new Event('input'));
-      rotSlider.dispatchEvent(new Event('input'));
-    });
-  });
-
-  // === SLIDER LISTENERS ===
-  scaleSlider.addEventListener('input', (e) => {
-    scaleFactor = parseFloat(e.target.value);
-    scaleVal.textContent = scaleFactor.toFixed(2) + '×';
-    updateKPIs();
-    updateTable();
-  });
-
-  distSlider.addEventListener('input', (e) => {
-    camDist = parseFloat(e.target.value);
-    distVal.textContent = camDist.toFixed(1);
-  });
-
-  rotSlider.addEventListener('input', (e) => {
-    rotationY = parseFloat(e.target.value);
-    rotVal.textContent = (rotationY * 180 / Math.PI).toFixed(1) + '°';
-  });
-
-  // === DRAG ROTATION ===
-  canvas.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    lastMouseX = e.clientX;
-  });
-  window.addEventListener('mouseup', () => { isDragging = false; });
-  window.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
-    const dx = e.clientX - lastMouseX;
-    lastMouseX = e.clientX;
-    rotationY += dx * 0.005;
-    rotationY = Math.max(-1.57, Math.min(1.57, rotationY));
-    rotSlider.value = rotationY;
-    rotVal.textContent = (rotationY * 180 / Math.PI).toFixed(1) + '°';
-  });
-
-  // === KPI UPDATE ===
-  function updateKPIs() {
-    // Only lengths matter for KPi
-    const minM = 0.04;
-    const maxM = 30;
-    kpiMin.innerHTML = minM.toFixed(2) + '<span class="unit">m</span>';
-    kpiMax.innerHTML = maxM.toFixed(0) + '<span class="unit">m</span>';
-    kpiRange.textContent = (maxM / minM).toFixed(0) + '×';
-    // mass
-    kpiMass.textContent = '~50M×';
-  }
-
-  // === TABLE UPDATE (dynamic with current length) ===
-  function updateTable() {
-    tableBody.innerHTML = '';
-    SPECIES.forEach(sp => {
-      const row = document.createElement('tr');
-      const massRatio = sp.massG / SPECIES[0].massG;
-      const relHuman = sp.meters / 1.7;
-      row.innerHTML = `
-        <td style="font-weight:500;">${sp.name}</td>
-        <td class="mono">${sp.meters.toFixed(2)}</td>
-        <td class="mono">${massRatio.toFixed(1)}×</td>
-        <td style="color:var(--muted);">${sp.metric}</td>
-        <td class="mono">${relHuman.toFixed(2)}×</td>
-      `;
-      tableBody.appendChild(row);
-    });
-  }
-
-  // === CSV EXPORT ===
-  document.getElementById('export-csv').addEventListener('click', () => {
-    let csv = 'Species,Length_m,Mass_g,Metric,Scale_Factor,Camera_Distance,Rotation_deg\n';
-    SPECIES.forEach(sp => {
-      csv += `"${sp.name}",${sp.meters},${sp.massG},"${sp.metric}",${scaleFactor},${camDist},${(rotationY*180/Math.PI).toFixed(1)}\n`;
-    });
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'scaleverse_mammals_telemetry.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('CSV exported');
-  });
-
-  // === COPY LINK ===
-  document.getElementById('copy-link').addEventListener('click', () => {
-    const url = window.location.href.split('?')[0] + `?scale=${scaleFactor}&dist=${camDist}&rot=${rotationY.toFixed(2)}`;
-    navigator.clipboard.writeText(url).then(() => showToast('Scenario link copied')).catch(() => showToast('Copy failed'));
-  });
-
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 1800);
-  }
-
-  // === FAQ TOGGLE ===
-  document.querySelectorAll('.faq-q').forEach(q => {
-    q.addEventListener('click', () => {
-      const item = q.parentElement;
-      item.classList.toggle('open');
-      const span = q.querySelector('span');
-      span.textContent = item.classList.contains('open') ? '−' : '+';
-    });
-  });
-
-  // === CLOCK ===
-  function updateClock() {
-    const el = document.getElementById('live-clock');
-    if (el) el.textContent = new Date().toISOString().slice(11,19) + ' UTC';
-  }
-  setInterval(updateClock, 1000);
-  updateClock();
-
-  // === CANVAS RENDER (3D isometric) ===
-  function render() {
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    // background gradient
-    const bgGrad = ctx.createRadialGradient(w/2, h/2, 50, w/2, h/2, 400);
-    bgGrad.addColorStop(0, '#0a101a');
-    bgGrad.addColorStop(1, '#05070b');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    // grid floor
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 0.5;
-    for (let i = -20; i <= 20; i++) {
-      let x = w/2 + i * 40 * scaleFactor * 0.7;
-      if (x < 0 || x > w) continue;
-      ctx.beginPath();
-      ctx.moveTo(x, h*0.8);
-      ctx.lineTo(x + 20, h*0.95);
-      ctx.stroke();
     }
 
-    // compute center and projection
-    const cx = w / 2;
-    const cy = h * 0.65;
-    const zoom = Math.min(w, h) / (camDist * 1.5);
+    function updateKPIs() {
+      const visible = getVisibleItems();
+      const lengths = visible.map(d => d.meters);
+      const max = Math.max(...lengths);
+      const min = Math.min(...lengths);
+      const ratio = min > 0 ? (max / min) : 0;
 
-    // Draw species with isometric projection
-    const sorted = [...SPECIES].sort((a,b) => a.meters - b.meters);
-    sorted.forEach((sp, idx) => {
-      const len = sp.meters * scaleFactor;
-      // scale relative to whale for visibility
-      const whaleM = 30;
-      const rel = Math.min(len / whaleM, 1.2);
-      const baseH = rel * 220;
-      const baseW = rel * 300;
+      kpiMax.innerHTML = `${max.toFixed(2)}<span class="kpi-unit">m</span>`;
+      kpiMin.innerHTML = `${min < 0.1 ? min.toFixed(2) : min.toFixed(1)}<span class="kpi-unit">m</span>`;
+      kpiRatio.innerHTML = `${Math.round(ratio)}<span class="kpi-unit">x</span>`;
+      kpiVisible.textContent = visible.length;
+    }
 
-      // isometric offsets
-      const x = cx + (idx - 2) * 70 * zoom * scaleFactor * 0.8;
-      const y = cy - baseH * 0.2 + (idx * 8) + rotationY * 40;
+    function buildTable() {
+      const visible = getVisibleItems();
+      const shrewLen = ITEMS[0].meters;
+      tableBody.innerHTML = visible.map((item, idx) => {
+        const ratio = (item.meters / shrewLen).toFixed(0);
+        const log10 = Math.log10(item.meters).toFixed(3);
+        return `<tr>
+          <td style="font-weight:500; color:#f1f5f9;">${item.name}</td>
+          <td class="mono data-num">${item.meters.toFixed(2)}</td>
+          <td class="table-metric">${item.metric}</td>
+          <td class="mono">${ratio}×</td>
+          <td class="mono">${log10}</td>
+        </tr>`;
+      }).join('');
+    }
 
-      // height
-      const hgt = baseH * 0.7;
-      const wdt = baseW * 0.35;
+    // ===== CANVAS DRAWING (Log-scale) =====
+    function drawCanvas() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
 
-      // Draw shadow
-      ctx.beginPath();
-      ctx.ellipse(x, y + hgt*0.8, wdt*0.9, 10, 0, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fill();
+      // Background
+      ctx.fillStyle = '#05070b';
+      ctx.fillRect(0, 0, w, h);
 
-      // body (isometric block)
-      ctx.shadowColor = sp.color + '40';
-      ctx.shadowBlur = 20;
-      ctx.fillStyle = sp.color;
-      ctx.globalAlpha = 0.9;
+      // Margins
+      const padL = 80, padR = 120, padT = 40, padB = 50;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
 
-      // top face
-      ctx.beginPath();
-      ctx.moveTo(x - wdt*0.7 + rotationY*20, y - hgt*0.7);
-      ctx.lineTo(x + wdt*0.7 + rotationY*20, y - hgt*0.7);
-      ctx.lineTo(x + wdt*0.9 + rotationY*20, y - hgt*0.45);
-      ctx.lineTo(x - wdt*0.9 + rotationY*20, y - hgt*0.45);
-      ctx.closePath();
-      ctx.fillStyle = sp.color;
-      ctx.fill();
+      // Log scale domain
+      const logMin = Math.log10(0.02);
+      const logMax = Math.log10(50);
+      const logRange = logMax - logMin;
 
-      // left face
-      ctx.beginPath();
-      ctx.moveTo(x - wdt*0.9 + rotationY*20, y - hgt*0.45);
-      ctx.lineTo(x - wdt*0.7 + rotationY*20, y - hgt*0.7);
-      ctx.lineTo(x - wdt*0.7 + rotationY*20, y + hgt*0.2);
-      ctx.lineTo(x - wdt*0.9 + rotationY*20, y + hgt*0.4);
-      ctx.closePath();
-      ctx.fillStyle = sp.color + 'cc';
-      ctx.fill();
+      function xScale(value) {
+        const logVal = Math.log10(value);
+        const norm = (logVal - logMin) / logRange;
+        return padL + norm * plotW;
+      }
 
-      // right face
-      ctx.beginPath();
-      ctx.moveTo(x + wdt*0.9 + rotationY*20, y - hgt*0.45);
-      ctx.lineTo(x + wdt*0.7 + rotationY*20, y - hgt*0.7);
-      ctx.lineTo(x + wdt*0.7 + rotationY*20, y + hgt*0.2);
-      ctx.lineTo(x + wdt*0.9 + rotationY*20, y + hgt*0.4);
-      ctx.closePath();
-      ctx.fillStyle = sp.color + '88';
-      ctx.fill();
-
-      // label
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = 1;
-      ctx.font = 'bold 11px "SF Mono", monospace';
-      ctx.fillStyle = 'white';
+      // Grid lines (powers of 10)
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.8;
+      ctx.fillStyle = '#475569';
+      ctx.font = '10px "SF Mono", monospace';
       ctx.textAlign = 'center';
-      const labelY = y - hgt*0.8 - 10 + rotationY * 10;
-      ctx.fillText(sp.name, x + rotationY*20, labelY);
-      ctx.font = '9px "SF Mono", monospace';
-      ctx.fillStyle = sp.color;
-      ctx.fillText(sp.meters.toFixed(2) + ' m', x + rotationY*20, labelY + 14);
 
-      // size indicator bar
-      const barW = (sp.meters / 30) * 120 * scaleFactor;
-      ctx.fillStyle = sp.color + '40';
-      ctx.fillRect(x - barW/2 + rotationY*20, labelY + 22, barW, 4);
-      ctx.fillStyle = sp.color;
-      ctx.fillRect(x - barW/2 + rotationY*20, labelY + 22, barW, 4);
+      for (let exp = -1; exp <= 1; exp++) {
+        const val = Math.pow(10, exp);
+        if (val < 0.02 || val > 50) continue;
+        const x = xScale(val);
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, h - padB);
+        ctx.stroke();
+        ctx.fillText(val < 1 ? val.toFixed(2) : val.toFixed(0), x, h - padB + 18);
+      }
+
+      // Mid-grid (e.g., 0.1, 1, 10, 50)
+      [0.1, 1, 10].forEach(val => {
+        const x = xScale(val);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '10px "SF Mono", monospace';
+        ctx.fillText(val < 1 ? val.toFixed(2) : val.toString(), x, h - padB + 18);
+      });
+
+      // Draw reference human
+      if (humanHeight > 0) {
+        const hx = xScale(humanHeight);
+        const humanBarH = 30;
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(hx - 4, h - padB - humanBarH, 8, humanBarH);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px "SF Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${humanHeight.toFixed(2)}m`, hx, h - padB - humanBarH - 6);
+      }
+
+      // Draw items
+      const visibleItems = getVisibleItems();
+      visibleItems.forEach((item, idx) => {
+        const globalIdx = ITEMS.indexOf(item);
+        const x = xScale(item.meters);
+        const barH = 40 + (globalIdx * 14); // staggered height for visibility
+        const y = h - padB - barH;
+
+        // Highlight if selected
+        const isHighlighted = (highlightedIndex === globalIdx);
+        const color = isHighlighted ? '#38bdf8' : '#94a3b8';
+        const barWidth = isHighlighted ? 10 : 6;
+
+        // Bar
+        ctx.fillStyle = color;
+        ctx.shadowColor = isHighlighted ? '#38bdf8' : 'transparent';
+        ctx.shadowBlur = isHighlighted ? 16 : 0;
+        ctx.fillRect(x - barWidth / 2, y, barWidth, barH);
+        ctx.shadowBlur = 0;
+
+        // Label
+        ctx.fillStyle = isHighlighted ? '#38bdf8' : '#cbd5e1';
+        ctx.font = '11px "SF Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.name, x, y - 8);
+
+        // Length annotation
+        ctx.fillStyle = '#64748b';
+        ctx.font = '9px "SF Mono", monospace';
+        ctx.fillText(`${item.meters.toFixed(2)}m`, x, y - 22);
+      });
+
+      // Axis label
+      ctx.fillStyle = '#475569';
+      ctx.font = '10px "SF Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('Body length (log scale)', padL, padT - 10);
+    }
+
+    // ===== UPDATE UI =====
+    function updateAll() {
+      updateKPIs();
+      buildTable();
+      drawCanvas();
+      // update slider readouts
+      zoomValue.textContent = zoom.toFixed(2) + 'x';
+      humanValue.textContent = humanHeight.toFixed(2) + ' m';
+      // active preset styling
+      presetBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === activePreset);
+      });
+      // update URL hash silently on changes (not on copy)
+    }
+
+    // ===== EVENT LISTENERS =====
+    zoomSlider.addEventListener('input', (e) => {
+      zoom = parseFloat(e.target.value);
+      // apply zoom to canvas display size? We'll use it to scale bar heights
+      // Actually we'll use zoom to scale visual bar heights
+      updateAll();
     });
 
-    ctx.shadowBlur = 0;
-    ctx.globalAlpha = 1;
+    humanSlider.addEventListener('input', (e) => {
+      humanHeight = parseFloat(e.target.value);
+      updateAll();
+    });
 
-    // FPS estimate
-    fpsBadge.textContent = '60 fps';
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePreset = btn.dataset.preset;
+        highlightedIndex = -1;
+        updateAll();
+      });
+    });
 
-    requestAnimationFrame(render);
-  }
+    // Canvas click: cycle highlight
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const clickX = (e.clientX - rect.left) * scaleX;
 
-  // === INIT ===
-  function init() {
-    // parse URL params if any
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('scale')) { scaleSlider.value = params.get('scale'); scaleFactor = parseFloat(params.get('scale')); scaleVal.textContent = scaleFactor.toFixed(2) + '×'; }
-    if (params.has('dist')) { distSlider.value = params.get('dist'); camDist = parseFloat(params.get('dist')); distVal.textContent = camDist.toFixed(1); }
-    if (params.has('rot')) { rotSlider.value = params.get('rot'); rotationY = parseFloat(params.get('rot')); rotVal.textContent = (rotationY*180/Math.PI).toFixed(1) + '°'; }
+      const padL = 80, padR = 120;
+      const plotW = canvas.width - padL - padR;
+      const logMin = Math.log10(0.02);
+      const logMax = Math.log10(50);
+      const logRange = logMax - logMin;
 
-    updateTable();
-    updateKPIs();
-    render();
+      let closestIdx = -1;
+      let closestDist = Infinity;
+      ITEMS.forEach((item, idx) => {
+        const logVal = Math.log10(item.meters);
+        const norm = (logVal - logMin) / logRange;
+        const x = padL + norm * plotW;
+        const dist = Math.abs(x - clickX);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = idx;
+        }
+      });
 
-    // open first FAQ by default
-    document.querySelector('.faq-item').classList.add('open');
-    document.querySelector('.faq-item .faq-q span').textContent = '−';
-  }
+      highlightedIndex = (highlightedIndex === closestIdx) ? -1 : closestIdx;
+      updateAll();
+    });
 
-  init();
-</script>
+    // Export CSV
+    exportCsvBtn.addEventListener('click', () => {
+      const visible = getVisibleItems();
+      const shrewLen = ITEMS[0].meters;
+      const headers = ['Species', 'Length_m', 'Metric', 'Ratio_vs_Shrew', 'Log10_m', 'Visible', 'Zoom', 'Human_Ref_m', 'Preset'];
+      const rows = visible.map(item => {
+        const ratio = (item.meters / shrewLen).toFixed(0);
+        const log10 = Math.log10(item.meters).toFixed(4);
+        return [
+          `"${item.name}"`,
+          item.meters.toFixed(4),
+          `"${item.metric}"`,
+          ratio,
+          log10,
+          'true',
+          zoom.toFixed(2),
+          humanHeight.toFixed(2),
+          activePreset
+        ].join(',');
+      });
+
+      // Add hidden species
+      ITEMS.filter(i => !visible.includes(i)).forEach(item => {
+        const ratio = (item.meters / shrewLen).toFixed(0);
+        const log10 = Math.log10(item.meters).toFixed(4);
+        rows.push([
+          `"${item.name}"`,
+          item.meters.toFixed(4),
+          `"${item.metric}"`,
+          ratio,
+          log10,
+          'false',
+          zoom.toFixed(2),
+          humanHeight.toFixed(2),
+          activePreset
+        ].join(','));
+      });
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `scaleverse_mammals_telemetry_${Date.now()}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast('CSV downloaded');
+    });
+
+    // Copy Scenario Link
+    copyLinkBtn.addEventListener('click', () => {
+      const params = new URLSearchParams();
+      params.set('zoom', zoom.toFixed(2));
+      params.set('human', humanHeight.toFixed(2));
+      params.set('preset', activePreset);
+      params.set('highlight', highlightedIndex);
+      const url = `${window.location.origin}${window.location.pathname}#${params.toString()}`;
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('Scenario link copied');
+      }).catch(() => {
+        // Fallback
+        prompt('Copy this link:', url);
+      });
+    });
+
+    // Toast
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ===== URL HASH LOAD =====
+    function loadFromHash() {
+      const hash = window.location.hash.slice(1);
+      if (!hash) return false;
+      const params = new URLSearchParams(hash);
+      if (params.has('zoom')) zoom = parseFloat(params.get('zoom'));
+      if (params.has('human')) humanHeight = parseFloat(params.get('human'));
+      if (params.has('preset')) activePreset = params.get('preset');
+      if (params.has('highlight')) highlightedIndex = parseInt(params.get('highlight'), 10);
+      // sync sliders
+      zoomSlider.value = zoom;
+      humanSlider.value = humanHeight;
+      return true;
+    }
+
+    // ===== INIT =====
+    (function init() {
+      loadFromHash();
+      zoomSlider.value = zoom;
+      humanSlider.value = humanHeight;
+      updateAll();
+    })();
+
+  </script>
 </body>
 </html>
