@@ -51,7 +51,8 @@
     "Goku vs Saitama: Epic Ball Maze Physics Duel",
     "Pineapple vs Watermelon: Juicy Ball Maze Duel",
     "Samurai vs Viking: Epic Ball Maze Physics Duel!",
-    "Rattlesnake vs Trapdoor: Deadly Ball Maze Duel"
+    "Rattlesnake vs Trapdoor: Deadly Ball Maze Duel",
+    "Ocelot vs Caracal: Wild Ball Maze Physics Duel"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -66,12 +67,6 @@
   "used_domains": [],
   "playlist_id": "PLa-eIeoLvXlk",
   "published_videos": [
-    {
-      "video_id": "uVKnwOiKJQY",
-      "title": "Dragon vs Unicorn: Mythic Ball Maze Physics #shorts",
-      "published_at": 1795023225,
-      "ab_tested": true
-    },
     {
       "video_id": "w5_FBK-FcmQ",
       "title": "Mantis Shrimp vs Pistol Shrimp: Cavitation Ball Race #shorts",
@@ -304,6 +299,11 @@
       "video_id": "D1fnp6Luj6M",
       "title": "Rattlesnake vs Trapdoor: Deadly Ball Maze Duel #shorts",
       "published_at": 1796751791
+    },
+    {
+      "video_id": "M2dH4wHCRlI",
+      "title": "Ocelot vs Caracal: Wild Ball Maze Physics Duel #shorts",
+      "published_at": 1796780552
     }
   ]
 }
