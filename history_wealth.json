@@ -37,7 +37,10 @@
     "From 17,468 Tubes to a Quantum Brain: 90 Years of Power",
     "You Can't Survive Antarctica's Secret Lake",
     "Sleep Deprivation: 24 Hours vs 11 Days",
-    "What If You Buried $1M Gold in Space?"
+    "What If You Buried $1M Gold in Space?",
+    "What If a Supervolcano Erupts Tomorrow?",
+    "From 17,468 Tubes to a Quantum Brain: 90 Years of Power",
+    "5 Impossible Mega-Projects Being Built Right Now"
   ],
   "used_items": [],
   "used_domains": [],
@@ -154,7 +157,13 @@
     {
       "video_id": "uLm5BI9m7QM",
       "title": "You Can't Survive Antarctica's Secret Lake",
-      "published_at": 1796734079
+      "published_at": 1796734079,
+      "ab_tested": true
+    },
+    {
+      "video_id": "_AIphs64hDQ",
+      "title": "What If a Supervolcano Erupts Tomorrow?",
+      "published_at": 1796820285
     }
   ]
 }
