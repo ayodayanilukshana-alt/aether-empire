@@ -2,6 +2,16 @@
   {
     "pod": "PHYSICS",
     "channel_slug": "kineticzen",
+    "video_id": "j72Kw6sIJ4s",
+    "title": "Oak vs Bamboo: Epic Ball Maze Physics Duel",
+    "slug": "oak-vs-bamboo-epic-ball-maze-physics-duel",
+    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
+    "views": 1,
+    "published_at": "2026-12-09"
+  },
+  {
+    "pod": "PHYSICS",
+    "channel_slug": "kineticzen",
     "video_id": "MfSGaL8CoBE",
     "title": "Mangrove vs Coral: Coastal Ball Maze Physics Duel",
     "slug": "mangrove-vs-coral-coastal-ball-maze-physics-duel",
@@ -588,15 +598,5 @@
     "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
     "views": 1,
     "published_at": "2026-11-19"
-  },
-  {
-    "pod": "PHYSICS",
-    "channel_slug": "kineticzen",
-    "video_id": "uVKnwOiKJQY",
-    "title": "Dragon vs Unicorn: Mythic Ball Maze Physics",
-    "slug": "dragon-vs-unicorn-mythic-ball-maze-physics",
-    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
-    "views": 1,
-    "published_at": "2026-11-18"
   }
 ]
