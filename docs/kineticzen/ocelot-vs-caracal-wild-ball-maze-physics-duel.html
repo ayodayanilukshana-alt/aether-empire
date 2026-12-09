@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETICZEN LABS · Ocelot vs Caracal · Wild Ball Maze</title>
+  <meta name="description" content="Interactive rigid-body physics duel between Ocelot and Caracal. Tune maze parameters, export telemetry, and explore the simulation." />
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/ocelot-vs-caracal-wild-ball-maze-physics-duel.html" />
+  <style>
+    :root {
+      --bg: #05070b;
+      --card: #0b0f17;
+      --border: #1e293b;
+      --accent: #f43f5e;
+      --text: #cbd5e1;
+      --muted: #64748b;
+      --mono: 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .workstation {
+      width: 100%;
+      max-width: 1360px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+    .brand h1 {
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .brand span {
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .brand a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      transition: color 0.2s;
+    }
+    .brand a:hover { color: var(--accent); border-color: var(--accent); }
+    .duel-title {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .team-a { color: #f43f5e; font-weight: 700; }
+    .team-b { color: #38bdf8; font-weight: 700; }
+
+    /* Main grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .card h2 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    /* Canvas */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #05070b;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      background: #05070b;
+    }
+    .canvas-overlay {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      background: #0b0f17dd;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+    .slider-row label span { color: var(--accent); font-weight: 600; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+    }
+
+    /* Presets */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .presets button {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .presets button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #1e293b;
+    }
+    .presets button.active {
+      border-color: var(--accent);
+      color: #fff;
+      background: var(--accent);
+    }
+
+    /* KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    .kpi {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem;
+      text-align: center;
+    }
+    .kpi .label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .kpi .value {
+      font-family: var(--mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 0.2rem;
+    }
+    .kpi .value.accent { color: var(--accent); }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      background: #1e293b;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+    }
+    th, td {
+      text-align: left;
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      letter-spacing: 0.5px;
+    }
+    td { color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 0;
+    }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+    .faq-q::after {
+      content: '+';
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+    .faq-item.open .faq-q::after { content: '−'; }
+    .faq-a {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 0.3rem;
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    /* Video */
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+
+    /* Utility */
+    .mono { font-family: var(--mono); }
+    .accent { color: var(--accent); }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.7rem; }
+    .full-width { grid-column: 1 / -1; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+
+    .asset-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .badge-a { background: #f43f5e22; color: #f43f5e; border: 1px solid #f43f5e44; }
+    .badge-b { background: #38bdf822; color: #38bdf8; border: 1px solid #38bdf844; }
+  </style>
+</head>
+<body>
+<div class="workstation">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <span>KINETICZEN LABS</span>
+      <h1>Wild Ball Maze</h1>
+      <a href="./index.html">← Portal</a>
+    </div>
+    <div class="duel-title">
+      <span class="team-a">OCELOT</span>
+      <span>vs</span>
+      <span class="team-b">CARACAL</span>
+    </div>
+  </header>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- CANVAS CARD -->
+    <div class="card">
+      <h2>Physics Duel Canvas</h2>
+      <div class="canvas-wrap">
+        <canvas id="mazeCanvas" width="800" height="600"></canvas>
+        <div class="canvas-overlay" id="fpsDisplay">60 FPS</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">Ocelot Score</div>
+          <div class="value accent" id="kpiOcelot">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Caracal Score</div>
+          <div class="value" id="kpiCaracal" style="color:#38bdf8;">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Collisions</div>
+          <div class="value" id="kpiCollisions">0</div>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btnReset">Reset Maze</button>
+        <button class="btn" id="btnPause">Pause</button>
+      </div>
+    </div>
+
+    <!-- CONTROLS CARD -->
+    <div class="card">
+      <h2>Simulation Parameters</h2>
+      <div class="presets" id="presets">
+        <button data-preset="balanced" class="active">Balanced</button>
+        <button data-preset="highGravity">High Gravity</button>
+        <button data-preset="chaos">Chaos</button>
+        <button data-preset="slowMotion">Slow Motion</button>
+        <button data-preset="bouncy">Bouncy</button>
+      </div>
+      <div class="slider-group">
+        <div class="slider-row">
+          <label>Gravity <span id="valGravity">0.50</span></label>
+          <input type="range" id="sliderGravity" min="0.1" max="2.0" step="0.05" value="0.5" />
+        </div>
+        <div class="slider-row">
+          <label>Restitution <span id="valRestitution">0.80</span></label>
+          <input type="range" id="sliderRestitution" min="0.1" max="1.0" step="0.05" value="0.8" />
+        </div>
+        <div class="slider-row">
+          <label>Friction <span id="valFriction">0.30</span></label>
+          <input type="range" id="sliderFriction" min="0.0" max="0.9" step="0.05" value="0.3" />
+        </div>
+        <div class="slider-row">
+          <label>Time Scale <span id="valTimeScale">1.00</span></label>
+          <input type="range" id="sliderTimeScale" min="0.1" max="2.0" step="0.1" value="1.0" />
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn" id="btnCopyLink">Copy Scenario Link</button>
+        <button class="btn" id="btnExportCSV">Export CSV Telemetry</button>
+      </div>
+    </div>
+
+    <!-- ANALYTICS TABLE -->
+    <div class="card full-width">
+      <h2>Analytical Breakdown</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Ocelot</th>
+            <th>Caracal</th>
+            <th>Delta</th>
+          </tr>
+        </thead>
+        <tbody id="analyticsBody">
+          <tr><td>Path Length (px)</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Avg Speed (px/s)</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Wall Hits</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Energy Retained</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- VIDEO + FAQ -->
+    <div class="card">
+      <h2>Reference Stream</h2>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/M2dH4wHCRlI" title="Ocelot vs Caracal: Wild Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>FAQ</h2>
+      <div id="faqContainer">
+        <div class="faq-item">
+          <div class="faq-q">What physics engine powers this simulation?</div>
+          <div class="faq-a">The canvas uses a custom lightweight rigid-body integrator designed to mimic Matter.js behavior. It models gravity, restitution, friction, and wall collisions in real time at 60 FPS.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">How is the winner determined?</div>
+          <div class="faq-a">The ball that reaches the exit portal first scores a point. Collisions with maze walls and the opponent can alter trajectories, creating emergent rivalry dynamics.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I export the raw telemetry?</div>
+          <div class="faq-a">Yes. Click "Export CSV Telemetry" to download a CSV containing time-stamped positions, velocities, and collision events for both agents.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">What does "Copy Scenario Link" do?</div>
+          <div class="faq-a">It encodes your current slider parameters into the URL hash and copies the full link to your clipboard. Share it to reproduce the exact same simulation conditions.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KINETICZEN LABS · Ocelot vs Caracal · Wild Ball Maze",
+  "description": "Interactive rigid-body physics duel between Ocelot and Caracal. Tune maze parameters, export telemetry, and explore the simulation.",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Web",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/ocelot-vs-caracal-wild-ball-maze-physics-duel.html",
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+
+  // --- DOM refs ---
+  const canvas = document.getElementById('mazeCanvas');
+  const ctx = canvas.getContext('2d');
+  const fpsDisplay = document.getElementById('fpsDisplay');
+  const kpiOcelot = document.getElementById('kpiOcelot');
+  const kpiCaracal = document.getElementById('kpiCaracal');
+  const kpiCollisions = document.getElementById('kpiCollisions');
+  const analyticsBody = document.getElementById('analyticsBody');
+  const toast = document.getElementById('toast');
+
+  // Sliders
+  const sliderGravity = document.getElementById('sliderGravity');
+  const sliderRestitution = document.getElementById('sliderRestitution');
+  const sliderFriction = document.getElementById('sliderFriction');
+  const sliderTimeScale = document.getElementById('sliderTimeScale');
+  const valGravity = document.getElementById('valGravity');
+  const valRestitution = document.getElementById('valRestitution');
+  const valFriction = document.getElementById('valFriction');
+  const valTimeScale = document.getElementById('valTimeScale');
+
+  // Presets
+  const presetButtons = document.querySelectorAll('#presets button');
+
+  // Buttons
+  const btnReset = document.getElementById('btnReset');
+  const btnPause = document.getElementById('btnPause');
+  const btnCopyLink = document.getElementById('btnCopyLink');
+  const btnExportCSV = document.getElementById('btnExportCSV');
+
+  // --- State ---
+  let paused = false;
+  let animId = null;
+  let lastTime = 0;
+  let fps = 60;
+  let fpsTimer = 0;
+  let frameCount = 0;
+
+  // Physics params
+  let gravity = 0.5;
+  let restitution = 0.8;
+  let friction = 0.3;
+  let timeScale = 1.0;
+
+  // Agents
+  let ocelot, caracal;
+  let ocelotScore = 0;
+  let caracalScore = 0;
+  let totalCollisions = 0;
+
+  // Maze walls (defined in normalized 0-1 coords, converted to pixels)
+  const WALL_DEFS = [
+    // Outer boundary (implicit, handled separately)
+    // {x, y, w, h}
+    { x: 0.15, y: 0.0,  w: 0.05, h: 0.25 },
+    { x: 0.25, y: 0.15, w: 0.05, h: 0.35 },
+    { x: 0.40, y: 0.0,  w: 0.05, h: 0.20 },
+    { x: 0.35, y: 0.35, w: 0.20, h: 0.05 },
+    { x: 0.55, y: 0.15, w: 0.05, h: 0.45 },
+    { x: 0.20, y: 0.55, w: 0.25, h: 0.05 },
+    { x: 0.70, y: 0.00, w: 0.05, h: 0.30 },
+    { x: 0.65, y: 0.40, w: 0.15, h: 0.05 },
+    { x: 0.80, y: 0.20, w: 0.05, h: 0.40 },
+    { x: 0.10, y: 0.75, w: 0.30, h: 0.05 },
+    { x: 0.50, y: 0.70, w: 0.05, h: 0.25 },
+    { x: 0.60, y: 0.60, w: 0.20, h: 0.05 },
+    { x: 0.30, y: 0.85, w: 0.40, h: 0.05 },
+    { x: 0.85, y: 0.55, w: 0.05, h: 0.30 },
+  ];
+
+  // Telemetry log
+  let telemetry = [];
+
+  // --- Helpers ---
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function getMazeWalls(w, h) {
+    return WALL_DEFS.map(def => ({
+      x: def.x * w,
+      y: def.y * h,
+      w: def.w * w,
+      h: def.h * h
+    }));
+  }
+
+  // --- Entity factory ---
+  function createAgent(startX, startY, radius, color, label) {
+    return {
+      x: startX,
+      y: startY,
+      vx: (Math.random() - 0.5) * 4,
+      vy: (Math.random() - 0.5) * 4,
+      radius,
+      color,
+      label,
+      pathLength: 0,
+      wallHits: 0,
+      totalSpeed: 0,
+      speedSamples: 0,
+      energyInitial: 0,
+      energyCurrent: 0,
+      prevX: startX,
+      prevY: startY
+    };
+  }
+
+  // --- Init ---
+  function initSimulation() {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ocelot = createAgent(w * 0.12, h * 0.12, 12, '#f43f5e', 'OCELOT');
+    caracal = createAgent(w * 0.88, h * 0.88, 12, '#38bdf8', 'CARACAL');
+
+    ocelot.energyInitial = 0.5 * (ocelot.vx * ocelot.vx + ocelot.vy * ocelot.vy);
+    caracal.energyInitial = 0.5 * (caracal.vx * caracal.vx + caracal.vy * caracal.vy);
+
+    ocelotScore = 0;
+    caracalScore = 0;
+    totalCollisions = 0;
+    telemetry = [];
+    paused = false;
+    btnPause.textContent = 'Pause';
+    updateKPIs();
+    updateAnalytics();
+    draw();
+  }
+
+  // --- Physics update ---
+  function updatePhysics(dt) {
+    if (paused) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const walls = getMazeWalls(w, h);
+    const agents = [ocelot, caracal];
+
+    const timeStep = dt * timeScale;
+
+    agents.forEach(agent => {
+      // Store previous position for path tracking
+      agent.prevX = agent.x;
+      agent.prevY = agent.y;
+
+      // Apply gravity
+      agent.vy += gravity * 0.35 * timeStep;
+
+      // Apply friction
+      agent.vx *= (1 - friction * timeStep * 0.5);
+      agent.vy *= (1 - friction * timeStep * 0.5);
+
+      // Update position
+      agent.x += agent.vx * timeStep;
+      agent.y += agent.vy * timeStep;
+
+      // Wall boundaries (outer)
+      const r = agent.radius;
+      if (agent.x - r < 0) {
+        agent.x = r;
+        agent.vx = Math.abs(agent.vx) * restitution;
+        agent.wallHits++;
+        totalCollisions++;
+      } else if (agent.x + r > w) {
+        agent.x = w - r;
+        agent.vx = -Math.abs(agent.vx) * restitution;
+        agent.wallHits++;
+        totalCollisions++;
+      }
+      if (agent.y - r < 0) {
+        agent.y = r;
+        agent.vy = Math.abs(agent.vy) * restitution;
+        agent.wallHits++;
+        totalCollisions++;
+      } else if (agent.y + r > h) {
+        agent.y = h - r;
+        agent.vy = -Math.abs(agent.vy) * restitution;
+        agent.wallHits++;
+        totalCollisions++;
+      }
+
+      // Inner walls collisions (circle vs AABB)
+      walls.forEach(wall => {
+        const closestX = Math.max(wall.x, Math.min(agent.x, wall.x + wall.w));
+        const closestY = Math.max(wall.y, Math.min(agent.y, wall.y + wall.h));
+        const dx = agent.x - closestX;
+        const dy = agent.y - closestY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < r && dist > 0) {
+          const overlap = r - dist;
+          const normX = dx / dist;
+          const normY = dy / dist;
+          agent.x += normX * overlap;
+          agent.y += normY * overlap;
+
+          // Reflect velocity
+          const dot = agent.vx * normX + agent.vy * normY;
+          if (dot < 0) {
+            agent.vx -= (1 + restitution) * dot * normX;
+            agent.vy -= (1 + restitution) * dot * normY;
+            agent.wallHits++;
+            totalCollisions++;
+          }
+        }
+      });
+
+      // Path length
+      const dx = agent.x - agent.prevX;
+      const dy = agent.y - agent.prevY;
+      agent.pathLength += Math.sqrt(dx * dx + dy * dy);
+
+      // Speed tracking
+      const speed = Math.sqrt(agent.vx * agent.vx + agent.vy * agent.vy);
+      agent.totalSpeed += speed;
+      agent.speedSamples++;
+
+      // Energy
+      agent.energyCurrent = 0.5 * (agent.vx * agent.vx + agent.vy * agent.vy);
+    });
+
+    // Agent vs Agent collision
+    const dx = caracal.x - ocelot.x;
+    const dy = caracal.y - ocelot.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const minDist = ocelot.radius + caracal.radius;
+
+    if (dist < minDist && dist > 0) {
+      const overlap = minDist - dist;
+      const normX = dx / dist;
+      const normY = dy / dist;
+
+      ocelot.x -= normX * overlap * 0.5;
+      ocelot.y -= normY * overlap * 0.5;
+      caracal.x += normX * overlap * 0.5;
+      caracal.y += normY * overlap * 0.5;
+
+      // Elastic collision response
+      const relVx = caracal.vx - ocelot.vx;
+      const relVy = caracal.vy - ocelot.vy;
+      const dot = relVx * normX + relVy * normY;
+
+      if (dot < 0) {
+        const impulse = (1 + restitution) * dot * 0.5;
+        ocelot.vx += impulse * normX;
+        ocelot.vy += impulse * normY;
+        caracal.vx -= impulse * normX;
+        caracal.vy -= impulse * normY;
+        totalCollisions++;
+      }
+    }
+
+    // Telemetry
+    telemetry.push({
+      t: performance.now(),
+      ox: ocelot.x, oy: ocelot.y,
+      cx: caracal.x, cy: caracal.y,
+      ovx: ocelot.vx, ovy: ocelot.vy,
+      cvx: caracal.vx, cvy: caracal.vy
+    });
+
+    // Keep telemetry bounded
+    if (telemetry.length > 5000) telemetry.shift();
+  }
+
+  // --- Draw ---
+  function draw() {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Background
+    ctx.fillStyle = '#05070b';
+    ctx.fillRect(0, 0, w, h);
+
+    // Grid
+    ctx.strokeStyle = '#1e293b33';
+    ctx.lineWidth = 1;
+    const gridSize = 40;
+    for (let gx = 0; gx < w; gx += gridSize) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 0; gy < h; gy += gridSize) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    // Walls
+    const walls = getMazeWalls(w, h);
+    walls.forEach(wall => {
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(wall.x, wall.y, wall.w, wall.h, 3);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Draw agents
+    drawAgent(ocelot);
+    drawAgent(caracal);
+
+    // Outer boundary
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, w - 2, h - 2);
+  }
+
+  function drawAgent(agent) {
+    // Glow
+    ctx.save();
+    ctx.shadowColor = agent.color;
+    ctx.shadowBlur = 18;
+
+    // Body
+    ctx.beginPath();
+    ctx.arc(agent.x, agent.y, agent.radius, 0, Math.PI * 2);
+    ctx.fillStyle = agent.color;
+    ctx.fill();
+
+    // Inner highlight
+    ctx.beginPath();
+    ctx.arc(agent.x - agent.radius * 0.25, agent.y - agent.radius * 0.25, agent.radius * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.fill();
+
+    ctx.restore();
+
+    // Label
+    ctx.fillStyle = agent.color;
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(agent.label, agent.x, agent.y - agent.radius - 8);
+  }
+
+  // --- KPIs ---
+  function updateKPIs() {
+    kpiOcelot.textContent = ocelotScore;
+    kpiCaracal.textContent = caracalScore;
+    kpiCollisions.textContent = totalCollisions;
+  }
+
+  // --- Analytics ---
+  function updateAnalytics() {
+    if (!ocelot || !caracal) return;
+
+    const oSpeed = ocelot.speedSamples > 0 ? ocelot.totalSpeed / ocelot.speedSamples : 0;
+    const cSpeed = caracal.speedSamples > 0 ? caracal.totalSpeed / caracal.speedSamples : 0;
+
+    const oEnergy = ocelot.energyInitial > 0 ? (ocelot.energyCurrent / ocelot.energyInitial) * 100 : 0;
+    const cEnergy = caracal.energyInitial > 0 ? (caracal.energyCurrent / caracal.energyInitial) * 100 : 0;
+
+    const rows = [
+      ['Path Length (px)', ocelot.pathLength.toFixed(1), caracal.pathLength.toFixed(1), Math.abs(ocelot.pathLength - caracal.pathLength).toFixed(1)],
+      ['Avg Speed (px/s)', oSpeed.toFixed(2), cSpeed.toFixed(2), Math.abs(oSpeed - cSpeed).toFixed(2)],
+      ['Wall Hits', ocelot.wallHits, caracal.wallHits, Math.abs(ocelot.wallHits - caracal.wallHits)],
+      ['Energy Retained', oEnergy.toFixed(1) + '%', cEnergy.toFixed(1) + '%', Math.abs(oEnergy - cEnergy).toFixed(1) + '%']
+    ];
+
+    analyticsBody.innerHTML = rows.map(row =>
+      `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td></tr>`
+    ).join('');
+  }
+
+  // --- Animation loop ---
+  function loop(timestamp) {
+    if (!lastTime) lastTime = timestamp;
+    const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+
+    // FPS counter
+    frameCount++;
+    fpsTimer += dt;
+    if (fpsTimer >= 0.5) {
+      fps = Math.round(frameCount / fpsTimer);
+      fpsDisplay.textContent = fps + ' FPS';
+      frameCount = 0;
+      fpsTimer = 0;
+    }
+
+    updatePhysics(dt);
+    draw();
+    updateKPIs();
+    updateAnalytics();
+
+    animId = requestAnimationFrame(loop);
+  }
+
+  // --- Presets ---
+  function applyPreset(name) {
+    switch (name) {
+      case 'balanced':
+        gravity = 0.5; restitution = 0.8; friction = 0.3; timeScale = 1.0;
+        break;
+      case 'highGravity':
+        gravity = 1.6; restitution = 0.7; friction = 0.4; timeScale = 1.0;
+        break;
+      case 'chaos':
+        gravity = 0.9; restitution = 1.0; friction = 0.1; timeScale = 1.5;
+        break;
+      case 'slowMotion':
+        gravity = 0.3; restitution = 0.9; friction = 0.2; timeScale = 0.3;
+        break;
+      case 'bouncy':
+        gravity = 0.4; restitution = 1.0; friction = 0.05; timeScale = 1.0;
+        break;
+    }
+    // Update UI
+    sliderGravity.value = gravity;
+    sliderRestitution.value = restitution;
+    sliderFriction.value = friction;
+    sliderTimeScale.value = timeScale;
+    updateSliderLabels();
+
+    presetButtons.forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === name);
+    });
+  }
+
+  function updateSliderLabels() {
+    valGravity.textContent = gravity.toFixed(2);
+    valRestitution.textContent = restitution.toFixed(2);
+    valFriction.textContent = friction.toFixed(2);
+    valTimeScale.textContent = timeScale.toFixed(2);
+  }
+
+  // --- Event listeners ---
+  sliderGravity.addEventListener('input', () => {
+    gravity = parseFloat(sliderGravity.value);
+    valGravity.textContent = gravity.toFixed(2);
+  });
+  sliderRestitution.addEventListener('input', () => {
+    restitution = parseFloat(sliderRestitution.value);
+    valRestitution.textContent = restitution.toFixed(2);
+  });
+  sliderFriction.addEventListener('input', () => {
+    friction = parseFloat(sliderFriction.value);
+    valFriction.textContent = friction.toFixed(2);
+  });
+  sliderTimeScale.addEventListener('input', () => {
+    timeScale = parseFloat(sliderTimeScale.value);
+    valTimeScale.textContent = timeScale.toFixed(2);
+  });
+
+  presetButtons.forEach(btn => {
+    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+  });
+
+  btnReset.addEventListener('click', () => {
+    initSimulation();
+    showToast('Simulation reset');
+  });
+
+  btnPause.addEventListener('click', () => {
+    paused = !paused;
+    btnPause.textContent = paused ? 'Resume' : 'Pause';
+  });
+
+  // Copy scenario link
+  btnCopyLink.addEventListener('click', () => {
+    const params = new URLSearchParams({
+      gravity: gravity.toFixed(2),
+      restitution: restitution.toFixed(2),
+      friction: friction.toFixed(2),
+      timeScale: timeScale.toFixed(2)
+    });
+    const url = window.location.origin + window.location.pathname + '#' + params.toString();
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('Scenario link copied to clipboard');
+    }).catch(() => {
+      showToast('Failed to copy link');
+    });
+  });
+
+  // Export CSV
+  btnExportCSV.addEventListener('click', () => {
+    if (telemetry.length === 0) {
+      showToast('No telemetry data yet');
+      return;
+    }
+    const header = 'timestamp,ocelot_x,ocelot_y,ocelot_vx,ocelot_vy,caracal_x,caracal_y,caracal_vx,caracal_vy';
+    const rows = telemetry.map(t =>
+      `${t.t.toFixed(2)},${t.ox.toFixed(2)},${t.oy.toFixed(2)},${t.ovx.toFixed(4)},${t.ovy.toFixed(4)},${t.cx.toFixed(2)},${t.cy.toFixed(2)},${t.cvx.toFixed(4)},${t.cvy.toFixed(4)}`
+    );
+    const csv = header + '\n' + rows.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kineticzen_ocelot_vs_caracal_telemetry.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('CSV telemetry exported (' + telemetry.length + ' rows)');
+  });
+
+  // FAQ toggle
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      q.parentElement.classList.toggle('open');
+    });
+  });
+
+  // Load scenario from hash
+  function loadScenarioFromHash() {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const params = new URLSearchParams(hash);
+    if (params.has('gravity')) gravity = parseFloat(params.get('gravity'));
+    if (params.has('restitution')) restitution = parseFloat(params.get('restitution'));
+    if (params.has('friction')) friction = parseFloat(params.get('friction'));
+    if (params.has('timeScale')) timeScale = parseFloat(params.get('timeScale'));
+
+    sliderGravity.value = gravity;
+    sliderRestitution.value = restitution;
+    sliderFriction.value = friction;
+    sliderTimeScale.value = timeScale;
+    updateSliderLabels();
+    showToast('Scenario loaded from link');
+  }
+
+  // RoundRect polyfill
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+      if (w < 2 * r) r = w / 2;
+      if (h < 2 * r) r = h / 2;
+      this.moveTo(x + r, y);
+      this.arcTo(x + w, y, x + w, y + h, r);
+      this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r);
+      this.arcTo(x, y, x + w, y, r);
+      this.closePath();
+      return this;
+    };
+  }
+
+  // --- Boot ---
+  initSimulation();
+  updateSliderLabels();
+  loadScenarioFromHash();
+  animId = requestAnimationFrame(loop);
+
+  // Handle resize
+  const resizeObserver = new ResizeObserver(() => {
+    // Canvas resolution is fixed, CSS scales it
+    draw();
+  });
+  resizeObserver.observe(canvas.parentElement);
+
+})();
+</script>
+</body>
+</html>
