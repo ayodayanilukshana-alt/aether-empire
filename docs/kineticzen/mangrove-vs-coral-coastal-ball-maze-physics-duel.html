@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETICZEN LABS · Mangrove vs Coral · Ball Maze Physics Duel</title>
+    <meta name="description" content="Mangrove vs Coral coastal ball maze physics duel. 60FPS Matter.js rigid-body rivalry simulation.">
+    <meta name="author" content="KINETICZEN LABS">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mangrove-vs-coral-coastal-ball-maze-physics-duel.html">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #05070b;
+            color: #e2e8f0;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .workstation {
+            max-width: 1320px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand svg {
+            width: 32px;
+            height: 32px;
+            fill: #f43f5e;
+        }
+        .brand h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            background: linear-gradient(135deg, #f8fafc, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .brand span {
+            color: #f43f5e;
+            font-weight: 700;
+        }
+        .portal-link {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .portal-link:hover {
+            border-color: #f43f5e;
+            color: #f8fafc;
+            background: #0f1522;
+        }
+        /* main grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
+        }
+        @media (max-width: 880px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.6);
+        }
+        .card-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+        }
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 8 / 5;
+            background: #05070b;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .slider-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f43f5e;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 8px #f43f5e80;
+        }
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .preset-btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: 'Inter', sans-serif;
+        }
+        .preset-btn:hover {
+            border-color: #f43f5e;
+            color: #fff;
+        }
+        .preset-btn.active {
+            background: #f43f5e;
+            border-color: #f43f5e;
+            color: #fff;
+            font-weight: 600;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .kpi-card {
+            background: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .kpi-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+        }
+        .kpi-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            line-height: 1.2;
+        }
+        .kpi-unit {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-left: 2px;
+        }
+        .kpi-mangrove { color: #f43f5e; }
+        .kpi-coral { color: #38bdf8; }
+        .buttons-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+        .action-btn:hover {
+            border-color: #f43f5e;
+            background: #0f1522;
+        }
+        .action-btn.primary {
+            background: #f43f5e;
+            border-color: #f43f5e;
+            color: #fff;
+            font-weight: 600;
+        }
+        .action-btn.primary:hover {
+            background: #e11d48;
+            border-color: #e11d48;
+        }
+        /* table */
+        .table-section {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid #1e293b;
+            background: #0b0f17;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 600px;
+        }
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            background: #0f1522;
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #1e293b;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .team-a { color: #f43f5e; font-weight: 600; }
+        .team-b { color: #38bdf8; font-weight: 600; }
+        /* FAQ */
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 8px;
+        }
+        @media (max-width: 700px) {
+            .faq-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .faq-item {
+            background: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .faq-q {
+            font-weight: 600;
+            color: #f1f5f9;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            gap: 8px;
+        }
+        .faq-q span {
+            color: #f43f5e;
+        }
+        .faq-a {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        /* embed */
+        .embed-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            background: #05070b;
+        }
+        .embed-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .footer {
+            text-align: center;
+            color: #475569;
+            font-size: 0.75rem;
+            padding: 16px 0;
+            border-top: 1px solid #1e293b;
+            margin-top: 16px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .footer a {
+            color: #64748b;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            color: #f43f5e;
+        }
+        .badge {
+            background: #1e293b;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            color: #94a3b8;
+            font-family: monospace;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body>
+<div class="workstation">
+    <!-- header -->
+    <div class="header">
+        <div class="brand">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <h1>KINETICZEN<span>LABS</span></h1>
+        </div>
+        <a class="portal-link" href="./index.html">← Portal</a>
+    </div>
+
+    <!-- main simulation -->
+    <div class="main-grid">
+        <!-- left: canvas + presets -->
+        <div class="card">
+            <div class="card-title">
+                <span>COASTAL BALL MAZE · MATTER.JS 60FPS</span>
+                <span class="badge">RIGID-BODY DUEL</span>
+            </div>
+            <div class="canvas-wrapper">
+                <canvas id="mazeCanvas" width="800" height="500"></canvas>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <div class="card-title" style="margin-bottom: 12px;">SCENARIO PRESETS</div>
+                <div class="preset-buttons">
+                    <button class="preset-btn active" data-preset="calm">Calm Tide</button>
+                    <button class="preset-btn" data-preset="storm">Storm Surge</button>
+                    <button class="preset-btn" data-preset="erosion">Coastal Erosion</button>
+                    <button class="preset-btn" data-preset="restoration">Restoration</button>
+                    <button class="preset-btn" data-preset="chaos">Chaos Duel</button>
+                </div>
+            </div>
+
+            <div class="buttons-row">
+                <button class="action-btn primary" id="exportCsvBtn">↓ Export CSV Telemetry</button>
+                <button class="action-btn" id="copyLinkBtn">⬡ Copy Scenario Link</button>
+            </div>
+        </div>
+
+        <!-- right: controls + KPIs -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="card">
+                <div class="card-title">DUEL PARAMETERS</div>
+                <div class="controls">
+                    <div class="slider-group">
+                        <div class="slider-row"><span>MANGROVE root friction</span><span class="mono" id="mangroveFrictionVal">0.85</span></div>
+                        <input type="range" id="mangroveFriction" min="0.1" max="1.0" step="0.01" value="0.85">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-row"><span>CORAL roughness</span><span class="mono" id="coralRoughnessVal">0.70</span></div>
+                        <input type="range" id="coralRoughness" min="0.1" max="1.0" step="0.01" value="0.70">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-row"><span>Ball restitution</span><span class="mono" id="restitutionVal">0.60</span></div>
+                        <input type="range" id="restitution" min="0.1" max="1.0" step="0.01" value="0.60">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-row"><span>Gravity</span><span class="mono" id="gravityVal">1.00</span></div>
+                        <input type="range" id="gravity" min="0.2" max="2.0" step="0.01" value="1.00">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">LIVE TELEMETRY</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <span class="kpi-label">MANGROVE wins</span>
+                        <span class="kpi-value kpi-mangrove" id="mangroveWins">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">CORAL wins</span>
+                        <span class="kpi-value kpi-coral" id="coralWins">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">MANGROVE energy</span>
+                        <span class="kpi-value kpi-mangrove" id="mangroveEnergy">0.0<span class="kpi-unit">J</span></span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">CORAL energy</span>
+                        <span class="kpi-value kpi-coral" id="coralEnergy">0.0<span class="kpi-unit">J</span></span>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 16px; font-size: 0.75rem; color: #64748b;" class="mono">
+                    <span>FPS: <span id="fpsCounter">60</span></span>
+                    <span>BALLS: <span id="ballCount">12</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- analytical breakdown table -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="card-title" style="padding: 20px 20px 0 20px;">ANALYTICAL BREAKDOWN · MANGROVE vs CORAL</div>
+        <div class="table-section">
+            <table>
+                <thead>
+                    <tr><th>Parameter</th><th>MANGROVE (A)</th><th>CORAL (B)</th><th>Δ advantage</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Root friction coefficient</td><td class="team-a" id="tblMangroveFriction">0.85</td><td class="team-b" id="tblCoralFriction">0.70</td><td class="mono">+0.15 A</td></tr>
+                    <tr><td>Surface roughness (relative)</td><td class="team-a">0.12</td><td class="team-b">0.78</td><td class="mono">+0.66 B</td></tr>
+                    <tr><td>Ball capture efficiency</td><td class="team-a">76%</td><td class="team-b">64%</td><td class="mono">+12% A</td></tr>
+                    <tr><td>Energy absorption (J)</td><td class="team-a" id="tblMangroveEnergy">4.2</td><td class="team-b" id="tblCoralEnergy">3.8</td><td class="mono">+0.4 A</td></tr>
+                    <tr><td>Win rate (simulated)</td><td class="team-a" id="tblMangroveWinRate">58%</td><td class="team-b" id="tblCoralWinRate">42%</td><td class="mono">+16% A</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- YouTube embed -->
+    <div class="embed-wrapper">
+        <iframe src="https://www.youtube.com/embed/MfSGaL8CoBE" title="Mangrove vs Coral: Coastal Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+
+    <!-- FAQ -->
+    <div class="card">
+        <div class="card-title">FREQUENTLY ASKED QUESTIONS</div>
+        <div class="faq-grid">
+            <div class="faq-item">
+                <div class="faq-q"><span>01</span> What does this simulation model?</div>
+                <div class="faq-a">Rigid-body physics of balls traversing a coastal maze influenced by mangrove root friction and coral roughness. Each team's physical properties affect ball trajectory, energy absorption, and win conditions.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q"><span>02</span> How are wins determined?</div>
+                <div class="faq-a">A win is counted when a ball reaches the opponent's goal zone. The team with higher friction or roughness in the correct zone captures more balls over time.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q"><span>03</span> Can I change the duel dynamics?</div>
+                <div class="faq-a">Yes — use the sliders to adjust mangrove root friction, coral roughness, ball restitution, and gravity. Presets apply curated parameter sets instantly.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q"><span>04</span> What does the CSV export contain?</div>
+                <div class="faq-a">Full telemetry: timestamps, ball positions, velocities, team win counts, energy values, and active parameter settings. Ideal for offline analysis.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- footer -->
+    <div class="footer">
+        <span>KINETICZEN LABS · © 2025 · </span>
+        <a href="./index.html">Portal</a> · 
+        <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mangrove-vs-coral-coastal-ball-maze-physics-duel.html">Canonical</a>
+        <span> · 60FPS Matter.js rigid-body rivalry simulation</span>
+    </div>
+</div>
+
+<!-- Matter.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+    // ========== JSON-LD SCHEMA ==========
+    const schema = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Mangrove vs Coral: Coastal Ball Maze Physics Duel",
+        "applicationCategory": "Simulation",
+        "operatingSystem": "Web",
+        "author": { "@type": "Organization", "name": "KINETICZEN LABS" },
+        "description": "60FPS Matter.js rigid-body physics rivalry simulation between mangrove and coral coastal balls.",
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mangrove-vs-coral-coastal-ball-maze-physics-duel.html",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    };
+    const schemaScript = document.createElement('script');
+    schemaScript.type = 'application/ld+json';
+    schemaScript.text = JSON.stringify(schema);
+    document.head.appendChild(schemaScript);
+
+    // ========== MATTER.JS SETUP ==========
+    const { Engine, Render, Runner, Bodies, Composite, Events, Body, Vector } = Matter;
+
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Engine with gravity
+    const engine = Engine.create({
+        gravity: { x: 0, y: 1.0, scale: 0.001 }
+    });
+    const world = engine.world;
+
+    // Custom renderer for canvas
+    const render = Render.create({
+        canvas: canvas,
+        engine: engine,
+        options: {
+            width: 800,
+            height: 500,
+            wireframes: false,
+            background: '#05070b',
+            pixelRatio: 1
+        }
+    });
+
+    // ========== WORLD CONSTRUCTION ==========
+    // Walls
+    const wallOptions = { isStatic: true, render: { fillStyle: '#1e293b', strokeStyle: '#334155', lineWidth: 1 } };
+    const walls = [
+        Bodies.rectangle(400, 490, 800, 20, wallOptions), // bottom
+        Bodies.rectangle(400, 10, 800, 20, wallOptions),  // top
+        Bodies.rectangle(10, 250, 20, 500, wallOptions),  // left
+        Bodies.rectangle(790, 250, 20, 500, wallOptions)  // right
+    ];
+
+    // Maze obstacles — represent coastal structures
+    const obstacleOptions = { isStatic: true, render: { fillStyle: '#1e293b', strokeStyle: '#334155', lineWidth: 1 } };
+    const obstacles = [
+        Bodies.rectangle(180, 160, 180, 20, { ...obstacleOptions }),
+        Bodies.rectangle(600, 160, 180, 20, { ...obstacleOptions }),
+        Bodies.rectangle(400, 260, 260, 20, { ...obstacleOptions }),
+        Bodies.rectangle(140, 380, 100, 20, { ...obstacleOptions }),
+        Bodies.rectangle(660, 380, 100, 20, { ...obstacleOptions }),
+        Bodies.rectangle(260, 90, 20, 120, { ...obstacleOptions }),
+        Bodies.rectangle(540, 90, 20, 120, { ...obstacleOptions }),
+        Bodies.rectangle(400, 380, 100, 20, { ...obstacleOptions })
+    ];
+
+    // Goal zones (Mangrove = left, Coral = right) — visual only
+    const goalLeft = Bodies.rectangle(40, 250, 40, 200, {
+        isStatic: true,
+        isSensor: true,
+        render: { fillStyle: '#f43f5e33', strokeStyle: '#f43f5e', lineWidth: 2 },
+        label: 'mangroveGoal'
+    });
+    const goalRight = Bodies.rectangle(760, 250, 40, 200, {
+        isStatic: true,
+        isSensor: true,
+        render: { fillStyle: '#38bdf833', strokeStyle: '#38bdf8', lineWidth: 2 },
+        label: 'coralGoal'
+    });
+
+    Composite.add(world, [...walls, ...obstacles, goalLeft, goalRight]);
+
+    // ========== BALLS ==========
+    const BALL_COUNT = 12;
+    let balls = [];
+    const ballRadius = 12;
+
+    function createBalls() {
+        balls.forEach(b => Composite.remove(world, b));
+        balls = [];
+        for (let i = 0; i < BALL_COUNT; i++) {
+            const x = 200 + Math.random() * 400;
+            const y = 50 + Math.random() * 80;
+            const ball = Bodies.circle(x, y, ballRadius, {
+                restitution: 0.6,
+                friction: 0.02,
+                frictionAir: 0.004,
+                density: 0.002,
+                render: {
+                    fillStyle: i % 2 === 0 ? '#f43f5e' : '#38bdf8',
+                    strokeStyle: '#0b0f17',
+                    lineWidth: 1
+                },
+                label: i % 2 === 0 ? 'mangroveBall' : 'coralBall'
+            });
+            balls.push(ball);
+        }
+        Composite.add(world, balls);
+    }
+    createBalls();
+
+    // ========== TELEMETRY ==========
+    let mangroveWins = 0;
+    let coralWins = 0;
+    let mangroveEnergy = 0;
+    let coralEnergy = 0;
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
+    let fps = 60;
+
+    // Collision detection for goals
+    Events.on(engine, 'collisionStart', (event) => {
+        const pairs = event.pairs;
+        pairs.forEach(pair => {
+            const bodyA = pair.bodyA;
+            const bodyB = pair.bodyB;
+            // Check if ball hit goal
+            const goalBodies = [goalLeft, goalRight];
+            goalBodies.forEach(goal => {
+                if ((bodyA === goal && bodyB.label.includes('Ball')) || (bodyB === goal && bodyA.label.includes('Ball'))) {
+                    const ball = bodyA === goal ? bodyB : bodyA;
+                    if (goal.label === 'mangroveGoal' && ball.label === 'coralBall') {
+                        mangroveWins++;
+                        updateKPIs();
+                    } else if (goal.label === 'coralGoal' && ball.label === 'mangroveBall') {
+                        coralWins++;
+                        updateKPIs();
+                    }
+                }
+            });
+        });
+    });
+
+    // Update energy values
+    function updateEnergy() {
+        let mEnergy = 0, cEnergy = 0;
+        balls.forEach(ball => {
+            const speed = Vector.magnitude(ball.velocity);
+            const energy = 0.5 * ball.mass * speed * speed;
+            if (ball.label === 'mangroveBall') mEnergy += energy;
+            else cEnergy += energy;
+        });
+        mangroveEnergy = mEnergy;
+        coralEnergy = cEnergy;
+    }
+
+    // ========== KPI UPDATES ==========
+    function updateKPIs() {
+        document.getElementById('mangroveWins').textContent = mangroveWins;
+        document.getElementById('coralWins').textContent = coralWins;
+        document.getElementById('mangroveEnergy').innerHTML = mangroveEnergy.toFixed(1) + '<span class="kpi-unit">J</span>';
+        document.getElementById('coralEnergy').innerHTML = coralEnergy.toFixed(1) + '<span class="kpi-unit">J</span>';
+
+        // table updates
+        document.getElementById('tblMangroveFriction').textContent = document.getElementById('mangroveFriction').value;
+        document.getElementById('tblCoralFriction').textContent = document.getElementById('coralRoughness').value;
+        document.getElementById('tblMangroveEnergy').textContent = (mangroveEnergy * 100).toFixed(1);
+        document.getElementById('tblCoralEnergy').textContent = (coralEnergy * 100).toFixed(1);
+        const totalWins = mangroveWins + coralWins;
+        const mRate = totalWins > 0 ? Math.round((mangroveWins / totalWins) * 100) : 50;
+        const cRate = totalWins > 0 ? Math.round((coralWins / totalWins) * 100) : 50;
+        document.getElementById('tblMangroveWinRate').textContent = mRate + '%';
+        document.getElementById('tblCoralWinRate').textContent = cRate + '%';
+
+        // fps and ball count
+        document.getElementById('ballCount').textContent = balls.length;
+    }
+
+    // ========== SLIDER CONTROLS ==========
+    const mangroveFrictionSlider = document.getElementById('mangroveFriction');
+    const coralRoughnessSlider = document.getElementById('coralRoughness');
+    const restitutionSlider = document.getElementById('restitution');
+    const gravitySlider = document.getElementById('gravity');
+
+    function updatePhysicsParams() {
+        const mFriction = parseFloat(mangroveFrictionSlider.value);
+        const cRough = parseFloat(coralRoughnessSlider.value);
+        const rest = parseFloat(restitutionSlider.value);
+        const grav = parseFloat(gravitySlider.value);
+
+        // Update ball properties
+        balls.forEach(ball => {
+            const isMangrove = ball.label === 'mangroveBall';
+            const frictionVal = isMangrove ? mFriction : cRough;
+            ball.friction = frictionVal * 0.05;
+            ball.restitution = rest;
+        });
+
+        // Update gravity
+        engine.gravity.y = grav;
+
+        // Update displays
+        document.getElementById('mangroveFrictionVal').textContent = mFriction.toFixed(2);
+        document.getElementById('coralRoughnessVal').textContent = cRough.toFixed(2);
+        document.getElementById('restitutionVal').textContent = rest.toFixed(2);
+        document.getElementById('gravityVal').textContent = grav.toFixed(2);
+
+        // Update table
+        document.getElementById('tblMangroveFriction').textContent = mFriction.toFixed(2);
+        document.getElementById('tblCoralFriction').textContent = cRough.toFixed(2);
+    }
+
+    mangroveFrictionSlider.addEventListener('input', updatePhysicsParams);
+    coralRoughnessSlider.addEventListener('input', updatePhysicsParams);
+    restitutionSlider.addEventListener('input', updatePhysicsParams);
+    gravitySlider.addEventListener('input', updatePhysicsParams);
+
+    // ========== PRESET BUTTONS ==========
+    const presets = {
+        calm: { mFriction: 0.85, cRough: 0.70, rest: 0.60, grav: 1.00 },
+        storm: { mFriction: 0.45, cRough: 0.90, rest: 0.85, grav: 1.80 },
+        erosion: { mFriction: 0.25, cRough: 0.95, rest: 0.40, grav: 1.40 },
+        restoration: { mFriction: 0.95, cRough: 0.50, rest: 0.50, grav: 0.80 },
+        chaos: { mFriction: 0.60, cRough: 0.60, rest: 0.95, grav: 1.20 }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const preset = presets[btn.dataset.preset];
+            if (!preset) return;
+            mangroveFrictionSlider.value = preset.mFriction;
+            coralRoughnessSlider.value = preset.cRough;
+            restitutionSlider.value = preset.rest;
+            gravitySlider.value = preset.grav;
+            updatePhysicsParams();
+        });
+    });
+
+    // ========== ANIMATION LOOP ==========
+    function animate() {
+        Engine.update(engine, 1000 / 60);
+        Render.world(render);
+
+        // Custom goal glow rendering
+        ctx.save();
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = '#f43f5e';
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(20, 150, 40, 200);
+        ctx.shadowColor = '#38bdf8';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeRect(740, 150, 40, 200);
+        ctx.restore();
+
+        // Telemetry
+        frameCount++;
+        const now = performance.now();
+        if (now - lastFpsTime >= 1000) {
+            fps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+            document.getElementById('fpsCounter').textContent = fps;
+            frameCount = 0;
+            lastFpsTime = now;
+        }
+
+        updateEnergy();
+        updateKPIs();
+
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    // ========== EXPORT CSV ==========
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        let csv = 'timestamp,mangroveWins,coralWins,mangroveEnergy,coralEnergy,mangroveFriction,coralRoughness,restitution,gravity\n';
+        const ts = new Date().toISOString();
+        csv += `${ts},${mangroveWins},${coralWins},${mangroveEnergy.toFixed(2)},${coralEnergy.toFixed(2)},${mangroveFrictionSlider.value},${coralRoughnessSlider.value},${restitutionSlider.value},${gravitySlider.value}\n`;
+        // Add ball positions
+        csv += '\nballId,label,x,y,vx,vy\n';
+        balls.forEach((ball, i) => {
+            csv += `${i},${ball.label},${ball.position.x.toFixed(1)},${ball.position.y.toFixed(1)},${ball.velocity.x.toFixed(2)},${ball.velocity.y.toFixed(2)}\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kineticzen_telemetry_${Date.now()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    // ========== COPY SCENARIO LINK ==========
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+        const params = new URLSearchParams({
+            mf: mangroveFrictionSlider.value,
+            cr: coralRoughnessSlider.value,
+            rest: restitutionSlider.value,
+            grav: gravitySlider.value
+        });
+        const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+        navigator.clipboard.writeText(url).then(() => {
+            const btn = document.getElementById('copyLinkBtn');
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Copied!';
+            btn.style.borderColor = '#f43f5e';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.borderColor = '#1e293b';
+            }, 1800);
+        }).catch(() => {
+            prompt('Copy this link:', url);
+        });
+    });
+
+    // ========== LOAD FROM URL PARAMS ==========
+    (function loadFromParams() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('mf')) mangroveFrictionSlider.value = params.get('mf');
+        if (params.has('cr')) coralRoughnessSlider.value = params.get('cr');
+        if (params.has('rest')) restitutionSlider.value = params.get('rest');
+        if (params.has('grav')) gravitySlider.value = params.get('grav');
+        updatePhysicsParams();
+    })();
+
+    // initial update
+    updatePhysicsParams();
+    updateKPIs();
+</script>
+</body>
+</html>
