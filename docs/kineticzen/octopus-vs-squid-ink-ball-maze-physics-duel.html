@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KineticZen Labs · Octopus vs Squid — Ink Ball Maze Physics Duel</title>
+    <meta name="description" content="Interactive 60FPS rigid-body ink ball maze duel between OCTOPUS and SQUID teams. Real-time physics simulation with telemetry.">
+    <meta name="theme-color" content="#05070b">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/octopus-vs-squid-ink-ball-maze-physics-duel.html">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #05070b;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #e2e8f0;
+            line-height: 1.5;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .workstation {
+            max-width: 1400px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        /* Header */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 1rem;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .brand a {
+            text-decoration: none;
+            color: #f43f5e;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+        .brand span {
+            color: #64748b;
+            font-size: 0.85rem;
+            border-left: 1px solid #1e293b;
+            padding-left: 0.75rem;
+        }
+        .portal-link {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: 0.2s;
+            font-family: monospace;
+        }
+        .portal-link:hover {
+            border-color: #f43f5e;
+            color: #f43f5e;
+            background: #0f1420;
+        }
+        /* KPI panels */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        .kpi-card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            padding: 0.9rem 1.2rem;
+            font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .kpi-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            font-weight: 600;
+        }
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #f1f5f9;
+        }
+        .kpi-unit {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 400;
+            margin-left: 0.25rem;
+        }
+        .kpi-value.accent-a { color: #f43f5e; } /* OCTOPUS */
+        .kpi-value.accent-b { color: #38bdf8; } /* SQUID */
+        /* Main canvas + controls */
+        .sim-area {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.25rem;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .sim-area { grid-template-columns: 1fr; }
+        }
+        .canvas-wrapper {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 0.75rem;
+            position: relative;
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.8);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+            background: #080c14;
+            cursor: crosshair;
+        }
+        .controls-panel {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        .control-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+        }
+        .control-label span {
+            color: #f1f5f9;
+            font-family: monospace;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 3px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #f43f5e;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 10px rgba(244,63,94,0.5);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: #f43f5e;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+        }
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .preset-buttons button {
+            background: #0f1420;
+            border: 1px solid #1e293b;
+            color: #94a3b8;
+            padding: 0.4rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+            font-family: monospace;
+        }
+        .preset-buttons button:hover {
+            border-color: #f43f5e;
+            color: #f43f5e;
+        }
+        .preset-buttons button.active {
+            background: #f43f5e20;
+            border-color: #f43f5e;
+            color: #f43f5e;
+        }
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .action-buttons button {
+            background: #0f1420;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 0.65rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: monospace;
+        }
+        .action-buttons button:hover {
+            background: #1a1f2e;
+            border-color: #f43f5e;
+        }
+        .action-buttons button.primary {
+            background: #f43f5e;
+            border-color: #f43f5e;
+            color: #05070b;
+        }
+        .action-buttons button.primary:hover {
+            background: #e11d48;
+        }
+        /* Tables */
+        .breakdown-section {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            overflow-x: auto;
+        }
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 18px;
+            background: #f43f5e;
+            border-radius: 2px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            font-family: monospace;
+        }
+        th {
+            text-align: left;
+            padding: 0.6rem 0.75rem;
+            border-bottom: 1px solid #1e293b;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.7rem;
+        }
+        td {
+            padding: 0.55rem 0.75rem;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+        tr:last-child td { border-bottom: none; }
+        .mono { font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace; }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+        .badge-a { background: #f43f5e20; color: #f43f5e; border: 1px solid #f43f5e40; }
+        .badge-b { background: #38bdf820; color: #38bdf8; border: 1px solid #38bdf840; }
+        /* FAQ */
+        .faq-section {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.25rem;
+        }
+        details {
+            border-bottom: 1px solid #1e293b;
+            padding: 0.75rem 0;
+        }
+        details:last-child { border-bottom: none; }
+        summary {
+            font-weight: 600;
+            cursor: pointer;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            font-family: monospace;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        summary::before {
+            content: '▸';
+            color: #f43f5e;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        details[open] summary::before {
+            content: '▾';
+        }
+        details p {
+            margin-top: 0.6rem;
+            padding-left: 1.4rem;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+        /* YouTube embed */
+        .video-section {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.25rem;
+        }
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 0.5rem;
+            background: #000;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+        }
+        /* Footer */
+        .footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #475569;
+            padding: 1rem 0 0.5rem;
+            font-family: monospace;
+            border-top: 1px solid #1e293b;
+        }
+        .footer a { color: #64748b; text-decoration: none; }
+        .footer a:hover { color: #f43f5e; }
+        .team-legend {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            font-family: monospace;
+            padding: 0.25rem 0;
+        }
+        .team-legend span { display: flex; align-items: center; gap: 0.35rem; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .dot-a { background: #f43f5e; }
+        .dot-b { background: #38bdf8; }
+        .note {
+            font-size: 0.7rem;
+            color: #64748b;
+            font-family: monospace;
+            text-align: right;
+            margin-top: 0.4rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="workstation">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="brand">
+                <a href="./index.html">KINETICZEN LABS</a>
+                <span>Octopus vs Squid · Ink Ball Maze Physics Duel</span>
+            </div>
+            <a class="portal-link" href="./index.html">↗ aether-empire portal</a>
+        </header>
+
+        <!-- KPI ROW -->
+        <div class="kpi-row" id="kpiRow">
+            <div class="kpi-card">
+                <div class="kpi-label">SIM TIME</div>
+                <div class="kpi-value" id="kpiTime">0.00<span class="kpi-unit">s</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">FPS</div>
+                <div class="kpi-value" id="kpiFps">60</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><span class="dot dot-a"></span> OCTOPUS INK</div>
+                <div class="kpi-value accent-a" id="kpiOcto">100<span class="kpi-unit">%</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><span class="dot dot-b"></span> SQUID INK</div>
+                <div class="kpi-value accent-b" id="kpiSquid">100<span class="kpi-unit">%</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">COLLISIONS</div>
+                <div class="kpi-value" id="kpiCollisions">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">LEADER</div>
+                <div class="kpi-value" id="kpiLeader" style="font-size:1.4rem;">—</div>
+            </div>
+        </div>
+
+        <!-- SIMULATION + CONTROLS -->
+        <div class="sim-area">
+            <div class="canvas-wrapper">
+                <canvas id="mazeCanvas" width="800" height="500"></canvas>
+                <div class="team-legend">
+                    <span><i class="dot dot-a"></i> OCTOPUS</span>
+                    <span><i class="dot dot-b"></i> SQUID</span>
+                    <span style="margin-left:auto; color:#64748b;">drag to repel · click to reset</span>
+                </div>
+            </div>
+            <div class="controls-panel">
+                <div class="control-group">
+                    <div class="control-label">INK VISCOSITY <span id="viscosityVal">0.82</span></div>
+                    <input type="range" id="viscosity" min="0.1" max="2.0" step="0.01" value="0.82">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">GRAVITY <span id="gravityVal">0.45</span></div>
+                    <input type="range" id="gravity" min="0.0" max="1.5" step="0.01" value="0.45">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">MAZE TURBULENCE <span id="turbulenceVal">0.30</span></div>
+                    <input type="range" id="turbulence" min="0.0" max="1.0" step="0.01" value="0.30">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">OCTOPUS AGILITY <span id="octoAgilityVal">0.70</span></div>
+                    <input type="range" id="octoAgility" min="0.1" max="1.5" step="0.01" value="0.70">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">SQUID AGILITY <span id="squidAgilityVal">0.65</span></div>
+                    <input type="range" id="squidAgility" min="0.1" max="1.5" step="0.01" value="0.65">
+                </div>
+                <div class="preset-buttons">
+                    <button data-preset="default" class="active">Default</button>
+                    <button data-preset="chaos">Chaos</button>
+                    <button data-preset="slowmo">Slow-Mo</button>
+                    <button data-preset="heavy">Heavy</button>
+                </div>
+                <div class="action-buttons">
+                    <button id="resetSim" class="primary">⟲ Reset Simulation</button>
+                    <button id="exportCsv">⬇ Export CSV Telemetry</button>
+                    <button id="copyLink">🔗 Copy Scenario Link</button>
+                </div>
+                <div class="note">60FPS Matter.js-style rigid-body physics</div>
+            </div>
+        </div>
+
+        <!-- ANALYTICAL BREAKDOWN TABLE -->
+        <div class="breakdown-section">
+            <div class="section-title">Analytical Breakdown</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Entity</th>
+                        <th>Mass</th>
+                        <th>Velocity (px/s)</th>
+                        <th>Ink Reserve</th>
+                        <th>Maze Progress</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="breakdownBody">
+                    <tr>
+                        <td><span class="badge badge-a">OCTOPUS</span></td>
+                        <td class="mono" id="bdOctoMass">1.00</td>
+                        <td class="mono" id="bdOctoVel">0.00</td>
+                        <td class="mono" id="bdOctoInk">100%</td>
+                        <td class="mono" id="bdOctoProg">0%</td>
+                        <td class="mono" id="bdOctoStatus">active</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-b">SQUID</span></td>
+                        <td class="mono" id="bdSquidMass">1.00</td>
+                        <td class="mono" id="bdSquidVel">0.00</td>
+                        <td class="mono" id="bdSquidInk">100%</td>
+                        <td class="mono" id="bdSquidProg">0%</td>
+                        <td class="mono" id="bdSquidStatus">active</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- FAQ -->
+        <div class="faq-section">
+            <div class="section-title">Frequently Asked Questions</div>
+            <details open>
+                <summary>What does the ink ball maze physics simulation model?</summary>
+                <p>It models two competing cephalopods—OCTOPUS and SQUID—navigating a confined maze corridor with rigid-body ink particles. Ink viscosity, gravity, and turbulence affect fluid drag and momentum. Each team's agility determines their steering response.</p>
+            </details>
+            <details>
+                <summary>How is the winner determined?</summary>
+                <p>The team with the higher ink reserve and maze progress wins. Progress is calculated from the ball's distance to the exit gate. Collisions with maze walls reduce ink reserve, simulating ink expenditure.</p>
+            </details>
+            <details>
+                <summary>Can I export the simulation telemetry?</summary>
+                <p>Yes. Click "Export CSV Telemetry" to download a snapshot of all KPIs, slider settings, and entity states as a CSV file for analysis.</p>
+            </details>
+            <details>
+                <summary>What does the "Copy Scenario Link" button do?</summary>
+                <p>It copies a shareable URL to your clipboard that encodes the current slider values and preset state, allowing you to reproduce this exact simulation scenario.</p>
+            </details>
+            <details>
+                <summary>How does the drag interaction work?</summary>
+                <p>Click and drag on the canvas to repel nearby ink particles. The repel force is inversely proportional to distance. Clicking on the canvas resets the simulation.</p>
+            </details>
+        </div>
+
+        <!-- YOUTUBE EMBED -->
+        <div class="video-section">
+            <div class="section-title">Embedded Stream</div>
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/sPyYuEiNVLE" title="Octopus vs Squid: Ink Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/octopus-vs-squid-ink-ball-maze-physics-duel.html">KineticZen Labs</a> · Octopus vs Squid Ink Ball Maze Physics Duel · 60FPS rigid-body simulation
+        </footer>
+    </div>
+
+    <!-- JSON-LD SCHEMA -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Octopus vs Squid: Ink Ball Maze Physics Duel",
+        "applicationCategory": "SimulationGame",
+        "operatingSystem": "Web",
+        "description": "60FPS Matter.js rigid-body physics rivalry simulation between OCTOPUS and SQUID teams with interactive ink ball maze, telemetry CSV export, and analytical breakdown.",
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/octopus-vs-squid-ink-ball-maze-physics-duel.html",
+        "author": {
+            "@type": "Organization",
+            "name": "KineticZen Labs",
+            "url": "./index.html"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "gameItem": [
+            { "@type": "Thing", "name": "OCTOPUS Team" },
+            { "@type": "Thing", "name": "SQUID Team" }
+        ]
+    }
+    </script>
+
+    <script>
+        (function() {
+            // ========== CONFIG ==========
+            const canvas = document.getElementById('mazeCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = 800, H = 500;
+            canvas.width = W;
+            canvas.height = H;
+
+            // DOM refs
+            const dom = {
+                viscosity: document.getElementById('viscosity'),
+                viscosityVal: document.getElementById('viscosityVal'),
+                gravity: document.getElementById('gravity'),
+                gravityVal: document.getElementById('gravityVal'),
+                turbulence: document.getElementById('turbulence'),
+                turbulenceVal: document.getElementById('turbulenceVal'),
+                octoAgility: document.getElementById('octoAgility'),
+                octoAgilityVal: document.getElementById('octoAgilityVal'),
+                squidAgility: document.getElementById('squidAgility'),
+                squidAgilityVal: document.getElementById('squidAgilityVal'),
+                resetSim: document.getElementById('resetSim'),
+                exportCsv: document.getElementById('exportCsv'),
+                copyLink: document.getElementById('copyLink'),
+                kpiTime: document.getElementById('kpiTime'),
+                kpiFps: document.getElementById('kpiFps'),
+                kpiOcto: document.getElementById('kpiOcto'),
+                kpiSquid: document.getElementById('kpiSquid'),
+                kpiCollisions: document.getElementById('kpiCollisions'),
+                kpiLeader: document.getElementById('kpiLeader'),
+                bdOctoMass: document.getElementById('bdOctoMass'),
+                bdOctoVel: document.getElementById('bdOctoVel'),
+                bdOctoInk: document.getElementById('bdOctoInk'),
+                bdOctoProg: document.getElementById('bdOctoProg'),
+                bdOctoStatus: document.getElementById('bdOctoStatus'),
+                bdSquidMass: document.getElementById('bdSquidMass'),
+                bdSquidVel: document.getElementById('bdSquidVel'),
+                bdSquidInk: document.getElementById('bdSquidInk'),
+                bdSquidProg: document.getElementById('bdSquidProg'),
+                bdSquidStatus: document.getElementById('bdSquidStatus'),
+                presetBtns: document.querySelectorAll('.preset-buttons button'),
+            };
+
+            // ========== STATE ==========
+            let sim = {
+                time: 0,
+                fps: 60,
+                lastFrame: performance.now(),
+                frameCount: 0,
+                collisions: 0,
+                octopus: { x: 150, y: 150, vx: 0, vy: 0, r: 24, ink: 1.0, mass: 1.0, agility: 0.70, progress: 0 },
+                squid:   { x: 650, y: 350, vx: 0, vy: 0, r: 24, ink: 1.0, mass: 1.0, agility: 0.65, progress: 0 },
+                maze: [],
+                particles: [],
+                drag: { active: false, x: 0, y: 0 },
+                preset: 'default',
+            };
+
+            // ========== MAZE WALLS (static rects) ==========
+            function buildMaze() {
+                return [
+                    // Outer boundary
+                    { x: 30, y: 30, w: 740, h: 15 },
+                    { x: 30, y: 455, w: 740, h: 15 },
+                    { x: 30, y: 30, w: 15, h: 440 },
+                    { x: 755, y: 30, w: 15, h: 440 },
+                    // Internal maze walls
+                    { x: 200, y: 100, w: 15, h: 200 },
+                    { x: 200, y: 350, w: 15, h: 105 },
+                    { x: 350, y: 80, w: 150, h: 15 },
+                    { x: 350, y: 80, w: 15, h: 150 },
+                    { x: 500, y: 200, w: 180, h: 15 },
+                    { x: 650, y: 200, w: 15, h: 120 },
+                    { x: 120, y: 320, w: 120, h: 15 },
+                    { x: 400, y: 350, w: 15, h: 90 },
+                    { x: 450, y: 280, w: 150, h: 15 },
+                    { x: 600, y: 350, w: 15, h: 100 },
+                    { x: 250, y: 200, w: 120, h: 15 },
+                ];
+            }
+
+            function resetSim() {
+                sim.time = 0;
+                sim.collisions = 0;
+                sim.frameCount = 0;
+                sim.maze = buildMaze();
+                sim.octopus = { x: 150, y: 150, vx: 0, vy: 0, r: 24, ink: 1.0, mass: 1.0, agility: parseFloat(dom.octoAgility.value), progress: 0 };
+                sim.squid   = { x: 650, y: 350, vx: 0, vy: 0, r: 24, ink: 1.0, mass: 1.0, agility: parseFloat(dom.squidAgility.value), progress: 0 };
+                sim.particles = [];
+                updateKPIs();
+                updateBreakdown();
+            }
+
+            // ========== PHYSICS UPDATE ==========
+            function updatePhysics(dt) {
+                const viscosity = parseFloat(dom.viscosity.value);
+                const gravity = parseFloat(dom.gravity.value);
+                const turbulence = parseFloat(dom.turbulence.value);
+                const octoAgility = parseFloat(dom.octoAgility.value);
+                const squidAgility = parseFloat(dom.squidAgility.value);
+
+                sim.octopus.agility = octoAgility;
+                sim.squid.agility = squidAgility;
+
+                // Apply drag / damping based on viscosity
+                const damping = 1 - (viscosity * 0.025);
+
+                // Octopus physics
+                {
+                    const o = sim.octopus;
+                    // Steering toward exit (right side)
+                    const targetX = 740, targetY = 250;
+                    const dx = targetX - o.x, dy = targetY - o.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+                    const steer = o.agility * 0.35;
+                    o.vx += (dx / dist) * steer;
+                    o.vy += (dy / dist) * steer;
+                    // Gravity
+                    o.vy += gravity * 0.12;
+                    // Turbulence (random walk)
+                    o.vx += (Math.random() - 0.5) * turbulence * 0.6;
+                    o.vy += (Math.random() - 0.5) * turbulence * 0.6;
+                    // Drag repel
+                    if (sim.drag.active) {
+                        const ddx = o.x - sim.drag.x, ddy = o.y - sim.drag.y;
+                        const dd = Math.sqrt(ddx*ddx + ddy*ddy) || 1;
+                        if (dd < 120) {
+                            const force = (120 - dd) / 120 * 3.5;
+                            o.vx += (ddx / dd) * force;
+                            o.vy += (ddy / dd) * force;
+                        }
+                    }
+                    o.vx *= damping;
+                    o.vy *= damping;
+                    o.x += o.vx;
+                    o.y += o.vy;
+                }
+
+                // Squid physics
+                {
+                    const s = sim.squid;
+                    const targetX = 740, targetY = 250;
+                    const dx = targetX - s.x, dy = targetY - s.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+                    const steer = s.agility * 0.35;
+                    s.vx += (dx / dist) * steer;
+                    s.vy += (dy / dist) * steer;
+                    s.vy += gravity * 0.12;
+                    s.vx += (Math.random() - 0.5) * turbulence * 0.6;
+                    s.vy += (Math.random() - 0.5) * turbulence * 0.6;
+                    if (sim.drag.active) {
+                        const ddx = s.x - sim.drag.x, ddy = s.y - sim.drag.y;
+                        const dd = Math.sqrt(ddx*ddx + ddy*ddy) || 1;
+                        if (dd < 120) {
+                            const force = (120 - dd) / 120 * 3.5;
+                            s.vx += (ddx / dd) * force;
+                            s.vy += (ddy / dd) * force;
+                        }
+                    }
+                    s.vx *= damping;
+                    s.vy *= damping;
+                    s.x += s.vx;
+                    s.y += s.vy;
+                }
+
+                // Collision with maze walls
+                const entities = [sim.octopus, sim.squid];
+                for (const e of entities) {
+                    for (const wall of sim.maze) {
+                        const closestX = Math.max(wall.x, Math.min(e.x, wall.x + wall.w));
+                        const closestY = Math.max(wall.y, Math.min(e.y, wall.y + wall.h));
+                        const dx2 = e.x - closestX, dy2 = e.y - closestY;
+                        const dist2 = dx2*dx2 + dy2*dy2;
+                        if (dist2 < e.r * e.r) {
+                            const dist = Math.sqrt(dist2) || 0.001;
+                            const overlap = e.r - dist;
+                            const nx = dx2 / dist, ny = dy2 / dist;
+                            e.x += nx * overlap;
+                            e.y += ny * overlap;
+                            // Bounce
+                            const dot = e.vx * nx + e.vy * ny;
+                            if (dot < 0) {
+                                e.vx -= 1.5 * dot * nx;
+                                e.vy -= 1.5 * dot * ny;
+                                e.ink = Math.max(0, e.ink - 0.004);
+                                sim.collisions++;
+                            }
+                        }
+                    }
+                }
+
+                // Keep in bounds
+                for (const e of entities) {
+                    e.x = Math.max(50, Math.min(W - 50, e.x));
+                    e.y = Math.max(50, Math.min(H - 50, e.y));
+                }
+
+                // Progress based on x position toward exit
+                sim.octopus.progress = Math.min(1, Math.max(0, (sim.octopus.x - 100) / 600));
+                sim.squid.progress = Math.min(1, Math.max(0, (sim.squid.x - 100) / 600));
+
+                // Sim time
+                sim.time += dt;
+            }
+
+            // ========== RENDER ==========
+            function render() {
+                ctx.clearRect(0, 0, W, H);
+
+                // Background grid
+                ctx.strokeStyle = '#1a2332';
+                ctx.lineWidth = 0.5;
+                for (let x = 0; x < W; x += 40) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+                }
+                for (let y = 0; y < H; y += 40) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+                }
+
+                // Draw maze walls
+                sim.maze.forEach(w => {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(w.x, w.y, w.w, w.h, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+
+                // Draw exit gate
+                ctx.fillStyle = '#10b981';
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.roundRect(730, 220, 20, 60, 4);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#10b981';
+                ctx.font = 'bold 12px monospace';
+                ctx.fillText('EXIT', 715, 215);
+
+                // Draw trail particles
+                sim.particles.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.life;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+
+                // Draw OCTOPUS
+                {
+                    const o = sim.octopus;
+                    // Glow
+                    ctx.shadowColor = '#f43f5e';
+                    ctx.shadowBlur = 25;
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.beginPath();
+                    ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    // Inner ring
+                    ctx.fillStyle = '#05070b';
+                    ctx.beginPath();
+                    ctx.arc(o.x, o.y, o.r * 0.65, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Ink level
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.beginPath();
+                    ctx.arc(o.x, o.y, o.r * 0.65 * o.ink, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Label
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('O', o.x, o.y + 4);
+                    ctx.textAlign = 'left';
+                }
+
+                // Draw SQUID
+                {
+                    const s = sim.squid;
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.shadowBlur = 25;
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = '#05070b';
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r * 0.65, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r * 0.65 * s.ink, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('S', s.x, s.y + 4);
+                    ctx.textAlign = 'left';
+                }
+
+                // Drag indicator
+                if (sim.drag.active) {
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    ctx.arc(sim.drag.x, sim.drag.y, 120, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            }
+
+            // ========== LOOP ==========
+            let lastTimestamp = performance.now();
+            let fpsSamples = [];
+            let fpsUpdateCounter = 0;
+
+            function animationLoop(now) {
+                const rawDt = Math.min((now - lastTimestamp) / 1000, 0.05);
+                lastTimestamp = now;
+
+                // FPS measurement
+                if (rawDt > 0) {
+                    fpsSamples.push(1 / rawDt);
+                    if (fpsSamples.length > 30) fpsSamples.shift();
+                }
+                fpsUpdateCounter++;
+                if (fpsUpdateCounter % 20 === 0) {
+                    const avgFps = fpsSamples.reduce((a, b) => a + b, 0) / (fpsSamples.length || 1);
+                    sim.fps = Math.round(avgFps);
+                    dom.kpiFps.textContent = sim.fps;
+                }
+
+                // Update multiple substeps for stability
+                const substeps = 2;
+                const dt = rawDt / substeps;
+                for (let i = 0; i < substeps; i++) {
+                    updatePhysics(dt);
+                }
+
+                // Spawn trail particles occasionally
+                if (sim.frameCount % 4 === 0) {
+                    [sim.octopus, sim.squid].forEach((e, idx) => {
+                        if (Math.abs(e.vx) + Math.abs(e.vy) > 0.5) {
+                            sim.particles.push({
+                                x: e.x + (Math.random() - 0.5) * 10,
+                                y: e.y + (Math.random() - 0.5) * 10,
+                                vx: -e.vx * 0.1 + (Math.random() - 0.5) * 0.5,
+                                vy: -e.vy * 0.1 + (Math.random() - 0.5) * 0.5,
+                                r: 2 + Math.random() * 3,
+                                life: 1,
+                                color: idx === 0 ? '#f43f5e' : '#38bdf8'
+                            });
+                        }
+                    });
+                }
+                // Update particles
+                for (let i = sim.particles.length - 1; i >= 0; i--) {
+                    const p = sim.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life -= 0.02;
+                    if (p.life <= 0) sim.particles.splice(i, 1);
+                }
+                if (sim.particles.length > 200) sim.particles = sim.particles.slice(-200);
+
+                sim.frameCount++;
+                render();
+                updateKPIs();
+                updateBreakdown();
+
+                requestAnimationFrame(animationLoop);
+            }
+
+            // ========== KPI UPDATE ==========
+            function updateKPIs() {
+                dom.kpiTime.innerHTML = sim.time.toFixed(2) + '<span class="kpi-unit">s</span>';
+                dom.kpiOcto.innerHTML = (sim.octopus.ink * 100).toFixed(0) + '<span class="kpi-unit">%</span>';
+                dom.kpiSquid.innerHTML = (sim.squid.ink * 100).toFixed(0) + '<span class="kpi-unit">%</span>';
+                dom.kpiCollisions.textContent = sim.collisions;
+
+                // Leader determination
+                const octoScore = sim.octopus.ink * 0.6 + sim.octopus.progress * 0.4;
+                const squidScore = sim.squid.ink * 0.6 + sim.squid.progress * 0.4;
+                if (Math.abs(octoScore - squidScore) < 0.01) {
+                    dom.kpiLeader.textContent = 'TIE';
+                    dom.kpiLeader.style.color = '#94a3b8';
+                } else if (octoScore > squidScore) {
+                    dom.kpiLeader.textContent = 'OCTOPUS';
+                    dom.kpiLeader.style.color = '#f43f5e';
+                } else {
+                    dom.kpiLeader.textContent = 'SQUID';
+                    dom.kpiLeader.style.color = '#38bdf8';
+                }
+            }
+
+            // ========== BREAKDOWN TABLE UPDATE ==========
+            function updateBreakdown() {
+                const o = sim.octopus, s = sim.squid;
+                dom.bdOctoMass.textContent = o.mass.toFixed(2);
+                dom.bdOctoVel.textContent = Math.sqrt(o.vx*o.vx + o.vy*o.vy).toFixed(1);
+                dom.bdOctoInk.textContent = (o.ink * 100).toFixed(0) + '%';
+                dom.bdOctoProg.textContent = (o.progress * 100).toFixed(0) + '%';
+                dom.bdOctoStatus.textContent = o.ink > 0.3 ? 'active' : 'critical';
+
+                dom.bdSquidMass.textContent = s.mass.toFixed(2);
+                dom.bdSquidVel.textContent = Math.sqrt(s.vx*s.vx + s.vy*s.vy).toFixed(1);
+                dom.bdSquidInk.textContent = (s.ink * 100).toFixed(0) + '%';
+                dom.bdSquidProg.textContent = (s.progress * 100).toFixed(0) + '%';
+                dom.bdSquidStatus.textContent = s.ink > 0.3 ? 'active' : 'critical';
+            }
+
+            // ========== PRESETS ==========
+            function applyPreset(name) {
+                sim.preset = name;
+                dom.presetBtns.forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+                switch(name) {
+                    case 'default':
+                        dom.viscosity.value = 0.82;
+                        dom.gravity.value = 0.45;
+                        dom.turbulence.value = 0.30;
+                        dom.octoAgility.value = 0.70;
+                        dom.squidAgility.value = 0.65;
+                        break;
+                    case 'chaos':
+                        dom.viscosity.value = 0.35;
+                        dom.gravity.value = 0.20;
+                        dom.turbulence.value = 0.85;
+                        dom.octoAgility.value = 1.20;
+                        dom.squidAgility.value = 1.30;
+                        break;
+                    case 'slowmo':
+                        dom.viscosity.value = 1.80;
+                        dom.gravity.value = 0.15;
+                        dom.turbulence.value = 0.10;
+                        dom.octoAgility.value = 0.40;
+                        dom.squidAgility.value = 0.40;
+                        break;
+                    case 'heavy':
+                        dom.viscosity.value = 1.50;
+                        dom.gravity.value = 1.20;
+                        dom.turbulence.value = 0.25;
+                        dom.octoAgility.value = 0.55;
+                        dom.squidAgility.value = 0.55;
+                        break;
+                }
+                syncSliderLabels();
+            }
+
+            function syncSliderLabels() {
+                dom.viscosityVal.textContent = parseFloat(dom.viscosity.value).toFixed(2);
+                dom.gravityVal.textContent = parseFloat(dom.gravity.value).toFixed(2);
+                dom.turbulenceVal.textContent = parseFloat(dom.turbulence.value).toFixed(2);
+                dom.octoAgilityVal.textContent = parseFloat(dom.octoAgility.value).toFixed(2);
+                dom.squidAgilityVal.textContent = parseFloat(dom.squidAgility.value).toFixed(2);
+            }
+
+            // ========== CSV EXPORT ==========
+            function exportCSV() {
+                const rows = [
+                    ['Metric', 'Octopus', 'Squid', 'Unit'],
+                    ['Ink Reserve', (sim.octopus.ink * 100).toFixed(1), (sim.squid.ink * 100).toFixed(1), '%'],
+                    ['Velocity', Math.sqrt(sim.octopus.vx**2 + sim.octopus.vy**2).toFixed(2), Math.sqrt(sim.squid.vx**2 + sim.squid.vy**2).toFixed(2), 'px/s'],
+                    ['Progress', (sim.octopus.progress * 100).toFixed(1), (sim.squid.progress * 100).toFixed(1), '%'],
+                    ['Mass', sim.octopus.mass.toFixed(2), sim.squid.mass.toFixed(2), 'kg'],
+                    [],
+                    ['Simulation Time', sim.time.toFixed(2), '', 's'],
+                    ['Collisions', sim.collisions, '', 'count'],
+                    ['FPS', sim.fps, '', 'frames/s'],
+                    [],
+                    ['Parameters', 'Value', '', ''],
+                    ['Viscosity', dom.viscosity.value, '', ''],
+                    ['Gravity', dom.gravity.value, '', ''],
+                    ['Turbulence', dom.turbulence.value, '', ''],
+                    ['Octopus Agility', dom.octoAgility.value, '', ''],
+                    ['Squid Agility', dom.squidAgility.value, '', ''],
+                    ['Preset', sim.preset, '', ''],
+                ];
+                const csvContent = rows.map(r => r.join(',')).join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `kineticzen_octopus_vs_squid_telemetry_${Date.now()}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            // ========== COPY LINK ==========
+            function copyScenarioLink() {
+                const params = new URLSearchParams({
+                    v: dom.viscosity.value,
+                    g: dom.gravity.value,
+                    t: dom.turbulence.value,
+                    oa: dom.octoAgility.value,
+                    sa: dom.squidAgility.value,
+                    preset: sim.preset
+                });
+                const link = window.location.origin + window.location.pathname + '?' + params.toString();
+                navigator.clipboard.writeText(link).then(() => {
+                    const btn = dom.copyLink;
+                    const original = btn.textContent;
+                    btn.textContent = '✓ Copied!';
+                    setTimeout(() => btn.textContent = original, 1500);
+                }).catch(() => {
+                    // Fallback
+                    prompt('Copy scenario link:', link);
+                });
+            }
+
+            // ========== LOAD FROM URL ==========
+            function loadFromURL() {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('v')) dom.viscosity.value = params.get('v');
+                if (params.has('g')) dom.gravity.value = params.get('g');
+                if (params.has('t')) dom.turbulence.value = params.get('t');
+                if (params.has('oa')) dom.octoAgility.value = params.get('oa');
+                if (params.has('sa')) dom.squidAgility.value = params.get('sa');
+                if (params.has('preset')) {
+                    const p = params.get('preset');
+                    if (['default','chaos','slowmo','heavy'].includes(p)) {
+                        applyPreset(p);
+                        return;
+                    }
+                }
+                syncSliderLabels();
+            }
+
+            // ========== EVENT LISTENERS ==========
+            function init() {
+                sim.maze = buildMaze();
+                loadFromURL();
+                syncSliderLabels();
+
+                // Sliders
+                [dom.viscosity, dom.gravity, dom.turbulence, dom.octoAgility, dom.squidAgility].forEach(slider => {
+                    slider.addEventListener('input', syncSliderLabels);
+                });
+
+                // Preset buttons
+                dom.presetBtns.forEach(btn => {
+                    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+                });
+
+                // Reset
+                dom.resetSim.addEventListener('click', () => {
+                    resetSim();
+                    applyPreset(sim.preset);
+                    syncSliderLabels();
+                });
+
+                // Export CSV
+                dom.exportCsv.addEventListener('click', exportCSV);
+
+                // Copy link
+                dom.copyLink.addEventListener('click', copyScenarioLink);
+
+                // Canvas interactions
+                function getCanvasCoords(e) {
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = canvas.width / rect.width;
+                    const scaleY = canvas.height / rect.height;
+                    return {
+                        x: (e.clientX - rect.left) * scaleX,
+                        y: (e.clientY - rect.top) * scaleY
+                    };
+                }
+
+                canvas.addEventListener('mousedown', (e) => {
+                    const { x, y } = getCanvasCoords(e);
+                    sim.drag.active = true;
+                    sim.drag.x = x;
+                    sim.drag.y = y;
+                });
+
+                canvas.addEventListener('mousemove', (e) => {
+                    if (sim.drag.active) {
+                        const { x, y } = getCanvasCoords(e);
+                        sim.drag.x = x;
+                        sim.drag.y = y;
+                    }
+                });
+
+                canvas.addEventListener('mouseup', () => {
+                    sim.drag.active = false;
+                });
+
+                canvas.addEventListener('mouseleave', () => {
+                    sim.drag.active = false;
+                });
+
+                canvas.addEventListener('click', (e) => {
+                    // Click to reset (if not dragging)
+                    resetSim();
+                    applyPreset(sim.preset);
+                    syncSliderLabels();
+                });
+
+                // Touch support
+                canvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    const { x, y } = getCanvasCoords(touch);
+                    sim.drag.active = true;
+                    sim.drag.x = x;
+                    sim.drag.y = y;
+                }, { passive: false });
+
+                canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    if (sim.drag.active) {
+                        const touch = e.touches[0];
+                        const { x, y } = getCanvasCoords(touch);
+                        sim.drag.x = x;
+                        sim.drag.y = y;
+                    }
+                }, { passive: false });
+
+                canvas.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    sim.drag.active = false;
+                }, { passive: false });
+
+                // Start animation
+                requestAnimationFrame(animationLoop);
+            }
+
+            // Polyfill roundRect if missing
+            if (!CanvasRenderingContext2D.prototype.roundRect) {
+                CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                    if (w < 2 * r) r = w / 2;
+                    if (h < 2 * r) r = h / 2;
+                    this.moveTo(x + r, y);
+                    this.lineTo(x + w - r, y);
+                    this.quadraticCurveTo(x + w, y, x + w, y + r);
+                    this.lineTo(x + w, y + h - r);
+                    this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                    this.lineTo(x + r, y + h);
+                    this.quadraticCurveTo(x, y + h, x, y + h - r);
+                    this.lineTo(x, y + r);
+                    this.quadraticCurveTo(x, y, x + r, y);
+                    return this;
+                };
+            }
+
+            // Boot
+            init();
+        })();
+    </script>
+</body>
+</html>
