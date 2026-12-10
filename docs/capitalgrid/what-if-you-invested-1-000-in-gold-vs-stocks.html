@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPITALGRID · Gold vs Stocks vs Real Estate (1971–2025)</title>
+    <meta name="description" content="Interactive 50-year investment simulation: $1,000 in Gold, S&P 500, and Real Estate. Model crashes, peaks, and final tallies.">
+    <meta name="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/what-if-you-invested-1-000-in-gold-vs-stocks.html">
+    <!-- Schema.org JSON-LD -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "CAPITALGRID Gold vs Stocks Simulation",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Interactive 50-year investment simulation comparing $1,000 in Gold, S&P 500, and Real Estate from 1971 to 2025.",
+      "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/what-if-you-invested-1-000-in-gold-vs-stocks.html"
+    }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background-color: #05070b;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+            color: #f1f5f9;
+        }
+        .logo span {
+            color: #10b981;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+            border-bottom: 1px solid transparent;
+        }
+        .nav-links a:hover {
+            color: #10b981;
+            border-bottom-color: #10b981;
+        }
+        .badge {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #10b981;
+        }
+        /* Cards */
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .grid-3col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 0.25rem;
+        }
+        .stat-value {
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            line-height: 1.2;
+        }
+        .stat-sub {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+        .accent-text {
+            color: #10b981;
+        }
+        .gold-text {
+            color: #fbbf24;
+        }
+        .estate-text {
+            color: #a78bfa;
+        }
+        /* Controls */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .slider-row label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            min-width: 80px;
+        }
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 3px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 0 1px #10b981;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+        }
+        .preset-btns {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-weight: 500;
+        }
+        .btn:hover {
+            border-color: #10b981;
+            color: #10b981;
+        }
+        .btn-primary {
+            background: #10b981;
+            border-color: #10b981;
+            color: #05070b;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: #0ea371;
+            color: #05070b;
+        }
+        .btn-outline {
+            background: transparent;
+        }
+        /* Canvas */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            background: #05070b;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #05070b;
+        }
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 0.75rem;
+            border: 1px solid #1e293b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: #0f172a;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #1e293b;
+        }
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #1e293b;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover {
+            background: #0f172a;
+        }
+        /* FAQ */
+        .faq-item {
+            border-bottom: 1px solid #1e293b;
+            padding: 0.75rem 0;
+        }
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+        .faq-q {
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #e2e8f0;
+        }
+        .faq-q:hover {
+            color: #10b981;
+        }
+        .faq-a {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            line-height: 1.5;
+            display: none;
+        }
+        .faq-a.active {
+            display: block;
+        }
+        .faq-icon {
+            font-size: 1.2rem;
+            color: #10b981;
+            transition: transform 0.2s;
+        }
+        /* Video */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        /* Utility */
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .gap-1 { gap: 0.5rem; }
+        .text-mono { font-family: 'JetBrains Mono', monospace; }
+        @media (max-width: 900px) {
+            .grid-2col, .grid-3col { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">CAPITAL<span>GRID</span></div>
+            <div class="nav-links">
+                <a href="./index.html">Portal</a>
+                <a href="#simulator">Simulator</a>
+                <a href="#breakdown">Breakdown</a>
+                <a href="#faq">FAQ</a>
+                <span class="badge">1971–2025</span>
+            </div>
+        </header>
+
+        <!-- Title & Video Row -->
+        <div class="grid-2col">
+            <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                <h1 style="font-size: 1.8rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.5px;">
+                    What If You Invested <span class="accent-text">$1,000</span> in Gold vs Stocks?
+                </h1>
+                <p style="color: #94a3b8; margin-top: 0.75rem; font-size: 0.95rem; line-height: 1.6;">
+                    A 50-year journey comparing $1,000 in gold, real estate, and the S&P 500 reveals shocking winners, devastating crashes, and a final twist that changes everything.
+                </p>
+                <div class="preset-btns" style="margin-top: 1.25rem;">
+                    <button class="btn btn-primary" data-preset="1971">1971 Start</button>
+                    <button class="btn" data-preset="1980">1980 Peak</button>
+                    <button class="btn" data-preset="2000">2000 Bust</button>
+                    <button class="btn" data-preset="2008">2008 Crisis</button>
+                    <button class="btn" data-preset="2025">2025 Tally</button>
+                </div>
+            </div>
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/EzEhtQJcmMo" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid-3col" id="simulator">
+            <div class="card">
+                <div class="stat-label">Gold Value</div>
+                <div class="stat-value gold-text" id="kpiGold">$1,000</div>
+                <div class="stat-sub" id="kpiGoldSub">Initial Investment</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">S&P 500 Value</div>
+                <div class="stat-value accent-text" id="kpiSp">$1,000</div>
+                <div class="stat-sub" id="kpiSpSub">Initial Investment</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">Real Estate Value</div>
+                <div class="stat-value estate-text" id="kpiRe">$1,000</div>
+                <div class="stat-sub" id="kpiReSub">Initial Investment</div>
+            </div>
+        </div>
+
+        <!-- Controls & Canvas -->
+        <div class="grid-2col">
+            <div class="card">
+                <div class="flex-between">
+                    <h2 style="font-size: 1.1rem; font-weight: 600;">Simulation Controls</h2>
+                    <span class="badge" id="yearBadge">1971</span>
+                </div>
+                <div class="control-group mt-2">
+                    <div class="slider-row">
+                        <label for="yearSlider">Year</label>
+                        <input type="range" id="yearSlider" min="1971" max="2025" value="1971" step="1">
+                        <span class="text-mono" style="min-width: 60px; text-align: right;" id="yearLabel">1971</span>
+                    </div>
+                    <div class="slider-row">
+                        <label for="goldMult">Gold Factor</label>
+                        <input type="range" id="goldMult" min="0.5" max="2" value="1" step="0.01">
+                        <span class="text-mono" style="min-width: 60px; text-align: right;" id="goldMultLabel">1.00x</span>
+                    </div>
+                    <div class="slider-row">
+                        <label for="spMult">S&P Factor</label>
+                        <input type="range" id="spMult" min="0.5" max="2" value="1" step="0.01">
+                        <span class="text-mono" style="min-width: 60px; text-align: right;" id="spMultLabel">1.00x</span>
+                    </div>
+                    <div class="slider-row">
+                        <label for="reMult">Estate Factor</label>
+                        <input type="range" id="reMult" min="0.5" max="2" value="1" step="0.01">
+                        <span class="text-mono" style="min-width: 60px; text-align: right;" id="reMultLabel">1.00x</span>
+                    </div>
+                </div>
+                <div class="preset-btns">
+                    <button class="btn btn-outline" id="exportCsv">Export CSV Telemetry</button>
+                    <button class="btn btn-outline" id="copyLink">Copy Scenario Link</button>
+                </div>
+                <div style="margin-top: 1rem; font-size: 0.8rem; color: #64748b;">
+                    <span id="statusMsg"></span>
+                </div>
+            </div>
+            <div class="card" style="padding: 0; background: #05070b; border: 1px solid #1e293b;">
+                <canvas id="chartCanvas" width="800" height="400" style="width:100%; height:auto;"></canvas>
+            </div>
+        </div>
+
+        <!-- Analytical Breakdown Table -->
+        <div class="card" id="breakdown">
+            <h2 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem;">Analytical Breakdown</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Metric</th>
+                            <th>Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody id="breakdownTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="card" id="faq">
+            <h2 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem;">Frequently Asked Questions</h2>
+            <div id="faqList">
+                <div class="faq-item">
+                    <div class="faq-q">How are the growth multipliers calculated? <span class="faq-icon">+</span></div>
+                    <div class="faq-a">The multipliers are based on historical annualized returns from 1971 to 2025, adjusted for major events like the 1980 gold peak, 2000 dot-com bust, and 2008 financial crisis. Sliders let you stress-test these assumptions.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">What does the "Final Tally" show? <span class="faq-icon">+</span></div>
+                    <div class="faq-a">At 2025, the S&P 500 grows to roughly $78,000 from $1,000, while gold reaches about $5,300. Real estate triples by 2006 and then stabilizes. Use the 2025 preset to see the exact figures.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">Can I export the telemetry data? <span class="faq-icon">+</span></div>
+                    <div class="faq-a">Yes. Click "Export CSV Telemetry" to download a CSV file containing the year, gold value, S&P value, and real estate value for the current simulation state.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">How do I copy the scenario link? <span class="faq-icon">+</span></div>
+                    <div class="faq-a">Click "Copy Scenario Link" to copy a URL that includes the current year and multiplier settings. Share it with others to reproduce your exact scenario.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer style="color: #475569; font-size: 0.8rem; text-align: center; border-top: 1px solid #1e293b; padding-top: 1rem; margin-bottom: 2rem;">
+            CAPITALGRID · Quantitative Simulation Workstation · <a href="./index.html" style="color: #10b981; text-decoration: none;">Portal</a>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // --- DATA PAYLOAD ---
+            const DATA = {
+                title: "What If You Invested $1,000 in Gold vs Stocks?",
+                summary: "A 50-year journey comparing $1,000 in gold, real estate, and the S&P 500 reveals shocking winners, devastating crashes, and a final twist that changes everything.",
+                items: [
+                    { name: "1971: Gold Standard Ends", metric: "$1,000 → $5,000 by 1980" },
+                    { name: "1980: Gold Peak & Crash", metric: "Gold drops 65% in 2 years" },
+                    { name: "2000: Dot-Com Bust & Real Estate Boom", metric: "Real estate triples by 2006" },
+                    { name: "2008: Financial Crisis", metric: "S&P 500 loses 50%, gold up 25%" },
+                    { name: "2025: The Final Tally", metric: "$1,000 → $78,000 (S&P) vs $5,300 (Gold)" }
+                ]
+            };
+
+            // --- Historical base curves (normalized to 1971 = 1000) ---
+            // We store key data points and interpolate linearly between them.
+            const baseYearData = {
+                gold: {
+                    1971: 1000, 1980: 5000, 1982: 1750, 2000: 2800, 2006: 6000, 2008: 7500,
+                    2011: 9000, 2020: 5300, 2025: 5300
+                },
+                sp: {
+                    1971: 1000, 1980: 1300, 2000: 11000, 2006: 13000, 2008: 6500, 2009: 7000,
+                    2011: 10000, 2020: 30000, 2025: 78000
+                },
+                re: {
+                    1971: 1000, 1980: 1500, 2000: 4000, 2006: 12000, 2008: 9000, 2011: 9000,
+                    2020: 12000, 2025: 13000
+                }
+            };
+
+            // --- Simulator state ---
+            let state = {
+                year: 1971,
+                goldMult: 1.0,
+                spMult: 1.0,
+                reMult: 1.0
+            };
+
+            // --- DOM refs ---
+            const yearSlider = document.getElementById('yearSlider');
+            const yearLabel = document.getElementById('yearLabel');
+            const yearBadge = document.getElementById('yearBadge');
+            const goldMult = document.getElementById('goldMult');
+            const spMult = document.getElementById('spMult');
+            const reMult = document.getElementById('reMult');
+            const goldMultLabel = document.getElementById('goldMultLabel');
+            const spMultLabel = document.getElementById('spMultLabel');
+            const reMultLabel = document.getElementById('reMultLabel');
+            const kpiGold = document.getElementById('kpiGold');
+            const kpiSp = document.getElementById('kpiSp');
+            const kpiRe = document.getElementById('kpiRe');
+            const kpiGoldSub = document.getElementById('kpiGoldSub');
+            const kpiSpSub = document.getElementById('kpiSpSub');
+            const kpiReSub = document.getElementById('kpiReSub');
+            const statusMsg = document.getElementById('statusMsg');
+            const canvas = document.getElementById('chartCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // --- Helper: interpolate value for a given year from anchor points ---
+            function interpolate(dataMap, year) {
+                const years = Object.keys(dataMap).map(Number).sort((a,b)=>a-b);
+                if (year <= years[0]) return dataMap[years[0]];
+                if (year >= years[years.length-1]) return dataMap[years[years.length-1]];
+                for (let i = 0; i < years.length - 1; i++) {
+                    const y1 = years[i];
+                    const y2 = years[i+1];
+                    if (year >= y1 && year <= y2) {
+                        const v1 = dataMap[y1];
+                        const v2 = dataMap[y2];
+                        const t = (year - y1) / (y2 - y1);
+                        return v1 + (v2 - v1) * t;
+                    }
+                }
+                return dataMap[years[0]];
+            }
+
+            // --- Compute current values (base * multiplier) ---
+            function computeValues(year, gMult, sMult, rMult) {
+                const gBase = interpolate(baseYearData.gold, year);
+                const sBase = interpolate(baseYearData.sp, year);
+                const rBase = interpolate(baseYearData.re, year);
+                return {
+                    gold: Math.round(gBase * gMult),
+                    sp: Math.round(sBase * sMult),
+                    re: Math.round(rBase * rMult)
+                };
+            }
+
+            // --- Format currency ---
+            function formatCurrency(val) {
+                return '$' + val.toLocaleString('en-US');
+            }
+
+            // --- Update KPIs ---
+            function updateKPIs() {
+                const vals = computeValues(state.year, state.goldMult, state.spMult, state.reMult);
+                kpiGold.textContent = formatCurrency(vals.gold);
+                kpiSp.textContent = formatCurrency(vals.sp);
+                kpiRe.textContent = formatCurrency(vals.re);
+                kpiGoldSub.textContent = state.year === 1971 ? 'Initial Investment' : 'At year ' + state.year;
+                kpiSpSub.textContent = state.year === 1971 ? 'Initial Investment' : 'At year ' + state.year;
+                kpiReSub.textContent = state.year === 1971 ? 'Initial Investment' : 'At year ' + state.year;
+                yearLabel.textContent = state.year;
+                yearBadge.textContent = state.year;
+            }
+
+            // --- Draw Canvas Chart ---
+            function drawChart() {
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                // Margins
+                const margin = { top: 30, right: 30, bottom: 40, left: 70 };
+                const plotW = w - margin.left - margin.right;
+                const plotH = h - margin.top - margin.bottom;
+
+                // Determine max value for scaling (with some padding)
+                let maxVal = 0;
+                for (let yr = 1971; yr <= 2025; yr += 1) {
+                    const v = computeValues(yr, state.goldMult, state.spMult, state.reMult);
+                    maxVal = Math.max(maxVal, v.gold, v.sp, v.re);
+                }
+                maxVal = maxVal * 1.1;
+
+                // Helper to map year to x
+                function xPos(year) {
+                    return margin.left + ((year - 1971) / (2025 - 1971)) * plotW;
+                }
+                // Helper to map value to y
+                function yPos(val) {
+                    return margin.top + plotH - (val / maxVal) * plotH;
+                }
+
+                // Draw grid lines and labels
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1;
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+
+                const ySteps = 5;
+                for (let i = 0; i <= ySteps; i++) {
+                    const val = (maxVal / ySteps) * i;
+                    const y = yPos(val);
+                    ctx.beginPath();
+                    ctx.moveTo(margin.left, y);
+                    ctx.lineTo(w - margin.right, y);
+                    ctx.stroke();
+                    ctx.fillText('$' + Math.round(val).toLocaleString(), margin.left - 10, y);
+                }
+
+                // X-axis labels
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                const xTicks = [1971, 1980, 1990, 2000, 2010, 2020, 2025];
+                xTicks.forEach(yr => {
+                    const x = xPos(yr);
+                    ctx.beginPath();
+                    ctx.moveTo(x, margin.top + plotH);
+                    ctx.lineTo(x, margin.top + plotH + 5);
+                    ctx.stroke();
+                    ctx.fillText(yr, x, margin.top + plotH + 10);
+                });
+
+                // Draw series
+                const series = [
+                    { key: 'gold', color: '#fbbf24', label: 'Gold' },
+                    { key: 'sp', color: '#10b981', label: 'S&P 500' },
+                    { key: 're', color: '#a78bfa', label: 'Real Estate' }
+                ];
+
+                series.forEach(s => {
+                    ctx.beginPath();
+                    ctx.strokeStyle = s.color;
+                    ctx.lineWidth = 2.5;
+                    ctx.lineJoin = 'round';
+                    let started = false;
+                    for (let yr = 1971; yr <= 2025; yr += 0.5) {
+                        const vals = computeValues(yr, state.goldMult, state.spMult, state.reMult);
+                        const x = xPos(yr);
+                        const y = yPos(vals[s.key]);
+                        if (!started) {
+                            ctx.moveTo(x, y);
+                            started = true;
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    }
+                    ctx.stroke();
+                });
+
+                // Draw current year vertical line
+                const currX = xPos(state.year);
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(currX, margin.top);
+                ctx.lineTo(currX, margin.top + plotH);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Draw current year dot markers
+                const currVals = computeValues(state.year, state.goldMult, state.spMult, state.reMult);
+                series.forEach(s => {
+                    const x = xPos(state.year);
+                    const y = yPos(currVals[s.key]);
+                    ctx.fillStyle = s.color;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#05070b';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                });
+
+                // Legend
+                const legendY = margin.top + 10;
+                let legendX = margin.left + 10;
+                ctx.font = '12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                series.forEach(s => {
+                    ctx.fillStyle = s.color;
+                    ctx.fillRect(legendX, legendY - 5, 10, 10);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(s.label, legendX + 16, legendY);
+                    legendX += 90;
+                });
+
+                // Y-axis label
+                ctx.save();
+                ctx.translate(20, margin.top + plotH / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#64748b';
+                ctx.fillText('Portfolio Value (USD)', 0, 0);
+                ctx.restore();
+            }
+
+            // --- Render all ---
+            function renderAll() {
+                updateKPIs();
+                drawChart();
+            }
+
+            // --- Event Listeners ---
+            yearSlider.addEventListener('input', function() {
+                state.year = parseInt(this.value);
+                renderAll();
+            });
+
+            goldMult.addEventListener('input', function() {
+                state.goldMult = parseFloat(this.value);
+                goldMultLabel.textContent = state.goldMult.toFixed(2) + 'x';
+                renderAll();
+            });
+            spMult.addEventListener('input', function() {
+                state.spMult = parseFloat(this.value);
+                spMultLabel.textContent = state.spMult.toFixed(2) + 'x';
+                renderAll();
+            });
+            reMult.addEventListener('input', function() {
+                state.reMult = parseFloat(this.value);
+                reMultLabel.textContent = state.reMult.toFixed(2) + 'x';
+                renderAll();
+            });
+
+            // --- Preset buttons ---
+            document.querySelectorAll('[data-preset]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const preset = this.dataset.preset;
+                    let year = 1971;
+                    if (preset === '1971') year = 1971;
+                    else if (preset === '1980') year = 1980;
+                    else if (preset === '2000') year = 2000;
+                    else if (preset === '2008') year = 2008;
+                    else if (preset === '2025') year = 2025;
+
+                    state.year = year;
+                    yearSlider.value = year;
+                    renderAll();
+
+                    // Reset multipliers to 1 on preset (optional)
+                    // Actually keep multipliers as-is to preserve user tweaks
+                });
+            });
+
+            // --- Export CSV ---
+            document.getElementById('exportCsv').addEventListener('click', function() {
+                let csv = 'Year,Gold Value,S&P 500 Value,Real Estate Value\n';
+                for (let yr = 1971; yr <= 2025; yr += 1) {
+                    const vals = computeValues(yr, state.goldMult, state.spMult, state.reMult);
+                    csv += `${yr},${vals.gold},${vals.sp},${vals.re}\n`;
+                }
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'capitalgrid_telemetry_' + state.year + '.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                statusMsg.textContent = 'CSV exported successfully.';
+                setTimeout(() => statusMsg.textContent = '', 3000);
+            });
+
+            // --- Copy Scenario Link ---
+            document.getElementById('copyLink').addEventListener('click', function() {
+                const params = new URLSearchParams({
+                    year: state.year,
+                    goldMult: state.goldMult.toFixed(2),
+                    spMult: state.spMult.toFixed(2),
+                    reMult: state.reMult.toFixed(2)
+                });
+                const url = window.location.origin + window.location.pathname + '?' + params.toString();
+                navigator.clipboard.writeText(url).then(() => {
+                    statusMsg.textContent = 'Scenario link copied to clipboard!';
+                    setTimeout(() => statusMsg.textContent = '', 3000);
+                }).catch(() => {
+                    statusMsg.textContent = 'Failed to copy link.';
+                    setTimeout(() => statusMsg.textContent = '', 3000);
+                });
+            });
+
+            // --- Parse URL params on load ---
+            function loadFromURL() {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('year')) {
+                    const y = parseInt(params.get('year'));
+                    if (y >= 1971 && y <= 2025) {
+                        state.year = y;
+                        yearSlider.value = y;
+                    }
+                }
+                if (params.has('goldMult')) {
+                    const v = parseFloat(params.get('goldMult'));
+                    if (v >= 0.5 && v <= 2) {
+                        state.goldMult = v;
+                        goldMult.value = v;
+                        goldMultLabel.textContent = v.toFixed(2) + 'x';
+                    }
+                }
+                if (params.has('spMult')) {
+                    const v = parseFloat(params.get('spMult'));
+                    if (v >= 0.5 && v <= 2) {
+                        state.spMult = v;
+                        spMult.value = v;
+                        spMultLabel.textContent = v.toFixed(2) + 'x';
+                    }
+                }
+                if (params.has('reMult')) {
+                    const v = parseFloat(params.get('reMult'));
+                    if (v >= 0.5 && v <= 2) {
+                        state.reMult = v;
+                        reMult.value = v;
+                        reMultLabel.textContent = v.toFixed(2) + 'x';
+                    }
+                }
+            }
+
+            // --- Populate Breakdown Table ---
+            function populateBreakdown() {
+                const tbody = document.getElementById('breakdownTable');
+                tbody.innerHTML = '';
+                DATA.items.forEach(item => {
+                    const tr = document.createElement('tr');
+                    const tdName = document.createElement('td');
+                    tdName.textContent = item.name;
+                    tdName.style.fontWeight = '500';
+                    const tdMetric = document.createElement('td');
+                    tdMetric.textContent = item.metric || '—';
+                    tdMetric.style.color = '#94a3b8';
+                    const tdImpact = document.createElement('td');
+                    // Determine impact color based on keyword
+                    let impactText = 'Neutral';
+                    let impactColor = '#94a3b8';
+                    if (item.metric && (item.metric.includes('rises') || item.metric.includes('up') || item.metric.includes('→ $78'))) {
+                        impactText = 'Positive';
+                        impactColor = '#10b981';
+                    } else if (item.metric && (item.metric.includes('drops') || item.metric.includes('loses') || item.metric.includes('Crash'))) {
+                        impactText = 'Negative';
+                        impactColor = '#ef4444';
+                    } else if (item.name.includes('Peak') || item.name.includes('Tally')) {
+                        impactText = 'Critical';
+                        impactColor = '#fbbf24';
+                    } else {
+                        impactText = 'Notable';
+                        impactColor = '#a78bfa';
+                    }
+                    tdImpact.textContent = impactText;
+                    tdImpact.style.color = impactColor;
+                    tdImpact.style.fontWeight = '600';
+                    tr.appendChild(tdName);
+                    tr.appendChild(tdMetric);
+                    tr.appendChild(tdImpact);
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // --- FAQ Accordion ---
+            document.querySelectorAll('.faq-q').forEach(q => {
+                q.addEventListener('click', function() {
+                    const a = this.nextElementSibling;
+                    const icon = this.querySelector('.faq-icon');
+                    const isActive = a.classList.contains('active');
+                    document.querySelectorAll('.faq-a').forEach(el => el.classList.remove('active'));
+                    document.querySelectorAll('.faq-icon').forEach(el => el.textContent = '+');
+                    if (!isActive) {
+                        a.classList.add('active');
+                        if (icon) icon.textContent = '−';
+                    }
+                });
+            });
+
+            // --- Init ---
+            loadFromURL();
+            populateBreakdown();
+            renderAll();
+
+            // Handle canvas resize for crisp rendering
+            function resizeCanvas() {
+                const container = canvas.parentElement;
+                const rect = container.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const width = rect.width;
+                const height = 400; // fixed height
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                drawChart();
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            // Initial resize after layout
+            setTimeout(resizeCanvas, 50);
+
+        })();
+    </script>
+</body>
+</html>
