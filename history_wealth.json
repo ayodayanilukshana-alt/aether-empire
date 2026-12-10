@@ -40,7 +40,8 @@
     "What If You Buried $1M Gold in Space?",
     "What If a Supervolcano Erupts Tomorrow?",
     "From 17,468 Tubes to a Quantum Brain: 90 Years of Power",
-    "5 Impossible Mega-Projects Being Built Right Now"
+    "5 Impossible Mega-Projects Being Built Right Now",
+    "What If You Invested $1,000 in Gold vs Stocks?"
   ],
   "used_items": [],
   "used_domains": [],
@@ -163,7 +164,13 @@
     {
       "video_id": "_AIphs64hDQ",
       "title": "What If a Supervolcano Erupts Tomorrow?",
-      "published_at": 1796820285
+      "published_at": 1796820285,
+      "ab_tested": true
+    },
+    {
+      "video_id": "EzEhtQJcmMo",
+      "title": "What If You Invested $1,000 in Gold vs Stocks? #shorts",
+      "published_at": 1796924237
     }
   ]
 }
