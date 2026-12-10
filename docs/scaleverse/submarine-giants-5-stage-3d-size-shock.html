@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D | Submarine Giants: 5-Stage Size Shock</title>
+    <meta name="description" content="Interactive 3D size comparison of five legendary submarines and habitats. From DSV Alvin to the Typhoon-class.">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/submarine-giants-5-stage-3d-size-shock.html">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #05070b;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #e2e8f0;
+            line-height: 1.5;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-wrapper {
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+        }
+
+        /* Header / Nav */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 1.4rem;
+            letter-spacing: -0.02em;
+            border: 1px solid #1e293b;
+            background: #0b0f17;
+            padding: 0.4rem 1rem 0.4rem 0.75rem;
+            border-radius: 60px;
+            transition: border-color 0.2s;
+        }
+
+        .brand-link:hover {
+            border-color: #38bdf8;
+        }
+
+        .brand-icon {
+            color: #38bdf8;
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+
+        .brand-accent {
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        .nav-meta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+
+        .nav-meta a {
+            color: #94a3b8;
+            text-decoration: none;
+            border-bottom: 1px dotted #1e293b;
+        }
+
+        .nav-meta a:hover {
+            color: #38bdf8;
+        }
+
+        /* Hero */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: stretch;
+        }
+
+        .hero-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero-text h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-text h1 span {
+            color: #38bdf8;
+            -webkit-text-fill-color: #38bdf8;
+            background: none;
+        }
+
+        .hero-text p {
+            color: #94a3b8;
+            font-size: 1rem;
+            max-width: 500px;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .hero-stats div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero-stats .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+        }
+
+        .hero-stats .value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .hero-stats .value.accent {
+            color: #38bdf8;
+        }
+
+        .embed-wrapper {
+            position: relative;
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .embed-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border: 0;
+        }
+
+        /* Workstation grid */
+        .workstation {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 0.6rem;
+        }
+
+        .card-header h2 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .card-header .badge {
+            font-size: 0.7rem;
+            font-family: 'SF Mono', monospace;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.1);
+            padding: 0.15rem 0.6rem;
+            border-radius: 20px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        /* Canvas container */
+        .canvas-container {
+            background: #05070b;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            margin-bottom: 0.75rem;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #05070b;
+            cursor: crosshair;
+        }
+
+        /* Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 4px;
+            background: #1e293b;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #38bdf8;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #05070b;
+            box-shadow: 0 0 0 2px #38bdf8;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #38bdf8;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #05070b;
+        }
+
+        .slider-value {
+            font-family: 'SF Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            min-width: 45px;
+            text-align: right;
+        }
+
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.25rem;
+        }
+
+        .preset-btn {
+            background: transparent;
+            border: 1px solid #1e293b;
+            color: #94a3b8;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.65rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: 0.02em;
+        }
+
+        .preset-btn:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .preset-btn.active {
+            background: #38bdf8;
+            color: #05070b;
+            border-color: #38bdf8;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        .btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.5rem 1.25rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            letter-spacing: 0.02em;
+        }
+
+        .btn:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .btn-primary {
+            background: #38bdf8;
+            border-color: #38bdf8;
+            color: #05070b;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #7dd3fc;
+            border-color: #7dd3fc;
+            color: #05070b;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .kpi-item {
+            background: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 0.6rem 0.9rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kpi-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .kpi-value {
+            font-family: 'SF Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            line-height: 1.2;
+        }
+
+        .kpi-value .unit {
+            font-size: 0.65rem;
+            font-weight: 400;
+            color: #94a3b8;
+            margin-left: 0.2rem;
+        }
+
+        .kpi-value.accent {
+            color: #38bdf8;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.6rem 0.5rem;
+            font-weight: 500;
+            color: #64748b;
+            text-transform: uppercase;
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            border-bottom: 1px solid #1e293b;
+            font-family: 'SF Mono', monospace;
+        }
+
+        td {
+            padding: 0.55rem 0.5rem;
+            border-bottom: 1px solid #1e293b;
+            font-family: 'SF Mono', monospace;
+            color: #e2e8f0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.highlighted td {
+            background: rgba(56, 189, 248, 0.07);
+        }
+
+        .td-name {
+            font-family: system-ui, sans-serif;
+            font-weight: 500;
+            color: #f1f5f9;
+        }
+
+        .bar-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .bar {
+            height: 6px;
+            background: #38bdf8;
+            border-radius: 3px;
+            min-width: 4px;
+            transition: width 0.2s;
+        }
+
+        /* FAQ */
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .faq-item {
+            border-left: 2px solid #1e293b;
+            padding-left: 0.9rem;
+        }
+
+        .faq-item h3 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 0.25rem;
+        }
+
+        .faq-item p {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 1rem;
+            border-top: 1px solid #1e293b;
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #64748b;
+            font-family: 'SF Mono', monospace;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+            .workstation {
+                grid-template-columns: 1fr;
+            }
+            .faq-grid {
+                grid-template-columns: 1fr;
+            }
+            .top-nav {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Navigation -->
+        <div class="top-nav">
+            <a href="./index.html" class="brand-link">
+                <span class="brand-icon">⬡</span>
+                <span>SCALEVERSE <span class="brand-accent">3D</span></span>
+            </a>
+            <div class="nav-meta">
+                <span>SUBMARINE GIANTS</span>
+                <span>|</span>
+                <a href="./index.html">PORTAL</a>
+                <span>|</span>
+                <span>v1.0</span>
+            </div>
+        </div>
+
+        <!-- Hero -->
+        <div class="hero">
+            <div class="hero-text">
+                <h1>Submarine Giants: <span>5-Stage Size Shock</span></h1>
+                <p>From a compact research sub to a sprawling underwater habitat. Drag the sliders, click presets, and explore the astonishing scale of human engineering beneath the waves.</p>
+                <div class="hero-stats">
+                    <div>
+                        <span class="label">Items</span>
+                        <span class="value">5</span>
+                    </div>
+                    <div>
+                        <span class="label">Max Length</span>
+                        <span class="value accent">175 m</span>
+                    </div>
+                    <div>
+                        <span class="label">Ratio</span>
+                        <span class="value">24.6x</span>
+                    </div>
+                </div>
+            </div>
+            <div class="embed-wrapper">
+                <iframe src="https://www.youtube.com/embed/W4zko2_sdrs" title="Submarine Giants: 5-Stage 3D Size Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- Workstation -->
+        <div class="workstation">
+            <!-- Left: Visualization -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>3D Size Comparison</h2>
+                    <span class="badge">CANVAS</span>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="scaleCanvas" width="800" height="400"></canvas>
+                </div>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>View Scale</label>
+                        <div class="slider-row">
+                            <input type="range" id="scaleSlider" min="0.5" max="3.0" step="0.05" value="1.0">
+                            <span class="slider-value" id="scaleValue">1.00x</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label>Highlight Item</label>
+                        <div class="slider-row">
+                            <input type="range" id="highlightSlider" min="0" max="4" step="1" value="0">
+                            <span class="slider-value" id="highlightValue">Alvin</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="preset-buttons">
+                    <button class="preset-btn active" data-preset="all">ALL ITEMS</button>
+                    <button class="preset-btn" data-preset="alvin">DSV ALVIN</button>
+                    <button class="preset-btn" data-preset="sealab">SEALAB II</button>
+                    <button class="preset-btn" data-preset="uboat">U-BOAT</button>
+                    <button class="preset-btn" data-preset="nautilus">NAUTILUS</button>
+                    <button class="preset-btn" data-preset="typhoon">TYPHOON</button>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+                    <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+                </div>
+            </div>
+
+            <!-- Right: KPIs + Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Telemetry & Analysis</h2>
+                    <span class="badge">LIVE</span>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-item">
+                        <span class="kpi-label">Selected Item</span>
+                        <span class="kpi-value" id="kpiSelected">DSV Alvin</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span class="kpi-label">Length</span>
+                        <span class="kpi-value" id="kpiLength">7.1<span class="unit">m</span></span>
+                    </div>
+                    <div class="kpi-item">
+                        <span class="kpi-label">Ratio vs Smallest</span>
+                        <span class="kpi-value" id="kpiRatio">1.00x</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span class="kpi-label">Ratio vs Largest</span>
+                        <span class="kpi-value" id="kpiRatioMax">0.04x</span>
+                    </div>
+                </div>
+                <div class="table-container" style="margin-top:1rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Length</th>
+                                <th>Relative</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Analytical Breakdown</h2>
+                <span class="badge">FAQ</span>
+            </div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <h3>How does DSV Alvin compare to the Typhoon-class?</h3>
+                    <p>The Alvin is 7.1 m long, while the Typhoon-class measures 175 m. That means the Typhoon is approximately 24.6 times longer — like comparing a minivan to a skyscraper.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Why is SEALAB II included?</h3>
+                    <p>SEALAB II was an underwater habitat, not a submarine. At 17.4 m, it represents the "sprawling underwater habitat" mentioned in the data — bridging the gap between small subs and giant military vessels.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>What does the "View Scale" slider do?</h3>
+                    <p>It zooms the canvas visualization, making the rendered submarines appear larger or smaller without changing the underlying telemetry data or table values.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Can I export the current scenario?</h3>
+                    <p>Yes. Click "Export CSV Telemetry" to download a CSV file containing all item names, lengths, and relative ratios. The "Copy Scenario Link" button copies a URL with the current slider state encoded.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <span>SCALEVERSE 3D • SUBMARINE GIANTS</span>
+            <span>DATA PAYLOAD: 5 ITEMS • METRICS IN METERS</span>
+            <span>CANONICAL: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/submarine-giants-5-stage-3d-size-shock.html" style="color:#38bdf8;text-decoration:none;">/scaleverse/submarine-giants-5-stage-3d-size-shock.html</a></span>
+        </div>
+    </div>
+
+    <!-- JSON-LD Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SCALEVERSE 3D | Submarine Giants",
+        "description": "Interactive 3D size comparison of five submarines and habitats: DSV Alvin, SEALAB II, Type VII U-boat, USS Nautilus (SSN-571), and Typhoon-class submarine.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/submarine-giants-5-stage-3d-size-shock.html",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "SCALEVERSE 3D"
+        }
+    }
+    </script>
+
+    <script>
+        (function() {
+            // DATA PAYLOAD
+            const items = [
+                { name: "DSV Alvin", meters: 7.1, metric: "7.1 m long", short: "Alvin" },
+                { name: "SEALAB II", meters: 17.4, metric: "17.4 m long", short: "SEALAB II" },
+                { name: "Type VII U-boat", meters: 67.1, metric: "67 m long", short: "U-boat" },
+                { name: "USS Nautilus (SSN-571)", meters: 97.5, metric: "97.5 m long", short: "Nautilus" },
+                { name: "Typhoon-class submarine", meters: 175, metric: "175 m long", short: "Typhoon" }
+            ];
+
+            const maxMeters = Math.max(...items.map(i => i.meters));
+            const minMeters = Math.min(...items.map(i => i.meters));
+
+            // State
+            let state = {
+                scale: 1.0,
+                highlightIndex: 0,
+                preset: "all"
+            };
+
+            // DOM refs
+            const canvas = document.getElementById('scaleCanvas');
+            const ctx = canvas.getContext('2d');
+            const scaleSlider = document.getElementById('scaleSlider');
+            const scaleValue = document.getElementById('scaleValue');
+            const highlightSlider = document.getElementById('highlightSlider');
+            const highlightValue = document.getElementById('highlightValue');
+            const kpiSelected = document.getElementById('kpiSelected');
+            const kpiLength = document.getElementById('kpiLength');
+            const kpiRatio = document.getElementById('kpiRatio');
+            const kpiRatioMax = document.getElementById('kpiRatioMax');
+            const tableBody = document.getElementById('tableBody');
+            const presetBtns = document.querySelectorAll('.preset-btn');
+            const exportCsvBtn = document.getElementById('exportCsvBtn');
+            const copyLinkBtn = document.getElementById('copyLinkBtn');
+
+            // Canvas rendering
+            function drawCanvas() {
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                // Background gradient
+                const gradient = ctx.createLinearGradient(0, 0, 0, h);
+                gradient.addColorStop(0, '#0a0e17');
+                gradient.addColorStop(1, '#05070b');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, w, h);
+
+                // Draw grid lines
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i < w; i += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, 0);
+                    ctx.lineTo(i, h);
+                    ctx.stroke();
+                }
+                for (let i = 0; i < h; i += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, i);
+                    ctx.lineTo(w, i);
+                    ctx.stroke();
+                }
+
+                // Layout
+                const paddingLeft = 140;
+                const paddingRight = 60;
+                const paddingTop = 30;
+                const paddingBottom = 30;
+                const availableWidth = w - paddingLeft - paddingRight;
+                const availableHeight = h - paddingTop - paddingBottom;
+                const rowHeight = availableHeight / items.length;
+                const maxBarWidth = availableWidth * state.scale;
+
+                // Draw each item
+                items.forEach((item, index) => {
+                    const y = paddingTop + index * rowHeight + rowHeight / 2;
+                    const barWidth = (item.meters / maxMeters) * maxBarWidth;
+                    const isHighlighted = state.highlightIndex === index || state.preset === 'all';
+                    const isSelected = state.highlightIndex === index;
+
+                    // Label
+                    ctx.font = '13px "SF Mono", "Fira Code", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = isSelected ? '#38bdf8' : '#94a3b8';
+                    ctx.fillText(item.short, paddingLeft - 12, y);
+
+                    // Bar background
+                    ctx.fillStyle = '#1e293b';
+                    ctx.beginPath();
+                    ctx.roundRect(paddingLeft, y - 12, maxBarWidth, 24, [4]);
+                    ctx.fill();
+
+                    // Bar fill
+                    if (barWidth > 0) {
+                        const barGradient = ctx.createLinearGradient(paddingLeft, y, paddingLeft + barWidth, y);
+                        if (isSelected) {
+                            barGradient.addColorStop(0, '#38bdf8');
+                            barGradient.addColorStop(1, '#0ea5e9');
+                        } else if (isHighlighted) {
+                            barGradient.addColorStop(0, '#38bdf8');
+                            barGradient.addColorStop(1, '#1e3a5f');
+                        } else {
+                            barGradient.addColorStop(0, '#1e3a5f');
+                            barGradient.addColorStop(1, '#1e293b');
+                        }
+                        ctx.fillStyle = barGradient;
+                        ctx.beginPath();
+                        ctx.roundRect(paddingLeft, y - 12, Math.max(barWidth, 2), 24, [4]);
+                        ctx.fill();
+                    }
+
+                    // Value label
+                    ctx.font = '12px "SF Mono", "Fira Code", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = isSelected ? '#f1f5f9' : '#64748b';
+                    ctx.fillText(item.meters + ' m', paddingLeft + Math.max(barWidth, 2) + 10, y);
+                });
+
+                // Scale indicator
+                ctx.font = '10px "SF Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#334155';
+                ctx.fillText('SCALE ' + state.scale.toFixed(2) + 'x', w - 15, h - 12);
+            }
+
+            // Polyfill for roundRect
+            if (!CanvasRenderingContext2D.prototype.roundRect) {
+                CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
+                    if (w < 2 || h < 2) { this.rect(x, y, w, h); return; }
+                    const r = Array.isArray(radii) ? radii[0] : radii;
+                    const radius = Math.min(r, w / 2, h / 2);
+                    this.moveTo(x + radius, y);
+                    this.lineTo(x + w - radius, y);
+                    this.quadraticCurveTo(x + w, y, x + w, y + radius);
+                    this.lineTo(x + w, y + h - radius);
+                    this.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+                    this.lineTo(x + radius, y + h);
+                    this.quadraticCurveTo(x, y + h, x, y + h - radius);
+                    this.lineTo(x, y + radius);
+                    this.quadraticCurveTo(x, y, x + radius, y);
+                    this.closePath();
+                };
+            }
+
+            // Update KPI and Table
+            function updateKPIsAndTable() {
+                const selected = items[state.highlightIndex];
+                kpiSelected.textContent = selected.name;
+                kpiLength.innerHTML = selected.meters + '<span class="unit">m</span>';
+                kpiRatio.textContent = (selected.meters / minMeters).toFixed(2) + 'x';
+                kpiRatioMax.textContent = (selected.meters / maxMeters).toFixed(2) + 'x';
+
+                // Table
+                let html = '';
+                items.forEach((item, index) => {
+                    const ratio = item.meters / maxMeters;
+                    const isSelected = state.highlightIndex === index;
+                    html += `<tr class="${isSelected ? 'highlighted' : ''}">
+                        <td class="td-name">${item.name}</td>
+                        <td>${item.meters} m</td>
+                        <td>
+                            <div class="bar-cell">
+                                <div class="bar" style="width: ${ratio * 100}%; background: ${isSelected ? '#38bdf8' : '#1e3a5f'};"></div>
+                                <span>${(item.meters / minMeters).toFixed(1)}x</span>
+                            </div>
+                        </td>
+                    </tr>`;
+                });
+                tableBody.innerHTML = html;
+            }
+
+            // Update all
+            function updateAll() {
+                drawCanvas();
+                updateKPIsAndTable();
+                scaleValue.textContent = state.scale.toFixed(2) + 'x';
+                highlightValue.textContent = items[state.highlightIndex].short;
+                highlightSlider.value = state.highlightIndex;
+            }
+
+            // Slider events
+            scaleSlider.addEventListener('input', function() {
+                state.scale = parseFloat(this.value);
+                updateAll();
+            });
+
+            highlightSlider.addEventListener('input', function() {
+                state.highlightIndex = parseInt(this.value);
+                state.preset = 'all';
+                updatePresetButtons();
+                updateAll();
+            });
+
+            // Preset buttons
+            function updatePresetButtons() {
+                presetBtns.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.preset === state.preset);
+                });
+            }
+
+            presetBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const preset = this.dataset.preset;
+                    state.preset = preset;
+
+                    if (preset === 'all') {
+                        state.highlightIndex = 0;
+                        state.scale = 1.0;
+                    } else {
+                        const indexMap = {
+                            'alvin': 0,
+                            'sealab': 1,
+                            'uboat': 2,
+                            'nautilus': 3,
+                            'typhoon': 4
+                        };
+                        state.highlightIndex = indexMap[preset] || 0;
+                        state.scale = 1.5;
+                    }
+
+                    scaleSlider.value = state.scale;
+                    highlightSlider.value = state.highlightIndex;
+                    updatePresetButtons();
+                    updateAll();
+                });
+            });
+
+            // Export CSV
+            exportCsvBtn.addEventListener('click', function() {
+                let csv = 'Item,Length (m),Relative to Smallest,Relative to Largest\n';
+                items.forEach(item => {
+                    csv += `"${item.name}",${item.meters},${(item.meters / minMeters).toFixed(2)},${(item.meters / maxMeters).toFixed(4)}\n`;
+                });
+                csv += `\nScenario,Scale,${state.scale.toFixed(2)}\n`;
+                csv += `Scenario,Highlighted,${items[state.highlightIndex].name}\n`;
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'submarine-giants-telemetry.csv';
+                link.click();
+                URL.revokeObjectURL(link.href);
+            });
+
+            // Copy Link
+            copyLinkBtn.addEventListener('click', function() {
+                const baseUrl = window.location.href.split('?')[0];
+                const params = new URLSearchParams({
+                    scale: state.scale.toFixed(2),
+                    highlight: state.highlightIndex,
+                    preset: state.preset
+                });
+                const url = baseUrl + '?' + params.toString();
+                navigator.clipboard.writeText(url).then(() => {
+                    const originalText = copyLinkBtn.textContent;
+                    copyLinkBtn.textContent = '✓ Copied!';
+                    setTimeout(() => {
+                        copyLinkBtn.textContent = originalText;
+                    }, 1500);
+                }).catch(() => {
+                    prompt('Copy this link:', url);
+                });
+            });
+
+            // Load from URL params
+            function loadFromParams() {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('scale')) {
+                    state.scale = parseFloat(params.get('scale')) || 1.0;
+                    scaleSlider.value = state.scale;
+                }
+                if (params.has('highlight')) {
+                    state.highlightIndex = Math.min(4, Math.max(0, parseInt(params.get('highlight')) || 0));
+                    highlightSlider.value = state.highlightIndex;
+                }
+                if (params.has('preset')) {
+                    state.preset = params.get('preset');
+                }
+            }
+
+            // Initialize
+            loadFromParams();
+            updatePresetButtons();
+            updateAll();
+
+            // Handle resize
+            window.addEventListener('resize', function() {
+                // Keep canvas resolution consistent for crisp rendering
+                drawCanvas();
+            });
+        })();
+    </script>
+</body>
+</html>
