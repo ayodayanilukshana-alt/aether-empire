@@ -46,7 +46,8 @@
     "Superyachts to Supertankers: 5-Stage Ocean Size Shock",
     "5 Prehistoric Killers: 3D Size Shock Unlocked!",
     "World's Largest Insects & Arthropods: 3D Size Shock",
-    "Loudest Sounds Ever: 130 to 310 dB Shock"
+    "Loudest Sounds Ever: 130 to 310 dB Shock",
+    "Submarine Giants: 5-Stage 3D Size Shock!"
   ],
   "used_items": [
     "V-2 Rocket",
@@ -87,12 +88,6 @@
   "used_domains": [],
   "playlist_id": "PLUPlT-3KTRy4",
   "published_videos": [
-    {
-      "video_id": "KWeSbiXlg4o",
-      "title": "Earth's Ancient Giants: 5 Oldest Living Organisms #shorts",
-      "published_at": 1795139244,
-      "ab_tested": true
-    },
     {
       "video_id": "2q6Y3oHJiS8",
       "title": "Huge Submarines & Underwater Habitats: 3D Size Shock #shorts",
@@ -318,12 +313,19 @@
     {
       "video_id": "uWIq4yWi72w",
       "title": "World's Largest Insects & Arthropods: 3D Size Shock #shorts",
-      "published_at": 1796837769
+      "published_at": 1796837769,
+      "ab_tested": true
     },
     {
       "video_id": "vKnmDp9kkF4",
       "title": "Loudest Sounds Ever: 130 to 310 dB Shock #shorts",
-      "published_at": 1796866779
+      "published_at": 1796866779,
+      "ab_tested": true
+    },
+    {
+      "video_id": "W4zko2_sdrs",
+      "title": "Submarine Giants: 5-Stage 3D Size Shock! #shorts",
+      "published_at": 1796924317
     }
   ]
 }
