@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Loudest Sounds: 130–310 dB Shock</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D · Loudest Sounds Ever Workstation",
+    "description": "Interactive simulation of extreme sound pressure levels from blue whale calls to the Krakatoa eruption.",
+    "applicationCategory": "Simulation",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    /* --- GLOBAL DARK INSTITUTIONAL UI --- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 1.5rem 2rem;
+    }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* --- HEADER --- */
+    .brand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .brand-title span { color: #38bdf8; }
+    .portal-link {
+      font-size: 0.85rem;
+      background: #0b0f17;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      border: 1px solid #1e293b;
+    }
+
+    /* --- MAIN GRID --- */
+    .workstation {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 1100px) {
+      .workstation { grid-template-columns: 1fr; }
+    }
+
+    /* --- CARDS --- */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.25rem 1.25rem 1.5rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    }
+    .card-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* --- CANVAS --- */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050a0f;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* --- CONTROL PANEL --- */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+    .preset-btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-family: 'SF Mono', 'Menlo', monospace;
+      font-size: 0.75rem;
+      padding: 0.55rem 0.4rem;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+    .preset-btn.active {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+      font-weight: 600;
+    }
+
+    /* --- SLIDER --- */
+    .slider-block {
+      margin: 1.2rem 0 1.5rem;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+      font-family: 'SF Mono', monospace;
+    }
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #38bdf8;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #05070b;
+      box-shadow: 0 0 10px #38bdf8aa;
+    }
+
+    /* --- KPIs --- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-item {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      border: 1px solid #1e293b;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-family: 'SF Mono', 'Menlo', monospace;
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+    .kpi-unit { font-size: 0.85rem; color: #94a3b8; margin-left: 2px; }
+
+    /* --- BUTTONS --- */
+    .action-row {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.7rem 1.2rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+    .btn:hover { background: #1e293b; border-color: #38bdf8; }
+    .btn-accent { background: #38bdf8; border-color: #38bdf8; color: #05070b; font-weight: 600; }
+    .btn-accent:hover { background: #7dd3fc; border-color: #7dd3fc; }
+
+    /* --- VIDEO --- */
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .video-container iframe {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+    }
+
+    /* --- TABLE --- */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #0f172a;
+      text-align: left;
+      padding: 0.8rem 1rem;
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #1e293b;
+    }
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #1e293b;
+      font-family: 'SF Mono', monospace;
+      color: #cbd5e1;
+    }
+    tr:last-child td { border-bottom: none; }
+    .db-highlight { color: #38bdf8; font-weight: 600; }
+
+    /* --- FAQ --- */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.9rem 0;
+      cursor: pointer;
+    }
+    .faq-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease, margin 0.2s;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 200px;
+      margin-top: 0.7rem;
+    }
+    .faq-icon { color: #38bdf8; font-size: 1.2rem; }
+
+    /* --- UTILS --- */
+    .mono { font-family: 'SF Mono', 'Menlo', monospace; }
+    .mt-2 { margin-top: 1.5rem; }
+    .text-muted { color: #64748b; font-size: 0.75rem; }
+    .badge {
+      background: #1e293b;
+      padding: 0.2rem 0.6rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<!-- BRAND BAR -->
+<div class="brand-bar">
+  <div class="brand-title">SCALEVERSE <span>3D</span> · Loudest Sounds Shock</div>
+  <a href="./index.html" class="portal-link">← Back to Portal</a>
+</div>
+
+<!-- MAIN WORKSTATION GRID -->
+<div class="workstation">
+  <!-- LEFT: CANVAS + PRESETS -->
+  <div class="card">
+    <div class="card-title">
+      <span>SOUND PRESSURE VISUALIZER · LOG SCALE</span>
+      <span class="badge" id="activePresetBadge">Blue Whale Call</span>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="soundCanvas" width="800" height="450"></canvas>
+    </div>
+    <div class="preset-grid" id="presetGrid">
+      <!-- JS injected presets -->
+    </div>
+    <div class="slider-block">
+      <div class="slider-label">
+        <span>DB LEVEL</span>
+        <span class="mono" id="sliderValue">130 dB</span>
+      </div>
+      <input type="range" id="dbSlider" min="130" max="310" value="130" step="1">
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-item">
+        <div class="kpi-label">Active Source</div>
+        <div class="kpi-value" id="kpiName" style="font-size: 1.1rem;">Blue Whale Call</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Pressure Level</div>
+        <div class="kpi-value"><span id="kpiDb">130</span><span class="kpi-unit">dB</span></div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Rel. Intensity</div>
+        <div class="kpi-value" id="kpiIntensity">1.0×</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Shock Class</div>
+        <div class="kpi-value" id="kpiClass" style="font-size: 1.1rem;">Eerie</div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-accent" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+      <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: VIDEO + MINI INFO -->
+  <div class="card" style="display: flex; flex-direction: column; gap: 1.2rem;">
+    <div class="card-title">
+      <span>VIDEO BRIEFING</span>
+      <span class="badge">vKnmDp9kkF4</span>
+    </div>
+    <div class="video-container">
+      <iframe src="https://www.youtube.com/embed/vKnmDp9kkF4" title="Loudest Sounds Ever" allowfullscreen></iframe>
+    </div>
+    <div style="background: #0f172a; border-radius: 12px; padding: 1rem; border: 1px solid #1e293b;">
+      <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.5rem;">DATA PAYLOAD SUMMARY</div>
+      <p style="font-size: 0.85rem; line-height: 1.5; color: #cbd5e1;">
+        From the eerie moans of blue whales (130 dB) to the cataclysmic eruption of Krakatoa (310 dB), explore the loudest sounds in history measured in decibels.
+      </p>
+      <div style="margin-top: 0.75rem; font-size: 0.75rem; color: #64748b;">
+        <span class="mono">5 events</span> · <span class="mono">130–310 dB</span> · <span class="mono">logarithmic pressure</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICAL BREAKDOWN TABLE -->
+<div class="card mt-2">
+  <div class="card-title">
+    <span>ANALYTICAL BREAKDOWN · SOURCE TELEMETRY</span>
+    <span class="badge">dB SPL</span>
+  </div>
+  <div class="table-wrapper">
+    <table id="breakdownTable">
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Metric</th>
+          <th>dB Level</th>
+          <th>Rel. Intensity</th>
+          <th>Classification</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- JS populated -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FAQ SECTION -->
+<div class="card mt-2">
+  <div class="card-title">
+    <span>FREQUENTLY ASKED QUESTIONS</span>
+    <span class="badge">dB scale</span>
+  </div>
+  <div id="faqContainer">
+    <div class="faq-item" onclick="this.classList.toggle('open')">
+      <div class="faq-question">What does the decibel scale actually measure? <span class="faq-icon">+</span></div>
+      <div class="faq-answer">The decibel (dB) is a logarithmic unit used to express the ratio of a physical quantity, often sound pressure or intensity, relative to a reference level. Because it is logarithmic, an increase of 10 dB corresponds to a tenfold increase in intensity, and 20 dB to a tenfold increase in pressure amplitude.</div>
+    </div>
+    <div class="faq-item" onclick="this.classList.toggle('open')">
+      <div class="faq-question">Why is Krakatoa at 310 dB while a rocket is only 204 dB? <span class="faq-icon">+</span></div>
+      <div class="faq-answer">The 1883 Krakatoa eruption released an estimated 200 megatons of TNT equivalent, producing a pressure wave that circled the globe multiple times. At 310 dB, the sound pressure is billions of times more intense than the Saturn V rocket at 204 dB—a consequence of the logarithmic scale. The chart normalizes all events to the same reference distance for comparison.</div>
+    </div>
+    <div class="faq-item" onclick="this.classList.toggle('open')">
+      <div class="faq-question">Can a sound wave actually be 310 dB? <span class="faq-icon">+</span></div>
+      <div class="faq-answer">In air at sea level, sound pressure is limited by atmospheric pressure itself—around 194 dB SPL. Beyond that, the wave becomes a shock wave (a blast). The 300–310 dB figures for Tunguska and Krakatoa represent enormous energy releases measured at close range, effectively describing a catastrophic atmospheric shock rather than a pure acoustic wave.</div>
+    </div>
+    <div class="faq-item" onclick="this.classList.toggle('open')">
+      <div class="faq-question">What is "relative intensity" in the table? <span class="faq-icon">+</span></div>
+      <div class="faq-answer">Relative intensity (I/I₀) is calculated as 10^((dB - 130)/10). This means each 10 dB increase represents 10× more intensity. The Blue Whale Call (130 dB) is the reference (1×). Krakatoa at 310 dB is 10¹⁸ times more intense than the whale call.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- DATA PAYLOAD (exact) ---
+  const ITEMS = [
+    { name: "Blue Whale Call", meters: 130, metric: "130 dB", db: 130 },
+    { name: "Saturn V Rocket Launch", meters: 204, metric: "204 dB", db: 204 },
+    { name: "Tsar Bomba Detonation", meters: 224, metric: "224 dB", db: 224 },
+    { name: "Tunguska Event", meters: 300, metric: "300 dB", db: 300 },
+    { name: "1883 Krakatoa Eruption", meters: 310, metric: "310 dB", db: 310 }
+  ];
+
+  // --- CLASSIFIER ---
+  function classify(db) {
+    if (db <= 150) return "Eerie";
+    if (db <= 210) return "Extreme";
+    if (db <= 240) return "Cataclysmic";
+    if (db <= 295) return "Planetary";
+    return "Global Shock";
+  }
+
+  // --- RELATIVE INTENSITY (log10) ---
+  function relIntensity(db) {
+    return Math.pow(10, (db - 130) / 10);
+  }
+
+  function formatIntensity(val) {
+    if (val >= 1e12) return val.toExponential(1).replace('e+', '×10^') + '×';
+    if (val >= 1000) return val.toLocaleString('en-US', { maximumFractionDigits: 0 }) + '×';
+    return val.toFixed(1) + '×';
+  }
+
+  // --- STATE ---
+  let activeDb = 130;
+  let activeName = "Blue Whale Call";
+
+  // --- DOM REFS ---
+  const slider = document.getElementById('dbSlider');
+  const sliderValue = document.getElementById('sliderValue');
+  const kpiName = document.getElementById('kpiName');
+  const kpiDb = document.getElementById('kpiDb');
+  const kpiIntensity = document.getElementById('kpiIntensity');
+  const kpiClass = document.getElementById('kpiClass');
+  const activePresetBadge = document.getElementById('activePresetBadge');
+  const presetGrid = document.getElementById('presetGrid');
+  const canvas = document.getElementById('soundCanvas');
+  const ctx = canvas.getContext('2d');
+  const tableBody = document.getElementById('tableBody');
+
+  // --- RENDER PRESET BUTTONS ---
+  ITEMS.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.textContent = item.name.split(' ').slice(0, 2).join(' ') + ' · ' + item.db + 'dB';
+    btn.dataset.db = item.db;
+    btn.dataset.name = item.name;
+    btn.addEventListener('click', () => setActive(item.db, item.name));
+    presetGrid.appendChild(btn);
+  });
+
+  // --- SET ACTIVE STATE ---
+  function setActive(db, name) {
+    activeDb = db;
+    activeName = name;
+    slider.value = db;
+    sliderValue.textContent = db + ' dB';
+    kpiName.textContent = name;
+    kpiDb.textContent = db;
+    kpiIntensity.textContent = formatIntensity(relIntensity(db));
+    kpiClass.textContent = classify(db);
+    activePresetBadge.textContent = name;
+
+    // highlight preset
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.db) === db);
+    });
+
+    drawCanvas();
+  }
+
+  // --- SLIDER EVENT ---
+  slider.addEventListener('input', (e) => {
+    const db = parseInt(e.target.value);
+    // find closest named event for autolabel (optional)
+    let closest = ITEMS.reduce((prev, curr) => Math.abs(curr.db - db) < Math.abs(prev.db - db) ? curr : prev);
+    // but keep custom name if not exact
+    const exact = ITEMS.find(i => i.db === db);
+    if (exact) {
+      setActive(exact.db, exact.name);
+    } else {
+      activeDb = db;
+      activeName = "Custom " + db + " dB";
+      sliderValue.textContent = db + ' dB';
+      kpiName.textContent = activeName;
+      kpiDb.textContent = db;
+      kpiIntensity.textContent = formatIntensity(relIntensity(db));
+      kpiClass.textContent = classify(db);
+      activePresetBadge.textContent = "Custom";
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      drawCanvas();
+    }
+  });
+
+  // --- CANVAS DRAWING (log scale, but linear mapping for visual) ---
+  function drawCanvas() {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Background grid
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i <= 10; i++) {
+      const x = 60 + (i / 10) * (w - 120);
+      ctx.beginPath();
+      ctx.moveTo(x, 40);
+      ctx.lineTo(x, h - 40);
+      ctx.stroke();
+    }
+    for (let i = 0; i <= 5; i++) {
+      const y = 40 + (i / 5) * (h - 80);
+      ctx.beginPath();
+      ctx.moveTo(60, y);
+      ctx.lineTo(w - 60, y);
+      ctx.stroke();
+    }
+
+    // Axis labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    // X axis: dB range 130 to 310
+    const minDb = 130, maxDb = 310;
+    const xScale = (w - 120) / (maxDb - minDb);
+    for (let db = 130; db <= 310; db += 30) {
+      const x = 60 + (db - minDb) * xScale;
+      ctx.fillText(db + 'dB', x, h - 15);
+    }
+    // Y axis label
+    ctx.save();
+    ctx.translate(18, h/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.textAlign = 'center';
+    ctx.fillText('PRESSURE', 0, 0);
+    ctx.restore();
+
+    // Draw bars for each item
+    const barWidth = 50;
+    const bottomY = h - 50;
+    const maxBarHeight = h - 110;
+
+    ITEMS.forEach((item, idx) => {
+      const db = item.db;
+      const x = 60 + (db - minDb) * xScale - barWidth/2;
+      const barHeight = ((db - 120) / (maxDb - 120)) * maxBarHeight;
+      const y = bottomY - barHeight;
+
+      // bar gradient
+      const grad = ctx.createLinearGradient(x, y, x, bottomY);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(1, '#0ea5e9');
+      ctx.fillStyle = grad;
+      ctx.shadowColor = '#38bdf866';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.roundRect(x, y, barWidth, barHeight, [6, 6, 0, 0]);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Label
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11px "SF Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(db + 'dB', x + barWidth/2, y - 8);
+
+      // name (small)
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '9px "SF Mono", monospace';
+      const shortName = item.name.split(' ').slice(0,2).join(' ');
+      ctx.fillText(shortName, x + barWidth/2, bottomY + 18);
+    });
+
+    // Active marker line
+    const activeX = 60 + (activeDb - minDb) * xScale;
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(activeX, 20);
+    ctx.lineTo(activeX, h - 30);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Active dot
+    ctx.fillStyle = '#facc15';
+    ctx.shadowColor = '#facc15';
+    ctx.shadowBlur = 15;
+    ctx.beginPath();
+    ctx.arc(activeX, 30, 6, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Active label
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 12px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(activeDb + ' dB', activeX, 18);
+  }
+
+  // polyfill roundRect
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    if (w < 2 * r) r = w / 2;
+    if (h < 2 * r) r = h / 2;
+    this.moveTo(x + r, y);
+    this.lineTo(x + w - r, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + r);
+    this.lineTo(x + w, y + h - r);
+    this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    this.lineTo(x + r, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - r);
+    this.lineTo(x, y + r);
+    this.quadraticCurveTo(x, y, x + r, y);
+    return this;
+  };
+
+  // --- POPULATE TABLE ---
+  function populateTable() {
+    tableBody.innerHTML = '';
+    ITEMS.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${item.name}</td>
+        <td>${item.metric}</td>
+        <td class="db-highlight">${item.db} dB</td>
+        <td>${formatIntensity(relIntensity(item.db))}</td>
+        <td>${classify(item.db)}</td>
+      `;
+      tableBody.appendChild(tr);
+    });
+  }
+
+  // --- EXPORT CSV ---
+  document.getElementById('exportCsvBtn').addEventListener('click', () => {
+    let csv = 'Event,DB Level,Relative Intensity,Classification\n';
+    ITEMS.forEach(item => {
+      csv += `"${item.name}",${item.db},${relIntensity(item.db).toExponential(3)},${classify(item.db)}\n`;
+    });
+    // Add active custom row if not already exact
+    const exact = ITEMS.find(i => i.db === activeDb);
+    if (!exact) {
+      csv += `"${activeName}",${activeDb},${relIntensity(activeDb).toExponential(3)},${classify(activeDb)}\n`;
+    }
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `scaleverse_loudest_sounds_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // --- COPY SCENARIO LINK ---
+  document.getElementById('copyLinkBtn').addEventListener('click', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('db', activeDb);
+    url.searchParams.set('source', encodeURIComponent(activeName));
+    navigator.clipboard.writeText(url.toString()).then(() => {
+      const btn = document.getElementById('copyLinkBtn');
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = orig, 1500);
+    }).catch(() => {
+      prompt('Copy this link:', url.toString());
+    });
+  });
+
+  // --- PARSE URL PARAMS ---
+  function loadFromQuery() {
+    const params = new URLSearchParams(window.location.search);
+    const db = parseInt(params.get('db'));
+    const source = params.get('source');
+    if (db && db >= 130 && db <= 310) {
+      const exact = ITEMS.find(i => i.db === db);
+      if (exact) setActive(exact.db, exact.name);
+      else setActive(db, source ? decodeURIComponent(source) : `Custom ${db} dB`);
+    } else {
+      setActive(130, "Blue Whale Call");
+    }
+  }
+
+  // --- INIT ---
+  populateTable();
+  loadFromQuery();
+  drawCanvas();
+
+  // window resize → keep canvas sharp
+  window.addEventListener('resize', () => {
+    const wrapper = canvas.parentElement;
+    canvas.width = wrapper.clientWidth;
+    canvas.height = wrapper.clientHeight;
+    drawCanvas();
+  });
+  // trigger initial size
+  setTimeout(() => {
+    const wrapper = canvas.parentElement;
+    canvas.width = wrapper.clientWidth;
+    canvas.height = wrapper.clientHeight;
+    drawCanvas();
+  }, 10);
+
+  // set first preset active on load
+  setTimeout(() => {
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.db) === activeDb);
+    });
+  }, 50);
+
+</script>
+</body>
+</html>
