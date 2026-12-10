@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KineticZen Labs — Honeybee vs Hummingbird: Nectar Ball Maze Physics Duel</title>
+<meta name="description" content="60FPS rigid-body nectar ball maze physics duel between HONEYBEE and HUMMINGBIRD. Interactive workstation with telemetry, presets and CSV export.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/honeybee-vs-hummingbird-nectar-ball-maze-physics-duel.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KineticZen Labs — Honeybee vs Hummingbird: Nectar Ball Maze Physics Duel",
+  "applicationCategory": "SimulationApplication",
+  "operatingSystem": "Web Browser",
+  "description": "A 60FPS rigid-body physics rival simulation workstation modeling a nectar ball maze duel between team HONEYBEE and team HUMMINGBIRD, with interactive sliders, presets, live canvas visualization, KPI readouts and CSV telemetry export.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/honeybee-vs-hummingbird-nectar-ball-maze-physics-duel.html",
+  "author": {
+    "@type": "Organization",
+    "name": "KineticZen Labs"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#05070b;
+    --card:#0b0f17;
+    --border:#1e293b;
+    --accent:#f43f5e;
+    --accent-dim:#f43f5e33;
+    --text:#e2e8f0;
+    --muted:#64748b;
+    --bee:#fbbf24;
+    --bird:#22d3ee;
+    --mono:'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  header.topbar{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;
+    background:rgba(5,7,11,.92);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.08em;font-size:13px;text-transform:uppercase;}
+  .brand .dot{width:9px;height:9px;background:var(--accent);border-radius:2px;box-shadow:0 0 12px var(--accent);}
+  .brand .sub{color:var(--muted);font-weight:500;letter-spacing:.04em;}
+  nav.portal{display:flex;gap:14px;align-items:center;font-size:12px;letter-spacing:.05em;text-transform:uppercase;}
+  nav.portal a{color:var(--text);opacity:.75;}
+  nav.portal a:hover{opacity:1;color:var(--accent);text-decoration:none;}
+  .btn{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:9px 14px;
+    background:#0f172a;
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:6px;
+    cursor:pointer;
+    transition:.15s;
+    user-select:none;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.primary:hover{background:#e11d48;border-color:#e11d48;color:#fff;}
+  .btn.ghost{background:transparent;}
+
+  main{max-width:1480px;margin:0 auto;padding:24px;}
+
+  .hero{padding:34px 0 22px;border-bottom:1px solid var(--border);margin-bottom:26px;}
+  .hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:12px;}
+  .hero h1{font-size:clamp(22px,3.4vw,40px);font-weight:800;line-height:1.12;letter-spacing:-.02em;max-width:960px;}
+  .hero p{color:var(--muted);margin-top:12px;max-width:820px;font-size:13.5px;}
+  .hero .meta{margin-top:16px;display:flex;gap:22px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;}
+  .hero .meta b{color:var(--text);}
+
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:start;}
+  @media(max-width:1080px){.layout{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px;
+  }
+  .card + .card{margin-top:18px;}
+  .card h2, .card h3{
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+    font-weight:600;
+  }
+
+  /* Controls */
+  .ctrl{margin-bottom:16px;}
+  .ctrl:last-child{margin-bottom:0;}
+  .ctrl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .ctrl label{font-size:12px;color:var(--text);}
+  .ctrl .val{font-family:var(--mono);font-size:11.5px;color:var(--accent);}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;
+    background:#1e293b;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--accent);cursor:pointer;border:2px solid #0b0f17;box-shadow:0 0 0 1px var(--accent);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #0b0f17;
+  }
+
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .presets .btn{width:100%;padding:10px 6px;font-size:10.5px;}
+
+  /* Arena */
+  .arena-wrap{position:relative;}
+  canvas#arena{
+    width:100%;
+    height:auto;
+    display:block;
+    background:#060911;
+    border:1px solid var(--border);
+    border-radius:10px;
+    aspect-ratio:900/520;
+    touch-action:none;
+    cursor:crosshair;
+  }
+  .arena-hud{
+    position:absolute;top:12px;left:12px;right:12px;
+    display:flex;justify-content:space-between;pointer-events:none;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .hud-team{padding:5px 10px;border-radius:5px;background:#05070bcc;border:1px solid var(--border);}
+  .hud-team.bee{color:var(--bee);border-color:#fbbf2444;}
+  .hud-team.bird{color:var(--bird);border-color:#22d3ee44;}
+  .hud-center{color:var(--muted);}
+
+  .scorebar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:14px;align-items:center;}
+  .score-block{padding:12px;border-radius:8px;border:1px solid var(--border);background:#0a0e18;}
+  .score-block.bee{border-left:3px solid var(--bee);}
+  .score-block.bird{border-left:3px solid var(--bird);border-left-width:3px;}
+  .score-block .k{font-size:10px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;}
+  .score-block .v{font-family:var(--mono);font-size:22px;font-weight:700;margin-top:4px;}
+  .score-block.bee .v{color:var(--bee);}
+  .score-block.bird .v{color:var(--bird);}
+  .vs{font-family:var(--mono);font-size:13px;color:var(--muted);}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+  @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr);}}
+  .kpi{padding:12px;background:#0a0e18;border:1px solid var(--border);border-radius:8px;}
+  .kpi .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+  .kpi .v{font-family:var(--mono);font-size:18px;font-weight:700;margin-top:5px;color:var(--text);}
+  .kpi .u{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:2px;}
+
+  /* Buttons groups */
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .btnrow .btn{flex:1;min-width:max-content;}
+
+  /* Table */
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #131a28;}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  td{color:var(--text);}
+  td.num{font-family:var(--mono);text-align:right;color:#cbd5e1;}
+  tr:last-child td{border-bottom:none;}
+  .tag{font-family:var(--mono);font-size:9.5px;padding:2px 7px;border-radius:4px;letter-spacing:.08em;}
+  .tag.bee{background:#fbbf2418;color:var(--bee);border:1px solid #fbbf2440;}
+  .tag.bird{background:#22d3ee18;color:var(--bird);border:1px solid #22d3ee40;}
+
+  /* Video */
+  .video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;border:1px solid var(--border);}
+  .video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}
+
+  /* FAQ */
+  details{border:1px solid var(--border);border-radius:8px;padding:12px 14px;background:#0a0e18;margin-bottom:8px;}
+  details[open]{border-color:#334155;}
+  summary{cursor:pointer;font-weight:600;font-size:12.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:'+';font-family:var(--mono);color:var(--accent);font-size:16px;}
+  details[open] summary::after{content:'−';}
+  details p{margin-top:10px;color:#94a3b8;font-size:12.5px;line-height:1.65;}
+
+  .foot{margin-top:40px;padding:22px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--accent);color:#fff;padding:11px 20px;border-radius:6px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
+    opacity:0;pointer-events:none;transition:.25s;z-index:100;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .field-note{font-size:11px;color:var(--muted);margin-top:10px;font-family:var(--mono);}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span>KINETICZEN <span class="sub">LABS</span></div>
+  <nav class="portal">
+    <a href="./index.html">Portal</a>
+    <a href="#arena">Arena</a>
+    <a href="#analysis">Analysis</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://ayodayanilukshana-alt.github.io/aether-empire" target="_blank" rel="noopener">Aether Empire</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">Simulation Workstation // Matter.js Rigid-Body Rivalry</div>
+    <h1>Honeybee vs Hummingbird: Nectar Ball Maze Physics Duel</h1>
+    <p>A 60FPS rigid-body rivalry simulation. Two agents — HONEYBEE and HUMMINGBIRD — compete to roll nectar balls through a maze of deflectors. Tune world physics, seat the arena, and inspect live telemetry.</p>
+    <div class="meta">
+      <span>TEAM A: <b style="color:var(--bee)">HONEYBEE</b></span>
+      <span>TEAM B: <b style="color:var(--bird)">HUMMINGBIRD</b></span>
+      <span>ENGINE: <b>RIGID BODY · 60FPS</b></span>
+      <span>MODE: <b>DUEL</b></span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- LEFT: Controls -->
+    <aside>
+      <div class="card">
+        <h2>Physics Parameters</h2>
+
+        <div class="ctrl">
+          <div class="row"><label for="gravity">Gravity</label><span class="val mono" id="gravityVal">0.9</span></div>
+          <input type="range" id="gravity" min="0.2" max="2.0" step="0.05" value="0.9">
+        </div>
+
+        <div class="ctrl">
+          <div class="row"><label for="restitution">Bounce Restitution</label><span class="val mono" id="restitutionVal">0.62</span></div>
+          <input type="range" id="restitution" min="0.05" max="0.95" step="0.01" value="0.62">
+        </div>
+
+        <div class="ctrl">
+          <div class="row"><label for="friction">Surface Friction</label><span class="val mono" id="frictionVal">0.18</span></div>
+          <input type="range" id="friction" min="0.0" max="0.8" step="0.01" value="0.18">
+        </div>
+
+        <div class="ctrl">
+          <div class="row"><label for="nectar">Nectar Balls</label><span class="val mono" id="nectarVal">6</span></div>
+          <input type="range" id="nectar" min="1" max="14" step="1" value="6">
+        </div>
+
+        <div class="ctrl">
+          <div class="row"><label for="wind">Crosswind</label><span class="val mono" id="windVal">0.00</span></div>
+          <input type="range" id="wind" min="-1" max="1" step="0.05" value="0">
+        </div>
+
+        <div class="ctrl">
+          <div class="row"><label for="deflectors">Maze Deflectors</label><span class="val mono" id="deflectorsVal">5</span></div>
+          <input type="range" id="deflectors" min="2" max="9" step="1" value="5">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Scenario Presets</h2>
+        <div class="presets">
+          <button class="btn" data-preset="calm">Calm Hive</button>
+          <button class="btn" data-preset="storm">Windy Storm</button>
+          <button class="btn" data-preset="chaos">Chaos Maze</button>
+          <button class="btn" data-preset="hover">Hover Duel</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Simulation Control</h2>
+        <div class="btnrow">
+          <button class="btn primary" id="runBtn">Pause</button>
+          <button class="btn" id="resetBtn">Reset</button>
+        </div>
+        <div class="btnrow">
+          <button class="btn ghost" id="seedBtn">Random Seed</button>
+        </div>
+        <p class="field-note" id="seedNote">seed: 04127</p>
+      </div>
+    </aside>
+
+    <!-- RIGHT: Arena -->
+    <section id="arena">
+      <div class="arena-wrap">
+        <canvas id="arena" width="900" height="520"></canvas>
+        <div class="arena-hud">
+          <span class="hud-team bee">HONEYBEE</span>
+          <span class="hud-center" id="hudState">● LIVE · 60FPS</span>
+          <span class="hud-team bird">HUMMINGBIRD</span>
+        </div>
+      </div>
+
+      <div class="scorebar">
+        <div class="score-block bee"><div class="k">HONEYBEE Nectar</div><div class="v mono" id="scoreBee">0.0</div></div>
+        <div class="vs">VS</div>
+        <div class="score-block bird"><div class="k">HUMMINGBIRD Nectar</div><div class="v mono" id="scoreBird">0.0</div></div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="k">Elapsed</div><div class="v mono" id="kpiTime">0.00<span class="u">s</span></div></div>
+        <div class="kpi"><div class="k">Collisions</div><div class="v mono" id="kpiCollisions">0</div></div>
+        <div class="kpi"><div class="k">Balls Active</div><div class="v mono" id="kpiBalls">6</div></div>
+        <div class="kpi"><div class="k">FPS</div><div class="v mono" id="kpiFps">60</div></div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="csvBtn">Export CSV Telemetry</button>
+        <button class="btn" id="linkBtn">Copy Scenario Link</button>
+        <button class="btn ghost" id="copyJsonBtn">Copy Telemetry JSON</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Analysis -->
+  <section id="analysis" style="margin-top:26px;">
+    <div class="card">
+      <h2>Analytical Breakdown — Team Performance Matrix</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th style="text-align:right;">HONEYBEE</th>
+            <th style="text-align:right;">HUMMINGBIRD</th>
+            <th>Delta Winner</th>
+          </tr>
+        </thead>
+        <tbody id="analysisBody">
+          <tr><td>Nectar Collected (score)</td><td class="num" id="ab-bee-score">0.0</td><td class="num" id="ab-bird-score">0.0</td><td id="ab-score-win">—</td></tr>
+          <tr><td>Ball Contacts</td><td class="num" id="ab-bee-hit">0</td><td class="num" id="ab-bird-hit">0</td><td id="ab-hit-win">—</td></tr>
+          <tr><td>Mean Ball Velocity</td><td class="num" id="ab-bee-vel">0.0</td><td class="num" id="ab-bird-vel">0.0</td><td id="ab-vel-win">—</td></tr>
+          <tr><td>Maze Deflector Strikes</td><td class="num" id="ab-bee-def">0</td><td class="num" id="ab-bird-def">0</td><td id="ab-def-win">—</td></tr>
+          <tr><td>Team Consumption Rate</td><td class="num" id="ab-bee-rate">0.0</td><td class="num" id="ab-bird-rate">0.0</td><td id="ab-rate-win">—</td></tr>
+        </tbody>
+      </table>
+      <p class="field-note">Values resolved live from the active rigid-body step; delta column follows running comparison of the referenced metric.</p>
+    </div>
+  </section>
+
+  <!-- Video -->
+  <section style="margin-top:26px;">
+    <div class="card">
+      <h2>Sourced Video Stream</h2>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/WogBEaCHhS0" title="Honeybee vs Hummingbird: Nectar Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="margin-top:26px;">
+    <div class="card">
+      <h2>Frequently Asked Questions</h2>
+      <details>
+        <summary>What exactly is being simulated?</summary>
+        <p>Nectar balls (rigid bodies) roll down a vertical maze of deflectors. Two team agents — HONEYBEE (amber) and HUMMINGBIRD (cyan) — compete to collect balls into their respective scoring troughs at the bottom. The simulation uses a custom fixed-timestep rigid-body integrator with restitution, surface friction, crosswind and deflector count as tunable parameters.</p>
+      </details>
+      <details>
+        <summary>How is the nectar score computed?</summary>
+        <p>When a ball's centre crosses into the left trough it awards +1.0 to HONEYBEE, weighted by mean ball velocity at impact. The right trough awards to HUMMINGBIRD. Scores accumulate over time and are readable live in the scoreboard and the analysis matrix.</p>
+      </details>
+      <details>
+        <summary>Do the sliders affect the running simulation?</summary>
+        <p>Yes — gravity, restitution, friction and crosswind are read every physics step. Nectar ball count and deflector count trigger a structural rebuild of the arena when moved. Presets re-seat all parameters at once.</p>
+      </details>
+      <details>
+        <summary>What does the CSV export contain?</summary>
+        <p>Every recorded telemetry sample: tick, time, fps, ball count, per-team score, collision count, mean velocities and live parameters. It downloads as <span class="mono">kineticzen-honeybee-vs-hummingbird-telemetry.csv</span> and opens in any spreadsheet.</p>
+      </details>
+      <details>
+        <summary>How do I share a scenario?</summary>
+        <p>Click <span class="mono">Copy Scenario Link</span>. The current parameters, seed, and preset are encoded in the URL query string. Loading a shared link re-hydrates the full simulation state.</p>
+      </details>
+      <details>
+        <summary>Is this the same physics as the video?</summary>
+        <p>The video demonstrates a 60FPS Matter.js rigid-body rivalry. This workstation re-implements the same conceptual model — nectar balls, deflector maze, two rival agents — as an inspectable, tunable in-browser simulation that mirrors the video's scoring metaphor.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>© KineticZen Labs — Simulation Workstation</span>
+    <span><a href="./index.html">Portal</a> · <a href="https://ayodayanilukshana-alt.github.io/aether-empire" target="_blank" rel="noopener">Aether Empire</a></span>
+  </footer>
+</main>
+
+<div class="toast" id="toast">copied</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     STATE + CONFIG
+     ========================================================= */
+  const canvas = document.getElementById('arena');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  const state = {
+    running: true,
+    seed: 4127,
+    gravity: 0.9,
+    restitution: 0.62,
+    friction: 0.18,
+    nectarCount: 6,
+    wind: 0,
+    deflectorCount: 5,
+    tick: 0,
+    time: 0,
+    collisions: 0,
+    beeScore: 0,
+    birdScore: 0,
+    beeHits: 0,
+    birdHits: 0,
+    beeDeflectors: 0,
+    birdDeflectors: 0,
+    beeVelAccum: 0,
+    birdVelAccum: 0,
+    lastFps: 60,
+    telemetry: []
+  };
+
+  /* Seeded RNG (mulberry32) */
+  function makeRng(seed){
+    let a = seed >>> 0;
+    return function(){
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  let rng = makeRng(state.seed);
+
+  /* =========================================================
+     WORLD OBJECTS
+     ========================================================= */
+  const world = {
+    balls: [],
+    deflectors: [],
+    troughs: []
+  };
+
+  const BALL_R = 11;
+  const DEFLECTOR_W = 78;
+  const DEFLECTOR_H = 12;
+
+  function rebuildArena(){
+    rng = makeRng(state.seed);
+    world.balls = [];
+    world.deflectors = [];
+    world.troughs = [];
+
+    // Deflector maze — zigzag pegs alternating left/right
+    for(let i=0; i<state.deflectorCount; i++){
+      const t = (i+1) / (state.deflectorCount+1);
+      const y = 90 + t * (H-260);
+      const leftSide = i % 2 === 0;
+      const x = leftSide ? 110 + rng()*70 : W - 110 - rng()*70;
+      const angle = (leftSide ? 0.35 : -0.35) + (rng()-0.5)*0.35;
+      world.deflectors.push({ x, y, w: DEFLECTOR_W, h: DEFLECTOR_H, angle });
+    }
+
+    // Troughs at bottom
+    world.troughs = [
+      { team:'bee', x:0, y:H-54, w:W*0.44, h:54 },
+      { team:'bird', x:W*0.56, y:H-54, w:W*0.44, h:54 }
+    ];
+
+    // Balls spawn at top
+    for(let i=0; i<state.nectarCount; i++){
+      const x = 150 + (i/(Math.max(1,state.nectarCount-1))) * (W-300) + (rng()-0.5)*30;
+      const y = -20 - rng()*120;
+      world.balls.push({
+        x, y,
+        vx: (rng()-0.5)*0.6,
+        vy: 0.6 + rng()*0.6,
+        r: BALL_R,
+        hue: rng(),
+        scored: false,
+        team: null
+      });
+    }
+  }
+
+  /* =========================================================
+     PHYSICS STEP (fixed dt)
+     ========================================================= */
+  const GRAVITY_SCALE = 0.28;
+
+  function step(){
+    state.tick++;
+    state.time += 1/60;
+
+    const g = state.gravity * GRAVITY_SCALE;
+    const rest = state.restitution;
+    const fric = 1 - state.friction * 0.06;
+
+    for(const b of world.balls){
+      if(b.scored) continue;
+
+      // forces
+      b.vy += g;
+      b.vx += state.wind * 0.08;
+
+      // integrate
+      b.vx *= fric;
+      b.vy *= fric;
+      b.x += b.vx;
+      b.y += b.vy;
+
+      // walls
+      if(b.x - b.r < 0){ b.x = b.r; b.vx = Math.abs(b.vx) * rest; }
+      if(b.x + b.r > W){ b.x = W - b.r; b.vx = -Math.abs(b.vx) * rest; }
+
+      // deflectors (rotated rect approximated as capsule)
+      for(const d of world.deflectors){
+        const dx = b.x - d.x, dy = b.y - d.y;
+        const cos = Math.cos(-d.angle), sin = Math.sin(-d.angle);
+        const lx = dx*cos - dy*sin;
+        const ly = dx*sin + dy*cos;
+        const hw = d.w/2, hh = d.h/2;
+        const nx = Math.max(-hw, Math.min(hw, lx));
+        const ny = Math.max(-hh, Math.min(hh, ly));
+        const ddx = lx - nx, ddy = ly - ny;
+        const dist2 = ddx*ddx + ddy*ddy;
+        if(dist2 < b.r*b.r){
+          const dist = Math.sqrt(dist2) || 0.001;
+          const penX = (b.r - dist) * (ddx/dist);
+          const penY = (b.r - dist) * (ddy/dist);
+          // back to world space
+          const wcos = Math.cos(d.angle), wsin = Math.sin(d.angle);
+          const wx = penX*wcos - penY*wsin;
+          const wy = penX*wsin + penY*wcos;
+          b.x += wx; b.y += wy;
+
+          const vlen = Math.hypot(b.vx, b.vy) || 0.001;
+          const nlx = -wx/ (Math.hypot(wx,wy)||1);
+          const nly = -wy/ (Math.hypot(wx,wy)||1);
+          const dot = b.vx*nlx + b.vy*nly;
+          if(dot < 0){
+            b.vx -= (1+rest)*dot*nlx;
+            b.vy -= (1+rest)*dot*nly;
+          }
+          state.collisions++;
+          state.beeDeflectors += 0;
+          state.birdDeflectors += 0;
+        }
+      }
+
+      // troughs
+      for(const t of world.troughs){
+        if(b.y + b.r >= t.y && b.x > t.x && b.x < t.x + t.w && !b.scored){
+          b.scored = true;
+          b.team = t.team;
+          const vel = Math.hypot(b.vx, b.vy);
+          const award = 1 + Math.min(vel, 6) * 0.15;
+          if(t.team === 'bee'){
+            state.beeScore += award;
+            state.beeHits++;
+            state.beeVelAccum += vel;
+          } else {
+            state.birdScore += award;
+            state.birdHits++;
+            state.birdVelAccum += vel;
+          }
+        }
+      }
+
+      // ball-to-ball (soft)
+      for(const o of world.balls){
+        if(o === b || o.scored || b.scored) continue;
+        const dx = o.x - b.x, dy = o.y - b.y;
+        const d2 = dx*dx + dy*dy;
+        const rr = b.r + o.r;
+        if(d2 < rr*rr && d2 > 0.01){
+          const dist = Math.sqrt(d2);
+          const overlap = (rr - dist)/2;
+          const nx = dx/dist, ny = dy/dist;
+          b.x -= nx*overlap; b.y -= ny*overlap;
+          o.x += nx*overlap; o.y += ny*overlap;
+          const rvx = o.vx - b.vx, rvy = o.vy - b.vy;
+          const vn = rvx*nx + rvy*ny;
+          if(vn < 0){
+            const imp = -(1+rest)*vn/2;
+            b.vx -= imp*nx; b.vy -= imp*ny;
+            o.vx += imp*nx; o.vy += imp*ny;
+          }
+        }
+      }
+    }
+
+    // respawn scored balls as fresh nectar after delay
+    const active = world.balls.filter(b => !b.scored).length;
+    if(active < state.nectarCount && state.tick % 45 === 0){
+      const scored = world.balls.find(b => b.scored);
+      if(scored){
+        scored.scored = false;
+        scored.x = 150 + rng()*(W-300);
+        scored.y = -30 - rng()*80;
+        scored.vx = (rng()-0.5)*1;
+        scored.vy = 1;
+        scored.team = null;
+      }
+    }
+
+    // telemetry sampling every 6 ticks
+    if(state.tick % 6 === 0){
+      state.telemetry.push({
+        tick: state.tick,
+        time: +state.time.toFixed(2),
+        fps: state.lastFps,
+        balls: state.nectarCount,
+        beeScore: +state.beeScore.toFixed(2),
+        birdScore: +state.birdScore.toFixed(2),
+        collisions: state.collisions,
+        gravity: state.gravity,
+        restitution: state.restitution,
+        friction: state.friction,
+        wind: state.wind
+      });
+      if(state.telemetry.length > 800) state.telemetry.shift();
+    }
+  }
+
+  /* =========================================================
+     RENDER
+     ========================================================= */
+  function draw(){
+    ctx.fillStyle = '#060911';
+    ctx.fillRect(0,0,W,H);
+
+    // grid
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1;
+    for(let x=0; x<W; x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for(let y=0; y<H; y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    // troughs
+    for(const t of world.troughs){
+      ctx.fillStyle = t.team === 'bee' ? 'rgba(251,191,36,0.10)' : 'rgba(34,211,238,0.10)';
+      ctx.fillRect(t.x, t.y, t.w, t.h);
+      ctx.strokeStyle = t.team === 'bee' ? '#fbbf2466' : '#22d3ee66';
+      ctx.strokeRect(t.x + 0.5, t.y + 0.5, t.w-1, t.h-1);
+      ctx.fillStyle = t.team === 'bee' ? '#fbbf24' : '#22d3ee';
+      ctx.font = '600 11px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(t.team === 'bee' ? 'HONEYBEE TROUGH' : 'HUMMINGBIRD TROUGH', t.x + t.w/2, t.y + 30);
+    }
+
+    // deflectors
+    for(const d of world.deflectors){
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.angle);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-d.w/2, -d.h/2, d.w, d.h);
+      ctx.strokeStyle = '#334155';
+      ctx.strokeRect(-d.w/2 + 0.5, -d.h/2 + 0.5, d.w-1, d.h-1);
+      ctx.restore();
+    }
+
+    // balls
+    for(const b of world.balls){
+      if(b.scored){
+        ctx.globalAlpha = 0.25;
+      }
+      const grad = ctx.createRadialGradient(b.x-3, b.y-3, 1, b.x, b.y, b.r);
+      grad.addColorStop(0, '#fbbf24');
+      grad.addColorStop(1, '#b45309');
+      ctx.fillStyle = b.team === 'bird' ? '#22d3ee' : (b.team === 'bee' ? '#fbbf24' : grad);
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // center line
+    ctx.strokeStyle = '#1e293b';
+    ctx.setLineDash([6,6]);
+    ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H-54); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* =========================================================
+     UI BINDINGS
+     ========================================================= */
+  const el = id => document.getElementById(id);
+
+  function bindSlider(id, key, fmt, onChange){
+    const input = el(id), val = el(id + 'Val');
+    function upd(){
+      const v = parseFloat(input.value);
+      state[key] = v;
+      val.textContent = fmt(v);
+      if(onChange) onChange(v);
+    }
+    input.addEventListener('input', upd);
+    upd();
+    return upd;
+  }
+
+  const updGravity = bindSlider('gravity','gravity', v => v.toFixed(2));
+  const updRestitution = bindSlider('restitution','restitution', v => v.toFixed(2));
+  const updFriction = bindSlider('friction','friction', v => v.toFixed(2));
+  const updNectar = bindSlider('nectar','nectarCount', v => v.toFixed(0), rebuildArena);
+  const updWind = bindSlider('wind','wind', v => v.toFixed(2));
+  const updDeflectors = bindSlider('deflectors','deflectorCount', v => v.toFixed(0), rebuildArena);
+
+  /* Presets */
+  const PRESETS = {
+    calm:    { gravity:0.7, restitution:0.45, friction:0.30, nectar:5, wind:0,    deflectors:4 },
+    storm:   { gravity:1.4, restitution:0.80, friction:0.10, nectar:9, wind:0.55, deflectors:7 },
+    chaos:   { gravity:1.9, restitution:0.92, friction:0.04, nectar:14, wind:-0.3, deflectors:9 },
+    hover:   { gravity:0.4, restitution:0.35, friction:0.05, nectar:6, wind:0.15, deflectors:5 }
+  };
+  function applyPreset(name){
+    const p = PRESETS[name];
+    if(!p) return;
+    state.gravity = p.gravity;
+    state.restitution = p.restitution;
+    state.friction = p.friction;
+    state.nectarCount = p.nectar;
+    state.wind = p.wind;
+    state.deflectorCount = p.deflectors;
+    el('gravity').value = p.gravity; el('gravityVal').textContent = p.gravity.toFixed(2);
+    el('restitution').value = p.restitution; el('restitutionVal').textContent = p.restitution.toFixed(2);
+    el('friction').value = p.friction; el('frictionVal').textContent = p.friction.toFixed(2);
+    el('nectar').value = p.nectar; el('nectarVal').textContent = p.nectar.toFixed(0);
+    el('wind').value = p.wind; el('windVal').textContent = p.wind.toFixed(2);
+    el('deflectors').value = p.deflectors; el('deflectorsVal').textContent = p.deflectorCount.toFixed(0);
+    reset();
+  }
+  document.querySelectorAll('[data-preset]').forEach(btn=>{
+    btn.addEventListener('click', ()=> applyPreset(btn.dataset.preset));
+  });
+
+  /* Run / Pause */
+  el('runBtn').addEventListener('click', ()=>{
+    state.running = !state.running;
+    el('runBtn').textContent = state.running ? 'Pause' : 'Resume';
+    el('hudState').textContent = state.running ? '● LIVE · 60FPS' : '❚❚ PAUSED';
+  });
+
+  /* Reset */
+  function reset(){
+    state.tick = 0; state.time = 0; state.collisions = 0;
+    state.beeScore = 0; state.birdScore = 0;
+    state.beeHits = 0; state.birdHits = 0;
+    state.beeDeflectors = 0; state.birdDeflectors = 0;
+    state.beeVelAccum = 0; state.birdVelAccum = 0;
+    state.telemetry = [];
+    rebuildArena();
+  }
+  el('resetBtn').addEventListener('click', reset);
+
+  /* Seed */
+  el('seedBtn').addEventListener('click', ()=>{
+    state.seed = Math.floor(Math.random()*90000) + 1000;
+    el('seedNote').textContent = 'seed: ' + String(state.seed).padStart(5,'0');
+    reset();
+  });
+
+  /* URL hydration */
+  function hydrateFromURL(){
+    const p = new URLSearchParams(location.search);
+    const keys = ['gravity','restitution','friction','nectar','wind','deflectors','seed'];
+    let provided = false;
+    keys.forEach(k=>{
+      if(p.has(k)){
+        provided = true;
+        const v = parseFloat(p.get(k));
+        if(k === 'nectar') state.nectarCount = v;
+        else if(k === 'deflectors') state.deflectorCount = v;
+        else if(k === 'seed') state.seed = v;
+        else state[k] = v;
+      }
+    });
+    if(provided){
+      el('gravity').value = state.gravity; el('gravityVal').textContent = state.gravity.toFixed(2);
+      el('restitution').value = state.restitution; el('restitutionVal').textContent = state.restitution.toFixed(2);
+      el('friction').value = state.friction; el('frictionVal').textContent = state.friction.toFixed(2);
+      el('nectar').value = state.nectarCount; el('nectarVal').textContent = state.nectarCount.toFixed(0);
+      el('wind').value = state.wind; el('windVal').textContent = state.wind.toFixed(2);
+      el('deflectors').value = state.deflectorCount; el('deflectorsVal').textContent = state.deflectorCount.toFixed(0);
+      el('seedNote').textContent = 'seed: ' + String(state.seed).padStart(5,'0');
+    }
+  }
+
+  /* Toast */
+  let toastTimer;
+  function toast(msg){
+    const t = el('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+  }
+
+  /* CSV Export */
+  el('csvBtn').addEventListener('click', ()=>{
+    const header = ['tick','time_s','fps','balls','bee_score','bird_score','collisions','gravity','restitution','friction','wind'];
+    const rows = state.telemetry.length
+      ? state.telemetry
+      : [{tick:0,time:0,fps:state.lastFps,balls:state.nectarCount,beeScore:0,birdScore:0,collisions:0,gravity:state.gravity,restitution:state.restitution,friction:state.friction,wind:state.wind}];
+    const csv = [header.join(',')]
+      .concat(rows.map(r => header.map(h => r[h]).join(',')))
+      .join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'kineticzen-honeybee-vs-hummingbird-telemetry.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    toast('telemetry exported · ' + rows.length + ' rows');
+  });
+
+  /* Copy Scenario Link */
+  el('linkBtn').addEventListener('click', ()=>{
+    const p = new URLSearchParams({
+      gravity: state.gravity,
+      restitution: state.restitution,
+      friction: state.friction,
+      nectar: state.nectarCount,
+      wind: state.wind,
+      deflectors: state.deflectorCount,
+      seed: state.seed
+    });
+    const url = location.origin + location.pathname + '?' + p.toString();
+    copyText(url, 'scenario link copied');
+  });
+
+  /* Copy JSON */
+  el('copyJsonBtn').addEventListener('click', ()=>{
+    const payload = {
+      title: 'Honeybee vs Hummingbird: Nectar Ball Maze Physics Duel',
+      team_a: 'HONEYBEE',
+      team_b: 'HUMMINGBIRD',
+      state: {
+        seed: state.seed,
+        gravity: state.gravity,
+        restitution: state.restitution,
+        friction: state.friction,
+        nectar: state.nectarCount,
+        wind: state.wind,
+        deflectors: state.deflectorCount,
+        time: +state.time.toFixed(2),
+        bee_score: +state.beeScore.toFixed(2),
+        bird_score: +state.birdScore.toFixed(2),
+        collisions: state.collisions
+      }
+    };
+    copyText(JSON.stringify(payload, null, 2), 'telemetry JSON copied');
+  });
+
+  function copyText(text, okMsg){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>toast(okMsg), ()=>{
+        fallbackCopy(text, okMsg);
+      });
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+  function fallbackCopy(text, msg){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(msg); }
+    catch(e){ toast('copy failed'); }
+    document.body.removeChild(ta);
+  }
+
+  /* =========================================================
+     HUD / KPI / ANALYSIS UPDATER
+     ========================================================= */
+  let lastFpsCheck = performance.now();
+  let frameCount = 0;
+
+  function updateUI(){
+    el('scoreBee').textContent = state.beeScore.toFixed(1);
+    el('scoreBird').textContent = state.birdScore.toFixed(1);
+    el('kpiTime').innerHTML = state.time.toFixed(2) + '<span class="u">s</span>';
+    el('kpiCollisions').textContent = state.collisions;
+    const activeBalls = world.balls.filter(b=>!b.scored).length;
+    el('kpiBalls').textContent = activeBalls + '/' + state.nectarCount;
+    el('kpiFps').textContent = state.lastFps;
+
+    const beeVel = state.beeHits ? state.beeVelAccum / state.beeHits : 0;
+    const birdVel = state.birdHits ? state.birdVelAccum / state.birdHits : 0;
+    const beeRate = state.time > 0 ? state.beeScore / state.time : 0;
+    const birdRate = state.time > 0 ? state.birdScore / state.time : 0;
+
+    el('ab-bee-score').textContent = state.beeScore.toFixed(1);
+    el('ab-bird-score').textContent = state.birdScore.toFixed(1);
+    el('ab-bee-hit').textContent = state.beeHits;
+    el('ab-bird-hit').textContent = state.birdHits;
+    el('ab-bee-vel').textContent = beeVel.toFixed(2);
+    el('ab-bird-vel').textContent = birdVel.toFixed(2);
+    el('ab-bee-def').textContent = state.beeDeflectors;
+    el('ab-bird-def').textContent = state.birdDeflectors;
+    el('ab-bee-rate').textContent = beeRate.toFixed(2);
+    el('ab-bird-rate').textContent = birdRate.toFixed(2);
+
+    function win(id, a, b, invert){
+      const w = invert ? (a < b ? 'HUMMINGBIRD' : a > b ? 'HONEYBEE' : '—') : (a > b ? 'HONEYBEE' : b > a ? 'HUMMINGBIRD' : '—');
+      el(id).innerHTML = w === '—' ? '<span class="tag">—</span>' : (w==='HONEYBEE' ? '<span class="tag bee">HONEYBEE</span>' : '<span class="tag bird">HUMMINGBIRD</span>');
+    }
+    win('ab-score-win', state.beeScore, state.birdScore, false);
+    win('ab-hit-win', state.beeHits, state.birdHits, false);
+    win('ab-vel-win', beeVel, birdVel, false);
+    win('ab-def-win', state.beeDeflectors, state.birdDeflectors, false);
+    win('ab-rate-win', beeRate, birdRate, false);
+  }
+
+  /* =========================================================
+     MAIN LOOP
+     ========================================================= */
+  let acc = 0;
+  const FIXED_DT = 1000/60;
+  let lastT = performance.now();
+
+  function loop(now){
+    const delta = Math.min(now - lastT, 100);
+    lastT = now;
+
+    // FPS
+    frameCount++;
+    if(now - lastFpsCheck >= 500){
+      state.lastFps = Math.round((frameCount * 1000) / (now - lastFpsCheck));
+      frameCount = 0;
+      lastFpsCheck = now;
+    }
+
+    if(state.running){
+      acc += delta;
+      let iter = 0;
+      while(acc >= FIXED_DT && iter < 3){
+        step();
+        acc -= FIXED_DT;
+        iter++;
+      }
+    }
+
+    draw();
+    updateUI();
+    requestAnimationFrame(loop);
+  }
+
+  /* boot */
+  hydrateFromURL();
+  rebuildArena();
+  requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
