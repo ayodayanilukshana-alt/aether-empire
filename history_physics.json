@@ -53,7 +53,8 @@
     "Samurai vs Viking: Epic Ball Maze Physics Duel!",
     "Rattlesnake vs Trapdoor: Deadly Ball Maze Duel",
     "Ocelot vs Caracal: Wild Ball Maze Physics Duel",
-    "Oak vs Bamboo: Epic Ball Maze Physics Duel"
+    "Oak vs Bamboo: Epic Ball Maze Physics Duel",
+    "Honeybee vs Hummingbird: Nectar Ball Maze Physics Duel"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -68,12 +69,6 @@
   "used_domains": [],
   "playlist_id": "PLa-eIeoLvXlk",
   "published_videos": [
-    {
-      "video_id": "V8xcGMBqllQ",
-      "title": "Black Hole vs Quasar: Cosmic Ball Maze Physics #shorts",
-      "published_at": 1795109775,
-      "ab_tested": true
-    },
     {
       "video_id": "nQ2mPGJ7i80",
       "title": "Cheetah vs Peregrine: Ultimate Speed Ball Maze #shorts",
@@ -306,6 +301,11 @@
       "video_id": "j72Kw6sIJ4s",
       "title": "Oak vs Bamboo: Epic Ball Maze Physics Duel #shorts",
       "published_at": 1796837688
+    },
+    {
+      "video_id": "WogBEaCHhS0",
+      "title": "Honeybee vs Hummingbird: Nectar Ball Maze Physics Duel #shorts",
+      "published_at": 1796866712
     }
   ]
 }
