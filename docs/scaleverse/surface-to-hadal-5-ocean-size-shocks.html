@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Surface to Hadal: 5 Ocean Size Shocks</title>
+  <meta name="description" content="Interactive 3D depth-scale workstation for ocean creature sizes: hadal snailfish to sperm whale. Visualize, compare, export telemetry.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/surface-to-hadal-5-ocean-size-shocks.html">
+  <style>
+    /* --- sleek dark institutional UI --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', 'SF Pro Text', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app {
+      max-width: 1400px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    /* header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .brand h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #f0f9ff, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand span {
+      color: #38bdf8;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      border-left: 1px solid #1e293b;
+      padding-left: 0.75rem;
+      opacity: 0.9;
+    }
+    .portal-link {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #0b0f17;
+    }
+    .portal-link:hover {
+      border-color: #38bdf8;
+      color: #f0f9ff;
+      background: #0f172a;
+    }
+    /* cards & grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #2d3a52; }
+    .card-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    /* canvas container */
+    .canvas-wrapper {
+      background: #0b0f17;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: radial-gradient(circle at 30% 20%, #0f172a, #05070b);
+      cursor: crosshair;
+    }
+    /* KPI row */
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      margin-top: 0.75rem;
+    }
+    .kpi {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      flex: 1 1 130px;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+    }
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #38bdf8;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .kpi-unit {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-left: 0.25rem;
+    }
+    /* controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      font-family: monospace;
+    }
+    input[type=range] {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 0 2px #38bdf8;
+      cursor: pointer;
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b0f17;
+      cursor: pointer;
+    }
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: monospace;
+    }
+    .preset-btn:hover {
+      border-color: #38bdf8;
+      background: #1e293b;
+      color: #f0f9ff;
+    }
+    .preset-btn.active {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+      font-weight: 600;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.6rem 1.2rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: monospace;
+    }
+    .btn:hover {
+      border-color: #38bdf8;
+      background: #1e293b;
+    }
+    .btn-primary {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #05070b;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+    /* table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    th {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      background: #0f172a;
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #1e293b;
+    }
+    td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+    tr:last-child td { border-bottom: none; }
+    .highlight {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .bar-cell {
+      width: 120px;
+    }
+    .mini-bar {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #7dd3fc);
+      border-radius: 10px;
+    }
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.9rem 0;
+    }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q {
+      font-weight: 600;
+      color: #f0f9ff;
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    /* embed */
+    .embed-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .embed-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    /* misc */
+    .mono { font-family: 'SF Mono', 'Fira Code', monospace; }
+    .text-accent { color: #38bdf8; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .footer-note {
+      color: #475569;
+      font-size: 0.75rem;
+      text-align: center;
+      margin-top: 1rem;
+      border-top: 1px solid #1e293b;
+      padding-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <h1>SCALEVERSE 3D</h1>
+        <span>Surface to Hadal · 5 Ocean Size Shocks</span>
+      </div>
+      <a class="portal-link" href="./index.html">← Back to Portal</a>
+    </header>
+
+    <!-- Main interactive grid -->
+    <div class="grid-2">
+      <!-- LEFT: Canvas + KPIs -->
+      <div class="card" style="padding: 1rem 1rem 1.25rem;">
+        <div class="canvas-wrapper">
+          <canvas id="scaleCanvas" width="800" height="500"></canvas>
+        </div>
+        <div class="kpi-row" id="kpiRow">
+          <!-- dynamically populated -->
+        </div>
+      </div>
+
+      <!-- RIGHT: Controls -->
+      <div class="card">
+        <div class="card-title">Depth & Scale Controls</div>
+        <div class="control-group">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Depth (meters)</span>
+              <span class="mono" id="depthValue">0 m</span>
+            </div>
+            <input type="range" id="depthSlider" min="0" max="11000" value="0" step="10">
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Scale Factor (×)</span>
+              <span class="mono" id="scaleValue">1.0×</span>
+            </div>
+            <input type="range" id="scaleSlider" min="0.1" max="5" value="1" step="0.1">
+          </div>
+          <div class="preset-buttons" id="presetContainer">
+            <!-- populated by JS -->
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="resetBtn">↺ Reset</button>
+            <button class="btn btn-primary" id="exportCsvBtn">⭳ Export CSV Telemetry</button>
+            <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+          </div>
+        </div>
+        <div class="mt-2" style="color: #64748b; font-size: 0.8rem; border-top: 1px solid #1e293b; padding-top: 1rem;">
+          <div class="flex-between">
+            <span>Hadal zone starts at 6,000 m</span>
+            <span class="mono" id="zoneLabel">Surface</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytical breakdown table -->
+    <div class="card">
+      <div class="card-title">Analytical Breakdown · Size Comparison</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Creature</th>
+              <th>Length (m)</th>
+              <th>Relative to Snailfish</th>
+              <th class="bar-cell">Visual Scale</th>
+              <th>Depth Zone</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownTableBody">
+            <!-- JS populates -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FAQ + Video embed -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Frequently Asked Questions</div>
+        <div id="faqContainer">
+          <!-- JS populates -->
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">YouTube Stream · Surface to Hadal</div>
+        <div class="embed-container">
+          <iframe src="https://www.youtube.com/embed/WmX4VCUppOM" title="Surface to Hadal: 5 Ocean Size Shocks" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <p style="color: #64748b; font-size: 0.75rem; margin-top: 0.75rem;">Video embed: https://www.youtube.com/embed/WmX4VCUppOM</p>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      SCALEVERSE 3D · Deep Ocean Size Simulation · Data payload: Hadal Snailfish (0.29 m) → Sperm Whale (16 m) · All values in meters.
+    </div>
+  </div>
+
+  <!-- JSON-LD Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D · Surface to Hadal Size Workstation",
+    "description": "Interactive 3D depth-scale workstation for ocean creature sizes: hadal snailfish to sperm whale. Visualize, compare, export telemetry.",
+    "applicationCategory": "Simulation",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "Aether Empire · Scaleverse"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/surface-to-hadal-5-ocean-size-shocks.html",
+    "video": {
+      "@type": "VideoObject",
+      "name": "Surface to Hadal: 5 Ocean Size Shocks",
+      "embedUrl": "https://www.youtube.com/embed/WmX4VCUppOM"
+    }
+  }
+  </script>
+
+  <script>
+    (function() {
+      // --- DATA PAYLOAD ---
+      const DATA = {
+        title: "Surface to Hadal: 5 Ocean Size Shocks",
+        items: [
+          { name: "Hadal Snailfish", meters: 0.29, metric: "29 cm" },
+          { name: "Giant Isopod", meters: 0.5, metric: "50 cm" },
+          { name: "Giant Tube Worm", meters: 2.4, metric: "2.4 m" },
+          { name: "Giant Oceanic Manta Ray", meters: 7, metric: "7 m" },
+          { name: "Sperm Whale", meters: 16, metric: "16 m" }
+        ]
+      };
+
+      const MAX_METERS = 16;
+      const HADAL_START = 6000; // meters depth
+      const MAX_DEPTH = 11000;
+
+      // State
+      let state = {
+        depth: 0,
+        scaleFactor: 1.0,
+        activePreset: 'surface'
+      };
+
+      // DOM refs
+      const canvas = document.getElementById('scaleCanvas');
+      const ctx = canvas.getContext('2d');
+      const depthSlider = document.getElementById('depthSlider');
+      const scaleSlider = document.getElementById('scaleSlider');
+      const depthValue = document.getElementById('depthValue');
+      const scaleValue = document.getElementById('scaleValue');
+      const zoneLabel = document.getElementById('zoneLabel');
+      const kpiRow = document.getElementById('kpiRow');
+      const breakdownBody = document.getElementById('breakdownTableBody');
+      const faqContainer = document.getElementById('faqContainer');
+      const presetContainer = document.getElementById('presetContainer');
+
+      // --- Presets ---
+      const presets = [
+        { id: 'surface', label: 'Surface (0 m)', depth: 0, scale: 1.0 },
+        { id: 'twilight', label: 'Twilight (1,000 m)', depth: 1000, scale: 1.0 },
+        { id: 'midnight', label: 'Midnight (4,000 m)', depth: 4000, scale: 1.0 },
+        { id: 'abyssal', label: 'Abyssal (6,000 m)', depth: 6000, scale: 1.0 },
+        { id: 'hadal', label: 'Hadal (8,000 m)', depth: 8000, scale: 1.0 },
+        { id: 'extreme', label: 'Extreme (11,000 m)', depth: 11000, scale: 1.0 }
+      ];
+
+      function initPresets() {
+        presetContainer.innerHTML = presets.map(p => 
+          `<button class="preset-btn ${state.activePreset === p.id ? 'active' : ''}" data-preset="${p.id}" data-depth="${p.depth}" data-scale="${p.scale}">${p.label}</button>`
+        ).join('');
+
+        presetContainer.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const depth = parseFloat(btn.dataset.depth);
+            const scale = parseFloat(btn.dataset.scale);
+            state.depth = depth;
+            state.scaleFactor = scale;
+            state.activePreset = btn.dataset.preset;
+            depthSlider.value = depth;
+            scaleSlider.value = scale;
+            updateUI();
+            draw();
+          });
+        });
+      }
+
+      // --- Slider events ---
+      depthSlider.addEventListener('input', (e) => {
+        state.depth = parseFloat(e.target.value);
+        state.activePreset = null;
+        updatePresetActive();
+        updateUI();
+        draw();
+      });
+      scaleSlider.addEventListener('input', (e) => {
+        state.scaleFactor = parseFloat(e.target.value);
+        updateUI();
+        draw();
+      });
+
+      function updatePresetActive() {
+        presetContainer.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.preset === state.activePreset);
+        });
+      }
+
+      // --- UI update ---
+      function updateUI() {
+        depthValue.textContent = state.depth.toLocaleString() + ' m';
+        scaleValue.textContent = state.scaleFactor.toFixed(1) + '×';
+        
+        let zone = 'Surface';
+        if (state.depth >= 11000) zone = 'Hadal Trench';
+        else if (state.depth >= 6000) zone = 'Hadal Zone';
+        else if (state.depth >= 4000) zone = 'Abyssal Zone';
+        else if (state.depth >= 1000) zone = 'Midnight Zone';
+        else if (state.depth >= 200) zone = 'Twilight Zone';
+        zoneLabel.textContent = zone;
+
+        // KPI row
+        kpiRow.innerHTML = `
+          <div class="kpi">
+            <div class="kpi-label">Depth</div>
+            <div class="kpi-value">${state.depth.toLocaleString()}<span class="kpi-unit">m</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Scale Factor</div>
+            <div class="kpi-value">${state.scaleFactor.toFixed(1)}<span class="kpi-unit">×</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Largest (Sperm Whale)</div>
+            <div class="kpi-value">16.0<span class="kpi-unit">m</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Smallest (Snailfish)</div>
+            <div class="kpi-value">0.29<span class="kpi-unit">m</span></div>
+          </div>
+        `;
+
+        // breakdown table
+        const sorted = [...DATA.items].sort((a,b) => b.meters - a.meters);
+        breakdownBody.innerHTML = sorted.map(item => {
+          const ratio = item.meters / 0.29;
+          const barWidth = Math.min(100, (item.meters / MAX_METERS) * 100);
+          let zone = 'Surface';
+          if (item.name.includes('Snailfish')) zone = 'Hadal';
+          else if (item.name.includes('Isopod')) zone = 'Deep';
+          else if (item.name.includes('Tube Worm')) zone = 'Abyssal';
+          else if (item.name.includes('Manta')) zone = 'Epipelagic';
+          else if (item.name.includes('Sperm Whale')) zone = 'Mesopelagic';
+          return `<tr>
+            <td><strong>${item.name}</strong></td>
+            <td class="highlight">${item.meters} m</td>
+            <td>${ratio.toFixed(1)}×</td>
+            <td><div class="mini-bar"><div class="mini-bar-fill" style="width:${barWidth}%"></div></div></td>
+            <td>${zone}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      // --- Canvas drawing ---
+      function draw() {
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // background gradient based on depth
+        const depthRatio = state.depth / MAX_DEPTH;
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        const topColor = `hsl(210, 40%, ${Math.max(6, 20 - depthRatio * 15)}%)`;
+        const bottomColor = `hsl(220, 50%, ${Math.max(2, 8 - depthRatio * 5)}%)`;
+        bgGrad.addColorStop(0, topColor);
+        bgGrad.addColorStop(1, bottomColor);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // subtle depth grid
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 0.5;
+        for (let i = 1; i < 6; i++) {
+          const y = (H / 6) * i;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+
+        // draw depth indicator line
+        const depthY = (state.depth / MAX_DEPTH) * (H - 80) + 40;
+        ctx.beginPath();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.moveTo(20, depthY);
+        ctx.lineTo(W - 20, depthY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 12px "SF Mono", monospace';
+        ctx.fillText(`DEPTH ${state.depth.toLocaleString()} m`, 24, depthY - 8);
+
+        // Draw each creature as a horizontal bar, scaled
+        const baseY = 60;
+        const rowHeight = 70;
+        const sortedItems = [...DATA.items].sort((a,b) => b.meters - a.meters);
+        
+        sortedItems.forEach((item, index) => {
+          const y = baseY + index * rowHeight;
+          if (y > H - 20) return;
+          
+          const lengthPx = (item.meters / MAX_METERS) * (W * 0.6) * state.scaleFactor;
+          const maxLength = W * 0.8;
+          const displayLength = Math.min(lengthPx, maxLength);
+          const startX = 60;
+
+          // label
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '11px "SF Mono", monospace';
+          ctx.fillText(item.name, startX, y - 6);
+
+          // bar
+          const barGrad = ctx.createLinearGradient(startX, 0, startX + displayLength, 0);
+          barGrad.addColorStop(0, '#38bdf8');
+          barGrad.addColorStop(1, '#7dd3fc');
+          ctx.fillStyle = barGrad;
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.roundRect(startX, y - 2, displayLength, 16, 8);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // metric
+          ctx.fillStyle = '#f0f9ff';
+          ctx.font = 'bold 12px "SF Mono", monospace';
+          ctx.fillText(item.metric, startX + displayLength + 12, y + 12);
+        });
+
+        // depth scale marker on right
+        ctx.fillStyle = '#475569';
+        ctx.font = '10px monospace';
+        for (let d = 0; d <= MAX_DEPTH; d += 2000) {
+          const y = (d / MAX_DEPTH) * (H - 80) + 40;
+          ctx.fillRect(W - 40, y, 8, 1);
+          ctx.fillText(d === 0 ? '0' : (d/1000)+'k', W - 28, y + 4);
+        }
+        ctx.fillText('m', W - 28, (H - 80) + 50);
+      }
+
+      // Helper for rounded rect
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+        if (w < 2 * r) r = w / 2;
+        if (h < 2 * r) r = h / 2;
+        this.moveTo(x + r, y);
+        this.lineTo(x + w - r, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r);
+        this.lineTo(x + w, y + h - r);
+        this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        this.lineTo(x + r, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r);
+        this.lineTo(x, y + r);
+        this.quadraticCurveTo(x, y, x + r, y);
+        return this;
+      };
+
+      // --- Export CSV ---
+      function exportCSV() {
+        const rows = [
+          ['Name', 'Meters', 'Metric', 'Ratio to Snailfish', 'Depth Zone'],
+          ...DATA.items.map(item => {
+            let zone = 'Surface';
+            if (item.name.includes('Snailfish')) zone = 'Hadal';
+            else if (item.name.includes('Isopod')) zone = 'Deep';
+            else if (item.name.includes('Tube Worm')) zone = 'Abyssal';
+            else if (item.name.includes('Manta')) zone = 'Epipelagic';
+            else if (item.name.includes('Sperm Whale')) zone = 'Mesopelagic';
+            return [
+              item.name,
+              item.meters,
+              item.metric,
+              (item.meters / 0.29).toFixed(2),
+              zone
+            ];
+          }),
+          [],
+          ['Scenario', 'Depth (m)', 'Scale Factor', 'Zone'],
+          ['Current', state.depth, state.scaleFactor, zoneLabel.textContent]
+        ];
+        
+        const csvContent = rows.map(row => 
+          row.map(cell => {
+            if (typeof cell === 'string' && (cell.includes(',') || cell.includes('"'))) {
+              return `"${cell.replace(/"/g, '""')}"`;
+            }
+            return cell;
+          }).join(',')
+        ).join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = `scaleverse_ocean_telemetry_${Date.now()}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      // --- Copy Scenario Link ---
+      function copyScenarioLink() {
+        const url = new URL(window.location.href);
+        url.searchParams.set('depth', state.depth);
+        url.searchParams.set('scale', state.scaleFactor);
+        url.searchParams.set('preset', state.activePreset || 'custom');
+        navigator.clipboard.writeText(url.toString()).then(() => {
+          const btn = document.getElementById('copyLinkBtn');
+          const original = btn.textContent;
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = original; }, 1500);
+        }).catch(() => {
+          // fallback
+          const textarea = document.createElement('textarea');
+          textarea.value = url.toString();
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          alert('Scenario link copied to clipboard!');
+        });
+      }
+
+      // --- Reset ---
+      function reset() {
+        state.depth = 0;
+        state.scaleFactor = 1.0;
+        state.activePreset = 'surface';
+        depthSlider.value = 0;
+        scaleSlider.value = 1.0;
+        updateUI();
+        updatePresetActive();
+        draw();
+      }
+
+      // --- FAQ ---
+      function initFAQ() {
+        const faqs = [
+          { q: "What is the 'Surface to Hadal' size range?", a: "The simulation spans from the hadal snailfish (29 cm) to the sperm whale (16 m), covering five orders of magnitude in length." },
+          { q: "How does depth affect the visual scale?", a: "Depth changes the background gradient and zone label, but the creature sizes remain accurate to real-world measurements. Scale factor can be adjusted from 0.1× to 5× for visualization." },
+          { q: "What does the CSV export contain?", a: "The CSV includes all creature names, lengths in meters, metrics, ratio to the smallest creature, depth zone, and your current scenario depth and scale factor." },
+          { q: "What is the hadal zone?", a: "The hadal zone refers to ocean depths below 6,000 meters, typically found in deep-sea trenches. It is the deepest part of the ocean." },
+          { q: "Can I share my current scenario?", a: "Yes, use the 'Copy Scenario Link' button to copy a URL that includes your depth and scale settings." }
+        ];
+        faqContainer.innerHTML = faqs.map(f => 
+          `<div class="faq-item"><div class="faq-q">${f.q}</div><div class="faq-a">${f.a}</div></div>`
+        ).join('');
+      }
+
+      // --- Load from URL params ---
+      function loadFromParams() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('depth')) {
+          const d = parseFloat(params.get('depth'));
+          if (!isNaN(d)) { state.depth = Math.min(MAX_DEPTH, Math.max(0, d)); depthSlider.value = state.depth; }
+        }
+        if (params.has('scale')) {
+          const s = parseFloat(params.get('scale'));
+          if (!isNaN(s)) { state.scaleFactor = Math.min(5, Math.max(0.1, s)); scaleSlider.value = state.scaleFactor; }
+        }
+        if (params.has('preset')) {
+          const p = presets.find(pr => pr.id === params.get('preset'));
+          if (p) { state.activePreset = p.id; }
+        }
+      }
+
+      // --- Init ---
+      function init() {
+        initPresets();
+        initFAQ();
+        loadFromParams();
+        updateUI();
+        updatePresetActive();
+        draw();
+
+        // Buttons
+        document.getElementById('resetBtn').addEventListener('click', reset);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+        document.getElementById('copyLinkBtn').addEventListener('click', copyScenarioLink);
+
+        // Handle resize for canvas
+        window.addEventListener('resize', () => {
+          // keep aspect ratio
+          const container = canvas.parentElement;
+          const w = container.clientWidth;
+          const h = Math.round(w * 0.625); // 16:10
+          canvas.width = w;
+          canvas.height = h;
+          draw();
+        });
+
+        // Initial canvas size
+        setTimeout(() => {
+          const container = canvas.parentElement;
+          const w = container.clientWidth;
+          const h = Math.round(w * 0.625);
+          canvas.width = w;
+          canvas.height = h;
+          draw();
+        }, 50);
+      }
+
+      // Polyfill for roundRect if needed (already defined above)
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+          if (w < 2 * r) r = w / 2;
+          if (h < 2 * r) r = h / 2;
+          this.moveTo(x + r, y);
+          this.lineTo(x + w - r, y);
+          this.quadraticCurveTo(x + w, y, x + w, y + r);
+          this.lineTo(x + w, y + h - r);
+          this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          this.lineTo(x + r, y + h);
+          this.quadraticCurveTo(x, y + h, x, y + h - r);
+          this.lineTo(x, y + r);
+          this.quadraticCurveTo(x, y, x + r, y);
+          return this;
+        };
+      }
+
+      // Start
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
