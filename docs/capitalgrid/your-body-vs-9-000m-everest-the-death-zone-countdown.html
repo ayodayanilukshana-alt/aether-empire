@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPITALGRID · Everest Death Zone Simulator</title>
+    <meta name="description" content="Interactive hour-by-hour physiological simulation of climbing Mount Everest without oxygen. Based on 'Your Body vs 9,000m Everest: The Death Zone Countdown'.">
+    <meta name="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/your-body-vs-9-000m-everest-the-death-zone-countdown.html">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', monospace;
+        }
+        body {
+            background: #05070b;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.5;
+        }
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+        }
+        /* header */
+        .brand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #1e293b;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .logo i {
+            font-size: 1.2rem;
+            color: #10b981;
+        }
+        .portal-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid #1e293b;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            transition: 0.2s;
+            background: #0b0f17;
+        }
+        .portal-link:hover {
+            background: #1e293b;
+            color: #10b981;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #f1f5f9;
+            margin-bottom: 0.3rem;
+        }
+        .subhead {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .subhead span i {
+            color: #10b981;
+            margin-right: 5px;
+        }
+        /* card style */
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 20px -10px rgba(0,0,0,0.6);
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 900px) {
+            .grid-2col { grid-template-columns: 1fr; }
+        }
+        .kpi-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: space-between;
+        }
+        .kpi-item {
+            flex: 1 1 140px;
+        }
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+        }
+        .kpi-value {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #10b981;
+            line-height: 1.2;
+        }
+        .kpi-unit {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            font-weight: 400;
+            margin-left: 4px;
+        }
+        /* canvas */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            background: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 1rem 0 0.5rem 0;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #05070b;
+        }
+        /* sliders */
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .slider-row label {
+            width: 120px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .slider-row input[type="range"] {
+            flex: 1;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 5px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #10b981;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 0 2px #10b98140;
+        }
+        .slider-value {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            width: 70px;
+            text-align: right;
+        }
+        /* buttons */
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        .btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn:hover {
+            background: #1e293b;
+            border-color: #10b981;
+            color: #10b981;
+        }
+        .btn-primary {
+            background: #10b981;
+            border-color: #10b981;
+            color: #05070b;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: #0d9e6e;
+            color: #ffffff;
+        }
+        .btn-sm {
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+        }
+        /* table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th {
+            text-align: left;
+            padding: 0.75rem 0.5rem;
+            color: #94a3b8;
+            font-weight: 500;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        td {
+            padding: 0.75rem 0.5rem;
+            border-bottom: 1px solid #1e293b;
+            font-family: monospace;
+            color: #cbd5e1;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .table-highlight {
+            color: #10b981;
+            font-weight: 600;
+        }
+        /* FAQ */
+        details {
+            border-bottom: 1px solid #1e293b;
+            padding: 0.75rem 0;
+        }
+        details:last-child {
+            border-bottom: none;
+        }
+        summary {
+            cursor: pointer;
+            font-weight: 500;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+        }
+        summary:hover {
+            color: #10b981;
+        }
+        details p {
+            margin-top: 0.6rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            padding-left: 0.5rem;
+            border-left: 2px solid #10b981;
+        }
+        /* video */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            margin-top: 1rem;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        /* misc */
+        .text-accent { color: #10b981; }
+        .text-muted { color: #64748b; }
+        .mono { font-family: monospace; }
+        .badge {
+            background: #10b98120;
+            color: #10b981;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid #10b98140;
+        }
+        .divider {
+            height: 1px;
+            background: #1e293b;
+            margin: 1.5rem 0;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <!-- header -->
+    <div class="brand-bar">
+        <div class="logo">
+            <i class="fas fa-cube"></i> CAPITALGRID
+        </div>
+        <a href="./index.html" class="portal-link"><i class="fas fa-arrow-left"></i> Portal</a>
+    </div>
+
+    <h1>Your Body vs 9,000m Everest: The Death Zone Countdown</h1>
+    <div class="subhead">
+        <span><i class="fas fa-mountain"></i> 8,848 m · Summit of Survival</span>
+        <span><i class="fas fa-lungs"></i> No supplemental O₂</span>
+        <span><i class="fas fa-clock"></i> 9 minutes of consciousness</span>
+    </div>
+
+    <!-- KPI + canvas row -->
+    <div class="grid-2col">
+        <!-- KPI panel -->
+        <div class="card">
+            <div class="flex-between" style="margin-bottom: 1rem;">
+                <span class="badge"><i class="fas fa-chart-line"></i> TELEMETRY</span>
+                <span class="text-muted" style="font-size:0.8rem;">LIVE</span>
+            </div>
+            <div class="kpi-row">
+                <div class="kpi-item">
+                    <div class="kpi-label">Altitude</div>
+                    <div class="kpi-value" id="kpi-altitude">0<span class="kpi-unit">m</span></div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">O₂ Availability</div>
+                    <div class="kpi-value" id="kpi-o2">21<span class="kpi-unit">%</span></div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">Consciousness</div>
+                    <div class="kpi-value" id="kpi-time">∞<span class="kpi-unit">min</span></div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">State</div>
+                    <div class="kpi-value" id="kpi-state" style="font-size:1.2rem;">Baseline</div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="slider-container">
+                <div class="slider-row">
+                    <label for="altSlider">Altitude</label>
+                    <input type="range" id="altSlider" min="0" max="8848" value="0" step="10">
+                    <span class="slider-value" id="altValue">0 m</span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-sm" data-preset="0">Sea Level</button>
+                <button class="btn btn-sm" data-preset="5500">5,500m</button>
+                <button class="btn btn-sm" data-preset="7000">7,000m</button>
+                <button class="btn btn-sm" data-preset="8000">8,000m</button>
+                <button class="btn btn-sm" data-preset="8848">8,848m</button>
+            </div>
+
+            <div class="btn-group" style="margin-top: 1.2rem;">
+                <button class="btn btn-primary" id="exportCsv"><i class="fas fa-file-csv"></i> Export CSV Telemetry</button>
+                <button class="btn" id="copyLink"><i class="fas fa-link"></i> Copy Scenario Link</button>
+            </div>
+            <div id="copyFeedback" style="margin-top: 0.5rem; font-size: 0.8rem; color: #10b981; min-height: 1.2rem;"></div>
+        </div>
+
+        <!-- Canvas panel -->
+        <div class="card" style="display: flex; flex-direction: column;">
+            <div class="flex-between" style="margin-bottom: 0.5rem;">
+                <span class="badge"><i class="fas fa-chart-area"></i> O₂ SATURATION CURVE</span>
+                <span class="text-muted mono" style="font-size:0.8rem;">mmHg / %</span>
+            </div>
+            <div class="canvas-wrapper">
+                <canvas id="simCanvas" width="600" height="360"></canvas>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #64748b; margin-top: 0.2rem;">
+                <span>0 m</span><span>2,000</span><span>4,000</span><span>6,000</span><span>8,000</span><span>8,848</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- analytical breakdown table -->
+    <div class="card">
+        <h2 style="font-size: 1.2rem; margin-bottom: 1rem; font-weight: 500;"><i class="fas fa-table"></i> Physiological Breakdown by Altitude</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th>Altitude (m)</th>
+                    <th>O₂ Availability</th>
+                    <th>Time to Unconsciousness</th>
+                    <th>Key Effect</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Sea Level Baseline</td>
+                    <td class="mono">0</td>
+                    <td class="mono table-highlight">21%</td>
+                    <td class="mono">—</td>
+                    <td>Normal saturation (98% SpO₂)</td>
+                </tr>
+                <tr>
+                    <td>First Warning</td>
+                    <td class="mono">5,500</td>
+                    <td class="mono table-highlight">50%</td>
+                    <td class="mono">&gt; 30 min</td>
+                    <td>Hyperventilation, headache, fatigue</td>
+                </tr>
+                <tr>
+                    <td>Hallucination Onset</td>
+                    <td class="mono">7,000</td>
+                    <td class="mono table-highlight">40%</td>
+                    <td class="mono">~ 10–20 min</td>
+                    <td>Confusion, ataxia, visual disturbances</td>
+                </tr>
+                <tr>
+                    <td>Death Zone Begins</td>
+                    <td class="mono">8,000</td>
+                    <td class="mono table-highlight">33%</td>
+                    <td class="mono">~ 5–10 min</td>
+                    <td>Imminent risk of HACE/HAPE, cognitive decline</td>
+                </tr>
+                <tr>
+                    <td>Summit of Survival</td>
+                    <td class="mono">8,848</td>
+                    <td class="mono table-highlight">33%*</td>
+                    <td class="mono table-highlight">9 min</td>
+                    <td>Loss of consciousness, organ failure</td>
+                </tr>
+            </tbody>
+        </table>
+        <p style="margin-top: 1rem; font-size: 0.75rem; color: #64748b;">* Summit O₂ availability ~33% (barometric pressure 253 mmHg). The "9 minutes" refers to the approximate time of useful consciousness at the summit without supplemental oxygen.</p>
+    </div>
+
+    <!-- FAQ + video row -->
+    <div class="grid-2col">
+        <!-- FAQ -->
+        <div class="card">
+            <h2 style="font-size: 1.2rem; margin-bottom: 1rem; font-weight: 500;"><i class="fas fa-question-circle"></i> Analytical FAQ</h2>
+            <details>
+                <summary>Why does oxygen availability drop to 33% at 8,000m?</summary>
+                <p>At 8,000 m, the barometric pressure is roughly 356 mmHg (about 47% of sea level). The fraction of oxygen in the air remains 21%, but the partial pressure of oxygen (PO₂) is only about 75 mmHg, leading to a dramatic drop in hemoglobin saturation. The "33%" figure represents the effective oxygen availability relative to sea level.</p>
+            </details>
+            <details>
+                <summary>What happens during the "9 minutes" at the summit?</summary>
+                <p>Without supplemental oxygen, the brain rapidly loses oxygen. At 8,848 m, the alveolar PO₂ is so low that consciousness is lost within approximately 9 minutes. The body's compensatory mechanisms (hyperventilation, increased heart rate) fail, leading to hypoxia, confusion, and eventually unconsciousness.</p>
+            </details>
+            <details>
+                <summary>Why is 7,000m called "Hallucination Onset"?</summary>
+                <p>At 7,000 m, O₂ availability drops to about 40% of sea level. The brain experiences significant hypoxia, causing visual and auditory hallucinations, impaired judgment, and ataxia. This is a critical warning sign that the body is entering the death zone.</p>
+            </details>
+            <details>
+                <summary>How does the simulation model time-to-unconsciousness?</summary>
+                <p>Our model uses a piecewise curve based on physiological data: at 5,500 m, time to unconsciousness is &gt;30 min; at 7,000 m it's 10–20 min; at 8,000 m it's 5–10 min; and at 8,848 m it's 9 minutes (summit value). The slider interpolates these thresholds into a continuous KPI readout.</p>
+            </details>
+        </div>
+
+        <!-- video -->
+        <div class="card">
+            <h2 style="font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 500;"><i class="fas fa-play-circle"></i> Documentary Stream</h2>
+            <div class="video-wrapper">
+                <iframe src="https://www.youtube.com/embed/EkvFSlvYlOE" title="Your Body vs 9,000m Everest: The Death Zone Countdown" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "CAPITALGRID Everest Death Zone Simulator",
+        "description": "Interactive hour-by-hour physiological simulation of climbing Mount Everest without oxygen. Based on 'Your Body vs 9,000m Everest: The Death Zone Countdown'.",
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/your-body-vs-9-000m-everest-the-death-zone-countdown.html",
+        "applicationCategory": "Simulation",
+        "operatingSystem": "Any",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "CAPITALGRID"
+        }
+    }
+    </script>
+</div>
+
+<script>
+    (function(){
+        // --- state ---
+        const altitudeSlider = document.getElementById('altSlider');
+        const altValueSpan = document.getElementById('altValue');
+        const kpiAltitude = document.getElementById('kpi-altitude');
+        const kpiO2 = document.getElementById('kpi-o2');
+        const kpiTime = document.getElementById('kpi-time');
+        const kpiState = document.getElementById('kpi-state');
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // data model: altitude -> { o2, time, label }
+        const points = [
+            { alt: 0, o2: 21.0, time: Infinity, label: 'Baseline' },
+            { alt: 5500, o2: 50.0, time: 45, label: 'Warning' },
+            { alt: 7000, o2: 40.0, time: 15, label: 'Hallucination' },
+            { alt: 8000, o2: 33.0, time: 7, label: 'Death Zone' },
+            { alt: 8848, o2: 33.0, time: 9, label: 'Summit' }
+        ];
+
+        // helper: interpolate between points
+        function interpolate(alt) {
+            if (alt <= 0) return { o2: 21, time: Infinity, label: 'Baseline' };
+            if (alt >= 8848) return { o2: 33, time: 9, label: 'Summit' };
+            for (let i = 0; i < points.length - 1; i++) {
+                const a = points[i];
+                const b = points[i+1];
+                if (alt >= a.alt && alt <= b.alt) {
+                    const t = (alt - a.alt) / (b.alt - a.alt);
+                    // linear interpolation for o2
+                    const o2 = a.o2 + (b.o2 - a.o2) * t;
+                    // time interpolation (non-linear for realism)
+                    let time;
+                    if (a.time === Infinity && b.time !== Infinity) {
+                        time = b.time + 30; // just a fallback
+                    } else if (a.time !== Infinity && b.time === Infinity) {
+                        time = a.time;
+                    } else if (a.time === Infinity && b.time === Infinity) {
+                        time = Infinity;
+                    } else {
+                        time = a.time + (b.time - a.time) * t;
+                    }
+                    // refine label
+                    let label;
+                    if (alt < 2000) label = 'Sea Level';
+                    else if (alt < 5500) label = 'Acclimatizing';
+                    else if (alt < 7000) label = 'Warning';
+                    else if (alt < 8000) label = 'Hallucination';
+                    else if (alt < 8848) label = 'Death Zone';
+                    else label = 'Summit';
+                    return { o2, time, label };
+                }
+            }
+            return { o2: 21, time: Infinity, label: 'Baseline' };
+        }
+
+        // format time
+        function formatTime(t) {
+            if (t === Infinity || t > 999) return '∞';
+            if (t < 1) return '<1';
+            return Math.round(t * 10) / 10;
+        }
+
+        // update all UI
+        function update(alt) {
+            alt = Math.min(8848, Math.max(0, alt));
+            const data = interpolate(alt);
+            const o2 = data.o2;
+            const time = data.time;
+            const label = data.label;
+
+            // slider value
+            altValueSpan.textContent = alt + ' m';
+            altitudeSlider.value = alt;
+
+            // KPI
+            kpiAltitude.innerHTML = Math.round(alt) + '<span class="kpi-unit">m</span>';
+            kpiO2.innerHTML = Math.round(o2 * 10) / 10 + '<span class="kpi-unit">%</span>';
+            if (time === Infinity || time > 999) {
+                kpiTime.innerHTML = '∞<span class="kpi-unit">min</span>';
+            } else {
+                kpiTime.innerHTML = (Math.round(time * 10) / 10) + '<span class="kpi-unit">min</span>';
+            }
+            kpiState.textContent = label;
+
+            // draw canvas
+            drawCanvas(alt, o2, time, label);
+
+            // update hash for copy link
+            window.history.replaceState(null, '', '#alt=' + Math.round(alt));
+        }
+
+        // --- canvas drawing ---
+        function drawCanvas(currentAlt, currentO2, currentTime, currentLabel) {
+            const w = canvas.width;
+            const h = canvas.height;
+            const pad = { top: 30, right: 25, bottom: 35, left: 45 };
+
+            ctx.clearRect(0, 0, w, h);
+
+            // background grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= 5; i++) {
+                const y = pad.top + (h - pad.top - pad.bottom) * i / 5;
+                ctx.beginPath();
+                ctx.moveTo(pad.left, y);
+                ctx.lineTo(w - pad.right, y);
+                ctx.stroke();
+            }
+            for (let i = 0; i <= 6; i++) {
+                const x = pad.left + (w - pad.left - pad.right) * i / 6;
+                ctx.beginPath();
+                ctx.moveTo(x, pad.top);
+                ctx.lineTo(x, h - pad.bottom);
+                ctx.stroke();
+            }
+
+            // labels
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px monospace';
+            ctx.textAlign = 'center';
+            const xLabels = ['0', '2000', '4000', '6000', '8000', '8848'];
+            for (let i = 0; i <= 5; i++) {
+                const x = pad.left + (w - pad.left - pad.right) * i / 6;
+                ctx.fillText(xLabels[i] || '', x, h - 10);
+            }
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= 5; i++) {
+                const val = 21 - i * 3.5; // roughly 21 to 3.5
+                const y = pad.top + (h - pad.top - pad.bottom) * (1 - i / 5);
+                ctx.fillText(val.toFixed(0) + '%', pad.left - 5, y + 4);
+            }
+
+            // draw O2 curve
+            ctx.beginPath();
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.5;
+            for (let x = 0; x <= w - pad.left - pad.right; x++) {
+                const alt = (x / (w - pad.left - pad.right)) * 8848;
+                const data = interpolate(alt);
+                const o2 = data.o2;
+                const y = pad.top + (h - pad.top - pad.bottom) * (1 - (o2 - 10) / 20); // scale 10-30% -> 1-0
+                const px = pad.left + x;
+                if (x === 0) ctx.moveTo(px, y);
+                else ctx.lineTo(px, y);
+            }
+            ctx.stroke();
+
+            // draw time curve (dashed, secondary)
+            ctx.beginPath();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash([5, 4]);
+            for (let x = 0; x <= w - pad.left - pad.right; x++) {
+                const alt = (x / (w - pad.left - pad.right)) * 8848;
+                const data = interpolate(alt);
+                let time = data.time;
+                if (time === Infinity || time > 100) time = 100; // clamp for viz
+                const y = pad.top + (h - pad.top - pad.bottom) * (1 - (time / 50)); // 0-50min scaled
+                const px = pad.left + x;
+                if (x === 0) ctx.moveTo(px, y);
+                else ctx.lineTo(px, y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // current marker
+            const curX = pad.left + (currentAlt / 8848) * (w - pad.left - pad.right);
+            const curY = pad.top + (h - pad.top - pad.bottom) * (1 - (currentO2 - 10) / 20);
+            ctx.beginPath();
+            ctx.arc(curX, curY, 6, 0, 2 * Math.PI);
+            ctx.fillStyle = '#10b981';
+            ctx.shadowColor = '#10b981';
+            ctx.shadowBlur = 15;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // marker label
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(currentO2.toFixed(1) + '%', curX, curY - 12);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px monospace';
+            ctx.fillText(currentLabel, curX + 10, curY - 5);
+        }
+
+        // --- event listeners ---
+        altitudeSlider.addEventListener('input', (e) => {
+            update(parseInt(e.target.value, 10));
+        });
+
+        // preset buttons
+        document.querySelectorAll('[data-preset]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = parseInt(btn.getAttribute('data-preset'), 10);
+                update(val);
+            });
+        });
+
+        // export CSV
+        document.getElementById('exportCsv').addEventListener('click', () => {
+            const alt = parseInt(altitudeSlider.value, 10);
+            const data = interpolate(alt);
+            const rows = [
+                ['Metric', 'Value'],
+                ['Altitude (m)', alt],
+                ['O2 Availability (%)', data.o2.toFixed(1)],
+                ['Time to Unconsciousness (min)', data.time === Infinity ? 'Infinity' : data.time.toFixed(1)],
+                ['State', data.label],
+                ['Timestamp', new Date().toISOString()]
+            ];
+            let csv = '';
+            rows.forEach(r => { csv += r.join(',') + '\n'; });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `everest_telemetry_${alt}m.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.getElementById('copyFeedback').textContent = '✓ CSV exported';
+            setTimeout(() => document.getElementById('copyFeedback').textContent = '', 2000);
+        });
+
+        // copy scenario link
+        document.getElementById('copyLink').addEventListener('click', () => {
+            const alt = altitudeSlider.value;
+            const url = window.location.origin + window.location.pathname + '#alt=' + alt;
+            navigator.clipboard.writeText(url).then(() => {
+                document.getElementById('copyFeedback').textContent = '✓ Link copied: ' + url;
+                setTimeout(() => document.getElementById('copyFeedback').textContent = '', 3000);
+            }).catch(() => {
+                document.getElementById('copyFeedback').textContent = '⚠ Copy failed — use address bar.';
+            });
+        });
+
+        // --- init from hash ---
+        function initFromHash() {
+            const hash = window.location.hash;
+            let alt = 0;
+            if (hash.startsWith('#alt=')) {
+                const val = parseInt(hash.split('=')[1], 10);
+                if (!isNaN(val)) alt = Math.min(8848, Math.max(0, val));
+            }
+            update(alt);
+        }
+
+        window.addEventListener('hashchange', initFromHash);
+        initFromHash();
+    })();
+</script>
+</body>
+</html>
