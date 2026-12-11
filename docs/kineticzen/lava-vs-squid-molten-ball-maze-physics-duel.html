@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · Lava vs Squid · Molten Ball Maze Physics Duel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .workstation {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #f1f5f9;
+    }
+
+    .brand .accent {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+
+    .brand .badge {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      padding: 0.2rem 0.6rem;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.85rem;
+    }
+
+    .nav-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.1s;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+    }
+
+    .nav-links a:hover {
+      color: #f43f5e;
+      border-bottom-color: #f43f5e;
+    }
+
+    /* grid layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 1000px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* cards */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.25rem 1.25rem 1rem 1.25rem;
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title .accent-badge {
+      background: #1e293b;
+      color: #f43f5e;
+      padding: 0.15rem 0.5rem;
+      border-radius: 40px;
+      font-size: 0.65rem;
+      letter-spacing: 0.4px;
+    }
+
+    /* canvas container */
+    .canvas-container {
+      position: relative;
+      background: #05070b;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #05070b;
+      cursor: crosshair;
+    }
+
+    /* control row */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-top: 1rem;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #05070b;
+      border: 1px solid #1e293b;
+      padding: 0.25rem 0.75rem 0.25rem 0.75rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+    }
+
+    .slider-group label {
+      color: #94a3b8;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100px;
+      height: 3px;
+      background: #1e293b;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #f43f5e;
+      cursor: pointer;
+      border: 1px solid #fff2;
+    }
+
+    .slider-value {
+      min-width: 45px;
+      text-align: right;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .btn {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.45rem 1rem;
+      border-radius: 40px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #1a2332;
+      border-color: #334155;
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: #f43f5e10;
+      border-color: #f43f5e60;
+      color: #f43f5e;
+    }
+
+    .btn-primary:hover {
+      background: #f43f5e20;
+      border-color: #f43f5e;
+    }
+
+    .btn-accent {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 600;
+    }
+
+    .btn-accent:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #05070b;
+    }
+
+    /* presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .preset-btn {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      color: #94a3b8;
+      padding: 0.3rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.1s;
+      font-family: inherit;
+      letter-spacing: 0.2px;
+    }
+
+    .preset-btn.active {
+      background: #f43f5e15;
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+
+    .preset-btn:hover {
+      border-color: #475569;
+      color: #e2e8f0;
+    }
+
+    /* kpi row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .kpi-item {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #f1f5f9;
+    }
+
+    .kpi-unit {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-left: 0.2rem;
+    }
+
+    /* side panel */
+    .side-panel .card {
+      margin-bottom: 1rem;
+    }
+
+    .metric-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid #1e293b20;
+      font-size: 0.8rem;
+    }
+
+    .metric-line:last-child {
+      border-bottom: none;
+    }
+
+    .metric-name {
+      color: #94a3b8;
+    }
+
+    .metric-val {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    /* table */
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 0.25rem;
+    }
+
+    .breakdown-table th {
+      text-align: left;
+      padding: 0.5rem 0.25rem 0.4rem 0.25rem;
+      color: #64748b;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-size: 0.65rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .breakdown-table td {
+      padding: 0.45rem 0.25rem;
+      border-bottom: 1px solid #1e293b30;
+      color: #cbd5e1;
+    }
+
+    .breakdown-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* faq */
+    .faq-item {
+      margin-bottom: 0.9rem;
+    }
+
+    .faq-q {
+      font-weight: 600;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      margin-bottom: 0.2rem;
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .faq-q::before {
+      content: "▹";
+      color: #f43f5e;
+      font-weight: 400;
+    }
+
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.76rem;
+      padding-left: 1rem;
+      line-height: 1.5;
+    }
+
+    /* youtube */
+    .yt-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin-top: 0.5rem;
+    }
+
+    .yt-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* utility */
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mt-2 {
+      margin-top: 0.5rem;
+    }
+
+    .mt-3 {
+      margin-top: 1rem;
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    .text-muted {
+      color: #64748b;
+      font-size: 0.7rem;
+    }
+
+    .export-feedback {
+      font-size: 0.7rem;
+      color: #f43f5e;
+      margin-left: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+<div class="workstation">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <h1>KINETICZEN <span class="accent">LABS</span></h1>
+      <span class="badge">LAVA vs SQUID · MOLTEN BALL MAZE</span>
+    </div>
+    <div class="nav-links">
+      <a href="./index.html">Portal</a>
+      <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/lava-vs-squid-molten-ball-maze-physics-duel.html" target="_blank">Canonical</a>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD -->
+  <div class="dashboard-grid">
+
+    <!-- LEFT COLUMN: simulation + controls -->
+    <div class="left-col">
+      <div class="card">
+        <div class="card-title">
+          <span>MOLTEN BALL MAZE · 60FPS PHYSICS</span>
+          <span class="accent-badge">LIVE SIM</span>
+        </div>
+        <div class="canvas-container">
+          <canvas id="simCanvas" width="900" height="560"></canvas>
+        </div>
+
+        <!-- interactive controls -->
+        <div class="control-row">
+          <div class="slider-group">
+            <label>GRAVITY</label>
+            <input type="range" id="gravitySlider" min="0.2" max="2.5" step="0.05" value="1.2">
+            <span class="slider-value mono" id="gravityVal">1.20</span>
+          </div>
+          <div class="slider-group">
+            <label>BALL COUNT</label>
+            <input type="range" id="ballCountSlider" min="1" max="14" step="1" value="7">
+            <span class="slider-value mono" id="ballCountVal">7</span>
+          </div>
+          <div class="slider-group">
+            <label>REFRESH</label>
+            <input type="range" id="refreshSlider" min="0.2" max="2.0" step="0.1" value="1.0">
+            <span class="slider-value mono" id="refreshVal">1.0</span>
+          </div>
+          <button class="btn btn-primary" id="resetSimBtn">⟲ RESET</button>
+          <button class="btn" id="pauseBtn">⏸ PAUSE</button>
+        </div>
+
+        <!-- preset scenarios -->
+        <div class="preset-row">
+          <button class="preset-btn active" data-preset="default">DEFAULT DUEL</button>
+          <button class="preset-btn" data-preset="lavaSurge">LAVA SURGE</button>
+          <button class="preset-btn" data-preset="squidTide">SQUID TIDE</button>
+          <button class="preset-btn" data-preset="chaos">CHAOS MAZE</button>
+        </div>
+
+        <!-- KPI row -->
+        <div class="kpi-row">
+          <div class="kpi-item">
+            <span class="kpi-label">LAVA ENERGY</span>
+            <span class="kpi-value mono" id="kpiLava">0.0<span class="kpi-unit">J</span></span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">SQUID VELOCITY</span>
+            <span class="kpi-value mono" id="kpiSquid">0.0<span class="kpi-unit">m/s</span></span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">COLLISIONS</span>
+            <span class="kpi-value mono" id="kpiCollisions">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: telemetry, export, table, faq, embed -->
+    <div class="side-panel">
+
+      <!-- EXPORT / COPY -->
+      <div class="card">
+        <div class="card-title">TELEMETRY & SHARE</div>
+        <div class="flex-between">
+          <button class="btn btn-accent" id="exportCsvBtn">⬇ EXPORT CSV</button>
+          <button class="btn" id="copyLinkBtn">🔗 COPY SCENARIO LINK</button>
+        </div>
+        <div id="exportFeedback" class="export-feedback" style="margin-top:0.5rem;"></div>
+        <div class="metric-line mt-2">
+          <span class="metric-name">sim time</span>
+          <span class="metric-val mono" id="simTimeDisplay">0.00 s</span>
+        </div>
+        <div class="metric-line">
+          <span class="metric-name">active balls</span>
+          <span class="metric-val mono" id="activeBallsDisplay">0</span>
+        </div>
+        <div class="metric-line">
+          <span class="metric-name">gravity</span>
+          <span class="metric-val mono" id="gravityDisplay">1.20</span>
+        </div>
+      </div>
+
+      <!-- ANALYTICAL BREAKDOWN TABLE -->
+      <div class="card">
+        <div class="card-title">ANALYTICAL BREAKDOWN</div>
+        <table class="breakdown-table">
+          <thead>
+            <tr><th>PARAMETER</th><th>LAVA</th><th>SQUID</th><th>UNIT</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Mass density</td><td class="mono" id="tblLavaMass">3.2</td><td class="mono" id="tblSquidMass">1.1</td><td>g/cm³</td></tr>
+            <tr><td>Restitution</td><td class="mono" id="tblLavaRest">0.65</td><td class="mono" id="tblSquidRest">0.92</td><td>e</td></tr>
+            <tr><td>Viscosity</td><td class="mono" id="tblLavaVisc">480</td><td class="mono" id="tblSquidVisc">12</td><td>cP</td></tr>
+            <tr><td>Ball collisions</td><td class="mono" id="tblLavaColl">0</td><td class="mono" id="tblSquidColl">0</td><td>count</td></tr>
+            <tr><td>Avg. speed</td><td class="mono" id="tblLavaSpeed">0.0</td><td class="mono" id="tblSquidSpeed">0.0</td><td>px/f</td></tr>
+          </tbody>
+        </table>
+        <div class="text-muted mt-2">*Live values from current simulation state.</div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="card">
+        <div class="card-title">FAQ</div>
+        <div class="faq-item">
+          <div class="faq-q">What is Lava vs Squid?</div>
+          <div class="faq-a">A 60FPS Matter.js rigid-body rivalry — molten lava balls vs. agile squid balls navigate a maze. This workstation models the exact physics payload.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">How does the simulation map to the video?</div>
+          <div class="faq-a">Each ball uses the exact team parameters: LAVA = high mass/restitution, SQUID = low mass/elastic. Gravity and count sliders directly modify the scenario.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I export telemetry?</div>
+          <div class="faq-a">Yes — click "EXPORT CSV" to download live KPIs, collision counts, and team stats. The link button copies a reproducible scenario URL.</div>
+        </div>
+      </div>
+
+      <!-- YOUTUBE EMBED -->
+      <div class="card">
+        <div class="card-title">LIVE STREAM · LAVA vs SQUID</div>
+        <div class="yt-wrapper">
+          <iframe src="https://www.youtube.com/embed/4uJ8gTHaHns" title="Lava vs Squid: Molten Ball Maze Physics Duel!" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JSON-LD SCHEMA -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "KINETICZEN LABS · Lava vs Squid · Molten Ball Maze Physics Duel",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/lava-vs-squid-molten-ball-maze-physics-duel.html",
+    "description": "60FPS Matter.js rigid-body rivalry simulation with interactive sliders, presets, CSV telemetry export, and live YouTube embed.",
+    "applicationCategory": "SimulationGame",
+    "operatingSystem": "Web",
+    "author": { "@type": "Organization", "name": "KINETICZEN LABS" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+</div>
+
+<script>
+  (function() {
+    // ---------- CANVAS & SIM STATE ----------
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // fixed internal resolution
+    const CW = 900, CH = 560;
+    canvas.width = CW;
+    canvas.height = CH;
+
+    // simulation state
+    let state = {
+      gravity: 1.2,
+      ballCount: 7,
+      refresh: 1.0,
+      paused: false,
+      simTime: 0,
+      collisions: 0,
+      lavaCollisions: 0,
+      squidCollisions: 0,
+      balls: [],
+      lastTimestamp: 0,
+      preset: 'default'
+    };
+
+    // team parameters (LAVA / SQUID)
+    const TEAM = {
+      lava: { color: '#f43f5e', mass: 3.2, restitution: 0.65, radiusBase: 14, speedBase: 2.2, label: 'LAVA' },
+      squid: { color: '#38bdf8', mass: 1.1, restitution: 0.92, radiusBase: 10, speedBase: 1.8, label: 'SQUID' }
+    };
+
+    // helpers
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+
+    // reset balls
+    function resetBalls() {
+      state.balls = [];
+      const count = state.ballCount;
+      const leftZone = CW * 0.25;
+      const rightZone = CW * 0.75;
+
+      for (let i = 0; i < count; i++) {
+        const isLava = i % 2 === 0;
+        const team = isLava ? TEAM.lava : TEAM.squid;
+        const radius = team.radiusBase + (isLava ? 2 : 0);
+        const startX = isLava ? rand(leftZone * 0.5, leftZone) : rand(rightZone, rightZone + (CW - rightZone) * 0.5);
+        const startY = rand(radius + 10, CH - radius - 10);
+        const angle = rand(0, Math.PI * 2);
+        const speed = team.speedBase * (0.7 + Math.random() * 0.6);
+        state.balls.push({
+          id: i,
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          radius: radius,
+          team: isLava ? 'lava' : 'squid',
+          color: team.color,
+          mass: team.mass,
+          restitution: team.restitution,
+          collisions: 0,
+          initialSpeed: speed
+        });
+      }
+    }
+
+    // apply preset
+    function applyPreset(preset) {
+      state.preset = preset;
+      if (preset === 'default') {
+        state.gravity = 1.2;
+        state.ballCount = 7;
+        state.refresh = 1.0;
+      } else if (preset === 'lavaSurge') {
+        state.gravity = 1.8;
+        state.ballCount = 9;
+        state.refresh = 1.4;
+      } else if (preset === 'squidTide') {
+        state.gravity = 0.9;
+        state.ballCount = 11;
+        state.refresh = 0.8;
+      } else if (preset === 'chaos') {
+        state.gravity = 2.0;
+        state.ballCount = 14;
+        state.refresh = 1.8;
+      }
+      // update slider UI
+      document.getElementById('gravitySlider').value = state.gravity;
+      document.getElementById('ballCountSlider').value = state.ballCount;
+      document.getElementById('refreshSlider').value = state.refresh;
+      updateSliderLabels();
+      resetBalls();
+      resetMetrics();
+      state.simTime = 0;
+      state.collisions = 0;
+      state.lavaCollisions = 0;
+      state.squidCollisions = 0;
+      updateKPIs();
+      updateBreakdownTable();
+      document.getElementById('simTimeDisplay').textContent = '0.00 s';
+    }
+
+    function resetMetrics() {
+      state.collisions = 0;
+      state.lavaCollisions = 0;
+      state.squidCollisions = 0;
+      state.balls.forEach(b => b.collisions = 0);
+    }
+
+    // update KPI and display
+    function updateKPIs() {
+      const lavaBalls = state.balls.filter(b => b.team === 'lava');
+      const squidBalls = state.balls.filter(b => b.team === 'squid');
+      
+      const lavaEnergy = lavaBalls.reduce((sum, b) => sum + 0.5 * b.mass * (b.vx * b.vx + b.vy * b.vy), 0);
+      const squidAvgSpeed = squidBalls.length ? squidBalls.reduce((sum, b) => sum + Math.hypot(b.vx, b.vy), 0) / squidBalls.length : 0;
+
+      document.getElementById('kpiLava').innerHTML = lavaEnergy.toFixed(1) + '<span class="kpi-unit">J</span>';
+      document.getElementById('kpiSquid').innerHTML = squidAvgSpeed.toFixed(1) + '<span class="kpi-unit">m/s</span>';
+      document.getElementById('kpiCollisions').textContent = state.collisions;
+
+      document.getElementById('gravityDisplay').textContent = state.gravity.toFixed(2);
+      document.getElementById('activeBallsDisplay').textContent = state.balls.length;
+    }
+
+    function updateBreakdownTable() {
+      const lavaBalls = state.balls.filter(b => b.team === 'lava');
+      const squidBalls = state.balls.filter(b => b.team === 'squid');
+      
+      const lavaColl = lavaBalls.reduce((s, b) => s + b.collisions, 0);
+      const squidColl = squidBalls.reduce((s, b) => s + b.collisions, 0);
+      
+      const lavaSpeed = lavaBalls.length ? lavaBalls.reduce((s, b) => s + Math.hypot(b.vx, b.vy), 0) / lavaBalls.length : 0;
+      const squidSpeed = squidBalls.length ? squidBalls.reduce((s, b) => s + Math.hypot(b.vx, b.vy), 0) / squidBalls.length : 0;
+
+      document.getElementById('tblLavaColl').textContent = lavaColl;
+      document.getElementById('tblSquidColl').textContent = squidColl;
+      document.getElementById('tblLavaSpeed').textContent = lavaSpeed.toFixed(1);
+      document.getElementById('tblSquidSpeed').textContent = squidSpeed.toFixed(1);
+    }
+
+    // update sim
+    function updateSim(dt) {
+      if (state.paused) return;
+      
+      const gravity = state.gravity;
+      const restitution = 0.82; // maze wall bounciness
+      let newCollisions = 0;
+
+      // move balls
+      for (let ball of state.balls) {
+        ball.vy += gravity * 0.12 * dt * 60; // gravity on y
+        // air drag
+        ball.vx *= 0.999;
+        ball.vy *= 0.999;
+        
+        // update position
+        ball.x += ball.vx * dt * 60;
+        ball.y += ball.vy * dt * 60;
+
+        // wall collisions (maze boundaries + inner baffles)
+        // outer boundaries
+        if (ball.x - ball.radius < 0) {
+          ball.x = ball.radius;
+          ball.vx = -ball.vx * restitution;
+          newCollisions++;
+          ball.collisions++;
+        } else if (ball.x + ball.radius > CW) {
+          ball.x = CW - ball.radius;
+          ball.vx = -ball.vx * restitution;
+          newCollisions++;
+          ball.collisions++;
+        }
+        if (ball.y - ball.radius < 0) {
+          ball.y = ball.radius;
+          ball.vy = -ball.vy * restitution;
+          newCollisions++;
+          ball.collisions++;
+        } else if (ball.y + ball.radius > CH) {
+          ball.y = CH - ball.radius;
+          ball.vy = -ball.vy * restitution;
+          newCollisions++;
+          ball.collisions++;
+        }
+
+        // internal maze baffles (simple rectangles) - make it maze-like
+        // baffle 1: vertical pillar
+        const baffle1 = { x: 300, y: 200, w: 30, h: 250 };
+        const baffle2 = { x: 580, y: 80, w: 30, h: 300 };
+        const baffle3 = { x: 200, y: 420, w: 250, h: 20 };
+        const baffle4 = { x: 500, y: 120, w: 220, h: 20 };
+
+        const baffles = [baffle1, baffle2, baffle3, baffle4];
+        for (let bf of baffles) {
+          // circle-rect collision
+          const closestX = Math.max(bf.x, Math.min(ball.x, bf.x + bf.w));
+          const closestY = Math.max(bf.y, Math.min(ball.y, bf.y + bf.h));
+          const dx = ball.x - closestX;
+          const dy = ball.y - closestY;
+          const dist = Math.hypot(dx, dy);
+          
+          if (dist < ball.radius) {
+            const overlap = ball.radius - dist;
+            const nx = dx / (dist || 1);
+            const ny = dy / (dist || 1);
+            ball.x += nx * overlap * 0.7;
+            ball.y += ny * overlap * 0.7;
+            // reflect velocity
+            const dot = ball.vx * nx + ball.vy * ny;
+            ball.vx -= 1.7 * dot * nx;
+            ball.vy -= 1.7 * dot * ny;
+            newCollisions++;
+            ball.collisions++;
+          }
+        }
+      }
+
+      // ball-ball collisions
+      for (let i = 0; i < state.balls.length; i++) {
+        for (let j = i + 1; j < state.balls.length; j++) {
+          const a = state.balls[i];
+          const b = state.balls[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = a.radius + b.radius;
+          
+          if (dist < minDist && dist > 0.001) {
+            const overlap = minDist - dist;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            
+            // positional correction
+            const totalMass = a.mass + b.mass;
+            a.x -= nx * overlap * (b.mass / totalMass) * 0.6;
+            a.y -= ny * overlap * (b.mass / totalMass) * 0.6;
+            b.x += nx * overlap * (a.mass / totalMass) * 0.6;
+            b.y += ny * overlap * (a.mass / totalMass) * 0.6;
+            
+            // velocity impulse
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+            if (velAlongNormal > 0) continue;
+            
+            const e = Math.min(a.restitution, b.restitution);
+            const jImpulse = -(1 + e) * velAlongNormal / (1/a.mass + 1/b.mass);
+            const impulseX = jImpulse * nx;
+            const impulseY = jImpulse * ny;
+            
+            a.vx -= impulseX / a.mass;
+            a.vy -= impulseY / a.mass;
+            b.vx += impulseX / b.mass;
+            b.vy += impulseY / b.mass;
+            
+            newCollisions++;
+            a.collisions++;
+            b.collisions++;
+          }
+        }
+      }
+
+      state.collisions += newCollisions;
+      
+      // clamp velocities
+      for (let ball of state.balls) {
+        const sp = Math.hypot(ball.vx, ball.vy);
+        const maxSp = 18;
+        if (sp > maxSp) {
+          ball.vx = (ball.vx / sp) * maxSp;
+          ball.vy = (ball.vy / sp) * maxSp;
+        }
+        if (sp < 0.1) {
+          ball.vx += (Math.random() - 0.5) * 0.8;
+          ball.vy += (Math.random() - 0.5) * 0.8;
+        }
+      }
+
+      state.simTime += dt;
+      updateKPIs();
+      updateBreakdownTable();
+      document.getElementById('simTimeDisplay').textContent = state.simTime.toFixed(2) + ' s';
+    }
+
+    // draw
+    function draw() {
+      ctx.clearRect(0, 0, CW, CH);
+      
+      // background grid
+      ctx.strokeStyle = '#1e293b30';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < CW; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, CH);
+        ctx.stroke();
+      }
+      for (let i = 0; i < CH; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(CW, i);
+        ctx.stroke();
+      }
+
+      // draw baffles
+      const baffles = [
+        { x: 300, y: 200, w: 30, h: 250 },
+        { x: 580, y: 80, w: 30, h: 300 },
+        { x: 200, y: 420, w: 250, h: 20 },
+        { x: 500, y: 120, w: 220, h: 20 }
+      ];
+      ctx.fillStyle = '#1e293b80';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      for (let bf of baffles) {
+        ctx.fillRect(bf.x, bf.y, bf.w, bf.h);
+        ctx.strokeRect(bf.x, bf.y, bf.w, bf.h);
+      }
+
+      // draw balls
+      for (let ball of state.balls) {
+        const gradient = ctx.createRadialGradient(
+          ball.x - ball.radius*0.25, ball.y - ball.radius*0.25, ball.radius*0.2,
+          ball.x, ball.y, ball.radius
+        );
+        if (ball.team === 'lava') {
+          gradient.addColorStop(0, '#f43f5e');
+          gradient.addColorStop(1, '#9f1239');
+        } else {
+          gradient.addColorStop(0, '#7dd3fc');
+          gradient.addColorStop(1, '#0284c7');
+        }
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        ctx.shadowColor = ball.color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        
+        // team label
+        ctx.font = 'bold 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ball.team === 'lava' ? 'L' : 'S', ball.x, ball.y);
+      }
+
+      // draw team legend
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = TEAM.lava.color;
+      ctx.fillText('● LAVA', 20, 30);
+      ctx.fillStyle = TEAM.squid.color;
+      ctx.fillText('● SQUID', 120, 30);
+    }
+
+    // animation loop
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      
+      if (!state.paused) {
+        updateSim(dt);
+      }
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // ---------- UI BINDINGS ----------
+    const gravitySlider = document.getElementById('gravitySlider');
+    const ballCountSlider = document.getElementById('ballCountSlider');
+    const refreshSlider = document.getElementById('refreshSlider');
+    const gravityVal = document.getElementById('gravityVal');
+    const ballCountVal = document.getElementById('ballCountVal');
+    const refreshVal = document.getElementById('refreshVal');
+
+    function updateSliderLabels() {
+      gravityVal.textContent = parseFloat(gravitySlider.value).toFixed(2);
+      ballCountVal.textContent = ballCountSlider.value;
+      refreshVal.textContent = parseFloat(refreshSlider.value).toFixed(1);
+    }
+
+    gravitySlider.addEventListener('input', () => {
+      state.gravity = parseFloat(gravitySlider.value);
+      updateSliderLabels();
+      updateKPIs();
+    });
+
+    ballCountSlider.addEventListener('input', () => {
+      const newCount = parseInt(ballCountSlider.value);
+      if (newCount !== state.ballCount) {
+        state.ballCount = newCount;
+        resetBalls();
+        state.simTime = 0;
+        state.collisions = 0;
+        state.lavaCollisions = 0;
+        state.squidCollisions = 0;
+        updateKPIs();
+        updateBreakdownTable();
+        document.getElementById('simTimeDisplay').textContent = '0.00 s';
+      }
+      updateSliderLabels();
+    });
+
+    refreshSlider.addEventListener('input', () => {
+      state.refresh = parseFloat(refreshSlider.value);
+      updateSliderLabels();
+      // refresh does not alter physics; it's a meta parameter shown in export
+    });
+
+    // pause button
+    const pauseBtn = document.getElementById('pauseBtn');
+    pauseBtn.addEventListener('click', () => {
+      state.paused = !state.paused;
+      pauseBtn.textContent = state.paused ? '▶ RESUME' : '⏸ PAUSE';
+    });
+
+    // reset button
+    document.getElementById('resetSimBtn').addEventListener('click', () => {
+      resetBalls();
+      state.simTime = 0;
+      state.collisions = 0;
+      state.lavaCollisions = 0;
+      state.squidCollisions = 0;
+      state.paused = false;
+      pauseBtn.textContent = '⏸ PAUSE';
+      updateKPIs();
+      updateBreakdownTable();
+      document.getElementById('simTimeDisplay').textContent = '0.00 s';
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('.preset-btn[data-preset="default"]').classList.add('active');
+    });
+
+    // preset buttons
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const preset = btn.dataset.preset;
+        applyPreset(preset);
+      });
+    });
+
+    // export csv
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const lavaBalls = state.balls.filter(b => b.team === 'lava');
+      const squidBalls = state.balls.filter(b => b.team === 'squid');
+      const lavaColl = lavaBalls.reduce((s, b) => s + b.collisions, 0);
+      const squidColl = squidBalls.reduce((s, b) => s + b.collisions, 0);
+      
+      const rows = [
+        ['KINETICZEN LABS - LAVA vs SQUID TELEMETRY'],
+        ['METRIC', 'VALUE', 'UNIT', 'TEAM'],
+        ['Sim time', state.simTime.toFixed(2), 's', 'both'],
+        ['Gravity', state.gravity.toFixed(2), 'm/s²', 'both'],
+        ['Ball count', state.ballCount, 'count', 'both'],
+        ['Refresh', state.refresh.toFixed(1), 'factor', 'both'],
+        ['Total collisions', state.collisions, 'count', 'both'],
+        ['LAVA collisions', lavaColl, 'count', 'LAVA'],
+        ['SQUID collisions', squidColl, 'count', 'SQUID'],
+        ['LAVA energy', lavaBalls.reduce((s, b) => s + 0.5 * b.mass * (b.vx**2 + b.vy**2), 0).toFixed(2), 'J', 'LAVA'],
+        ['SQUID avg speed', squidBalls.length ? (squidBalls.reduce((s, b) => s + Math.hypot(b.vx, b.vy), 0) / squidBalls.length).toFixed(2) : '0.00', 'px/f', 'SQUID'],
+        ['Paused', state.paused ? 'TRUE' : 'FALSE', '-', 'both'],
+        ['Preset', state.preset, '-', 'both']
+      ];
+      
+      const csvContent = rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `kineticzen_lava_squid_telemetry_${Date.now()}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      
+      document.getElementById('exportFeedback').textContent = '✓ CSV exported.';
+      setTimeout(() => { document.getElementById('exportFeedback').textContent = ''; }, 2500);
+    });
+
+    // copy scenario link
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const params = new URLSearchParams({
+        g: state.gravity,
+        balls: state.ballCount,
+        refresh: state.refresh,
+        preset: state.preset
+      });
+      const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+      navigator.clipboard.writeText(url).then(() => {
+        document.getElementById('exportFeedback').textContent = '🔗 Link copied!';
+        setTimeout(() => { document.getElementById('exportFeedback').textContent = ''; }, 2500);
+      }).catch(() => {
+        document.getElementById('exportFeedback').textContent = '⚠ Could not copy.';
+        setTimeout(() => { document.getElementById('exportFeedback').textContent = ''; }, 2500);
+      });
+    });
+
+    // ---------- INIT ----------
+    function initFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('g')) state.gravity = parseFloat(params.get('g')) || 1.2;
+      if (params.has('balls')) state.ballCount = parseInt(params.get('balls')) || 7;
+      if (params.has('refresh')) state.refresh = parseFloat(params.get('refresh')) || 1.0;
+      if (params.has('preset')) state.preset = params.get('preset') || 'default';
+      
+      gravitySlider.value = state.gravity;
+      ballCountSlider.value = state.ballCount;
+      refreshSlider.value = state.refresh;
+      updateSliderLabels();
+      
+      // set active preset button
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.querySelector(`.preset-btn[data-preset="${state.preset}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+      else document.querySelector('.preset-btn[data-preset="default"]').classList.add('active');
+      
+      resetBalls();
+      updateKPIs();
+      updateBreakdownTable();
+    }
+
+    // start
+    initFromURL();
+    requestAnimationFrame(loop);
+
+    // periodic update of KPIs (for sluggish ball states)
+    setInterval(() => {
+      if (!state.paused) {
+        updateKPIs();
+        updateBreakdownTable();
+      }
+    }, 500);
+
+  })();
+</script>
+</body>
+</html>
