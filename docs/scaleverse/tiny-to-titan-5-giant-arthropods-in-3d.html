@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D · Tiny to Titan: Giant Arthropod Workstation</title>
+    <meta name="description" content="Interactive 3D-scale workstation for giant arthropods: compare Emperor Scorpion, Goliath Birdeater, Giant Centipede, Coconut Crab, and Jaekelopterus.">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/tiny-to-titan-5-giant-arthropods-in-3d.html">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "SCALEVERSE 3D · Tiny to Titan Workstation",
+      "description": "Interactive scale simulation workstation for giant arthropods with 3D canvas, KPI readouts, CSV telemetry export, and scenario presets.",
+      "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/tiny-to-titan-5-giant-arthropods-in-3d.html",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any modern browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "SCALEVERSE 3D",
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "SCALEVERSE 3D"
+      }
+    }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #05070b;
+            color: #e2e8f0;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.5;
+            padding: 24px 20px 50px;
+        }
+        .mono {
+            font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
+            letter-spacing: 0.02em;
+        }
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+        /* header */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #f1f5f9;
+        }
+        .brand h1 span {
+            color: #38bdf8;
+        }
+        .brand .badge {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 20px;
+            padding: 2px 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .nav-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid #1e293b;
+            padding: 6px 16px;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+        .nav-link:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+        /* grid layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 18px;
+            padding: 20px 18px;
+            box-shadow: 0 10px 25px -8px rgba(0,0,0,0.6);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .card-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+        }
+        .accent {
+            color: #38bdf8;
+        }
+        /* canvas */
+        .canvas-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            background: #05070b;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            padding: 8px;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            cursor: crosshair;
+        }
+        /* KPI */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 14px 0 8px;
+        }
+        .kpi-item {
+            background: #05070b;
+            border-radius: 12px;
+            padding: 10px 14px;
+            border-left: 3px solid #38bdf8;
+        }
+        .kpi-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+        }
+        .kpi-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+        .kpi-value small {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: #94a3b8;
+        }
+        /* controls */
+        .control-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 14px;
+        }
+        .control-row label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 10px;
+            outline: none;
+            margin: 4px 0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #38bdf8;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 10px rgba(56,189,248,0.3);
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .btn {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:hover {
+            background: #1e293b;
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+        .btn.primary {
+            background: #38bdf8;
+            color: #05070b;
+            border-color: #38bdf8;
+            font-weight: 600;
+        }
+        .btn.primary:hover {
+            background: #7dd3fc;
+            border-color: #7dd3fc;
+            color: #05070b;
+        }
+        .btn.outline {
+            background: transparent;
+        }
+        /* table */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 16px 0 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th {
+            text-align: left;
+            padding: 10px 12px;
+            background: #05070b;
+            color: #94a3b8;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-size: 0.65rem;
+            border-bottom: 1px solid #1e293b;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+        td.mono {
+            font-family: 'SF Mono', monospace;
+        }
+        .highlight-row td {
+            background: #0f172a;
+        }
+        /* faq */
+        .faq-item {
+            border-bottom: 1px solid #1e293b;
+            padding: 12px 0;
+        }
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+        .faq-q {
+            font-weight: 600;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+        .faq-a {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            padding-left: 6px;
+            border-left: 2px solid #38bdf8;
+            padding-left: 12px;
+        }
+        /* embed */
+        .embed-wrap {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            background: #000;
+        }
+        .embed-wrap iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        /* misc */
+        .muted {
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .gap-8 { gap: 8px; }
+        .mt-16 { margin-top: 16px; }
+        .mb-8 { margin-bottom: 8px; }
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- topbar -->
+    <header class="topbar">
+        <div class="brand">
+            <h1>SCALEVERSE <span>3D</span></h1>
+            <span class="badge">Arthropod Lab</span>
+        </div>
+        <div class="flex-between gap-8">
+            <a href="./index.html" class="nav-link">&larr; Portal</a>
+            <span class="muted mono" style="font-size:0.65rem;">tiny-to-titan-5-giant-arthropods-in-3d</span>
+        </div>
+    </header>
+
+    <!-- main grid: canvas + controls -->
+    <div class="main-grid">
+        <!-- left: canvas + KPIs -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span class="status-dot"></span> Scale Canvas</h2>
+                <span class="muted mono" id="scaleReadout">1 m = 40 px</span>
+            </div>
+            <div class="canvas-wrap">
+                <canvas id="scaleCanvas" width="720" height="360"></canvas>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-item">
+                    <div class="kpi-label">Largest (Jaekelopterus)</div>
+                    <div class="kpi-value mono" id="kpiLargest">2.50 m</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-label">Scale Factor</div>
+                    <div class="kpi-value mono" id="kpiScaleFactor">40.0 <small>px/m</small></div>
+                </div>
+            </div>
+            <div class="flex-between mt-16">
+                <span class="muted">Drag slider to zoom · Click species to highlight</span>
+                <button class="btn outline" id="resetViewBtn">Reset View</button>
+            </div>
+        </div>
+
+        <!-- right: controls + telemetry -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Simulation Controls</h2>
+                <span class="badge" style="background:#0f172a; color:#38bdf8;">LIVE</span>
+            </div>
+            <div class="control-row">
+                <label>Zoom (pixels per meter) <span class="mono" id="zoomVal">40</span></label>
+                <input type="range" id="zoomSlider" min="10" max="120" value="40" step="1">
+            </div>
+            <div class="control-row">
+                <label>Highlight Species <span class="mono" id="highlightLabel">None</span></label>
+                <select id="speciesSelect" style="background:#05070b; border:1px solid #1e293b; color:#e2e8f0; padding:8px 12px; border-radius:30px; font-family:inherit; width:100%;">
+                    <option value="">All species</option>
+                    <option value="Emperor Scorpion">Emperor Scorpion (0.2 m)</option>
+                    <option value="Goliath Birdeater">Goliath Birdeater (0.3 m)</option>
+                    <option value="Giant Centipede">Giant Centipede (0.3 m)</option>
+                    <option value="Coconut Crab">Coconut Crab (1.0 m)</option>
+                    <option value="Jaekelopterus">Jaekelopterus (2.5 m)</option>
+                </select>
+            </div>
+            <div class="control-row">
+                <label>Preset Scenarios</label>
+                <div class="btn-group">
+                    <button class="btn" data-preset="tiny">Tiny Trio</button>
+                    <button class="btn" data-preset="mid">Mid Giants</button>
+                    <button class="btn" data-preset="titan">Titan Mode</button>
+                    <button class="btn" data-preset="full">Full Spectrum</button>
+                </div>
+            </div>
+            <div class="btn-group mt-16">
+                <button class="btn primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+                <button class="btn outline" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+            </div>
+            <div class="mt-16 muted mono" style="font-size:0.7rem; background:#05070b; padding:10px; border-radius:10px; border:1px solid #1e293b;" id="linkOutput">
+                Ready. Click "Copy Scenario Link" to share current state.
+            </div>
+        </div>
+    </div>
+
+    <!-- analytical table -->
+    <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+            <h2>Analytical Breakdown · Size Telemetry</h2>
+            <span class="muted mono">meters / relative to largest</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Species</th>
+                        <th>Metric</th>
+                        <th>Length (m)</th>
+                        <th>Ratio vs Jaekelopterus</th>
+                        <th>Visual Scale</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- filled by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- video embed and FAQ -->
+    <div class="main-grid" style="margin-bottom:24px;">
+        <div class="card">
+            <div class="card-header">
+                <h2>YouTube Stream</h2>
+                <span class="muted mono">gZ0bHL9RsQo</span>
+            </div>
+            <div class="embed-wrap">
+                <iframe src="https://www.youtube.com/embed/gZ0bHL9RsQo" title="Tiny to Titan: 5 Giant Arthropods in 3D" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h2>FAQ</h2>
+                <span class="badge">5 items</span>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">How are the sizes measured?</div>
+                <div class="faq-a">Body length for scorpion, centipede, Jaekelopterus; leg span for birdeater and coconut crab.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">What is the largest arthropod ever?</div>
+                <div class="faq-a">Jaekelopterus at ~2.5 m, an extinct eurypterid (sea scorpion).</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Why is the Coconut Crab included?</div>
+                <div class="faq-a">It is the largest living terrestrial arthropod, with a leg span up to 1 m.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">Can I compare two species directly?</div>
+                <div class="faq-a">Yes — use the highlight dropdown to isolate one, or drag the zoom slider to inspect the canvas.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">What does the CSV export contain?</div>
+                <div class="faq-a">All species, raw meters, metric description, relative ratios, and the current zoom state.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- footer -->
+    <footer class="flex-between muted mono" style="font-size:0.7rem; padding-top:12px; border-top:1px solid #1e293b;">
+        <span>SCALEVERSE 3D · Tiny to Titan</span>
+        <span>Portal: <a href="./index.html" style="color:#38bdf8; text-decoration:none;">./index.html</a></span>
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // DATA PAYLOAD
+        const items = [
+            { name: "Emperor Scorpion", meters: 0.2, metric: "20 cm body length" },
+            { name: "Goliath Birdeater", meters: 0.3, metric: "30 cm leg span" },
+            { name: "Giant Centipede", meters: 0.3, metric: "30 cm body length" },
+            { name: "Coconut Crab", meters: 1.0, metric: "1 m leg span" },
+            { name: "Jaekelopterus", meters: 2.5, metric: "2.5 m body length" }
+        ];
+
+        // state
+        let zoom = 40; // pixels per meter
+        let highlightSpecies = "";
+        let sliderZoom = 40;
+        let selectedSpeciesIndex = -1;
+
+        // dom refs
+        const canvas = document.getElementById('scaleCanvas');
+        const ctx = canvas.getContext('2d');
+        const zoomSlider = document.getElementById('zoomSlider');
+        const zoomVal = document.getElementById('zoomVal');
+        const kpiLargest = document.getElementById('kpiLargest');
+        const kpiScaleFactor = document.getElementById('kpiScaleFactor');
+        const scaleReadout = document.getElementById('scaleReadout');
+        const speciesSelect = document.getElementById('speciesSelect');
+        const highlightLabel = document.getElementById('highlightLabel');
+        const tableBody = document.getElementById('tableBody');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const linkOutput = document.getElementById('linkOutput');
+        const resetViewBtn = document.getElementById('resetViewBtn');
+
+        // COLOR PALETTE
+        const colors = ['#38bdf8', '#7dd3fc', '#a5f3fc', '#bae6fd', '#e0f2fe'];
+        const dimColor = '#1e293b';
+        const textColor = '#e2e8f0';
+        const accent = '#38bdf8';
+
+        // --- DRAW CANVAS ---
+        function drawCanvas() {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // background grid (dark institutional)
+            ctx.fillStyle = '#05070b';
+            ctx.fillRect(0, 0, w, h);
+
+            // grid lines based on zoom
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.5;
+            const stepMeters = 0.5;
+            const stepPx = stepMeters * zoom;
+            if (stepPx > 4) {
+                for (let x = 0; x < w; x += stepPx) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, h);
+                    ctx.stroke();
+                }
+                for (let y = 0; y < h; y += stepPx) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(w, y);
+                    ctx.stroke();
+                }
+            }
+
+            // calculate layout
+            const n = items.length;
+            const colWidth = (w - 80) / n;
+            const baseY = h - 60;
+            const maxHeight = h - 100;
+
+            // draw each species as a bar with label
+            items.forEach((item, i) => {
+                const barHeight = (item.meters / 2.5) * maxHeight;
+                const x = 40 + i * colWidth + colWidth * 0.15;
+                const barW = colWidth * 0.7;
+                const y = baseY - barHeight;
+
+                let fillColor = colors[i % colors.length];
+                let alpha = 1;
+                if (highlightSpecies && highlightSpecies !== item.name) {
+                    fillColor = '#334155';
+                    alpha = 0.35;
+                } else if (highlightSpecies === item.name) {
+                    fillColor = accent;
+                    alpha = 1;
+                }
+
+                // bar
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = fillColor;
+                ctx.shadowColor = fillColor;
+                ctx.shadowBlur = highlightSpecies === item.name ? 18 : 0;
+                ctx.fillRect(x, y, barW, barHeight);
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+
+                // outline
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x, y, barW, barHeight);
+
+                // label: meters
+                ctx.fillStyle = textColor;
+                ctx.font = '600 11px "SF Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(item.meters.toFixed(2) + ' m', x + barW / 2, y - 8);
+
+                // species name (rotate if needed)
+                ctx.save();
+                ctx.translate(x + barW / 2, baseY + 18);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "Inter", sans-serif';
+                ctx.textAlign = 'center';
+                // split name into two lines if long
+                const words = item.name.split(' ');
+                if (words.length > 1) {
+                    ctx.fillText(words[0], 0, 0);
+                    ctx.fillText(words.slice(1).join(' '), 0, 12);
+                } else {
+                    ctx.fillText(item.name, 0, 0);
+                }
+                ctx.restore();
+            });
+
+            // baseline
+            ctx.beginPath();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(20, baseY);
+            ctx.lineTo(w - 20, baseY);
+            ctx.stroke();
+
+            // scale indicator
+            ctx.fillStyle = '#64748b';
+            ctx.font = '11px "SF Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('0 m', 20, baseY + 40);
+            ctx.textAlign = 'right';
+            ctx.fillText('2.5 m', w - 20, baseY + 40);
+        }
+
+        // --- UPDATE UI ---
+        function updateUI() {
+            // canvas
+            drawCanvas();
+
+            // kpi
+            const maxItem = items.reduce((a, b) => a.meters > b.meters ? a : b);
+            kpiLargest.textContent = maxItem.meters.toFixed(2) + ' m';
+            kpiScaleFactor.innerHTML = zoom.toFixed(1) + ' <small>px/m</small>';
+            scaleReadout.textContent = '1 m = ' + zoom.toFixed(0) + ' px';
+
+            // highlight label
+            highlightLabel.textContent = highlightSpecies || 'None';
+
+            // update table
+            renderTable();
+
+            // update URL query (for copy link)
+            // handled in copy
+        }
+
+        // --- RENDER TABLE ---
+        function renderTable() {
+            const maxM = 2.5;
+            tableBody.innerHTML = items.map((item, i) => {
+                const ratio = (item.meters / maxM).toFixed(3);
+                const isHighlighted = highlightSpecies === item.name;
+                const barWidth = Math.min(100, (item.meters / maxM) * 100);
+                return `
+                    <tr class="${isHighlighted ? 'highlight-row' : ''}">
+                        <td><strong style="color:${isHighlighted ? '#38bdf8' : '#e2e8f0'};">${item.name}</strong></td>
+                        <td class="muted">${item.metric}</td>
+                        <td class="mono">${item.meters.toFixed(2)}</td>
+                        <td class="mono">${ratio}×</td>
+                        <td>
+                            <div style="background:#1e293b; border-radius:20px; height:6px; width:100%; max-width:120px;">
+                                <div style="background:${isHighlighted ? '#38bdf8' : '#475569'}; width:${barWidth}%; height:6px; border-radius:20px;"></div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- PRESETS ---
+        const presets = {
+            tiny: { zoom: 120, highlight: 'Emperor Scorpion' },
+            mid: { zoom: 70, highlight: 'Coconut Crab' },
+            titan: { zoom: 30, highlight: 'Jaekelopterus' },
+            full: { zoom: 40, highlight: '' }
+        };
+
+        function applyPreset(name) {
+            const p = presets[name];
+            if (!p) return;
+            zoom = p.zoom;
+            sliderZoom = p.zoom;
+            zoomSlider.value = p.zoom;
+            highlightSpecies = p.highlight;
+            speciesSelect.value = p.highlight;
+            zoomVal.textContent = p.zoom;
+            updateUI();
+        }
+
+        // --- EVENT LISTENERS ---
+        zoomSlider.addEventListener('input', function(e) {
+            zoom = parseInt(e.target.value, 10);
+            sliderZoom = zoom;
+            zoomVal.textContent = zoom;
+            updateUI();
+        });
+
+        speciesSelect.addEventListener('change', function(e) {
+            highlightSpecies = e.target.value;
+            updateUI();
+        });
+
+        document.querySelectorAll('[data-preset]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const preset = this.getAttribute('data-preset');
+                applyPreset(preset);
+            });
+        });
+
+        resetViewBtn.addEventListener('click', function() {
+            zoom = 40;
+            sliderZoom = 40;
+            zoomSlider.value = 40;
+            highlightSpecies = '';
+            speciesSelect.value = '';
+            zoomVal.textContent = '40';
+            updateUI();
+            linkOutput.textContent = 'View reset to default.';
+        });
+
+        // --- EXPORT CSV ---
+        exportCsvBtn.addEventListener('click', function() {
+            const headers = ['Species', 'Meters', 'Metric', 'Ratio_vs_Jaekelopterus', 'Zoom_px_per_m', 'Highlight'];
+            const maxM = 2.5;
+            const rows = items.map(item => [
+                item.name,
+                item.meters.toFixed(2),
+                item.metric,
+                (item.meters / maxM).toFixed(3),
+                zoom,
+                highlightSpecies || 'None'
+            ]);
+            const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'scaleverse_arthropod_telemetry.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            linkOutput.textContent = 'CSV exported · ' + new Date().toLocaleTimeString();
+        });
+
+        // --- COPY SCENARIO LINK ---
+        copyLinkBtn.addEventListener('click', function() {
+            const params = new URLSearchParams();
+            params.set('zoom', zoom);
+            if (highlightSpecies) params.set('highlight', highlightSpecies);
+            const url = window.location.origin + window.location.pathname + '?' + params.toString();
+            navigator.clipboard.writeText(url).then(() => {
+                linkOutput.textContent = 'Link copied: ' + url;
+            }).catch(() => {
+                // fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = url;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                linkOutput.textContent = 'Link copied (fallback): ' + url;
+            });
+        });
+
+        // --- INIT FROM QUERY STRING ---
+        function initFromQuery() {
+            const params = new URLSearchParams(window.location.search);
+            const qZoom = params.get('zoom');
+            const qHighlight = params.get('highlight');
+            if (qZoom && !isNaN(parseInt(qZoom, 10))) {
+                zoom = Math.min(120, Math.max(10, parseInt(qZoom, 10)));
+                sliderZoom = zoom;
+                zoomSlider.value = zoom;
+                zoomVal.textContent = zoom;
+            }
+            if (qHighlight && items.some(i => i.name === qHighlight)) {
+                highlightSpecies = qHighlight;
+                speciesSelect.value = qHighlight;
+            }
+            updateUI();
+        }
+
+        // --- START ---
+        initFromQuery();
+        updateUI();
+
+        // re-draw on resize? canvas is fixed size, fine.
+        // also, when speciesSelect changes, update the linkOutput
+        // no further changes needed.
+    })();
+</script>
+</body>
+</html>
