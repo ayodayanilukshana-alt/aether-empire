@@ -42,7 +42,8 @@
     "From 17,468 Tubes to a Quantum Brain: 90 Years of Power",
     "5 Impossible Mega-Projects Being Built Right Now",
     "What If You Invested $1,000 in Gold vs Stocks?",
-    "What If You Invested $1,000 in Gold vs the $62 Trillion Asteroid?"
+    "What If You Invested $1,000 in Gold vs the $62 Trillion Asteroid?",
+    "Your Body vs 9,000m Everest: The Death Zone Countdown"
   ],
   "used_items": [],
   "used_domains": [],
@@ -171,12 +172,19 @@
     {
       "video_id": "EzEhtQJcmMo",
       "title": "What If You Invested $1,000 in Gold vs Stocks? #shorts",
-      "published_at": 1796924237
+      "published_at": 1796924237,
+      "ab_tested": true
     },
     {
       "video_id": "DHy6D2F2g7g",
       "title": "What If You Invested $1,000 in Gold vs the $62 Trillion Asteroid? #shorts",
-      "published_at": 1796953107
+      "published_at": 1796953107,
+      "ab_tested": true
+    },
+    {
+      "video_id": "EkvFSlvYlOE",
+      "title": "Your Body vs 9,000m Everest: The Death Zone Countdown #shorts",
+      "published_at": 1797010823
     }
   ]
 }
