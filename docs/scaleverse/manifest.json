@@ -2,6 +2,16 @@
   {
     "pod": "SCALE3D",
     "channel_slug": "scaleverse",
+    "video_id": "WmX4VCUppOM",
+    "title": "Surface to Hadal: 5 Ocean Size Shocks",
+    "slug": "surface-to-hadal-5-ocean-size-shocks",
+    "summary": "A five-step 3D plunge from bright surface water to crushing hadal depths, revealing living ocean creatures whose sizes range from a tiny snailfish to a colossal",
+    "views": 1,
+    "published_at": "2026-12-11"
+  },
+  {
+    "pod": "SCALE3D",
+    "channel_slug": "scaleverse",
     "video_id": "gZ0bHL9RsQo",
     "title": "Tiny to Titan: 5 Giant Arthropods in 3D!",
     "slug": "tiny-to-titan-5-giant-arthropods-in-3d",
@@ -588,15 +598,5 @@
     "summary": "From a tiny scorched world to a colossal rogue planet, five alien planets scale up in mind-bending ways.\n\nTry our Free Interactive Calculators & 3D Sandbox: htt",
     "views": 1,
     "published_at": "2026-11-19"
-  },
-  {
-    "pod": "SCALE3D",
-    "channel_slug": "scaleverse",
-    "video_id": "8BR2x-K8feI",
-    "title": "Submarine Giants: From Mini-Sub to Mega-Habitat",
-    "slug": "submarine-giants-from-mini-sub-to-mega-habitat",
-    "summary": "Dive into the astonishing scale of the largest submarines and underwater habitats ever built, from a tiny research sub to a colossal undersea laboratory.\n\nTry o",
-    "views": 1,
-    "published_at": "2026-11-18"
   }
 ]
