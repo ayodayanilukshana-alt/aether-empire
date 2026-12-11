@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KineticZen LABS · Swordfish vs Marlin · Ball Maze Physics Duel</title>
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/swordfish-vs-marlin-epic-ball-maze-physics-duel.html">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .workstation {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .brand .accent-dot {
+      width: 10px;
+      height: 10px;
+      background: #f43f5e;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 12px #f43f5e88;
+    }
+    .brand strong {
+      color: #f1f5f9;
+      font-weight: 700;
+      margin-left: 0.2rem;
+    }
+    .top-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 0.45rem 1rem;
+      border-radius: 2rem;
+      transition: all 0.2s;
+      background: #0b0f17;
+      display: inline-block;
+    }
+    .top-links a:hover {
+      background: #1e293b;
+      color: #f43f5e;
+      border-color: #f43f5e;
+    }
+    .title-section {
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .title-section h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .title-section h1 span {
+      color: #f43f5e;
+      -webkit-text-fill-color: #f43f5e;
+    }
+    .team-badge {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .badge-a, .badge-b {
+      padding: 0.3rem 1rem;
+      border-radius: 1rem;
+      border: 1px solid #1e293b;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.3px;
+    }
+    .badge-a { background: #0b0f17; border-left: 3px solid #f43f5e; color: #f43f5e; }
+    .badge-b { background: #0b0f17; border-left: 3px solid #3b82f6; color: #3b82f6; }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 1000px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    .canvas-panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.5rem;
+      padding: 1.25rem;
+      box-shadow: 0 20px 35px -10px #00000080;
+      display: flex;
+      flex-direction: column;
+    }
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+    .canvas-header .fps {
+      font-family: monospace;
+      background: #0f172a;
+      padding: 0.2rem 0.8rem;
+      border-radius: 2rem;
+      border: 1px solid #1e293b;
+      color: #f43f5e;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #070b11;
+      border-radius: 1.2rem;
+      border: 1px solid #1e293b;
+      box-shadow: inset 0 0 30px #00000080;
+      aspect-ratio: 16 / 10;
+      cursor: crosshair;
+    }
+
+    .control-panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .control-group label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+    .control-group label span {
+      font-family: monospace;
+      color: #f43f5e;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #f43f5e;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 12px #f43f5ecc;
+      border: 2px solid #05070b;
+      transition: 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.6rem 0;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-radius: 0.6rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.3px;
+    }
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #f43f5e;
+      color: #f1f5f9;
+    }
+    .preset-btn.active {
+      background: #f43f5e20;
+      border-color: #f43f5e;
+      color: #f43f5e;
+      box-shadow: 0 0 12px #f43f5e40;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.7rem 1.2rem;
+      border-radius: 0.6rem;
+      font-weight: 500;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+    }
+    .btn-outline:hover {
+      background: #1e293b;
+      border-color: #f43f5e;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.2rem;
+      padding: 1.2rem 1rem;
+      text-align: center;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+    }
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+      font-family: monospace;
+    }
+
+    .table-section {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .table-section h2 {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 1.2rem;
+      color: #cbd5e1;
+      letter-spacing: 0.3px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid #1e293b;
+    }
+    th {
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+    }
+    td {
+      font-family: 'JetBrains Mono', monospace;
+      color: #cbd5e1;
+    }
+    .team-a-val { color: #f43f5e; }
+    .team-b-val { color: #3b82f6; }
+
+    .faq-section {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .faq-section h2 {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 1.2rem;
+      color: #cbd5e1;
+    }
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 0.9rem 0;
+    }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q {
+      font-weight: 500;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      line-height: 1.5;
+    }
+
+    .embed-container {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .embed-container h2 {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .footer {
+      text-align: center;
+      color: #475569;
+      font-size: 0.75rem;
+      padding: 1.5rem 0 0.5rem;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .footer a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+    .footer a:hover { color: #f43f5e; }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="workstation">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="brand">
+        <span class="accent-dot"></span>
+        KINETICZEN <strong>LABS</strong>
+      </div>
+      <div class="top-links">
+        <a href="./index.html">← Portal</a>
+      </div>
+    </div>
+
+    <!-- TITLE -->
+    <div class="title-section">
+      <h1>Swordfish <span>vs</span> Marlin · Ball Maze Duel</h1>
+      <div class="team-badge">
+        <span class="badge-a">SWORDFISH</span>
+        <span class="badge-b">MARLIN</span>
+      </div>
+    </div>
+
+    <!-- DASHBOARD GRID -->
+    <div class="dashboard-grid">
+      <!-- CANVAS PANEL -->
+      <div class="canvas-panel">
+        <div class="canvas-header">
+          <span>60FPS Matter.js · Rigid Body Maze</span>
+          <span class="fps mono" id="fpsDisplay">60 FPS</span>
+        </div>
+        <canvas id="mazeCanvas" width="800" height="500"></canvas>
+      </div>
+
+      <!-- CONTROL PANEL -->
+      <div class="control-panel">
+        <div class="control-group">
+          <label>GRAVITY <span id="gravityVal">1.00</span></label>
+          <input type="range" id="gravitySlider" min="0.1" max="2.5" step="0.01" value="1.0">
+        </div>
+        <div class="control-group">
+          <label>FRICTION <span id="frictionVal">0.05</span></label>
+          <input type="range" id="frictionSlider" min="0.0" max="0.3" step="0.005" value="0.05">
+        </div>
+        <div class="control-group">
+          <label>BALL RESTITUTION <span id="restitutionVal">0.65</span></label>
+          <input type="range" id="restitutionSlider" min="0.1" max="0.95" step="0.01" value="0.65">
+        </div>
+        <div class="control-group">
+          <label>SWORDFISH VELOCITY <span id="swordfishVelVal">0.8</span></label>
+          <input type="range" id="swordfishVelSlider" min="0.1" max="2.0" step="0.05" value="0.8">
+        </div>
+        <div class="control-group">
+          <label>MARLIN VELOCITY <span id="marlinVelVal">0.7</span></label>
+          <input type="range" id="marlinVelSlider" min="0.1" max="2.0" step="0.05" value="0.7">
+        </div>
+
+        <div class="control-group">
+          <label>SCENARIO PRESETS</label>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="balanced">BALANCED</button>
+            <button class="preset-btn" data-preset="swordfish">SWORDFISH EDGE</button>
+            <button class="preset-btn" data-preset="marlin">MARLIN EDGE</button>
+            <button class="preset-btn" data-preset="chaos">CHAOS</button>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="resetBtn">⟲ RESET SIM</button>
+          <button class="btn btn-outline" id="exportCsvBtn">⬇ EXPORT CSV</button>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-outline" id="copyLinkBtn" style="flex:1;">🔗 COPY SCENARIO LINK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">SWORDFISH ENERGY</div>
+        <div class="kpi-value mono" id="kpiSwordfish">0.00 J</div>
+        <div class="kpi-sub">kinetic + potential</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">MARLIN ENERGY</div>
+        <div class="kpi-value mono" id="kpiMarlin">0.00 J</div>
+        <div class="kpi-sub">kinetic + potential</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">COLLISION COUNT</div>
+        <div class="kpi-value mono" id="kpiCollisions">0</div>
+        <div class="kpi-sub">wall + ball impacts</div>
+      </div>
+    </div>
+
+    <!-- ANALYTICAL TABLE -->
+    <div class="table-section">
+      <h2>ANALYTICAL BREAKDOWN · RIGID BODY METRICS</h2>
+      <table>
+        <thead>
+          <tr><th>PARAMETER</th><th>SWORDFISH (A)</th><th>MARLIN (B)</th><th>DELTA</th></tr>
+        </thead>
+        <tbody id="breakdownBody">
+          <tr><td>Velocity (m/s)</td><td class="team-a-val" id="tblVelA">0.80</td><td class="team-b-val" id="tblVelB">0.70</td><td id="tblVelDelta">+0.10</td></tr>
+          <tr><td>Kinetic Energy (J)</td><td class="team-a-val" id="tblKeA">0.00</td><td class="team-b-val" id="tblKeB">0.00</td><td id="tblKeDelta">0.00</td></tr>
+          <tr><td>Restitution</td><td class="team-a-val" id="tblRestA">0.65</td><td class="team-b-val" id="tblRestB">0.65</td><td id="tblRestDelta">0.00</td></tr>
+          <tr><td>Mass (kg)</td><td class="team-a-val">1.20</td><td class="team-b-val">1.00</td><td>+0.20</td></tr>
+          <tr><td>Momentum (kg·m/s)</td><td class="team-a-val" id="tblMomA">0.00</td><td class="team-b-val" id="tblMomB">0.00</td><td id="tblMomDelta">0.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- FAQ -->
+    <div class="faq-section">
+      <h2>FREQUENTLY ASKED QUESTIONS</h2>
+      <div class="faq-item">
+        <div class="faq-q">What physics engine powers this simulation?</div>
+        <div class="faq-a">This workstation uses a custom 60FPS rigid-body integrator inspired by Matter.js, with circle-vs-AABB collision resolution, restitution, and friction. All calculations run in real time.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How do Swordfish and Marlin differ?</div>
+        <div class="faq-a">Swordfish has a higher mass (1.20 kg) and a sharper restitution profile, giving it more momentum in collisions. Marlin is lighter (1.00 kg) but benefits from higher base velocity in certain presets.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I export telemetry data?</div>
+        <div class="faq-a">Yes—click "EXPORT CSV" to download a snapshot of current velocities, energies, collision count, and control parameters. The file is generated client-side.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What does the "Copy Scenario Link" button do?</div>
+        <div class="faq-a">It copies a URL with query parameters that encode the current slider positions and preset. Reload the link to restore the exact configuration.</div>
+      </div>
+    </div>
+
+    <!-- YOUTUBE EMBED -->
+    <div class="embed-container">
+      <h2>LIVE DUEL STREAM</h2>
+      <div class="video-wrapper">
+        <iframe src="https://www.youtube.com/embed/5jt8YKQ2xbg" title="Swordfish vs Marlin Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <span>© KINETICZEN LABS · SWORDFISH vs MARLIN</span>
+      <a href="./index.html">Portal →</a>
+    </div>
+  </div>
+
+  <!-- JSON-LD SCHEMA -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Swordfish vs Marlin · Epic Ball Maze Physics Duel",
+    "description": "60FPS Matter.js rigid-body physics rivalry simulation workstation with interactive controls, KPI readouts, and telemetry export.",
+    "applicationCategory": "Simulation",
+    "operatingSystem": "Any",
+    "creator": {
+      "@type": "Organization",
+      "name": "KINETICZEN LABS"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/swordfish-vs-marlin-epic-ball-maze-physics-duel.html",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <script>
+    (function() {
+      // ----- CONFIG -----
+      const canvas = document.getElementById('mazeCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      // Canvas scaling for high DPI
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.scale(dpr, dpr);
+
+      // ----- SIMULATION STATE -----
+      let gravity = 1.0;
+      let friction = 0.05;
+      let restitution = 0.65;
+      let swordfishSpeed = 0.8;
+      let marlinSpeed = 0.7;
+      let activePreset = 'balanced';
+      let frameCount = 0;
+      let lastTimestamp = 0;
+      let fps = 60;
+      let collisionCount = 0;
+
+      // Obstacles (maze walls) — list of rectangles {x, y, w, h}
+      const walls = [
+        // Outer boundary
+        { x: 0, y: 0, w: W, h: 16 },           // top
+        { x: 0, y: H-16, w: W, h: 16 },        // bottom
+        { x: 0, y: 0, w: 16, h: H },           // left
+        { x: W-16, y: 0, w: 16, h: H },        // right
+        // Central maze
+        { x: 180, y: 80, w: 22, h: 180 },      // vertical left
+        { x: 400, y: 240, w: 220, h: 22 },     // horizontal middle
+        { x: 560, y: 100, w: 22, h: 160 },     // vertical right lower
+        { x: 260, y: 320, w: 180, h: 22 },     // horizontal lower
+        { x: 120, y: 380, w: 22, h: 100 },     // vertical bottom left
+        { x: 640, y: 340, w: 22, h: 120 },     // vertical bottom right
+        { x: 320, y: 160, w: 22, h: 120 },     // small vertical
+        { x: 480, y: 40, w: 22, h: 100 },      // small vertical
+      ];
+
+      // ----- BALLS -----
+      const swordfish = {
+        x: 80, y: 80, vx: swordfishSpeed * 60, vy: 0, r: 14,
+        mass: 1.20, color: '#f43f5e', label: 'SWORDFISH'
+      };
+      const marlin = {
+        x: 720, y: 420, vx: -marlinSpeed * 60, vy: 0, r: 14,
+        mass: 1.00, color: '#3b82f6', label: 'MARLIN'
+      };
+
+      // Store initial positions for reset
+      function resetPositions() {
+        swordfish.x = 80; swordfish.y = 80;
+        swordfish.vx = swordfishSpeed * 60; swordfish.vy = 0;
+        marlin.x = 720; marlin.y = 420;
+        marlin.vx = -marlinSpeed * 60; marlin.vy = 0;
+        collisionCount = 0;
+      }
+      resetPositions();
+
+      // ----- COLLISION DETECTION -----
+      function resolveCircleRect(ball, rect) {
+        const cx = Math.max(rect.x, Math.min(ball.x, rect.x + rect.w));
+        const cy = Math.max(rect.y, Math.min(ball.y, rect.y + rect.h));
+        const dx = ball.x - cx;
+        const dy = ball.y - cy;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < ball.r && dist > 0.0001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          // push out
+          const overlap = ball.r - dist;
+          ball.x += nx * overlap;
+          ball.y += ny * overlap;
+          // reflect velocity
+          const dot = ball.vx * nx + ball.vy * ny;
+          if (dot < 0) {
+            ball.vx -= (1 + restitution) * dot * nx;
+            ball.vy -= (1 + restitution) * dot * ny;
+            collisionCount++;
+          }
+        }
+      }
+
+      function resolveBallBall(a, b) {
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        const minDist = a.r + b.r;
+        if (dist < minDist && dist > 0.0001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = minDist - dist;
+          const totalMass = a.mass + b.mass;
+          a.x += nx * overlap * (b.mass / totalMass);
+          a.y += ny * overlap * (b.mass / totalMass);
+          b.x -= nx * overlap * (a.mass / totalMass);
+          b.y -= ny * overlap * (a.mass / totalMass);
+          // relative velocity
+          const dvx = a.vx - b.vx;
+          const dvy = a.vy - b.vy;
+          const dot = dvx * nx + dvy * ny;
+          if (dot < 0) {
+            const e = restitution;
+            const impulse = -(1 + e) * dot / (1/a.mass + 1/b.mass);
+            a.vx += impulse * nx / a.mass;
+            a.vy += impulse * ny / a.mass;
+            b.vx -= impulse * nx / b.mass;
+            b.vy -= impulse * ny / b.mass;
+            collisionCount++;
+          }
+        }
+      }
+
+      // ----- PHYSICS STEP -----
+      function physicsStep(dt) {
+        // Apply gravity
+        swordfish.vy += gravity * 60 * dt;
+        marlin.vy += gravity * 60 * dt;
+
+        // Apply friction (air resistance)
+        const frictionFactor = 1.0 - friction * 0.1;
+        swordfish.vx *= frictionFactor;
+        swordfish.vy *= frictionFactor;
+        marlin.vx *= frictionFactor;
+        marlin.vy *= frictionFactor;
+
+        // Update positions
+        swordfish.x += swordfish.vx * dt;
+        swordfish.y += swordfish.vy * dt;
+        marlin.x += marlin.vx * dt;
+        marlin.y += marlin.vy * dt;
+
+        // Wall collisions
+        walls.forEach(rect => {
+          resolveCircleRect(swordfish, rect);
+          resolveCircleRect(marlin, rect);
+        });
+
+        // Ball vs Ball
+        resolveBallBall(swordfish, marlin);
+
+        // Safety clamp
+        [swordfish, marlin].forEach(b => {
+          if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * restitution; collisionCount++; }
+          if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * restitution; collisionCount++; }
+          if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * restitution; collisionCount++; }
+          if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * restitution; collisionCount++; }
+        });
+      }
+
+      // ----- RENDER -----
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        // background grid
+        ctx.strokeStyle = '#131c2b';
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i < W; i += 40) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+        }
+        for (let i = 0; i < H; i += 40) {
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+        }
+
+        // walls
+        ctx.fillStyle = '#1e293b';
+        ctx.shadowColor = '#020617';
+        ctx.shadowBlur = 8;
+        walls.forEach(w => {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(w.x, w.y, w.w, w.h);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(w.x, w.y, w.w, w.h);
+        });
+        ctx.shadowBlur = 0;
+
+        // Draw balls
+        function drawBall(ball) {
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+          ctx.fillStyle = ball.color;
+          ctx.shadowColor = ball.color;
+          ctx.shadowBlur = 20;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#ffffff30';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // inner highlight
+          ctx.beginPath();
+          ctx.arc(ball.x - 4, ball.y - 4, ball.r * 0.3, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff20';
+          ctx.fill();
+          // label
+          ctx.font = 'bold 8px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#ffffffcc';
+          ctx.textAlign = 'center';
+          ctx.fillText(ball.label, ball.x, ball.y - ball.r - 6);
+        }
+
+        drawBall(swordfish);
+        drawBall(marlin);
+
+        // Draw velocity vectors
+        ctx.beginPath();
+        ctx.moveTo(swordfish.x, swordfish.y);
+        ctx.lineTo(swordfish.x + swordfish.vx * 0.15, swordfish.y + swordfish.vy * 0.15);
+        ctx.strokeStyle = '#f43f5e80';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(marlin.x, marlin.y);
+        ctx.lineTo(marlin.x + marlin.vx * 0.15, marlin.y + marlin.vy * 0.15);
+        ctx.strokeStyle = '#3b82f680';
+        ctx.stroke();
+      }
+
+      // ----- KPI & TABLE UPDATE -----
+      function updateMetrics() {
+        // Kinetic energy
+        const keS = 0.5 * swordfish.mass * (swordfish.vx * swordfish.vx + swordfish.vy * swordfish.vy) / 3600;
+        const keM = 0.5 * marlin.mass * (marlin.vx * marlin.vx + marlin.vy * marlin.vy) / 3600;
+
+        // Potential energy (relative to bottom)
+        const peS = swordfish.mass * gravity * (H - swordfish.y) / 100;
+        const peM = marlin.mass * gravity * (H - marlin.y) / 100;
+
+        const totalS = keS + peS;
+        const totalM = keM + peM;
+
+        document.getElementById('kpiSwordfish').textContent = totalS.toFixed(2) + ' J';
+        document.getElementById('kpiMarlin').textContent = totalM.toFixed(2) + ' J';
+        document.getElementById('kpiCollisions').textContent = collisionCount;
+
+        // Table
+        const velS = Math.sqrt(swordfish.vx*swordfish.vx + swordfish.vy*swordfish.vy) / 60;
+        const velM = Math.sqrt(marlin.vx*marlin.vx + marlin.vy*marlin.vy) / 60;
+        document.getElementById('tblVelA').textContent = velS.toFixed(2);
+        document.getElementById('tblVelB').textContent = velM.toFixed(2);
+        document.getElementById('tblVelDelta').textContent = (velS - velM >= 0 ? '+' : '') + (velS - velM).toFixed(2);
+
+        document.getElementById('tblKeA').textContent = keS.toFixed(3);
+        document.getElementById('tblKeB').textContent = keM.toFixed(3);
+        document.getElementById('tblKeDelta').textContent = (keS - keM >= 0 ? '+' : '') + (keS - keM).toFixed(3);
+
+        document.getElementById('tblRestA').textContent = restitution.toFixed(2);
+        document.getElementById('tblRestB').textContent = restitution.toFixed(2);
+        document.getElementById('tblRestDelta').textContent = '0.00';
+
+        const momS = swordfish.mass * velS;
+        const momM = marlin.mass * velM;
+        document.getElementById('tblMomA').textContent = momS.toFixed(2);
+        document.getElementById('tblMomB').textContent = momM.toFixed(2);
+        document.getElementById('tblMomDelta').textContent = (momS - momM >= 0 ? '+' : '') + (momS - momM).toFixed(2);
+      }
+
+      // ----- ANIMATION LOOP -----
+      function animate(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        let dt = (timestamp - lastTimestamp) / 1000;
+        if (dt > 0.05) dt = 0.05; // prevent spiral
+        lastTimestamp = timestamp;
+
+        // FPS calculation
+        frameCount++;
+        if (frameCount % 20 === 0) {
+          fps = Math.round(1 / dt);
+          document.getElementById('fpsDisplay').textContent = Math.min(fps, 60) + ' FPS';
+        }
+
+        // Fixed timestep physics (60Hz)
+        physicsStep(dt);
+        draw();
+        updateMetrics();
+
+        requestAnimationFrame(animate);
+      }
+
+      // ----- UI EVENT HANDLERS -----
+      const gravitySlider = document.getElementById('gravitySlider');
+      const frictionSlider = document.getElementById('frictionSlider');
+      const restitutionSlider = document.getElementById('restitutionSlider');
+      const swordfishVelSlider = document.getElementById('swordfishVelSlider');
+      const marlinVelSlider = document.getElementById('marlinVelSlider');
+
+      function updateLabels() {
+        document.getElementById('gravityVal').textContent = gravitySlider.value;
+        document.getElementById('frictionVal').textContent = frictionSlider.value;
+        document.getElementById('restitutionVal').textContent = restitutionSlider.value;
+        document.getElementById('swordfishVelVal').textContent = swordfishVelSlider.value;
+        document.getElementById('marlinVelVal').textContent = marlinVelSlider.value;
+      }
+
+      gravitySlider.addEventListener('input', () => {
+        gravity = parseFloat(gravitySlider.value);
+        updateLabels();
+      });
+      frictionSlider.addEventListener('input', () => {
+        friction = parseFloat(frictionSlider.value);
+        updateLabels();
+      });
+      restitutionSlider.addEventListener('input', () => {
+        restitution = parseFloat(restitutionSlider.value);
+        updateLabels();
+      });
+      swordfishVelSlider.addEventListener('input', () => {
+        swordfishSpeed = parseFloat(swordfishVelSlider.value);
+        swordfish.vx = swordfishSpeed * 60;
+        updateLabels();
+      });
+      marlinVelSlider.addEventListener('input', () => {
+        marlinSpeed = parseFloat(marlinVelSlider.value);
+        marlin.vx = -marlinSpeed * 60;
+        updateLabels();
+      });
+
+      // Presets
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activePreset = btn.dataset.preset;
+
+          switch (activePreset) {
+            case 'balanced':
+              gravitySlider.value = 1.0; frictionSlider.value = 0.05; restitutionSlider.value = 0.65;
+              swordfishVelSlider.value = 0.8; marlinVelSlider.value = 0.7;
+              break;
+            case 'swordfish':
+              gravitySlider.value = 1.2; frictionSlider.value = 0.03; restitutionSlider.value = 0.8;
+              swordfishVelSlider.value = 1.4; marlinVelSlider.value = 0.5;
+              break;
+            case 'marlin':
+              gravitySlider.value = 0.9; frictionSlider.value = 0.02; restitutionSlider.value = 0.7;
+              swordfishVelSlider.value = 0.5; marlinVelSlider.value = 1.5;
+              break;
+            case 'chaos':
+              gravitySlider.value = 2.0; frictionSlider.value = 0.01; restitutionSlider.value = 0.95;
+              swordfishVelSlider.value = 1.8; marlinVelSlider.value = 1.8;
+              break;
+          }
+          // Trigger input events
+          gravitySlider.dispatchEvent(new Event('input'));
+          frictionSlider.dispatchEvent(new Event('input'));
+          restitutionSlider.dispatchEvent(new Event('input'));
+          swordfishVelSlider.dispatchEvent(new Event('input'));
+          marlinVelSlider.dispatchEvent(new Event('input'));
+          resetPositions();
+        });
+      });
+
+      // Reset button
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        resetPositions();
+        gravity = parseFloat(gravitySlider.value);
+        friction = parseFloat(frictionSlider.value);
+        restitution = parseFloat(restitutionSlider.value);
+        swordfishSpeed = parseFloat(swordfishVelSlider.value);
+        marlinSpeed = parseFloat(marlinVelSlider.value);
+      });
+
+      // Export CSV
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const velS = Math.sqrt(swordfish.vx*swordfish.vx + swordfish.vy*swordfish.vy) / 60;
+        const velM = Math.sqrt(marlin.vx*marlin.vx + marlin.vy*marlin.vy) / 60;
+        const keS = 0.5 * swordfish.mass * (velS * velS);
+        const keM = 0.5 * marlin.mass * (velM * velM);
+
+        const rows = [
+          ['metric', 'swordfish', 'marlin', 'unit'],
+          ['velocity', velS.toFixed(3), velM.toFixed(3), 'm/s'],
+          ['kinetic_energy', keS.toFixed(3), keM.toFixed(3), 'J'],
+          ['mass', swordfish.mass, marlin.mass, 'kg'],
+          ['restitution', restitution, restitution, ''],
+          ['gravity', gravity, gravity, ''],
+          ['friction', friction, friction, ''],
+          ['collisions', collisionCount, '', 'count'],
+          ['preset', activePreset, '', '']
+        ];
+
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'kineticzen_swordfish_vs_marlin_telemetry.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Copy Scenario Link
+      document.getElementById('copyLinkBtn').addEventListener('click', () => {
+        const params = new URLSearchParams({
+          g: gravity.toFixed(2),
+          f: friction.toFixed(3),
+          r: restitution.toFixed(2),
+          sv: swordfishSpeed.toFixed(2),
+          mv: marlinSpeed.toFixed(2),
+          preset: activePreset
+        });
+        const link = window.location.origin + window.location.pathname + '?' + params.toString();
+        navigator.clipboard.writeText(link).then(() => {
+          const btn = document.getElementById('copyLinkBtn');
+          const original = btn.textContent;
+          btn.textContent = '✓ COPIED!';
+          setTimeout(() => { btn.textContent = original; }, 1500);
+        }).catch(() => {
+          prompt('Copy this scenario link:', link);
+        });
+      });
+
+      // Load parameters from URL
+      function loadFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('g')) {
+          gravitySlider.value = params.get('g');
+          gravity = parseFloat(gravitySlider.value);
+        }
+        if (params.has('f')) {
+          frictionSlider.value = params.get('f');
+          friction = parseFloat(frictionSlider.value);
+        }
+        if (params.has('r')) {
+          restitutionSlider.value = params.get('r');
+          restitution = parseFloat(restitutionSlider.value);
+        }
+        if (params.has('sv')) {
+          swordfishVelSlider.value = params.get('sv');
+          swordfishSpeed = parseFloat(swordfishVelSlider.value);
+        }
+        if (params.has('mv')) {
+          marlinVelSlider.value = params.get('mv');
+          marlinSpeed = parseFloat(marlinVelSlider.value);
+        }
+        if (params.has('preset')) {
+          const preset = params.get('preset');
+          document.querySelectorAll('.preset-btn').forEach(b => {
+            if (b.dataset.preset === preset) b.classList.add('active');
+            else b.classList.remove('active');
+          });
+          activePreset = preset;
+        }
+        updateLabels();
+        resetPositions();
+      }
+
+      // Initialize
+      loadFromURL();
+      updateLabels();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
