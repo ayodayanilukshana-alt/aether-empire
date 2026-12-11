@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapitalGrid · Gold vs Asteroid simulation workstation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #05070b;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #e2e8f0;
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        .app {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-accent {
+            width: 8px;
+            height: 32px;
+            background: #10b981;
+            border-radius: 4px;
+        }
+
+        .brand h1 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #f1f5f9;
+        }
+
+        .brand span {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #94a3b8;
+            margin-left: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            background: #131b2a;
+            border-color: #334155;
+        }
+
+        .btn-accent {
+            background: #10b981;
+            border-color: #10b981;
+            color: #05070b;
+            font-weight: 600;
+        }
+
+        .btn-accent:hover {
+            background: #0da271;
+            border-color: #0da271;
+        }
+
+        .btn-outline {
+            background: transparent;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+        }
+
+        .kpi-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .kpi {
+            flex: 1 1 140px;
+            background: #05070b;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .kpi-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 2px;
+            font-family: monospace;
+        }
+
+        .accent {
+            color: #10b981;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #05070b;
+            border-radius: 8px;
+            border: 1px solid #1e293b;
+        }
+
+        .slider-group {
+            margin-top: 20px;
+        }
+
+        .slider-item {
+            margin-bottom: 18px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: #cbd5e1;
+        }
+
+        .slider-header .value {
+            font-family: monospace;
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #10b981;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #05070b;
+        }
+
+        .preset-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .preset-btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .preset-btn:hover {
+            background: #131b2a;
+            border-color: #10b981;
+        }
+
+        .preset-btn.active {
+            background: #10b981;
+            color: #05070b;
+            border-color: #10b981;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid #1e293b;
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #1e293b;
+            color: #e2e8f0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mono {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+        }
+
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .faq-item {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .faq-q {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+        }
+
+        .faq-a {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .embed-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            background: #000;
+        }
+
+        .embed-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #1e293b;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .footer a {
+            color: #10b981;
+            text-decoration: none;
+            border-bottom: 1px dotted #10b981;
+        }
+
+        .glow {
+            text-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+        }
+
+        @media (max-width: 900px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .faq-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        .text-muted {
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+
+        .badge {
+            background: #1e293b;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-accent"></div>
+                <h1>CAPITALGRID<span>· workstation</span></h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" id="copyLinkBtn" title="Copy scenario link to clipboard">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    Copy Scenario Link
+                </button>
+                <button class="btn btn-accent" id="exportCsvBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Export CSV Telemetry
+                </button>
+            </div>
+        </header>
+
+        <!-- TITLE + SUMMARY -->
+        <div style="margin-bottom: 24px;">
+            <h2 style="font-size: 1.8rem; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 8px; line-height: 1.2;">
+                What If You Invested $1,000 in Gold vs the $62 Trillion Asteroid?
+            </h2>
+            <p style="color: #94a3b8; max-width: 900px;">
+                A $1,000 bet on gold battles a cosmic jackpot—an asteroid holding $62 trillion in precious metals—in a five-scene wealth showdown.
+            </p>
+        </div>
+
+        <!-- TOP GRID: CONTROLS + CANVAS -->
+        <div class="grid-2">
+            <!-- LEFT: CONTROLS & KPIS -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Scenario Controls</span>
+                    <span class="badge">5 assets</span>
+                </div>
+
+                <div class="kpi-row">
+                    <div class="kpi">
+                        <div class="kpi-label">Gold stash (base)</div>
+                        <div class="kpi-value mono" id="kpiGoldBase">$1,000</div>
+                        <div class="kpi-sub">1 oz gold — $2,400</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-label">Gold 10Y growth</div>
+                        <div class="kpi-value mono accent" id="kpiGoldGrowth">+120%</div>
+                        <div class="kpi-sub">S&P 500: +180%</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-label">Asteroid value</div>
+                        <div class="kpi-value mono" id="kpiAsteroid">$62.0T</div>
+                        <div class="kpi-sub">Psyche 16: $62T</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-label">Mining multiple</div>
+                        <div class="kpi-value mono glow" id="kpiMiningMult">1,000x</div>
+                        <div class="kpi-sub">gold's value</div>
+                    </div>
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-header">
+                            <span>Gold investment ($)</span>
+                            <span class="value" id="goldInvestVal">$1,000</span>
+                        </div>
+                        <input type="range" id="goldInvestSlider" min="10" max="10000" step="10" value="1000">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-header">
+                            <span>Gold 10Y return (%)</span>
+                            <span class="value" id="goldReturnVal">+120%</span>
+                        </div>
+                        <input type="range" id="goldReturnSlider" min="0" max="300" step="5" value="120">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-header">
+                            <span>Asteroid mining multiple (×)</span>
+                            <span class="value" id="asteroidMultVal">1,000×</span>
+                        </div>
+                        <input type="range" id="asteroidMultSlider" min="1" max="2000" step="1" value="1000">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-header">
+                            <span>Asteroid accessible fraction (%)</span>
+                            <span class="value" id="asteroidFractionVal">1.0%</span>
+                        </div>
+                        <input type="range" id="asteroidFractionSlider" min="0.1" max="100" step="0.1" value="1.0">
+                    </div>
+                </div>
+
+                <div class="preset-row">
+                    <button class="preset-btn active" data-preset="default">Default (Gold +120%)</button>
+                    <button class="preset-btn" data-preset="sp500">S&P 500 +180%</button>
+                    <button class="preset-btn" data-preset="mining">Asteroid 1,000×</button>
+                    <button class="preset-btn" data-preset="aggressive">Aggressive 2,000×</button>
+                </div>
+            </div>
+
+            <!-- RIGHT: CANVAS -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Wealth trajectory — 10Y projection</span>
+                    <span class="badge" id="chartModeBadge">linear</span>
+                </div>
+                <canvas id="wealthCanvas" width="600" height="360"></canvas>
+                <div class="text-muted" style="margin-top: 8px; text-align: center; font-size: 0.75rem;">
+                    Gold (green) vs Asteroid (violet) · logarithmic view for asteroid scale
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYTICAL TABLE -->
+        <div class="card" style="margin-bottom: 24px;">
+            <div class="card-title">
+                <span>Analytical breakdown — exact items</span>
+                <span class="badge">5 items</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Asset / Milestone</th>
+                        <th>Metric</th>
+                        <th>Simulated value (10Y)</th>
+                        <th>Compare to gold stash</th>
+                    </tr>
+                </thead>
+                <tbody id="breakdownTableBody">
+                    <!-- filled by JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- FAQ + EMBED -->
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-title">
+                    <span>FAQ — Gold vs Asteroid</span>
+                </div>
+                <div class="faq-grid">
+                    <div class="faq-item">
+                        <div class="faq-q">How much is Psyche 16 really worth?</div>
+                        <div class="faq-a">Psyche 16 is estimated to contain $62 trillion in precious metals, primarily iron, nickel, and gold. This is a theoretical value based on current market prices.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q">Can gold really return 120% in 10 years?</div>
+                        <div class="faq-a">Gold’s 10-year surge of +120% is based on historical performance. The S&P 500 has returned +180% over the same period, making it a strong competitor.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q">What does "1,000× gold's value" mean?</div>
+                        <div class="faq-a">The asteroid mining future scenario projects that the recoverable metals could be worth 1,000 times the value of your initial gold stash, assuming full accessibility.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q">Is asteroid mining realistic?</div>
+                        <div class="faq-a">While technologically challenging, asteroid mining is being explored by private companies. The simulation lets you adjust the accessibility fraction to see potential outcomes.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">
+                    <span>Watch the full analysis</span>
+                </div>
+                <div class="embed-container">
+                    <iframe src="https://www.youtube.com/embed/DHy6D2F2g7g" title="YouTube video: Gold vs Asteroid" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div>
+                CAPITALGRID · <a href="./index.html">Portal</a> · 
+                <span id="canonicalLink" style="color:#64748b;">/what-if-you-invested-1-000-in-gold-vs-the-62-trillion-asteroid</span>
+            </div>
+            <div>
+                <span>Simulation telemetry · <span id="timestamp"></span></span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JSON-LD SCHEMA -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "CapitalGrid — Gold vs Asteroid Wealth Simulator",
+        "description": "Interactive workstation modeling a $1,000 gold investment against the $62 trillion Psyche 16 asteroid. Adjust return rates, mining multiples, and accessibility fractions.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "CapitalGrid",
+            "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/"
+        },
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/what-if-you-invested-1-000-in-gold-vs-the-62-trillion-asteroid.html"
+    }
+    </script>
+
+    <script>
+        (function() {
+            // ---- DOM refs ----
+            const goldInvestSlider = document.getElementById('goldInvestSlider');
+            const goldReturnSlider = document.getElementById('goldReturnSlider');
+            const asteroidMultSlider = document.getElementById('asteroidMultSlider');
+            const asteroidFractionSlider = document.getElementById('asteroidFractionSlider');
+
+            const goldInvestVal = document.getElementById('goldInvestVal');
+            const goldReturnVal = document.getElementById('goldReturnVal');
+            const asteroidMultVal = document.getElementById('asteroidMultVal');
+            const asteroidFractionVal = document.getElementById('asteroidFractionVal');
+
+            const kpiGoldBase = document.getElementById('kpiGoldBase');
+            const kpiGoldGrowth = document.getElementById('kpiGoldGrowth');
+            const kpiAsteroid = document.getElementById('kpiAsteroid');
+            const kpiMiningMult = document.getElementById('kpiMiningMult');
+
+            const breakdownTableBody = document.getElementById('breakdownTableBody');
+            const chartModeBadge = document.getElementById('chartModeBadge');
+            const timestampEl = document.getElementById('timestamp');
+
+            const canvas = document.getElementById('wealthCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // ---- State ----
+            let state = {
+                goldInvest: 1000,
+                goldReturnPct: 120,
+                asteroidMult: 1000,
+                asteroidFractionPct: 1.0
+            };
+
+            // ---- Constants from DATA PAYLOAD ----
+            const ASTEROID_BASE_TRILLION = 62; // $62T
+            const GOLD_OZ_PRICE = 2400;
+            const SP500_RETURN = 180; // +180%
+            const ITEMS = [
+                { name: "Your $1,000 Gold Stash", metric: "1 oz gold — $2,400", key: "stash" },
+                { name: "Gold's 10-Year Surge", metric: "+120% in a decade", key: "goldSurge" },
+                { name: "Gold vs S&P 500", metric: "S&P 500: +180%", key: "sp500" },
+                { name: "The $62 Trillion Asteroid", metric: "Psyche 16: $62T", key: "asteroid" },
+                { name: "Asteroid Mining Future", metric: "1,000x gold's value", key: "mining" }
+            ];
+
+            // ---- Helper formatters ----
+            function formatCurrency(val, compact = false) {
+                if (compact) {
+                    if (val >= 1e12) return '$' + (val / 1e12).toFixed(2) + 'T';
+                    if (val >= 1e9) return '$' + (val / 1e9).toFixed(2) + 'B';
+                    if (val >= 1e6) return '$' + (val / 1e6).toFixed(2) + 'M';
+                    if (val >= 1e3) return '$' + (val / 1e3).toFixed(2) + 'K';
+                }
+                return '$' + val.toLocaleString('en-US', { maximumFractionDigits: 0 });
+            }
+
+            function formatNumber(val, decimals = 0) {
+                return val.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+            }
+
+            // ---- Compute derived values ----
+            function computeValues() {
+                const goldFuture = state.goldInvest * (1 + state.goldReturnPct / 100);
+                const sp500Future = state.goldInvest * (1 + SP500_RETURN / 100);
+
+                // Asteroid value: fraction of $62T, scaled by mining multiple relative to base gold stash
+                const accessibleTrillion = ASTEROID_BASE_TRILLION * (state.asteroidFractionPct / 100);
+                const asteroidTotalValue = accessibleTrillion * 1e12;
+
+                // Mining multiple benchmark: asteroid value / gold initial investment
+                const miningMultiple = asteroidTotalValue / state.goldInvest;
+
+                return {
+                    goldFuture,
+                    sp500Future,
+                    asteroidTotalValue,
+                    miningMultiple,
+                    accessibleTrillion,
+                    goldInitial: state.goldInvest
+                };
+            }
+
+            // ---- Update UI (KPIs, table, chart) ----
+            function updateAll() {
+                // KPI readouts
+                kpiGoldBase.textContent = formatCurrency(state.goldInvest);
+                kpiGoldGrowth.textContent = '+' + state.goldReturnPct + '%';
+                kpiAsteroid.textContent = '$' + ASTEROID_BASE_TRILLION + 'T';
+                kpiMiningMult.textContent = formatNumber(state.asteroidMult) + '×';
+
+                // Slider display values
+                goldInvestVal.textContent = formatCurrency(state.goldInvest);
+                goldReturnVal.textContent = '+' + state.goldReturnPct + '%';
+                asteroidMultVal.textContent = formatNumber(state.asteroidMult) + '×';
+                asteroidFractionVal.textContent = state.asteroidFractionPct.toFixed(1) + '%';
+
+                // Compute
+                const vals = computeValues();
+
+                // Update table
+                updateTable(vals);
+
+                // Update canvas
+                drawChart(vals);
+
+                // Update timestamp
+                timestampEl.textContent = new Date().toLocaleString();
+            }
+
+            // ---- Table update ----
+            function updateTable(vals) {
+                const rows = [];
+
+                // 1) Gold stash
+                rows.push({
+                    idx: 1,
+                    name: "Your $1,000 Gold Stash",
+                    metric: "1 oz gold — $2,400",
+                    simValue: formatCurrency(state.goldInvest),
+                    compare: "baseline"
+                });
+
+                // 2) Gold surge
+                const goldSurgeVal = vals.goldFuture;
+                rows.push({
+                    idx: 2,
+                    name: "Gold's 10-Year Surge",
+                    metric: "+" + state.goldReturnPct + "% in a decade",
+                    simValue: formatCurrency(goldSurgeVal),
+                    compare: formatCurrency(goldSurgeVal - state.goldInvest) + " gain"
+                });
+
+                // 3) S&P 500
+                rows.push({
+                    idx: 3,
+                    name: "Gold vs S&P 500",
+                    metric: "S&P 500: +180%",
+                    simValue: formatCurrency(vals.sp500Future),
+                    compare: ((vals.sp500Future / state.goldInvest - 1) * 100).toFixed(0) + "% return"
+                });
+
+                // 4) Asteroid total
+                rows.push({
+                    idx: 4,
+                    name: "The $62 Trillion Asteroid",
+                    metric: "Psyche 16: $62T",
+                    simValue: formatCurrency(vals.asteroidTotalValue, true),
+                    compare: (vals.miningMultiple / 1).toFixed(1) + "× gold stash"
+                });
+
+                // 5) Mining future
+                const miningScaled = state.goldInvest * state.asteroidMult;
+                rows.push({
+                    idx: 5,
+                    name: "Asteroid Mining Future",
+                    metric: formatNumber(state.asteroidMult) + "× gold's value",
+                    simValue: formatCurrency(miningScaled, true),
+                    compare: formatNumber(state.asteroidMult) + "× the stash"
+                });
+
+                breakdownTableBody.innerHTML = rows.map(r => `
+                    <tr>
+                        <td style="color:#64748b; font-family:monospace;">${r.idx}</td>
+                        <td style="font-weight:500;">${r.name}</td>
+                        <td class="mono text-muted">${r.metric}</td>
+                        <td class="mono" style="color:#10b981;">${r.simValue}</td>
+                        <td class="mono" style="color:#94a3b8;">${r.compare}</td>
+                    </tr>
+                `).join('');
+            }
+
+            // ---- Canvas chart drawing ----
+            function drawChart(vals) {
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                // Background grid
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 0.5;
+                for (let x = 0; x <= w; x += 60) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, h);
+                    ctx.stroke();
+                }
+                for (let y = 0; y <= h; y += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(w, y);
+                    ctx.stroke();
+                }
+
+                // Padding
+                const padL = 60, padR = 30, padT = 30, padB = 40;
+                const plotW = w - padL - padR;
+                const plotH = h - padT - padB;
+
+                // Determine max value for Y axis (log scale)
+                const maxVal = Math.max(vals.goldFuture, vals.sp500Future, vals.asteroidTotalValue, state.goldInvest * state.asteroidMult, 1);
+                const minVal = Math.min(vals.goldInitial, 1);
+
+                // Use log scale for Y
+                function yScale(val) {
+                    const logMin = Math.log10(minVal);
+                    const logMax = Math.log10(maxVal);
+                    const logVal = Math.log10(Math.max(val, minVal));
+                    const t = (logVal - logMin) / (logMax - logMin || 1);
+                    return padT + plotH * (1 - t);
+                }
+
+                // X axis: 0 to 10 years
+                function xScale(year) {
+                    return padL + (year / 10) * plotW;
+                }
+
+                // Draw Y axis labels (log ticks)
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px monospace';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                const ticks = [1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13];
+                ticks.forEach(t => {
+                    if (t >= minVal && t <= maxVal * 2) {
+                        const yy = yScale(t);
+                        if (yy >= padT && yy <= padT + plotH) {
+                            ctx.fillText(formatCurrency(t, true), padL - 8, yy);
+                        }
+                    }
+                });
+
+                // X axis labels
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                for (let yr = 0; yr <= 10; yr += 2) {
+                    ctx.fillText(yr + 'Y', xScale(yr), h - padB + 8);
+                }
+
+                // Axis titles
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Years', padL + plotW / 2, h - 10);
+
+                // Draw lines
+                function drawLine(startVal, endVal, color, label, dash = []) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash(dash);
+                    ctx.moveTo(xScale(0), yScale(startVal));
+                    ctx.lineTo(xScale(10), yScale(endVal));
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // End point dot
+                    ctx.beginPath();
+                    ctx.fillStyle = color;
+                    ctx.arc(xScale(10), yScale(endVal), 4, 0, 2 * Math.PI);
+                    ctx.fill();
+
+                    // Label
+                    ctx.font = '10px monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = color;
+                    const yLab = yScale(endVal) - 8;
+                    ctx.fillText(label + ' ' + formatCurrency(endVal, true), xScale(10) + 6, yLab);
+                }
+
+                // Gold line (green)
+                drawLine(vals.goldInitial, vals.goldFuture, '#10b981', 'Gold');
+
+                // S&P 500 line (blue-ish)
+                drawLine(vals.goldInitial, vals.sp500Future, '#3b82f6', 'S&P 500', [4, 4]);
+
+                // Asteroid line (violet) — huge scale
+                drawLine(vals.goldInitial, vals.asteroidTotalValue, '#a78bfa', 'Asteroid', [2, 4]);
+
+                // Asteroid mining future (gold-ish, dashed)
+                const miningVal = state.goldInvest * state.asteroidMult;
+                drawLine(vals.goldInitial, miningVal, '#f59e0b', 'Mining ×' + state.asteroidMult, [6, 3]);
+
+                // Chart mode badge
+                chartModeBadge.textContent = 'log scale';
+            }
+
+            // ---- Slider event listeners ----
+            goldInvestSlider.addEventListener('input', function() {
+                state.goldInvest = parseFloat(this.value);
+                updateAll();
+                clearPresetActive();
+            });
+
+            goldReturnSlider.addEventListener('input', function() {
+                state.goldReturnPct = parseFloat(this.value);
+                updateAll();
+                clearPresetActive();
+            });
+
+            asteroidMultSlider.addEventListener('input', function() {
+                state.asteroidMult = parseFloat(this.value);
+                updateAll();
+                clearPresetActive();
+            });
+
+            asteroidFractionSlider.addEventListener('input', function() {
+                state.asteroidFractionPct = parseFloat(this.value);
+                updateAll();
+                clearPresetActive();
+            });
+
+            // ---- Preset buttons ----
+            function clearPresetActive() {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            }
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    clearPresetActive();
+                    this.classList.add('active');
+                    const preset = this.dataset.preset;
+                    switch (preset) {
+                        case 'default':
+                            state.goldInvest = 1000;
+                            state.goldReturnPct = 120;
+                            state.asteroidMult = 1000;
+                            state.asteroidFractionPct = 1.0;
+                            break;
+                        case 'sp500':
+                            state.goldInvest = 1000;
+                            state.goldReturnPct = 120;
+                            state.asteroidMult = 1000;
+                            state.asteroidFractionPct = 1.0;
+                            break;
+                        case 'mining':
+                            state.goldInvest = 1000;
+                            state.goldReturnPct = 120;
+                            state.asteroidMult = 1000;
+                            state.asteroidFractionPct = 10.0;
+                            break;
+                        case 'aggressive':
+                            state.goldInvest = 5000;
+                            state.goldReturnPct = 200;
+                            state.asteroidMult = 2000;
+                            state.asteroidFractionPct = 50.0;
+                            break;
+                    }
+                    // Sync sliders with state
+                    goldInvestSlider.value = state.goldInvest;
+                    goldReturnSlider.value = state.goldReturnPct;
+                    asteroidMultSlider.value = state.asteroidMult;
+                    asteroidFractionSlider.value = state.asteroidFractionPct;
+
+                    updateAll();
+                });
+            });
+
+            // ---- Export CSV ----
+            document.getElementById('exportCsvBtn').addEventListener('click', function() {
+                const vals = computeValues();
+                const now = new Date().toISOString();
+
+                const rows = [
+                    ['CapitalGrid Telemetry Export', ''],
+                    ['Timestamp', now],
+                    ['Scenario', 'Gold vs Asteroid'],
+                    ['', ''],
+                    ['Parameter', 'Value'],
+                    ['Gold Investment (USD)', state.goldInvest],
+                    ['Gold 10Y Return (%)', state.goldReturnPct],
+                    ['Asteroid Mining Multiple', state.asteroidMult],
+                    ['Asteroid Accessible Fraction (%)', state.asteroidFractionPct],
+                    ['', ''],
+                    ['Derived Metrics', ''],
+                    ['Gold Future Value (USD)', vals.goldFuture],
+                    ['S&P 500 Future Value (USD)', vals.sp500Future],
+                    ['Asteroid Accessible Value (USD)', vals.asteroidTotalValue],
+                    ['Mining Future Value (USD)', state.goldInvest * state.asteroidMult],
+                    ['Mining Multiple (vs stash)', vals.miningMultiple],
+                    ['', ''],
+                    ['Items', 'Metric', 'Simulated Value'],
+                    ...ITEMS.map((item, i) => {
+                        let simVal = '';
+                        if (item.key === 'stash') simVal = state.goldInvest;
+                        else if (item.key === 'goldSurge') simVal = vals.goldFuture;
+                        else if (item.key === 'sp500') simVal = vals.sp500Future;
+                        else if (item.key === 'asteroid') simVal = vals.asteroidTotalValue;
+                        else if (item.key === 'mining') simVal = state.goldInvest * state.asteroidMult;
+                        return [item.name, item.metric, simVal];
+                    })
+                ];
+
+                const csvContent = rows.map(r => r.map(c => {
+                    if (typeof c === 'string' && (c.includes(',') || c.includes('"') || c.includes('\n'))) {
+                        return '"' + c.replace(/"/g, '""') + '"';
+                    }
+                    return c;
+                }).join(',')).join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'capitalgrid-telemetry-' + now.slice(0, 19).replace(/:/g, '-') + '.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            // ---- Copy Scenario Link ----
+            document.getElementById('copyLinkBtn').addEventListener('click', function() {
+                const params = new URLSearchParams({
+                    invest: state.goldInvest,
+                    return: state.goldReturnPct,
+                    mult: state.asteroidMult,
+                    frac: state.asteroidFractionPct
+                });
+                const url = window.location.origin + window.location.pathname + '?' + params.toString();
+
+                navigator.clipboard.writeText(url).then(() => {
+                    const btn = this;
+                    const original = btn.innerHTML;
+                    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+                    setTimeout(() => { btn.innerHTML = original; }, 1500);
+                }).catch(() => {
+                    // Fallback
+                    prompt('Copy this link:', url);
+                });
+            });
+
+            // ---- Initialize from URL params if present ----
+            function loadFromParams() {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('invest')) {
+                    const v = parseFloat(params.get('invest'));
+                    if (!isNaN(v) && v >= 10 && v <= 10000) state.goldInvest = v;
+                }
+                if (params.has('return')) {
+                    const v = parseFloat(params.get('return'));
+                    if (!isNaN(v) && v >= 0 && v <= 300) state.goldReturnPct = v;
+                }
+                if (params.has('mult')) {
+                    const v = parseFloat(params.get('mult'));
+                    if (!isNaN(v) && v >= 1 && v <= 2000) state.asteroidMult = v;
+                }
+                if (params.has('frac')) {
+                    const v = parseFloat(params.get('frac'));
+                    if (!isNaN(v) && v >= 0.1 && v <= 100) state.asteroidFractionPct = v;
+                }
+
+                goldInvestSlider.value = state.goldInvest;
+                goldReturnSlider.value = state.goldReturnPct;
+                asteroidMultSlider.value = state.asteroidMult;
+                asteroidFractionSlider.value = state.asteroidFractionPct;
+            }
+
+            // ---- Initialize ----
+            loadFromParams();
+            updateAll();
+
+            // Set canonical link display
+            document.getElementById('canonicalLink').textContent = window.location.pathname.split('/').pop() || 'gold-vs-asteroid';
+        })();
+    </script>
+</body>
+</html>
