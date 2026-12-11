@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · 5 Oldest Living Trees · 80,000-Year Time Shock</title>
+  <meta name="description" content="Interactive 3D time-scale workstation modeling the world's 5 oldest living trees: Old Tjikko, Methuselah, Llangernyw Yew, General Sherman, Pando. Live canvas, telemetry CSV export, scenario links.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-oldest-living-trees-80-000-year-3d-time-shock.html">
+  <style>
+    /* ---------- SLEEK DARK INSTITUTIONAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 1.5rem clamp(0.75rem, 4vw, 3rem);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .workstation {
+      max-width: 1400px;
+      width: 100%;
+    }
+    /* ---------- TYPOGRAPHY & MONO NUMBERS ---------- */
+    h1, h2, h3 {
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    h1 {
+      font-size: 2.1rem;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #f0f9ff, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.25rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #38bdf8;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .brand a {
+      color: #38bdf8;
+      text-decoration: none;
+      border-bottom: 1px dotted #38bdf8;
+    }
+    .brand a:hover {
+      color: #7dd3fc;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .kpi-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.6);
+      transition: border-color 0.15s;
+    }
+    .kpi-card:hover {
+      border-color: #38bdf8;
+    }
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #64748b;
+      margin-bottom: 0.3rem;
+    }
+    .kpi-value {
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.1;
+    }
+    .kpi-value.accent {
+      color: #38bdf8;
+    }
+    .panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.7);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .panel-header h2 {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    /* ---------- CANVAS ---------- */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      background: #03050a;
+      border-radius: 14px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 20% 20%, #0b111e, #05070b 80%);
+      cursor: crosshair;
+    }
+    /* ---------- CONTROLS ---------- */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #0f1420;
+      padding: 0.4rem 1rem 0.4rem 1.2rem;
+      border-radius: 40px;
+      border: 1px solid #1e293b;
+      flex: 1 1 220px;
+    }
+    .slider-group label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    input[type="range"] {
+      flex: 1;
+      height: 4px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 4px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #38bdf8;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 10px #38bdf8aa;
+      border: 1px solid #05070b;
+    }
+    .slider-value {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.9rem;
+      color: #38bdf8;
+      min-width: 3.4rem;
+      text-align: right;
+      font-weight: 600;
+    }
+    .btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.55rem 1.2rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+      color: #f0f9ff;
+    }
+    .btn.primary {
+      background: #0c4a6e;
+      border-color: #38bdf8;
+      color: #f0f9ff;
+    }
+    .btn.primary:hover {
+      background: #0e5a81;
+      box-shadow: 0 0 18px #38bdf855;
+    }
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .preset-btn {
+      background: #0f1420;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.1s;
+      white-space: nowrap;
+    }
+    .preset-btn:hover {
+      border-color: #38bdf8;
+      background: #1e293b;
+      color: #f0f9ff;
+    }
+    .preset-btn.active {
+      background: #0c4a6e;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    /* ---------- TABLE ---------- */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      background: #0f1420;
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.65rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    td:first-child {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      color: #f1f5f9;
+    }
+    .badge {
+      display: inline-block;
+      background: #0c4a6e44;
+      border: 1px solid #38bdf844;
+      padding: 0.15rem 0.7rem;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      color: #7dd3fc;
+      font-family: 'Inter', sans-serif;
+    }
+    /* ---------- FAQ ---------- */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+    }
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+    .faq-q {
+      padding: 1rem 0.5rem 1rem 0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+      color: #f1f5f9;
+      transition: color 0.1s;
+    }
+    .faq-q:hover {
+      color: #38bdf8;
+    }
+    .faq-q .icon {
+      color: #38bdf8;
+      font-size: 1.2rem;
+      transition: transform 0.15s;
+    }
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease-out;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      padding-right: 1.5rem;
+    }
+    .faq-item.open .faq-a {
+      max-height: 250px;
+      padding-bottom: 1rem;
+    }
+    .faq-item.open .faq-q .icon {
+      transform: rotate(45deg);
+    }
+    /* ---------- EMBED ---------- */
+    .embed-wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: #03050a;
+      aspect-ratio: 16 / 9;
+    }
+    .embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* ---------- FOOTER ---------- */
+    .footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.75rem;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .footer a {
+      color: #64748b;
+      text-decoration: none;
+    }
+    .footer a:hover {
+      color: #38bdf8;
+    }
+    /* ---------- UTILITIES ---------- */
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+    }
+    .text-accent {
+      color: #38bdf8;
+    }
+    .mt-2 {
+      margin-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="workstation">
+    <!-- BRAND -->
+    <div class="brand">
+      <span>SCALEVERSE 3D</span>
+      <span style="color:#334155;">|</span>
+      <a href="./index.html">← Portal</a>
+      <span style="flex:1"></span>
+      <span style="color:#475569;">5 OLDEST LIVING TREES · 80K TIME SHOCK</span>
+    </div>
+
+    <!-- HERO TITLE -->
+    <h1>5 Oldest Living Trees: 80,000-Year 3D Time Shock</h1>
+    <p style="color:#94a3b8; margin-bottom:1.5rem; max-width:800px; font-size:0.95rem;">
+      From a 9,550-year-old spruce to an 80,000-year-old aspen clone, these ancient organisms have silently witnessed human civilization rise. <span class="text-accent">Interact below.</span>
+    </p>
+
+    <!-- KPI READOUTS (dynamically updated) -->
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Age (yrs)</div>
+        <div class="kpi-value" id="kpiTotalAge">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tallest (m)</div>
+        <div class="kpi-value" id="kpiTallest">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Age (yrs)</div>
+        <div class="kpi-value" id="kpiAvgAge">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Age Span (yrs)</div>
+        <div class="kpi-value accent" id="kpiSpan">—</div>
+      </div>
+    </div>
+
+    <!-- 3D CANVAS PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>3D Time-Shock Model</h2>
+        <span class="badge" id="renderModeLabel">AGE SCALE · LOG</span>
+      </div>
+      <div class="canvas-container">
+        <canvas id="canvas3D" width="1200" height="675"></canvas>
+      </div>
+      <div class="controls-row">
+        <div class="slider-group">
+          <label>Age Scale</label>
+          <input type="range" id="scaleSlider" min="1" max="100" value="45">
+          <span class="slider-value" id="scaleValue">1.45</span>
+        </div>
+        <div class="slider-group">
+          <label>Rotation</label>
+          <input type="range" id="rotSlider" min="0" max="360" value="35">
+          <span class="slider-value" id="rotValue">35°</span>
+        </div>
+        <div class="btn-group">
+          <button class="preset-btn active" data-preset="log">LOG SCALE</button>
+          <button class="preset-btn" data-preset="linear">LINEAR</button>
+          <button class="preset-btn" data-preset="age-focus">AGE FOCUS</button>
+          <button class="preset-btn" data-preset="height">HEIGHT FOCUS</button>
+        </div>
+      </div>
+      <div class="btn-group" style="margin-top:0.5rem;">
+        <button class="btn primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+        <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+        <button class="btn" id="resetViewBtn">↺ Reset View</button>
+      </div>
+    </div>
+
+    <!-- ANALYTICAL BREAKDOWN TABLE -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Analytical Breakdown</h2>
+        <span class="badge">5 SPECIMENS</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Species / Name</th>
+              <th>Height (m)</th>
+              <th>Age (years)</th>
+              <th>Age / Height Ratio</th>
+              <th>Relative Age</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- JS-populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EMBEDDED YOUTUBE -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Video Stream · 80,000-Year Time Shock</h2>
+        <span class="badge">YOUTUBE</span>
+      </div>
+      <div class="embed-wrap">
+        <iframe src="https://www.youtube.com/embed/sJGqMTVydKA" title="5 Oldest Living Trees: 80,000-Year 3D Time Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- FAQ SECTION -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Analytical FAQ</h2>
+      </div>
+      <div id="faqContainer">
+        <div class="faq-item">
+          <div class="faq-q">How is the 3D model scaled? <span class="icon">+</span></div>
+          <div class="faq-a">The canvas projects 3D bars using a logarithmic or linear age scale (toggle above). Heights are normalized for visibility, but telemetry preserves exact meters. Rotation slider orbits the camera.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">What does "80,000-Year Time Shock" mean? <span class="icon">+</span></div>
+          <div class="faq-a">Pando, the aspen clone, is estimated at 80,000 years old — far older than any single tree. The time shock refers to the vast gulf between human civilization and clonal longevity.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">How was Old Tjikko's age determined? <span class="icon">+</span></div>
+          <div class="faq-a">Radiocarbon dating of the root system gives ~9,550 years, though the visible trunk is much younger. The clone persists via vegetative reproduction.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I export the tree data? <span class="icon">+</span></div>
+          <div class="faq-a">Yes — the "Export CSV Telemetry" button downloads a CSV containing all 5 trees with names, heights, ages, and ratios.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <span>© SCALEVERSE 3D · <a href="./index.html">Portal</a></span>
+      <span>Canonical: <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-oldest-living-trees-80-000-year-3d-time-shock.html" target="_blank">official page</a></span>
+    </div>
+  </div>
+
+  <!-- JSON-LD SOFTWARE APPLICATION SCHEMA -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SCALEVERSE 3D · 5 Oldest Living Trees",
+    "description": "Interactive 3D time-scale workstation modeling the world's 5 oldest living trees: Old Tjikko, Methuselah, Llangernyw Yew, General Sherman, Pando.",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-oldest-living-trees-80-000-year-3d-time-shock.html",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "SCALEVERSE 3D"
+    }
+  }
+  </script>
+
+  <!-- ========== JAVASCRIPT ========== -->
+  <script>
+    (function() {
+      // ---------- DATA PAYLOAD (EXACT) ----------
+      const TREES = [
+        { name: "Old Tjikko", meters: 5, metric: "9,550 years old", age: 9550 },
+        { name: "Methuselah", meters: 8, metric: "4,855 years old", age: 4855 },
+        { name: "Llangernyw Yew", meters: 15, metric: "4,000-5,000 years old", age: 4500 },
+        { name: "General Sherman", meters: 84, metric: "2,200 years old", age: 2200 },
+        { name: "Pando", meters: 130000, metric: "80,000 years old", age: 80000 }
+      ];
+
+      // ---------- STATE ----------
+      let scaleMode = "log";
+      let scaleSliderVal = 45;     // 1..100
+      let rotSliderVal = 35;       // degrees
+      let scaleFactor = 1.0;       // derived from slider
+
+      // DOM refs
+      const canvas = document.getElementById('canvas3D');
+      const ctx = canvas.getContext('2d');
+      const kpiTotalAge = document.getElementById('kpiTotalAge');
+      const kpiTallest = document.getElementById('kpiTallest');
+      const kpiAvgAge = document.getElementById('kpiAvgAge');
+      const kpiSpan = document.getElementById('kpiSpan');
+      const tableBody = document.getElementById('tableBody');
+      const scaleSlider = document.getElementById('scaleSlider');
+      const rotSlider = document.getElementById('rotSlider');
+      const scaleValue = document.getElementById('scaleValue');
+      const rotValue = document.getElementById('rotValue');
+      const renderModeLabel = document.getElementById('renderModeLabel');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const exportBtn = document.getElementById('exportCsvBtn');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const resetViewBtn = document.getElementById('resetViewBtn');
+
+      // ---------- KPI UPDATE ----------
+      function updateKPIs() {
+        const ages = TREES.map(t => t.age);
+        const total = ages.reduce((a, b) => a + b, 0);
+        const avg = Math.round(total / ages.length);
+        const maxAge = Math.max(...ages);
+        const minAge = Math.min(...ages);
+        const tallest = Math.max(...TREES.map(t => t.meters));
+
+        kpiTotalAge.textContent = total.toLocaleString();
+        kpiTallest.textContent = tallest.toLocaleString() + ' m';
+        kpiAvgAge.textContent = avg.toLocaleString();
+        kpiSpan.textContent = (maxAge - minAge).toLocaleString();
+      }
+
+      // ---------- TABLE RENDER ----------
+      function renderTable() {
+        const maxAge = Math.max(...TREES.map(t => t.age));
+        tableBody.innerHTML = TREES.map(t => {
+          const ratio = (t.age / t.meters).toFixed(1);
+          const relAge = ((t.age / maxAge) * 100).toFixed(0) + '%';
+          return `<tr>
+            <td>${t.name}</td>
+            <td>${t.meters.toLocaleString()} m</td>
+            <td>${t.age.toLocaleString()}</td>
+            <td>${ratio}</td>
+            <td><span class="badge">${relAge}</span></td>
+          </tr>`;
+        }).join('');
+      }
+
+      // ---------- CANVAS 3D RENDER ----------
+      function drawCanvas() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // background glow
+        const grad = ctx.createRadialGradient(w * 0.4, h * 0.3, 50, w * 0.6, h * 0.7, 800);
+        grad.addColorStop(0, '#0b111e');
+        grad.addColorStop(1, '#03050a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // grid lines (perspective)
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 10; i++) {
+          const x = (i / 10) * w;
+          ctx.beginPath();
+          ctx.moveTo(x, h * 0.85);
+          ctx.lineTo(w * 0.5 + (x - w * 0.5) * 0.6, h * 0.15);
+          ctx.strokeStyle = '#1e293b33';
+          ctx.stroke();
+        }
+
+        // ----- 3D bars -----
+        const baseY = h * 0.82;
+        const maxHeight = h * 0.55;
+        const barWidth = w * 0.09;
+        const gap = w * 0.06;
+        const startX = w * 0.12;
+        const totalBars = TREES.length;
+
+        // compute scale
+        let maxValue;
+        if (scaleMode === 'log') {
+          maxValue = Math.log10(Math.max(...TREES.map(t => t.age)) + 1);
+        } else if (scaleMode === 'linear') {
+          maxValue = Math.max(...TREES.map(t => t.age));
+        } else if (scaleMode === 'age-focus') {
+          maxValue = Math.max(...TREES.map(t => t.age));
+        } else if (scaleMode === 'height') {
+          maxValue = Math.max(...TREES.map(t => t.meters));
+        }
+
+        // rotation effect (offset x based on rot)
+        const rotRad = (rotSliderVal * Math.PI) / 180;
+        const rotOffset = Math.sin(rotRad) * 40;
+
+        TREES.forEach((tree, i) => {
+          let val;
+          if (scaleMode === 'log') val = Math.log10(tree.age + 1);
+          else if (scaleMode === 'linear') val = tree.age;
+          else if (scaleMode === 'age-focus') val = tree.age;
+          else if (scaleMode === 'height') val = tree.meters;
+
+          let norm = val / maxValue;
+          norm = Math.min(norm, 1.0);
+
+          const barH = norm * maxHeight * (0.6 + 0.4 * scaleFactor);
+          const x = startX + i * (barWidth + gap) + rotOffset * (i - 2) * 0.05;
+
+          // shadow / 3D side
+          ctx.fillStyle = '#0f1420';
+          ctx.fillRect(x - 6, baseY - barH, barWidth, barH);
+          // main bar gradient
+          const barGrad = ctx.createLinearGradient(x, baseY, x, baseY - barH);
+          barGrad.addColorStop(0, '#0c4a6e');
+          barGrad.addColorStop(0.6, '#38bdf8');
+          barGrad.addColorStop(1, '#7dd3fc');
+          ctx.fillStyle = barGrad;
+          ctx.fillRect(x, baseY - barH, barWidth, barH);
+
+          // top highlight
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillRect(x, baseY - barH, barWidth, 3);
+
+          // label
+          ctx.save();
+          ctx.translate(x + barWidth / 2, baseY + 16);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '500 13px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(tree.name.length > 12 ? tree.name.slice(0, 10) + '…' : tree.name, 0, 0);
+          ctx.restore();
+
+          // value
+          ctx.save();
+          ctx.translate(x + barWidth / 2, baseY - barH - 12);
+          ctx.fillStyle = '#f0f9ff';
+          ctx.font = '600 14px "SF Mono", "Fira Code", monospace';
+          ctx.textAlign = 'center';
+          let labelVal = scaleMode === 'height' ? tree.meters.toLocaleString() + ' m' : tree.age.toLocaleString();
+          ctx.fillText(labelVal, 0, 0);
+          ctx.restore();
+        });
+
+        // baseline
+        ctx.beginPath();
+        ctx.moveTo(w * 0.05, baseY);
+        ctx.lineTo(w * 0.95, baseY);
+        ctx.strokeStyle = '#38bdf844';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // mode label
+        renderModeLabel.textContent = (
+          scaleMode === 'log' ? 'AGE SCALE · LOG' :
+          scaleMode === 'linear' ? 'AGE SCALE · LINEAR' :
+          scaleMode === 'age-focus' ? 'AGE FOCUS · LINEAR' : 'HEIGHT FOCUS · METERS'
+        );
+      }
+
+      // ---------- UPDATE ALL ----------
+      function updateAll() {
+        scaleFactor = 0.6 + (scaleSliderVal / 100) * 0.8;
+        scaleValue.textContent = scaleFactor.toFixed(2);
+        rotValue.textContent = rotSliderVal + '°';
+        drawCanvas();
+        updateKPIs();
+        renderTable();
+      }
+
+      // ---------- EVENTS ----------
+      scaleSlider.addEventListener('input', (e) => {
+        scaleSliderVal = +e.target.value;
+        updateAll();
+      });
+      rotSlider.addEventListener('input', (e) => {
+        rotSliderVal = +e.target.value;
+        updateAll();
+      });
+
+      // preset buttons
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          scaleMode = btn.dataset.preset;
+          if (scaleMode === 'linear') {
+            scaleSlider.value = 45;
+            scaleSliderVal = 45;
+          } else if (scaleMode === 'age-focus') {
+            scaleSlider.value = 60;
+            scaleSliderVal = 60;
+          } else if (scaleMode === 'height') {
+            scaleSlider.value = 70;
+            scaleSliderVal = 70;
+          } else {
+            scaleSlider.value = 45;
+            scaleSliderVal = 45;
+          }
+          rotSlider.value = 35;
+          rotSliderVal = 35;
+          updateAll();
+        });
+      });
+
+      // reset view
+      resetViewBtn.addEventListener('click', () => {
+        scaleSlider.value = 45;
+        scaleSliderVal = 45;
+        rotSlider.value = 35;
+        rotSliderVal = 35;
+        scaleMode = 'log';
+        presetBtns.forEach(b => b.classList.remove('active'));
+        document.querySelector('[data-preset="log"]').classList.add('active');
+        updateAll();
+      });
+
+      // ---------- EXPORT CSV ----------
+      exportBtn.addEventListener('click', () => {
+        const headers = ['Name', 'Height (m)', 'Age (years)', 'Age/Height ratio', 'Relative age (%)'];
+        const maxAge = Math.max(...TREES.map(t => t.age));
+        const rows = TREES.map(t => {
+          const ratio = (t.age / t.meters).toFixed(2);
+          const rel = ((t.age / maxAge) * 100).toFixed(1);
+          return [t.name, t.meters, t.age, ratio, rel];
+        });
+        let csvContent = headers.join(',') + '\n';
+        rows.forEach(r => { csvContent += r.join(',') + '\n'; });
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'scaleverse_oldest_trees_telemetry.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // ---------- COPY SCENARIO LINK ----------
+      copyLinkBtn.addEventListener('click', () => {
+        const base = 'https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-oldest-living-trees-80-000-year-3d-time-shock.html';
+        const params = new URLSearchParams({
+          scaleMode: scaleMode,
+          scale: scaleSliderVal,
+          rotation: rotSliderVal
+        });
+        const link = base + '?' + params.toString();
+        navigator.clipboard.writeText(link).then(() => {
+          copyLinkBtn.textContent = '✅ Copied!';
+          setTimeout(() => { copyLinkBtn.textContent = '🔗 Copy Scenario Link'; }, 1500);
+        }).catch(() => {
+          // fallback
+          const ta = document.createElement('textarea');
+          ta.value = link;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          copyLinkBtn.textContent = '✅ Copied!';
+          setTimeout(() => { copyLinkBtn.textContent = '🔗 Copy Scenario Link'; }, 1500);
+        });
+      });
+
+      // ---------- FAQ TOGGLE ----------
+      document.querySelectorAll('.faq-q').forEach(q => {
+        q.addEventListener('click', () => {
+          const item = q.closest('.faq-item');
+          item.classList.toggle('open');
+        });
+      });
+
+      // ---------- INIT ----------
+      updateAll();
+
+      // pre-select log preset
+      document.querySelector('[data-preset="log"]').classList.add('active');
+
+      // handle resize
+      window.addEventListener('resize', () => {
+        drawCanvas();
+      });
+
+      // parse URL params (optional)
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('scaleMode')) {
+        const mode = urlParams.get('scaleMode');
+        if (['log', 'linear', 'age-focus', 'height'].includes(mode)) {
+          scaleMode = mode;
+          presetBtns.forEach(b => {
+            b.classList.toggle('active', b.dataset.preset === mode);
+          });
+        }
+      }
+      if (urlParams.has('scale')) {
+        const s = parseInt(urlParams.get('scale'), 10);
+        if (!isNaN(s) && s >= 1 && s <= 100) {
+          scaleSlider.value = s;
+          scaleSliderVal = s;
+          scaleSlider.dispatchEvent(new Event('input'));
+        }
+      }
+      if (urlParams.has('rotation')) {
+        const r = parseInt(urlParams.get('rotation'), 10);
+        if (!isNaN(r) && r >= 0 && r <= 360) {
+          rotSlider.value = r;
+          rotSliderVal = r;
+          rotSlider.dispatchEvent(new Event('input'));
+        }
+      }
+
+      // ensure canvas redraw on first paint
+      setTimeout(() => { drawCanvas(); }, 20);
+
+    })();
+  </script>
+</body>
+</html>
