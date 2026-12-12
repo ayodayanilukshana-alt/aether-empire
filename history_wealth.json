@@ -43,7 +43,10 @@
     "5 Impossible Mega-Projects Being Built Right Now",
     "What If You Invested $1,000 in Gold vs Stocks?",
     "What If You Invested $1,000 in Gold vs the $62 Trillion Asteroid?",
-    "Your Body vs 9,000m Everest: The Death Zone Countdown"
+    "Your Body vs 9,000m Everest: The Death Zone Countdown",
+    "Your Body at 20,000 Leagues: The Deep Sea Countdown",
+    "How Deep Can a Human Body Survive?",
+    "How Ancient Humans Moved 1,000-Ton Stones"
   ],
   "used_items": [],
   "used_domains": [],
@@ -184,7 +187,13 @@
     {
       "video_id": "EkvFSlvYlOE",
       "title": "Your Body vs 9,000m Everest: The Death Zone Countdown #shorts",
-      "published_at": 1797010823
+      "published_at": 1797010823,
+      "ab_tested": true
+    },
+    {
+      "video_id": "hVHsRQPxp3I",
+      "title": "Your Body at 20,000 Leagues: The Deep Sea Countdown",
+      "published_at": 1797079609
     }
   ]
 }
