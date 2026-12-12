@@ -50,7 +50,8 @@
     "Submarine Giants: 5-Stage 3D Size Shock!",
     "Tiny to Titan: 5 Giant Arthropods in 3D!",
     "5 Oldest Living Trees: 80,000-Year 3D Time Shock",
-    "Exoplanets: Tiny to Colossal 3D Size Shock"
+    "Exoplanets: Tiny to Colossal 3D Size Shock",
+    "Exoplanets & Rogue Planets: 5-Stage 3D Size Shock"
   ],
   "used_items": [
     "V-2 Rocket",
@@ -91,12 +92,6 @@
   "used_domains": [],
   "playlist_id": "PLUPlT-3KTRy4",
   "published_videos": [
-    {
-      "video_id": "onIIbWq2HRk",
-      "title": "Stadium Giants: 5 Colossal Arenas Compared in 3D #shorts",
-      "published_at": 1795311474,
-      "ab_tested": true
-    },
     {
       "video_id": "LsGsmHFqtI8",
       "title": "5 Tallest Waterfalls & Cliffs: Earth vs Mars #shorts",
@@ -322,12 +317,19 @@
     {
       "video_id": "sJGqMTVydKA",
       "title": "5 Oldest Living Trees: 80,000-Year 3D Time Shock #shorts",
-      "published_at": 1797010863
+      "published_at": 1797010863,
+      "ab_tested": true
     },
     {
       "video_id": "szYx5EZTgcA",
       "title": "Exoplanets: Tiny to Colossal 3D Size Shock #shorts",
-      "published_at": 1797039639
+      "published_at": 1797039639,
+      "ab_tested": true
+    },
+    {
+      "video_id": "MKcqtZEWZIE",
+      "title": "Exoplanets & Rogue Planets: 5-Stage 3D Size Shock #shorts",
+      "published_at": 1797097287
     }
   ]
 }
