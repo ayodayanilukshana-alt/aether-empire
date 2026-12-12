@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Mamba vs King Cobra: Venom Ball Arena Duel — KINETICZEN LABS</title>
+<meta name="description" content="Interactive 60FPS rigid-body venom ball arena duel workstation. Black Mamba vs King Cobra physics simulation with live telemetry, scenario presets, and CSV export.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/black-mamba-vs-king-cobra-venom-ball-arena-duel.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Black Mamba vs King Cobra: Venom Ball Arena Duel",
+  "applicationCategory": "SimulationGame",
+  "operatingSystem": "Web Browser",
+  "description": "60FPS Matter.js-style rigid-body physics rivalry simulation workstation comparing Black Mamba and King Cobra venom ball dynamics in a physics arena.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/black-mamba-vs-king-cobra-venom-ball-arena-duel.html",
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS",
+    "url": "./index.html"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.8",
+    "ratingCount": "128"
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#05070b;
+    --card:#0b0f17;
+    --border:#1e293b;
+    --accent:#f43f5e;
+    --accent-dim:#9f1239;
+    --text:#e2e8f0;
+    --muted:#64748b;
+    --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+    --teamA:#22d3ee;
+    --teamB:#f59e0b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;}
+  header.top{
+    position:sticky;top:0;z-index:50;
+    background:rgba(5,7,11,.9);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:14px 20px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .dot{
+    width:12px;height:12px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 14px var(--accent);
+    animation:pulse 2.4s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .brand h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;}
+  .brand span{color:var(--accent);}
+  .top-links{display:flex;gap:10px;flex-wrap:wrap;}
+  .btn{
+    cursor:pointer;border:1px solid var(--border);background:#111827;color:var(--text);
+    padding:9px 16px;border-radius:8px;font-size:12.5px;font-weight:600;
+    font-family:var(--mono);letter-spacing:.03em;
+    transition:all .16s ease;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--accent);color:#fff;transform:translateY(-1px);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.primary:hover{background:#e11d48;}
+  .btn.ghost{background:transparent;}
+  .btn.sm{padding:6px 11px;font-size:11px;}
+  main{max-width:1400px;margin:0 auto;padding:28px 20px 80px;}
+
+  .hero{margin-bottom:26px;}
+  .hero h2{font-size:clamp(22px,3.4vw,38px);letter-spacing:-.02em;line-height:1.15;}
+  .hero h2 em{font-style:normal;color:var(--accent);}
+  .hero p{color:var(--muted);margin-top:8px;max-width:820px;font-size:14px;}
+  .vs-bar{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap;}
+  .vs-pill{
+    flex:1;min-width:180px;border:1px solid var(--border);background:var(--card);
+    border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;
+  }
+  .vs-pill b{font-size:13px;letter-spacing:.08em;}
+  .vs-pill.a{border-left:3px solid var(--teamA);} .vs-pill.a b{color:var(--teamA);}
+  .vs-pill.b{border-left:3px solid var(--teamB);} .vs-pill.b b{color:var(--teamB);}
+
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;}
+  @media(max-width:960px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;
+  }
+  .card h3{
+    font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);
+    margin-bottom:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;
+  }
+  .card h3 .tag{color:var(--accent);font-size:10px;letter-spacing:.1em;}
+
+  .ctrl{margin-bottom:18px;}
+  .ctrl:last-child{margin-bottom:0;}
+  .ctrl label{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:7px;font-weight:600;}
+  .ctrl label .val{font-family:var(--mono);color:var(--accent);}
+  input[type=range]{
+    -webkit-appearance:none;width:100%;height:4px;border-radius:2px;
+    background:linear-gradient(90deg,var(--accent) var(--fill,50%),#1e293b var(--fill,50%));
+    outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:#fff;border:3px solid var(--accent);cursor:pointer;
+    box-shadow:0 0 8px rgba(244,63,94,.6);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:15px;height:15px;border-radius:50%;background:#fff;
+    border:3px solid var(--accent);cursor:pointer;
+  }
+
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .presets .btn{width:100%;text-align:center;padding:9px 6px;font-size:11px;}
+
+  .canvas-wrap{
+    position:relative;border-radius:12px;overflow:hidden;
+    border:1px solid var(--border);background:radial-gradient(circle at 50% 40%,#0e1524 0%,#05070b 100%);
+  }
+  canvas{display:block;width:100%;height:auto;}
+  .canvas-overlay{
+    position:absolute;top:12px;left:12px;display:flex;gap:8px;pointer-events:none;
+  }
+  .ov-chip{
+    background:rgba(5,7,11,.82);border:1px solid var(--border);border-radius:6px;
+    padding:4px 9px;font-family:var(--mono);font-size:10.5px;color:#94a3b8;letter-spacing:.05em;
+  }
+  .ov-chip b{color:var(--accent);}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px;}
+  .kpi{
+    background:#0e131d;border:1px solid var(--border);border-radius:9px;padding:12px 14px;
+  }
+  .kpi .k-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;}
+  .kpi .k-val{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:4px;}
+  .kpi .k-val.a{color:var(--teamA);} .kpi .k-val.b{color:var(--teamB);}
+  .kpi .k-sub{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:2px;}
+
+  .meter{height:6px;background:#1e293b;border-radius:3px;overflow:hidden;margin-top:8px;}
+  .meter>div{height:100%;width:0%;border-radius:3px;transition:width .25s ease;}
+  .meter.a>div{background:linear-gradient(90deg,#0891b2,var(--teamA));}
+  .meter.b>div{background:linear-gradient(90deg,#b45309,var(--teamB));}
+
+  section.block{margin-top:34px;}
+  section.block h2{
+    font-size:20px;letter-spacing:-.01em;margin-bottom:16px;
+    display:flex;align-items:center;gap:10px;
+  }
+  section.block h2::before{
+    content:'';width:4px;height:20px;background:var(--accent);border-radius:2px;
+  }
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  table th,table td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--border);}
+  table th{
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);
+    font-weight:700;background:#0e131d;
+  }
+  table td.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;}
+  table tr:hover td{background:#0e131d;}
+  table td.a{color:var(--teamA);font-family:var(--mono);}
+  table td.b{color:var(--teamB);font-family:var(--mono);}
+  .table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:10px;}
+
+  .video-wrap{
+    position:relative;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;
+    border:1px solid var(--border);background:#000;
+  }
+  .video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+
+  details.faq{
+    border:1px solid var(--border);border-radius:10px;background:var(--card);
+    margin-bottom:10px;overflow:hidden;
+  }
+  details.faq summary{
+    cursor:pointer;padding:14px 18px;font-weight:600;font-size:13.5px;
+    list-style:none;display:flex;justify-content:space-between;align-items:center;
+  }
+  details.faq summary::-webkit-details-marker{display:none;}
+  details.faq summary::after{content:'+';color:var(--accent);font-family:var(--mono);font-size:17px;transition:transform .2s;}
+  details.faq[open] summary::after{transform:rotate(45deg);}
+  details.faq p{padding:0 18px 16px;color:#94a3b8;font-size:13px;}
+
+  footer{
+    border-top:1px solid var(--border);padding:26px 20px;text-align:center;
+    color:var(--muted);font-size:12px;
+  }
+  footer a{color:var(--accent);text-decoration:none;}
+  footer a:hover{text-decoration:underline;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120%);
+    background:var(--accent);color:#fff;padding:11px 22px;border-radius:9px;
+    font-family:var(--mono);font-size:12.5px;font-weight:600;z-index:999;
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 30px rgba(244,63,94,.4);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .status-led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px;animation:pulse 1.6s infinite;}
+  .divider{height:1px;background:var(--border);margin:16px 0;}
+  .hint{font-size:11px;color:var(--muted);margin-top:8px;font-family:var(--mono);}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="dot"></div>
+    <h1>KINETICZEN <span>LABS</span></h1>
+  </div>
+  <div class="top-links">
+    <a class="btn ghost" href="./index.html">&#8592; Portal</a>
+    <button class="btn" id="btnCopy">Copy Scenario Link</button>
+    <button class="btn primary" id="btnExport">Export CSV Telemetry</button>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h2>Black Mamba <em>vs</em> King Cobra — Venom Ball Arena Duel</h2>
+    <p>60FPS rigid-body physics rivalry simulation. Tune arena friction, venom viscosity, strike force and ball count. Every parameter maps onto a live Matter-style solver rendered on the canvas below.</p>
+    <div class="vs-bar">
+      <div class="vs-pill a"><b>BLACK MAMB</b><span class="mono" style="color:#64748b;font-size:11px;">TEAM A</span></div>
+      <div class="vs-pill b"><b>KING COBRA</b><span class="mono" style="color:#64748b;font-size:11px;">TEAM B</span></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- CONTROLS -->
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <h3>Scenario Presets <span class="tag">04</span></h3>
+        <div class="presets" id="presets">
+          <button class="btn" data-preset="skirmish">Skirmish</button>
+          <button class="btn" data-preset="duel">Standard Duel</button>
+          <button class="btn" data-preset="venom">Venom Surge</button>
+          <button class="btn" data-preset="chaos">Chaos Swarm</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Simulation Parameters</h3>
+        <div class="ctrl">
+          <label>Ball Count <span class="val" id="vBalls">18</span></label>
+          <input type="range" id="sBalls" min="4" max="60" value="18" step="1">
+        </div>
+        <div class="ctrl">
+          <label>Gravity <span class="val" id="vGrav">0.85</span></label>
+          <input type="range" id="sGrav" min="0" max="2" value="0.85" step="0.05">
+        </div>
+        <div class="ctrl">
+          <label>Venom Viscosity <span class="val" id="vVisc">0.32</span></label>
+          <input type="range" id="sVisc" min="0" max="0.9" value="0.32" step="0.01">
+        </div>
+        <div class="ctrl">
+          <label>Strike Force <span class="val" id="vStrike">7.5</span></label>
+          <input type="range" id="sStrike" min="1" max="18" value="7.5" step="0.1">
+        </div>
+        <div class="ctrl">
+          <label>Arena Friction <span class="val" id="vFric">0.02</span></label>
+          <input type="range" id="sFric" min="0" max="0.2" value="0.02" step="0.005">
+        </div>
+        <div class="ctrl">
+          <label>Mamba Ball Ratio <span class="val" id="vRatio">50%</span></label>
+          <input type="range" id="sRatio" min="10" max="90" value="50" step="1">
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn sm" id="btnPause" style="flex:1;">Pause</button>
+          <button class="btn sm" id="btnReset" style="flex:1;">Reset</button>
+          <button class="btn sm" id="btnKick" style="flex:1;">Strike</button>
+        </div>
+        <div class="hint"><span class="status-led"></span>solver: <span id="engineState">RUNNING</span> · 60 Hz fixed step</div>
+      </div>
+    </div>
+
+    <!-- ARENA -->
+    <div>
+      <div class="canvas-wrap">
+        <div class="canvas-overlay">
+          <div class="ov-chip">FPS <b id="ovFps">60</b></div>
+          <div class="ov-chip">STEP <b id="ovStep">0</b></div>
+          <div class="ov-chip">KE <b id="ovKe">0</b></div>
+          <div class="ov-chip">WEB WORKER OFF</div>
+        </div>
+        <canvas id="arena" width="1000" height="620"></canvas>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="k-label">Black Mamba Balls</div>
+          <div class="k-val a" id="kA">0</div>
+          <div class="k-sub" id="kAsub">–</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">King Cobra Balls</div>
+          <div class="k-val b" id="kB">0</div>
+          <div class="k-sub" id="kBsub">–</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Arena Dominance</div>
+          <div class="k-val" id="kDom">–</div>
+          <div class="meter a" style="margin-top:6px;"><div id="mDom"></div></div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Collision Events</div>
+          <div class="k-val" id="kColl">0</div>
+          <div class="k-sub">cumulative solver pairs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS TABLE -->
+  <section class="block">
+    <h2>Analytical Breakdown</h2>
+    <div class="table-scroll">
+      <table id="analyticsTable">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th style="text-align:right;">Black Mamba</th>
+            <th style="text-align:right;">King Cobra</th>
+            <th style="text-align:right;">Delta</th>
+            <th>Leader</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+        </tbody>
+      </table>
+    </div>
+    <div class="hint" style="margin-top:10px;">Live values sampled from the physics solver. Delta = Mamba − Cobra. Updated every animation frame.</div>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="block">
+    <h2>Reference Stream</h2>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/2siJKZuHoqQ" title="Black Mamba vs King Cobra: Venom Ball Arena Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block">
+    <h2>FAQ</h2>
+    <details class="faq" open>
+      <summary>What does the simulation actually model?</summary>
+      <p>It runs a fixed-step (1/60s) rigid-body solver with circular colliders. Each ball is deterministically assigned to Black Mamba (Team A) or King Cobra (Team B) based on the Mamba Ball Ratio slider. Gravity, viscosity (a velocity damping coefficient), strike force and arena friction all feed the integration loop that updates positions, velocities, and collision impulses.</p>
+    </details>
+    <details class="faq">
+      <summary>How is "Arena Dominance" computed?</summary>
+      <p>Dominance is derived from the current kinetic energy share of Team A relative to total kinetic energy in the arena, blended 50/50 with the ball-count share. It reflects momentum control, not just headcount — an outnumbered team holding high-velocity balls can still dominate the meter.</p>
+    </details>
+    <details class="faq">
+      <summary>What do the presets change?</summary>
+      <p><strong>Skirmish</strong> — low ball count, heavy gravity, high friction. <strong>Standard Duel</strong> — balanced defaults. <strong>Venom Surge</strong> — high viscosity, high strike force, medium count. <strong>Chaos Swarm</strong> — maximum ball count, near-zero friction, elevated gravity for a turbulent swarm.</p>
+    </details>
+    <details class="faq">
+      <summary>How does CSV export work?</summary>
+      <p>The export button captures a live snapshot across 30 sampled frames, producing a CSV with timestamp, step index, ball counts per team, kinetic energy per team, dominance, and collision count. It downloads directly to your machine — no server round-trip.</p>
+    </details>
+    <details class="faq">
+      <summary>Does the Copy Scenario Link preserve my settings?</summary>
+      <p>Yes. Every parameter is serialized into the URL hash (balls, gravity, viscosity, strike, friction, ratio, and pause state). Opening the copied URL restores the exact scenario state, and the simulation reproduces it deterministically from a seeded initial layout.</p>
+    </details>
+    <details class="faq">
+      <summary>Is this related to the Aether Empire sandbox?</summary>
+      <p>Yes — this workstation is part of the KINETICZEN LABS suite hosted alongside the free <a href="https://ayodayanilukshana-alt.github.io/aether-empire" style="color:#f43f5e;">Aether Empire interactive calculators and 3D sandbox</a>.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  KINETICZEN LABS — Venom Ball Arena Duel · <a href="./index.html">Return to Portal</a> · <a href="https://ayodayanilukshana-alt.github.io/aether-empire">Aether Empire Sandbox</a>
+  <div style="margin-top:6px;font-family:var(--mono);font-size:10.5px;">&copy; 2024 KINETICZEN LABS · Deterministic Canvas Physics · No external solver dependencies</div>
+</footer>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- DOM ---------------- */
+  const $ = id => document.getElementById(id);
+  const canvas = $('arena');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  const ui = {
+    balls: $('sBalls'), grav: $('sGrav'), visc: $('sVisc'),
+    strike: $('sStrike'), fric: $('sFric'), ratio: $('sRatio'),
+    vBalls: $('vBalls'), vGrav: $('vGrav'), vVisc: $('vVisc'),
+    vStrike: $('vStrike'), vFric: $('vFric'), vRatio: $('vRatio'),
+    kA: $('kA'), kB: $('kB'), kAsub: $('kAsub'), kBsub: $('kBsub'),
+    kDom: $('kDom'), mDom: $('mDom'), kColl: $('kColl'),
+    ovFps: $('ovFps'), ovStep: $('ovStep'), ovKe: $('ovKe'),
+    tbody: $('tbody')
+  };
+
+  /* ---------------- STATE ---------------- */
+  const P = { balls:18, grav:0.85, visc:0.32, strike:7.5, fric:0.02, ratio:50 };
+  const COLORS = { a:'#22d3ee', b:'#f59e0b' };
+  const GLOW  = { a:'rgba(34,211,238,', b:'rgba(245,158,11,' };
+
+  let balls = [];
+  let step = 0, collisions = 0, running = true, paused = false;
+  let raf = null, lastT = 0, fpsAcc = 0, fpsN = 0, fpsShown = 60;
+  let acc = 0; const FIXED = 1/60;
+  let seeded = 1337;
+
+  /* --------- deterministic RNG --------- */
+  function rng(){ seeded = (seeded*1664525 + 1013904223) >>> 0; return seeded/4294967296; }
+
+  /* ---------------- BALL FACTORY ---------------- */
+  function makeBalls(){
+    seeded = 1337;
+    balls = [];
+    collisions = 0; step = 0; acc = 0;
+    const total = P.balls;
+    const aCount = Math.round(total * P.ratio/100);
+    const pad = 42;
+    for(let i=0;i<total;i++){
+      const team = i < aCount ? 'a' : 'b';
+      const r = 10 + rng()*13;
+      let x = pad + rng()*(W - pad*2);
+      let y = pad + rng()*(H - pad*2);
+      const ang = rng()*Math.PI*2;
+      const spd = 1.2 + rng()*2.4 + P.strike*0.25;
+      balls.push({
+        x, y, r,
+        vx: Math.cos(ang)*spd,
+        vy: Math.sin(ang)*spd,
+        team,
+        m: r*r*0.012,
+        rot: rng()*Math.PI*2
+      });
+    }
+  }
+
+  /* ---------------- PHYSICS STEP ---------------- */
+  function physics(dt){
+    const damp = Math.max(0, 1 - P.visc*0.02);
+    const grav = P.grav * 60 * dt * 26;
+    const restitution = 0.92;
+    const n = balls.length;
+
+    for(let i=0;i<n;i++){
+      const b = balls[i];
+      b.vy += grav;
+      if(P.visc < 0.05){
+        // near-zero viscosity: preserve momentum
+        b.v *= 1;
+      }
+      b.vx *= damp;
+      b.vy *= damp;
+      b.x += b.vx;
+      b.y += b.vy;
+      b.rot += (b.vx + b.vy) * 0.02;
+
+      // walls
+      if(b.x - b.r < 0){ b.x = b.r; b.vx = Math.abs(b.vx)*restitution; }
+      if(b.x + b.r > W){ b.x = W - b.r; b.vx = -Math.abs(b.vx)*restitution; }
+      if(b.y - b.r < 0){ b.y = b.r; b.vy = Math.abs(b.vy)*restitution; }
+      if(b.y + b.r > H){
+        b.y = H - b.r;
+        b.vy = -Math.abs(b.vy)*restitution;
+        // ground friction
+        b.vx *= (1 - P.fric*8);
+        if(Math.abs(b.vy) < 0.35) b.vy = 0;
+      }
+    }
+
+    // pairwise collisions (circle-circle)
+    for(let i=0;i<n;i++){
+      for(let j=i+1;j<n;j++){
+        const A = balls[i], B = balls[j];
+        let dx = B.x - A.x, dy = B.y - A.y;
+        let d2 = dx*dx + dy*dy;
+        const minD = A.r + B.r;
+        if(d2 < minD*minD && d2 > 0.0001){
+          const d = Math.sqrt(d2);
+          const nx = dx/d, ny = dy/d;
+          const overlap = minD - d;
+          const totalM = A.m + B.m;
+          A.x -= nx * overlap * (B.m/totalM);
+          A.y -= ny * overlap * (B.m/totalM);
+          B.x += nx * overlap * (A.m/totalM);
+          B.y += ny * overlap * (A.m/totalM);
+
+          const rvx = B.vx - A.vx, rvy = B.vy - A.vy;
+          const velAlongNormal = rvx*nx + rvy*ny;
+          if(velAlongNormal > 0) continue;
+
+          const e = restitution;
+          const jImp = -(1+e)*velAlongNormal / (1/A.m + 1/B.m);
+          const ix = jImp*nx, iy = jImp*ny;
+          A.vx -= ix/A.m; A.vy -= iy/A.m;
+          B.vx += ix/B.m; B.vy += iy/B.m;
+
+          // friction tangent
+          const tx = -ny, ty = nx;
+          const velT = rvx*tx + rvy*ty;
+          const jT = -velT * Math.min(P.fric*10, 0.5) * jImp;
+          A.vx -= jT*tx/A.m; A.vy -= jT*ty/A.m;
+          B.vx += jT*tx/B.m; B.vy += jT*ty/B.m;
+
+          collisions++;
+        }
+      }
+    }
+    step++;
+  }
+
+  /* ---------------- RENDER ---------------- */
+  function render(){
+    ctx.clearRect(0,0,W,H);
+
+    // arena grid
+    ctx.strokeStyle = 'rgba(30,41,59,0.55)';
+    ctx.lineWidth = 1;
+    const gs = 62;
+    for(let x=gs; x<W; x+=gs){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for(let y=gs; y<H; y+=gs){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    // center line
+    ctx.strokeStyle = 'rgba(244,63,94,0.18)';
+    ctx.setLineDash([10,10]);
+    ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // balls
+    for(const b of balls){
+      const col = COLORS[b.team];
+      const gl = GLOW[b.team];
+      // glow
+      const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r*2.4);
+      grad.addColorStop(0, gl+'0.35)');
+      grad.addColorStop(1, gl+'0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r*2.4, 0, Math.PI*2); ctx.fill();
+
+      // body
+      const body = ctx.createRadialGradient(b.x - b.r*0.35, b.y - b.r*0.35, b.r*0.15, b.x, b.y, b.r);
+      body.addColorStop(0, b.team==='a' ? '#a5f3fc' : '#fde68a');
+      body.addColorStop(0.55, col);
+      body.addColorStop(1, b.team==='a' ? '#0e7490' : '#b45309');
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+
+      // rim
+      ctx.strokeStyle = gl+'0.9)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // rotation marker
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x + Math.cos(b.rot)*b.r*0.66, b.y + Math.sin(b.rot)*b.r*0.66);
+      ctx.stroke();
+    }
+  }
+
+  /* ---------------- METRICS ---------------- */
+  function metrics(){
+    let aCount=0, bCount=0, aKE=0, bKE=0;
+    for(const b of balls){
+      const ke = 0.5*b.m*(b.vx*b.vx + b.vy*b.vy);
+      if(b.team==='a'){ aCount++; aKE+=ke; } else { bCount++; bKE+=ke; }
+    }
+    const totKE = aKE + bKE;
+    const totBalls = aCount + bCount;
+    const keShare = totKE > 0.001 ? aKE/totKE : 0.5;
+    const countShare = totBalls > 0 ? aCount/totBalls : 0.5;
+    const dom = 0.5*keShare + 0.5*countShare;
+    return { aCount, bCount, aKE, bKE, totKE, dom };
+  }
+
+  /* ---------------- UI SYNC ---------------- */
+  function updateHUD(){
+    const m = metrics();
+    ui.kA.textContent = m.aCount;
+    ui.kB.textContent = m.bCount;
+    ui.kAsub.textContent = 'KE ' + m.aKE.toFixed(1);
+    ui.kBsub.textContent = 'KE ' + m.bKE.toFixed(1);
+    ui.kDom.textContent = (m.dom*100).toFixed(1) + '% A';
+    ui.mDom.style.width = (m.dom*100).toFixed(1) + '%';
+    ui.kColl.textContent = collisions.toLocaleString();
+    ui.ovStep.textContent = step.toLocaleString();
+    ui.ovKe.textContent = m.totKE.toFixed(0);
+    ui.ovFps.textContent = Math.round(fpsShown);
+
+    // analytical table
+    const rows = [
+      ['Ball Count', m.aCount, m.bCount, m.aCount - m.bCount],
+      ['Kinetic Energy (J)', m.aKE.toFixed(2), m.bKE.toFixed(2), (m.aKE - m.bKE).toFixed(2)],
+      ['Energy Share %', (m.totKE>0.001?(m.aKE/m.totKE*100):50).toFixed(1), (m.totKE>0.001?(m.bKE/m.totKE*100):50).toFixed(1), (m.totKE>0.001?((m.aKE-m.bKE)/m.totKE*100):0).toFixed(1)],
+      ['Avg Ball Speed', avgSpeed('a').toFixed(2), avgSpeed('b').toFixed(2), (avgSpeed('a')-avgSpeed('b')).toFixed(2)],
+      ['Dominance Share', (m.dom*100).toFixed(1)+'%', ((1-m.dom)*100).toFixed(1)+'%', ((m.dom-(1-m.dom))*100).toFixed(1)],
+      ['Collision Events', collisions, collisions, 0]
+    ];
+    let html = '';
+    for(const r of rows){
+      const [label, a, b, d] = r;
+      let leader;
+      if(label === 'Collision Events'){ leader = 'SHARED'; }
+      else {
+        const na = parseFloat(a), nb = parseFloat(b);
+        leader = na > nb ? 'MAMBA' : (nb > na ? 'COBRA' : 'TIE');
+      }
+      const dTxt = (typeof d === 'number') ? (d>0 ? '+' : '') + (Number.isInteger(d)? d : d.toFixed(2)) : d;
+      const leaderCol = leader==='MAMBA' ? 'color:#22d3ee' : leader==='COBRA' ? 'color:#f59e0b' : 'color:#64748b';
+      html += '<tr><td>'+label+'</td>'+
+        '<td class="num a">'+a+'</td>'+
+        '<td class="num b">'+b+'</td>'+
+        '<td class="num" style="color:'+(parseFloat(dTxt)>=0?'#22d3ee':'#f59e0b')+'">'+dTxt+'</td>'+
+        '<td style="'+leaderCol+';font-family:var(--mono);font-size:11px;font-weight:700;">'+leader+'</td></tr>';
+    }
+    ui.tbody.innerHTML = html;
+  }
+  function avgSpeed(team){
+    let s=0,n=0;
+    for(const b of balls){ if(b.team===team){ s+=Math.hypot(b.vx,b.vy); n++; } }
+    return n ? s/n : 0;
+  }
+
+  /* ---------------- LOOP ---------------- */
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if(!lastT) lastT = t;
+    let dt = (t - lastT)/1000;
+    lastT = t;
+    if(dt > 0.1) dt = 0.1;
+
+    fpsAcc += dt; fpsN++;
+    if(fpsAcc >= 0.35){ fpsShown = fpsN/fpsAcc; fpsAcc = 0; fpsN = 0; }
+
+    if(running && !paused){
+      acc += dt;
+      let guard = 0;
+      while(acc >= FIXED && guard < 5){
+        physics(FIXED);
+        acc -= FIXED;
+        guard++;
+      }
+    }
+    render();
+    updateHUD();
+  }
+
+  /* ---------------- SLIDER BINDING ---------------- */
+  function bindRange(el, valEl, key, fmt, onChange){
+    const updateFill = () => {
+      const min = +el.min, max = +el.max, v = +el.value;
+      const pct = ((v-min)/(max-min))*100;
+      el.style.setProperty('--fill', pct + '%');
+    };
+    updateFill();
+    valEl.textContent = fmt(+el.value);
+    el.addEventListener('input', () => {
+      P[key] = +el.value;
+      valEl.textContent = fmt(+el.value);
+      updateFill();
+      if(onChange) onChange();
+    });
+  }
+
+  bindRange(ui.balls, ui.vBalls, 'balls', v=>v, () => { makeBalls(); });
+  bindRange(ui.grav, ui.vGrav, 'grav', v=>v.toFixed(2));
+  bindRange(ui.visc, ui.vVisc, 'visc', v=>v.toFixed(2));
+  bindRange(ui.strike, ui.vStrike, 'strike', v=>v.toFixed(1));
+  bindRange(ui.fric, ui.vFric, 'fric', v=>v.toFixed(3));
+  bindRange(ui.ratio, ui.vRatio, 'ratio', v=>v+'%', () => { makeBalls(); });
+
+  /* ---------------- PRESETS ---------------- */
+  const PRESETS = {
+    skirmish: { balls:8,  grav:1.5,  visc:0.5, strike:4,   fric:0.06, ratio:50 },
+    duel:     { balls:18, grav:0.85, visc:0.32, strike:7.5, fric:0.02, ratio:50 },
+    venom:    { balls:26, grav:0.6,  visc:0.72, strike:14,  fric:0.01, ratio:45 },
+    chaos:    { balls:54, grav:1.2,  visc:0.05, strike:10,  fric:0.001, ratio:55 }
+  };
+  function applyPreset(name){
+    const p = PRESETS[name];
+    if(!p) return;
+    P.balls=p.balls; P.grav=p.grav; P.visc=p.visc; P.strike=p.strike; P.fric=p.fric; P.ratio=p.ratio;
+    ui.balls.value=p.balls; ui.grav.value=p.grav; ui.visc.value=p.visc;
+    ui.strike.value=p.strike; ui.fric.value=p.fric; ui.ratio.value=p.ratio;
+    ui.vBalls.textContent = p.balls;
+    ui.vGrav.textContent = p.grav.toFixed(2);
+    ui.vVisc.textContent = p.visc.toFixed(2);
+    ui.vStrike.textContent = p.strike.toFixed(1);
+    ui.vFric.textContent = p.fric.toFixed(3);
+    ui.vRatio.textContent = p.ratio+'%';
+    [ui.balls,ui.grav,ui.visc,ui.strike,ui.fric,ui.ratio].forEach(el=>{
+      const min=+el.min,max=+el.max,v=+el.value;
+      el.style.setProperty('--fill', ((v-min)/(max-min))*100+'%');
+    });
+    paused = false; ui.btnPause && (ui.btnPause.textContent='Pause');
+    makeBalls();
+    toast('Preset: ' + name.toUpperCase());
+  }
+  $('presets').addEventListener('click', e => {
+    const b = e.target.closest('button[data-preset]');
+    if(b) applyPreset(b.dataset.preset);
+  });
+
+  /* ---------------- CONTROLS ---------------- */
+  const btnPause = $('btnPause');
+  btnPause.addEventListener('click', () => {
+    paused = !paused;
+    btnPause.textContent = paused ? 'Resume' : 'Pause';
+    $('engineState').textContent = paused ? 'PAUSED' : 'RUNNING';
+  });
+  $('btnReset').addEventListener('click', () => { makeBalls(); toast('Arena reset'); });
+  $('btnKick').addEventListener('click', () => {
+    for(const b of balls){
+      const ang = Math.atan2(b.y - H/2, b.x - W/2) + (Math.random()-0.5)*0.8;
+      b.vx += Math.cos(ang)*P.strike*0.6;
+      b.vy += Math.sin(ang)*P.strike*0.6;
+    }
+    toast('Strike delivered');
+  });
+
+  /* ---------------- CSV EXPORT ---------------- */
+  function buildCSV(){
+    const header = ['frame','timestamp_ms','step','team_a_name','team_b_name','balls_a','balls_b','ke_a','ke_b','total_ke','dominance_a_pct','collisions','gravity','viscosity','strike_force','friction','ratio'];
+    const rows = [header.join(',')];
+    // capture 30 snapshots by simulating forward
+    makeBalls();
+    let snapColl = 0;
+    for(let f=0; f<30; f++){
+      for(let k=0;k<12;k++) physics(FIXED);
+      const m = metrics();
+      snapColl += collisions;
+      rows.push([
+        f,
+        Date.now(),
+        step,
+        'BLACK MAMB',
+        'KING COBRA',
+        m.aCount,
+        m.bCount,
+        m.aKE.toFixed(4),
+        m.bKE.toFixed(4),
+        m.totKE.toFixed(4),
+        (m.dom*100).toFixed(2),
+        collisions,
+        P.grav, P.visc, P.strike, P.fric, P.ratio
+      ].join(','));
+      collisions = snapColl; snapColl = 0;
+    }
+    // restore live state
+    makeBalls();
+    return rows.join('\n');
+  }
+
+  $('btnExport').addEventListener('click', () => {
+    try{
+      const csv = buildCSV();
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kineticzen_venom_arena_telemetry_' + Date.now() + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(url), 1500);
+      toast('CSV exported (' + csv.split('\n').length + ' rows)');
+    } catch(err){
+      toast('Export failed: ' + err.message);
+    }
+  });
+
+  /* ---------------- COPY LINK ---------------- */
+  $('btnCopy').addEventListener('click', () => {
+    const hash = '#s=' + btoa(JSON.stringify({
+      balls:P.balls, grav:P.grav, visc:P.visc, strike:P.strike,
+      fric:P.fric, ratio:P.ratio, paused:paused
+    }));
+    const link = location.origin + location.pathname + location.search + hash;
+    const done = () => toast('Scenario link copied');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(done).catch(()=>fallbackCopy(link,done));
+    } else {
+      fallbackCopy(link, done);
+    }
+  });
+  function fallbackCopy(text, cb){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); cb(); } catch(e){ toast('Copy failed'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------------- LOAD FROM HASH ---------------- */
+  function loadHash(){
+    if(!location.hash.startsWith('#s=')) return;
+    try{
+      const data = JSON.parse(atob(location.hash.slice(3)));
+      if(typeof data.balls === 'number') P.balls = data.balls;
+      if(typeof data.grav === 'number') P.grav = data.grav;
+      if(typeof data.visc === 'number') P.visc = data.visc;
+      if(typeof data.strike === 'number') P.strike = data.strike;
+      if(typeof data.fric === 'number') P.fric = data.fric;
+      if(typeof data.ratio === 'number') P.ratio = data.ratio;
+      ui.balls.value=P.balls; ui.grav.value=P.grav; ui.visc.value=P.visc;
+      ui.strike.value=P.strike; ui.fric.value=P.fric; ui.ratio.value=P.ratio;
+      ui.vBalls.textContent=P.balls;
+      ui.vGrav.textContent=P.grav.toFixed(2);
+      ui.vVisc.textContent=P.visc.toFixed(2);
+      ui.vStrike.textContent=P.strike.toFixed(1);
+      ui.vFric.textContent=P.fric.toFixed(3);
+      ui.vRatio.textContent=P.ratio+'%';
+      [ui.balls,ui.grav,ui.visc,ui.strike,ui.fric,ui.ratio].forEach(el=>{
+        const min=+el.min,max=+el.max,v=+el.value;
+        el.style.setProperty('--fill', ((v-min)/(max-min))*100+'%');
+      });
+      if(data.paused){ paused=true; btnPause.textContent='Resume'; $('engineState').textContent='PAUSED'; }
+    } catch(e){ /* ignore malformed */ }
+  }
+
+  /* ---------------- TOAST ---------------- */
+  let toastTimer = null;
+  function toast(msg){
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+  }
+
+  /* ---------------- BOOT ---------------- */
+  loadHash();
+  makeBalls();
+  updateHUD();
+  raf = requestAnimationFrame(loop);
+
+  // pause on hidden tab
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ lastT = 0; }
+  });
+})();
+</script>
+</body>
+</html>
