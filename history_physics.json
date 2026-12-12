@@ -57,7 +57,8 @@
     "Honeybee vs Hummingbird: Nectar Ball Maze Physics Duel",
     "Octopus vs Squid: Ink Ball Maze Physics Duel!",
     "Swordfish vs Marlin: Epic Ball Maze Physics Duel!",
-    "Lava vs Squid: Molten Ball Maze Physics Duel!"
+    "Lava vs Squid: Molten Ball Maze Physics Duel!",
+    "Glass Frog vs Poison Dart: Epic Ball Maze Physics Duel"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -72,12 +73,6 @@
   "used_domains": [],
   "playlist_id": "PLa-eIeoLvXlk",
   "published_videos": [
-    {
-      "video_id": "tu1hI3i2qDg",
-      "title": "Peregrine vs Sailfish: Fastest Ball Maze Physics Duel #shorts",
-      "published_at": 1795282548,
-      "ab_tested": true
-    },
     {
       "video_id": "n7uOO77hFfQ",
       "title": "Samurai vs Cowboy: Blade & Bullet Ball Maze Physics #shorts",
@@ -310,6 +305,11 @@
       "video_id": "4uJ8gTHaHns",
       "title": "Lava vs Squid: Molten Ball Maze Physics Duel! #shorts",
       "published_at": 1797010802
+    },
+    {
+      "video_id": "aZGPyQHDRx8",
+      "title": "Glass Frog vs Poison Dart: Epic Ball Maze Physics Duel #shorts",
+      "published_at": 1797039407
     }
   ]
 }
