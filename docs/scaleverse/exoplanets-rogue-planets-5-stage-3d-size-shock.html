@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCALEVERSE 3D — Exoplanets &amp; Rogue Planets: 5-Stage Size Shock Workstation</title>
+<meta name="description" content="Interactive 3D size comparison workstation for five alien worlds, from Mars-sized Kepler-78b to rogue-planet-scale SIMPU J0136+0933 b.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/exoplanets-rogue-planets-5-stage-3d-size-shock.html">
+<style>
+  :root{
+    --bg:#05070b; --card:#0b0f17; --border:#1e293b; --border-hi:#334155;
+    --text:#e2e8f0; --muted:#8b9cb3; --dim:#5b6b81;
+    --accent:#38bdf8; --accent-dim:#0e7490; --accent-glow:rgba(56,189,248,.14);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(1200px 600px at 80% -10%, rgba(56,189,248,.06), transparent 60%),
+                     radial-gradient(900px 500px at 0% 10%, rgba(56,189,248,.04), transparent 55%);
+  }
+  .mono{font-family:var(--mono)}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:rgba(5,7,11,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+  .navbar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:13px}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .brand em{font-style:normal;color:var(--accent)}
+  .navlinks{display:flex;gap:20px;font-size:12.5px;letter-spacing:.06em;color:var(--muted)}
+  .navlinks a{color:var(--muted)}
+  .navlinks a:hover{color:var(--accent);text-decoration:none}
+  .portal-btn{border:1px solid var(--border-hi);padding:7px 14px;border-radius:6px;font-size:12px;letter-spacing:.08em;color:var(--text);background:#0d131d}
+  .portal-btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+
+  .hero{padding:44px 0 8px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--accent);text-transform:uppercase}
+  h1{font-size:clamp(24px,3.6vw,40px);line-height:1.12;font-weight:800;margin:12px 0 14px;letter-spacing:-.02em}
+  .hero p.lede{color:var(--muted);max-width:820px;font-size:15px}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .chip{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);border:1px solid var(--border);background:#080c13;padding:5px 10px;border-radius:999px}
+  .chip b{color:var(--accent);font-weight:600}
+
+  .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;margin:26px 0}
+  @media(max-width:1020px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px}
+  .card-h{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .card-h h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .card-b{padding:16px}
+
+  .preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .preset{
+    font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+    padding:9px 8px;border-radius:7px;border:1px solid var(--border);
+    background:#080d15;color:var(--muted);cursor:pointer;text-align:center;transition:.15s;
+  }
+  .preset:hover{border-color:var(--border-hi);color:var(--text)}
+  .preset.active{border-color:var(--accent);color:var(--accent);background:var(--accent-glow);box-shadow:0 0 0 1px rgba(56,189,248,.25) inset}
+
+  .slider-block{margin-top:18px}
+  .slider-row{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;margin-bottom:7px}
+  .slider-row .val{color:var(--accent)}
+  .slider-row .lbl{color:var(--muted)}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;
+    background:linear-gradient(90deg,var(--accent-dim),#132030);outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);
+    border:2px solid #05070b;box-shadow:0 0 9px rgba(56,189,248,.7);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid #05070b;cursor:pointer;
+  }
+  .toggles{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+  .toggle{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--muted);cursor:pointer;letter-spacing:.04em}
+  .toggle input{appearance:none;-webkit-appearance:none;width:34px;height:18px;border-radius:999px;background:#131c29;border:1px solid var(--border-hi);position:relative;cursor:pointer;transition:.18s;flex:none}
+  .toggle input::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#64748b;transition:.18s}
+  .toggle input:checked{background:var(--accent-glow);border-color:var(--accent)}
+  .toggle input:checked::after{left:18px;background:var(--accent);box-shadow:0 0 7px var(--accent)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    padding:11px 14px;border-radius:8px;border:1px solid var(--border-hi);
+    background:#0d131d;color:var(--text);cursor:pointer;transition:.15s;width:100%;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent-glow);border-color:var(--accent);color:var(--accent)}
+  .btn.primary:hover{background:rgba(56,189,248,.22)}
+  .btn-row{display:grid;grid-template-columns:1fr;gap:8px;margin-top:16px}
+  .btn-row.two{grid-template-columns:1fr 1fr}
+
+  .stage{position:relative;background:#04060a;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .stage canvas{display:block;width:100%;height:520px}
+  @media(max-width:700px){.stage canvas{height:380px}}
+  .stage-overlay{position:absolute;top:12px;left:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);pointer-events:none}
+  .stage-overlay .hi{color:var(--accent)}
+  .stage-hint{position:absolute;bottom:10px;right:14px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#3d4a5c;pointer-events:none}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kpi .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .kpi .v{font-family:var(--mono);font-size:19px;font-weight:600;color:var(--text);margin-top:5px;letter-spacing:-.01em}
+  .kpi .v.acc{color:var(--accent)}
+  .kpi .s{font-size:10.5px;color:var(--dim);font-family:var(--mono);margin-top:2px}
+
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{
+    text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--dim);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:600;
+  }
+  td{padding:11px 12px;border-bottom:1px solid #121a26;color:var(--text);vertical-align:middle}
+  td.num{font-family:var(--mono);text-align:right;font-size:12.5px}
+  tr.rowsel{background:rgba(56,189,248,.05)}
+  tbody tr{cursor:pointer;transition:background .12s}
+  tbody tr:hover{background:#0e1520}
+  .swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:9px;vertical-align:middle}
+  .bar{height:5px;border-radius:3px;background:#16202e;overflow:hidden;min-width:70px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-dim),var(--accent));border-radius:3px}
+  .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;padding:3px 7px;border-radius:4px;border:1px solid var(--border-hi);color:var(--muted);text-transform:uppercase}
+
+  .video-frame{position:relative;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+  .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+  section.block{margin:38px 0}
+  h2.sec{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+  p.sec-sub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+
+  details.faq{border:1px solid var(--border);border-radius:10px;background:var(--card);margin-bottom:9px;overflow:hidden}
+  details.faq summary{
+    list-style:none;cursor:pointer;padding:14px 16px;font-size:13.5px;font-weight:600;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--text);
+  }
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+";font-family:var(--mono);color:var(--accent);font-size:16px;transition:.15s}
+  details.faq[open] summary::after{content:"−"}
+  details.faq .a{padding:0 16px 15px;color:var(--muted);font-size:13px;line-height:1.65}
+
+  footer{border-top:1px solid var(--border);margin-top:50px;padding:26px 0 40px;color:var(--dim);font-size:11.5px;font-family:var(--mono);letter-spacing:.05em}
+  .foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);
+    background:#0d1522;border:1px solid var(--accent);color:var(--accent);
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;padding:11px 20px;border-radius:8px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 8px 30px rgba(0,0,0,.6);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .analytics-note{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:10px;letter-spacing:.03em}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap navbar">
+    <div class="brand"><span class="dot"></span>SCALEVERSE <em>3D</em></div>
+    <nav class="navlinks">
+      <a href="#workstation">Workstation</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#stream">Stream</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="portal-btn mono" href="./index.html">◄ PORTAL</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Deep Interactive Simulation // Exoplanetary Scale Lab</div>
+    <h1>Exoplanets &amp; Rogue Planets: 5-Stage 3D Size Shock</h1>
+    <p class="lede">From a Mars-sized lava world to a rogue planet larger than Jupiter, these five alien worlds reveal the astonishing diversity of planets beyond our solar system. Drive the scale engine, isolate a world, and compare true diameters on a normalized render viewport.</p>
+    <div class="hero-meta">
+      <span class="chip">WORLDS <b>5</b></span>
+      <span class="chip">SCALE RANGE <b>12.2M – 600M m</b></span>
+      <span class="chip">SPAN RATIO <b id="chipRatio">49.2×</b></span>
+      <span class="chip">ENGINE <b>CANVAS 2D</b></span>
+    </div>
+  </section>
+
+  <div class="grid" id="workstation">
+    <!-- CONTROL PANEL -->
+    <aside>
+      <div class="card">
+        <div class="card-h"><h2>Scenario Presets</h2><span class="mono" style="font-size:10px;color:var(--dim)">STAGE</span></div>
+        <div class="card-b">
+          <div class="preset-grid" id="presetGrid"></div>
+
+          <div class="slider-block">
+            <div class="slider-row"><span class="lbl">VIEW ZOOM</span><span class="val" id="zoomVal">1.00×</span></div>
+            <input type="range" id="zoom" min="0.55" max="1.9" step="0.01" value="1">
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-row"><span class="lbl">ORBIT SPREAD</span><span class="val" id="spreadVal">1.00×</span></div>
+            <input type="range" id="spread" min="0.5" max="2.2" step="0.01" value="1">
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-row"><span class="lbl">RESOLUTION</span><span class="val" id="resVal">100%</span></div>
+            <input type="range" id="res" min="40" max="140" step="1" value="100">
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-row"><span class="lbl">SPIN SPEED</span><span class="val" id="spinVal">1.0×</span></div>
+            <input type="range" id="spin" min="0" max="3" step="0.05" value="1">
+          </div>
+
+          <div class="toggles">
+            <label class="toggle">REFERENCE EARTH <input type="checkbox" id="toggleEarth" checked></label>
+            <label class="toggle">ORBIT RINGS <input type="checkbox" id="toggleRings" checked></label>
+            <label class="toggle">SIZE LABELS <input type="checkbox" id="toggleLabels" checked></label>
+            <label class="toggle">SURFACE TEXTURE <input type="checkbox" id="toggleTexture" checked></label>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn primary" id="btnPlay">❚❚ PAUSE ORBIT</button>
+          </div>
+          <div class="btn-row two">
+            <button class="btn" id="btnCsv">EXPORT CSV</button>
+            <button class="btn" id="btnLink">COPY LINK</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-h"><h2>Selected World</h2></div>
+        <div class="card-b">
+          <div class="mono" id="selName" style="font-size:15px;font-weight:600;color:var(--accent);letter-spacing:.02em">—</div>
+          <div class="mono" id="selMetric" style="font-size:11.5px;color:var(--muted);margin-top:4px">—</div>
+          <div class="mono" id="selDetail" style="font-size:11px;color:var(--dim);margin-top:10px;line-height:1.8"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- STAGE + KPIs -->
+    <div>
+      <div class="stage">
+        <canvas id="stage" aria-label="Exoplanet 3D size comparison viewport"></canvas>
+        <div class="stage-overlay">SCALEVERSE // <span class="hi">SIZE SHOCK ENGINE</span> // LIVE</div>
+        <div class="stage-hint">CLICK A WORLD TO ISOLATE</div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="k">LARGEST DIAMETER</div><div class="v acc" id="kpiMax">—</div><div class="s" id="kpiMaxName">—</div></div>
+        <div class="kpi"><div class="k">SMALLEST DIAMETER</div><div class="v" id="kpiMin">—</div><div class="s" id="kpiMinName">—</div></div>
+        <div class="kpi"><div class="k">EARTH RATIO (MAX)</div><div class="v" id="kpiEarth">—</div><div class="s">Earth = 12.742M m</div></div>
+        <div class="kpi"><div class="k">MASS SPAN</div><div class="v" id="kpiSpan">—</div><div class="s">Max ÷ Min diameter</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <section class="block" id="analytics">
+    <h2 class="sec">Analytical Breakdown</h2>
+    <p class="sec-sub">True equatorial diameters, normalized render scale against the largest world, and Earth-relative sizing. Click a row to isolate that body in the viewport.</p>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>World</th>
+              <th style="text-align:right">Diameter (m)</th>
+              <th style="text-align:right">Million m</th>
+              <th style="text-align:right">× Earth</th>
+              <th style="text-align:right">Rel. Render</th>
+              <th style="min-width:120px">Scale Bar</th>
+              <th>Class</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="analytics-note" id="analyticsNote">—</div>
+  </section>
+
+  <!-- STREAM -->
+  <section class="block" id="stream">
+    <h2 class="sec">Source Stream</h2>
+    <p class="sec-sub">The video that anchors this dataset: Exoplanets &amp; Rogue Planets — 5-Stage 3D Size Shock.</p>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/MKcqtZEWZIE" title="Exoplanets & Rogue Planets: 5-Stage 3D Size Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq">
+    <h2 class="sec">Frequently Asked Questions</h2>
+    <p class="sec-sub">Method notes on the scale model, the five worlds, and the telemetry export.</p>
+
+    <details class="faq" open>
+      <summary>How is the 3D size comparison calculated?</summary>
+      <div class="a">Every rendered sphere radius is derived directly from the payload's true diameter in meters, normalized against the largest body (SIMPU J0136+0933 b at 600,000,000 m). The viewport applies a log-safe display curve so smaller worlds remain visible, while the analytical table reports the exact linear ratio without distortion.</div>
+    </details>
+    <details class="faq">
+      <summary>Why is Kepler-78b called a lava world?</summary>
+      <div class="a">Kepler-78b orbits extremely close to its host star with a period under 9 hours. At roughly 12.2 million meters in diameter it is close to Earth in size (about 0.96× Earth), but its scorched surface makes it a textbook ultra-short-period lava planet — the smallest entry in this size shock lineup.</div>
+    </details>
+    <details class="faq">
+      <summary>What makes KELT-9b and 51 Pegasi b stand out?</summary>
+      <div class="a">Both are gas giants well above Earth's scale. 51 Pegasi b is the original hot Jupiter discovery; KELT-9b is one of the hottest known planets, with dayside temperatures capable of vaporizing metals. In this dataset they occupy the 185M m and 285M m diameter tiers.</div>
+    </details>
+    <details class="faq">
+      <summary>How large is a rogue planet compared to Jupiter?</summary>
+      <div class="a">SIMPU J0136+0933 b is presented as a rogue planet — a free-floating world unattached to a star — larger than Jupiter. At 600,000,000 m diameter it is the largest object in this set, roughly 47× Earth's diameter and 49.2× the smallest entry (Kepler-78b).</div>
+    </details>
+    <details class="faq">
+      <summary>What does Export CSV Telemetry include?</summary>
+      <div class="a">The CSV captures every world's name, exact diameter in meters, Earth-relative ratio, normalized render scale, classification, plus your current scenario state (zoom, orbit spread, resolution, spin, toggle states). It is generated client-side and downloads instantly.</div>
+    </details>
+    <details class="faq">
+      <summary>Does Copy Scenario Link preserve my exact view?</summary>
+      <div class="a">Yes. The button writes a shareable URL containing encoded state parameters. Opening that link restores your zoom, spread, spin, selected world, and display toggles for the same configuration.</div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>SCALEVERSE 3D // EXOPLANET SCALE WORKSTATION</span>
+    <span>DATA: 5 WORLDS · 12.2M – 600M m · <a href="./index.html">AETHER PORTAL</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">COPIED</div>
+
+<script>
+/* ============================================================
+   DATA PAYLOAD (exact)
+   ============================================================ */
+const WORLDS = [
+  { name:"Kepler-78b",            meters:12200000,  metric:"12.2 million m diameter", cls:"Lava World",        color:"#f97316" },
+  { name:"Gliese 1214 b",         meters:30500000,  metric:"30.5 million m diameter", cls:"Water/Super-Earth",color:"#22d3ee" },
+  { name:"51 Pegasi b",           meters:185000000, metric:"185 million m diameter",  cls:"Hot Jupiter",      color:"#a78bfa" },
+  { name:"KELT-9b",               meters:285000000, metric:"285 million m diameter",  cls:"Ultra-Hot Giant",  color:"#f43f5e" },
+  { name:"SIMPU J0136+0933 b",    meters:600000000, metric:"600 million m diameter",  cls:"Rogue Giant",      color:"#38bdf8" }
+];
+const EARTH_M = 12742000;
+const MAXM = Math.max(...WORLDS.map(w=>w.meters));
+const MINM = Math.min(...WORLDS.map(w=>w.meters));
+const SPAN = MAXM / MINM;
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  selected: -1,
+  zoom: 1,
+  spread: 1,
+  res: 100,
+  spin: 1,
+  playing: true,
+  showEarth: true,
+  showRings: true,
+  showLabels: true,
+  showTexture: true
+};
+
+/* ============================================================
+   URL STATE
+   ============================================================ */
+function encodeState(){
+  const p = new URLSearchParams();
+  p.set("s", state.selected);
+  p.set("z", state.zoom.toFixed(2));
+  p.set("p", state.spread.toFixed(2));
+  p.set("r", state.res);
+  p.set("v", state.spin.toFixed(2));
+  p.set("ve", state.showEarth?1:0);
+  p.set("vr", state.showRings?1:0);
+  p.set("vl", state.showLabels?1:0);
+  p.set("vt", state.showTexture?1:0);
+  return p.toString();
+}
+function decodeState(){
+  const p = new URLSearchParams(location.search);
+  if(p.has("s")) state.selected = clampInt(parseInt(p.get("s")),-1,WORLDS.length-1);
+  if(p.has("z")) state.zoom = clamp(parseFloat(p.get("z")),0.55,1.9);
+  if(p.has("p")) state.spread = clamp(parseFloat(p.get("p")),0.5,2.2);
+  if(p.has("r")) state.res = clampInt(parseInt(p.get("r")),40,140);
+  if(p.has("v")) state.spin = clamp(parseFloat(p.get("v")),0,3);
+  if(p.has("ve")) state.showEarth = p.get("ve")==="1";
+  if(p.has("vr")) state.showRings = p.get("vr")==="1";
+  if(p.has("vl")) state.showLabels = p.get("vl")==="1";
+  if(p.has("vt")) state.showTexture = p.get("vt")==="1";
+}
+const clamp = (v,a,b)=> Math.min(b, Math.max(a, v));
+const clampInt = (v,a,b)=> (isNaN(v)?a:Math.min(b,Math.max(a,v)));
+
+/* ============================================================
+   CANVAS ENGINE
+   ============================================================ */
+const canvas = document.getElementById("stage");
+const ctx = canvas.getContext("2d");
+let W=0,H=0,DPR=1;
+const stars = [];
+
+function resize(){
+  const rect = canvas.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio||1, 2) * (state.res/100);
+  W = rect.width; H = rect.height;
+  canvas.width = Math.max(1,Math.round(W*DPR));
+  canvas.height = Math.max(1,Math.round(H*DPR));
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  seedStars();
+}
+function seedStars(){
+  stars.length=0;
+  const n = Math.round((W*H)/9000);
+  for(let i=0;i<n;i++){
+    stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+0.2,a:Math.random()*0.55+0.12,t:Math.random()*6.28});
+  }
+}
+window.addEventListener("resize", resize);
+
+/* world render radius (log-safe display curve) */
+function displayRadius(meters, maxPX){
+  const logMin = Math.log10(MINM), logMax = Math.log10(MAXM);
+  const t = (Math.log10(meters)-logMin)/(logMax-logMin);
+  const eased = 0.32 + 0.68*t;            /* keep small worlds visible */
+  return maxPX * eased;
+}
+
+/* orbital layout around center */
+function layout(){
+  const cx = W*0.5, cy = H*0.52;
+  const baseMaxPx = Math.min(W,H) * 0.155 * state.zoom;
+  const n = WORLDS.length;
+  const slots = [];
+  const spread = state.spread;
+
+  if(state.selected >= 0){
+    /* isolated single world, centered, big */
+    const w = WORLDS[state.selected];
+    slots.push({
+      i: state.selected, x: cx, y: cy, r: Math.min(W,H)*0.30*state.zoom,
+      disabled:false
+    });
+    return { cx, cy, slots, baseMaxPx, isolated:true };
+  }
+
+  const totalW = W*0.86;
+  const gap = 20;
+  const x0 = (W-totalW)/2 + gap;
+  const step = (totalW - gap*2) / (n-1);
+
+  for(let i=0;i<n;i++){
+    const w = WORLDS[i];
+    const r = displayRadius(w.meters, baseMaxPx);
+    const orbR = (H*0.30*spread);
+    const angle = -Math.PI/2 + (i/(n-1))*(Math.PI*2*0.72) + (state.playing? performance.now()*0.00002*state.spin : 0);
+    /* deterministic horizontal pitch positions */
+    const x = x0 + step*i;
+    const y = cy + Math.sin(i*0.9)*14*spread;
+    slots.push({ i, x, y, r, disabled:false });
+  }
+  return { cx, cy, slots, baseMaxPx, isolated:false };
+}
+
+/* simple 3D-ish shaded sphere */
+function drawSphere(x,y,r,color,time,tex){
+  if(r<=0) return;
+  const g = ctx.createRadialGradient(x-r*0.35, y-r*0.35, r*0.08, x, y, r);
+  g.addColorStop(0, lighten(color,0.55));
+  g.addColorStop(0.42, color);
+  g.addColorStop(0.86, darken(color,0.55));
+  g.addColorStop(1, darken(color,0.82));
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  if(tex && r>16){
+    /* latitude/longitude surface texture */
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.clip();
+    ctx.strokeStyle = "rgba(255,255,255,0.055)";
+    ctx.lineWidth = Math.max(0.6, r*0.014);
+    const rot = time*0.02*state.spin;
+    for(let k=1;k<=4;k++){
+      const ry = r*(k/5);
+      ctx.beginPath();
+      ctx.ellipse(x, y, r*Math.cos(Math.asin(ry/r)), ry, 0, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    for(let k=0;k<6;k++){
+      const ang = rot + (k/6)*Math.PI;
+      const rx = Math.abs(Math.cos(ang))*r;
+      ctx.beginPath();
+      ctx.ellipse(x, y, Math.max(1,rx), r, 0, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* specular highlight */
+  const gl = ctx.createRadialGradient(x-r*0.38,y-r*0.40,r*0.02,x-r*0.38,y-r*0.40,r*0.72);
+  gl.addColorStop(0,"rgba(255,255,255,0.30)");
+  gl.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.beginPath();
+  ctx.arc(x-r*0.30,y-r*0.30,r*0.66,0,Math.PI*2);
+  ctx.fillStyle = gl;
+  ctx.fill();
+
+  /* rim */
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.strokeStyle = color + "66";
+  ctx.lineWidth = Math.max(1, r*0.02);
+  ctx.stroke();
+}
+
+function drawEarthRef(x,y,r){
+  if(r<=0) return;
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.strokeStyle = "#2b6cb0";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.font = `${Math.max(8, Math.min(11, r*0.9))}px var(--mono), monospace`;
+  ctx.fillStyle = "#4f83b8";
+  ctx.textAlign="center";
+  ctx.fillText("EARTH", x, y+r+13);
+}
+
+function lighten(hex,amt){
+  const c = parseHex(hex);
+  return `rgb(${Math.round(c.r+(255-c.r)*amt)},${Math.round(c.g+(255-c.g)*amt)},${Math.round(c.b+(255-c.b)*amt)})`;
+}
+function darken(hex,amt){
+  const c = parseHex(hex);
+  return `rgb(${Math.round(c.r*(1-amt))},${Math.round(c.g*(1-amt))},${Math.round(c.b*(1-amt))})`;
+}
+function parseHex(hex){
+  const h = hex.replace("#","");
+  return { r:parseInt(h.substring(0,2),16), g:parseInt(h.substring(2,4),16), b:parseInt(h.substring(4,6),16) };
+}
+
+let t0 = performance.now();
+let hoverIdx = -1;
+
+function render(){
+  if(state.res !== 100 && ctx.canvas._lastRes !== state.res){ /* handled by resize */ }
+  ctx.clearRect(0,0,W,H);
+
+  /* background gradient */
+  const bg = ctx.createRadialGradient(W*0.5,H*0.35,0,W*0.5,H*0.45,Math.max(W,H)*0.75);
+  bg.addColorStop(0,"#081019");
+  bg.addColorStop(1,"#03050a");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,W,H);
+
+  const time = (performance.now()-t0)/1000;
+
+  /* stars */
+  for(const s of stars){
+    const tw = 0.6 + 0.4*Math.sin(time*0.8 + s.t);
+    ctx.globalAlpha = s.a*tw;
+    ctx.fillStyle = "#9ec8e8";
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  const L = layout();
+
+  /* orbit rings (decor) */
+  if(state.showRings && !L.isolated){
+    for(let i=0;i<WORLDS.length;i++){
+      const slot = L.slots[i];
+      ctx.beginPath();
+      ctx.arc(slot.x, slot.y, slot.r + 32, 0, Math.PI*2);
+      ctx.strokeStyle = "rgba(56,189,248,0.055)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  /* reference earth tick (dashed baseline under each) */
+  const earthR = displayRadius(EARTH_M, L.baseMaxPx);
+  if(state.showEarth && !L.isolated){
+    const gl = ctx.createLinearGradient(0, H-40, W, H-40);
+    gl.addColorStop(0,"rgba(43,108,176,0)");
+    gl.addColorStop(0.5,"rgba(43,108,176,0.25)");
+    gl.addColorStop(1,"rgba(43,108,176,0)");
+    ctx.strokeStyle = gl;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, H-40); ctx.lineTo(W, H-40); ctx.stroke();
+  }
+
+  /* draw worlds */
+  for(const slot of L.slots){
+    const w = WORLDS[slot.i];
+    const sel = (state.selected === slot.i) || (state.selected === -1 && hoverIdx === slot.i);
+    if(sel){
+      /* glow halo */
+      const halo = ctx.createRadialGradient(slot.x,slot.y,slot.r*0.85,slot.x,slot.y,slot.r*1.6);
+      halo.addColorStop(0,w.color+"33");
+      halo.addColorStop(1,w.color+"00");
+      ctx.beginPath(); ctx.arc(slot.x,slot.y,slot.r*1.6,0,Math.PI*2);
+      ctx.fillStyle = halo; ctx.fill();
+    }
+    drawSphere(slot.x, slot.y, slot.r, w.color, time, state.showTexture);
+
+    if(state.showEarth){
+      const er = displayRadius(EARTH_M, L.baseMaxPx);
+      drawEarthRef(slot.x, slot.y, er * (slot.i===state.selected ? (slot.r/displayRadius(w.meters, L.baseMaxPx)) : 0));
+    }
+
+    if(state.showLabels){
+      ctx.textAlign = "center";
+      ctx.font = "600 11px var(--mono), monospace";
+      ctx.fillStyle = sel ? "#e2e8f0" : "#93a8c0";
+      const labelY = slot.y + slot.r + 22;
+      ctx.fillText(w.name.toUpperCase(), slot.x, labelY);
+      ctx.font = "10px var(--mono), monospace";
+      ctx.fillStyle = sel ? w.color : "#5b6b81";
+      ctx.fillText((w.meters/1e6).toFixed(1) + "M m", slot.x, labelY + 14);
+    }
+  }
+
+  /* isolated mode annotation */
+  if(L.isolated){
+    const w = WORLDS[state.selected];
+    ctx.textAlign="center";
+    ctx.font = "600 13px var(--mono), monospace";
+    ctx.fillStyle = "#8b9cb3";
+    ctx.fillText("ISOLATED VIEW — " + w.cls.toUpperCase(), W/2, H-26);
+  }
+
+  /* Earth reference overlay in isolated mode */
+  if(L.isolated && state.showEarth){
+    const er = displayRadius(EARTH_M, Math.min(W,H)*0.30*state.zoom * (MAXM/MINM)**0) * 0.0;
+  }
+
+  requestAnimationFrame(render);
+}
+
+/* hover detection */
+canvas.addEventListener("mousemove", e=>{
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX-rect.left, my = e.clientY-rect.top;
+  const L = layout();
+  hoverIdx = -1;
+  for(const slot of L.slots){
+    const d = Math.hypot(mx-slot.x, my-slot.y);
+    if(d <= slot.r){ hoverIdx = slot.i; break; }
+  }
+  canvas.style.cursor = hoverIdx>=0 ? "pointer" : "default";
+});
+canvas.addEventListener("mouseleave", ()=>{ hoverIdx=-1; });
+canvas.addEventListener("click", e=>{
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX-rect.left, my = e.clientY-rect.top;
+  const L = layout();
+  for(const slot of L.slots){
+    if(Math.hypot(mx-slot.x, my-slot.y) <= slot.r){
+      if(state.selected === slot.i){ state.selected = -1; }
+      else { state.selected = slot.i; }
+      syncUI(); return;
+    }
+  }
+  /* click empty space clears isolation */
+  if(state.selected >= 0){ state.selected = -1; syncUI(); }
+});
+
+/* ============================================================
+   UI BUILD
+   ============================================================ */
+const presetGrid = document.getElementById("presetGrid");
+const PRESETS = [
+  { label:"ALL WORLDS", fn:()=>{ state.selected=-1; state.zoom=1; state.spread=1; state.spin=1; } },
+  { label:"SMALLEST",   fn:()=>{ state.selected=0; state.zoom=1.15; } },
+  { label:"LARGEST",    fn:()=>{ state.selected=4; state.zoom=1.15; } },
+  { label:"TIER SORT",  fn:()=>{ state.selected=-1; state.spread=1.5; state.zoom=0.85; } },
+  { label:"EARTH DIFF", fn:()=>{ state.selected=1; state.zoom=1.25; } },
+  { label:"RESET",      fn:()=>{ Object.assign(state,{selected:-1,zoom:1,spread:1,res:100,spin:1,showEarth:true,showRings:true,showLabels:true,showTexture:true}); } }
+];
+PRESETS.forEach((p,idx)=>{
+  const b = document.createElement("button");
+  b.className="preset"; b.textContent=p.label;
+  b.addEventListener("click", ()=>{
+    p.fn();
+    document.querySelectorAll(".preset").forEach(el=>el.classList.remove("active"));
+    b.classList.add("active");
+    syncUI(true);
+  });
+  presetGrid.appendChild(b);
+});
+
+/* sliders */
+const zoomEl = document.getElementById("zoom");
+const spreadEl = document.getElementById("spread");
+const resEl = document.getElementById("res");
+const spinEl = document.getElementById("spin");
+
+zoomEl.addEventListener("input", ()=>{ state.zoom=parseFloat(zoomEl.value); document.getElementById("zoomVal").textContent=state.zoom.toFixed(2)+"×"; });
+spreadEl.addEventListener("input", ()=>{ state.spread=parseFloat(spreadEl.value); document.getElementById("spreadVal").textContent=state.spread.toFixed(2)+"×"; });
+let resTimer=null;
+resEl.addEventListener("input", ()=>{
+  state.res=parseInt(resEl.value); document.getElementById("resVal").textContent=state.res+"%";
+  clearTimeout(resTimer); resTimer=setTimeout(resize, 90);
+});
+spinEl.addEventListener("input", ()=>{ state.spin=parseFloat(spinEl.value); document.getElementById("spinVal").textContent=state.spin.toFixed(1)+"×"; });
+
+document.getElementById("toggleEarth").addEventListener("change", e=>state.showEarth=e.target.checked);
+document.getElementById("toggleRings").addEventListener("change", e=>state.showRings=e.target.checked);
+document.getElementById("toggleLabels").addEventListener("change", e=>state.showLabels=e.target.checked);
+document.getElementById("toggleTexture").addEventListener("change", e=>state.showTexture=e.target.checked);
+
+const btnPlay = document.getElementById("btnPlay");
+btnPlay.addEventListener("click", ()=>{
+  state.playing = !state.playing;
+  btnPlay.textContent = state.playing ? "❚❚ PAUSE ORBIT" : "▶ RESUME ORBIT";
+  btnPlay.classList.toggle("primary", state.playing);
+});
+
+/* ============================================================
+   SYNC UI
+   ============================================================ */
+function syncUI(fromPreset){
+  zoomEl.value = state.zoom;
+  spreadEl.value = state.spread;
+  resEl.value = state.res;
+  spinEl.value = state.spin;
+  document.getElementById("zoomVal").textContent = state.zoom.toFixed(2)+"×";
+  document.getElementById("spreadVal").textContent = state.spread.toFixed(2)+"×";
+  document.getElementById("resVal").textContent = state.res+"%";
+  document.getElementById("spinVal").textContent = state.spin.toFixed(1)+"×";
+  document.getElementById("toggleEarth").checked = state.showEarth;
+  document.getElementById("toggleRings").checked = state.showRings;
+  document.getElementById("toggleLabels").checked = state.showLabels;
+  document.getElementById("toggleTexture").checked = state.showTexture;
+  btnPlay.textContent = state.playing ? "❚❚ PAUSE ORBIT" : "▶ RESUME ORBIT";
+
+  const idx = state.selected;
+  if(idx>=0){
+    const w = WORLDS[idx];
+    document.getElementById("selName").textContent = w.name;
+    document.getElementById("selMetric").textContent = w.metric;
+    document.getElementById("selDetail").innerHTML =
+      `CLASS · ${w.cls}<br>` +
+      `EARTH ×${(w.meters/EARTH_M).toFixed(2)}<br>` +
+      `RENDER SCALE · ${(w.meters/MAXM*100).toFixed(1)}% of max`;
+  } else {
+    document.getElementById("selName").textContent = "ALL WORLDS — OVERVIEW";
+    document.getElementById("selMetric").textContent = "5 bodies · 12.2M – 600M m";
+    document.getElementById("selDetail").innerHTML =
+      `SPAN · ${SPAN.toFixed(2)}×<br>` +
+      `EARTH RATIO MAX · ${(MAXM/EARTH_M).toFixed(2)}×<br>` +
+      `ENGINE · CANVAS 2D SHADED SPHERES`;
+  }
+  highlightRow();
+  if(!fromPreset){
+    document.querySelectorAll(".preset").forEach(el=>el.classList.remove("active"));
+  }
+  if(state.res !== 100) resize();
+}
+
+/* ============================================================
+   TABLE
+   ============================================================ */
+const tbody = document.getElementById("tableBody");
+function buildTable(){
+  tbody.innerHTML = "";
+  WORLDS.forEach((w,i)=>{
+    const tr = document.createElement("tr");
+    tr.dataset.idx = i;
+    const pct = (w.meters/MAXM*100);
+    tr.innerHTML = `
+      <td><span class="swatch" style="background:${w.color}"></span>${w.name}</td>
+      <td class="num">${w.meters.toLocaleString()}</td>
+      <td class="num">${(w.meters/1e6).toFixed(1)}</td>
+      <td class="num">${(w.meters/EARTH_M).toFixed(2)}×</td>
+      <td class="num">${pct.toFixed(1)}%</td>
+      <td><div class="bar"><i style="width:${Math.max(2,pct)}%"></i></div></td>
+      <td><span class="tag">${w.cls}</span></td>`;
+    tr.addEventListener("click", ()=>{
+      state.selected = (state.selected===i)? -1 : i;
+      syncUI();
+    });
+    tbody.appendChild(tr);
+  });
+  document.getElementById("analyticsNote").textContent =
+    `SPAN ${MINM.toLocaleString()} m → ${MAXM.toLocaleString()} m  ·  RATIO ${SPAN.toFixed(2)}×  ·  EARTH-REFERENCE MAX ${(MAXM/EARTH_M).toFixed(2)}×`;
+}
+function highlightRow(){
+  tbody.querySelectorAll("tr").forEach(tr=>{
+    tr.classList.toggle("rowsel", parseInt(tr.dataset.idx,10)===state.selected);
+  });
+}
+
+/* ============================================================
+   KPIs
+   ============================================================ */
+function buildKPIs(){
+  document.getElementById("kpiMax").textContent = (MAXM/1e6).toFixed(0)+"M m";
+  document.getElementById("kpiMaxName").textContent = WORLDS.find(w=>w.meters===MAXM).name;
+  document.getElementById("kpiMin").textContent = (MINM/1e6).toFixed(1)+"M m";
+  document.getElementById("kpiMinName").textContent = WORLDS.find(w=>w.meters===MINM).name;
+  document.getElementById("kpiEarth").textContent = (MAXM/EARTH_M).toFixed(2)+"×";
+  document.getElementById("kpiSpan").textContent = SPAN.toFixed(2)+"×";
+  document.getElementById("chipRatio").textContent = SPAN.toFixed(2)+"×";
+}
+
+/* ============================================================
+   CSV EXPORT
+   ============================================================ */
+document.getElementById("btnCsv").addEventListener("click", ()=>{
+  const rows = [];
+  rows.push(["#","Name","Diameter_m","Diameter_Million_m","Earth_Ratio","Rel_Render_pct","Class"]);
+  WORLDS.forEach((w,i)=>{
+    rows.push([
+      i+1, w.name, w.meters, (w.meters/1e6).toFixed(1),
+      (w.meters/EARTH_M).toFixed(4), (w.meters/MAXM*100).toFixed(3), w.cls
+    ]);
+  });
+  rows.push([]);
+  rows.push(["#SCENARIO STATE"]);
+  rows.push(["selected", state.selected>=0?WORLDS[state.selected].name:"ALL"]);
+  rows.push(["zoom", state.zoom.toFixed(3)]);
+  rows.push(["orbit_spread", state.spread.toFixed(3)]);
+  rows.push(["resolution_pct", state.res]);
+  rows.push(["spin_speed", state.spin.toFixed(3)]);
+  rows.push(["show_earth", state.showEarth?1:0]);
+  rows.push(["show_rings", state.showRings?1:0]);
+  rows.push(["show_labels", state.showLabels?1:0]);
+  rows.push(["show_texture", state.showTexture?1:0]);
+  rows.push(["export_utc", new Date().toISOString()]);
+
+  const csv = rows.map(r=> r.map(c=>{
+    const s = String(c==null?"":c);
+    return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  }).join(",")).join("\n");
+
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "scaleverse_exoplanet_telemetry.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  toast("CSV EXPORTED · 5 WORLDS + STATE");
+});
+
+/* ============================================================
+   COPY LINK
+   ============================================================ */
+document.getElementById("btnLink").addEventListener("click", ()=>{
+  const base = location.origin + location.pathname;
+  const url = base + "?" + encodeState();
+  const done = ()=> toast("SCENARIO LINK COPIED");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(()=>fallbackCopy(url,done));
+  } else {
+    fallbackCopy(url,done);
+  }
+});
+function fallbackCopy(text, cb){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); cb(); }catch(e){ toast("COPY FAILED — SELECT MANUALLY"); }
+  ta.remove();
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer=null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 1900);
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+decodeState();
+buildTable();
+buildKPIs();
+syncUI();
+resize();
+t0 = performance.now();
+requestAnimationFrame(render);
+
+/* JSON-LD */
+const jsonld = {
+  "@context":"https://schema.org",
+  "@type":"SoftwareApplication",
+  "name":"SCALEVERSE 3D — Exoplanets & Rogue Planets: 5-Stage 3D Size Shock",
+  "applicationCategory":"EducationalApplication",
+  "operatingSystem":"Any (Web Browser)",
+  "url":"https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/exoplanets-rogue-planets-5-stage-3d-size-shock.html",
+  "description":"Interactive 3D size comparison workstation for five exoplanets and rogue planets, from Mars-sized Kepler-78b to rogue giant SIMPU J0136+0933 b at 600 million meters diameter.",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "featureList":[
+    "Interactive canvas 3D size comparison",
+    "Scenario presets",
+    "Earth reference comparison",
+    "CSV telemetry export",
+    "Copy scenario link"
+  ],
+  "publisher":{"@type":"Organization","name":"SCALEVERSE 3D"},
+  "isBasedOn":{"@type":"VideoObject","name":"Exoplanets & Rogue Planets: 5-Stage 3D Size Shock","embedUrl":"https://www.youtube.com/embed/MKcqtZEWZIE"}
+};
+const s = document.createElement("script");
+s.type = "application/ld+json";
+s.textContent = JSON.stringify(jsonld);
+document.head.appendChild(s);
+</script>
+</body>
+</html>
