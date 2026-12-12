@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAPITALGRID · Deep Sea Descent Workstation</title>
+  <meta name="description" content="Interactive pressure simulation for 'Your Body at 20,000 Leagues'. Model the descent from the sunlight zone to the hadal zone. CAPITALGRID institutional workstation.">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #05070b;
+      --card: #0b0f17;
+      --border: #1e293b;
+      --accent: #10b981;
+      --accent-dim: #064e3b;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --mono: 'Courier New', 'SF Mono', 'Fira Code', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 0.95rem;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 2px;
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .brand a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand a:hover {
+      color: var(--accent);
+    }
+
+    .topbar-links {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+    }
+
+    .topbar-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.8rem;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .topbar-links a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header.hero {
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      color: var(--text-dim);
+      max-width: 820px;
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title .badge {
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.65rem;
+    }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+
+    .control-label .value {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .preset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 0.6rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-align: left;
+      transition: all 0.2s;
+      line-height: 1.3;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .preset-btn .depth {
+      display: block;
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      margin-top: 0.15rem;
+    }
+
+    .preset-btn.active .depth {
+      color: var(--accent);
+      opacity: 0.8;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi {
+      background: rgba(16, 185, 129, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      margin-bottom: 0.4rem;
+    }
+
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .kpi-unit {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      margin-top: 0.2rem;
+    }
+
+    /* Canvas */
+    .canvas-wrap {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 520px;
+    }
+
+    @media (max-width: 640px) {
+      canvas {
+        height: 360px;
+      }
+    }
+
+    .canvas-overlay {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      background: rgba(5, 7, 11, 0.85);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      border-radius: 4px;
+      text-align: right;
+      pointer-events: none;
+    }
+
+    .canvas-overlay strong {
+      color: var(--accent);
+    }
+
+    /* Action buttons */
+    .action-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.7rem 1.2rem;
+      border-radius: 4px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #05070b;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn.secondary:hover {
+      background: var(--accent);
+      color: #05070b;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--text-dim);
+      border-color: var(--border);
+    }
+
+    .btn.ghost:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    tbody td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(16, 185, 129, 0.04);
+    }
+
+    .zone-name {
+      color: var(--text);
+      font-weight: 600;
+      font-family: -apple-system, sans-serif;
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .bar-cell {
+      min-width: 120px;
+    }
+
+    .bar-bg {
+      background: var(--border);
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-q {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .faq-q::after {
+      content: '+';
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-q::after {
+      content: '−';
+    }
+
+    .faq-a {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      display: none;
+      padding-top: 0.25rem;
+    }
+
+    .faq-item.open .faq-a {
+      display: block;
+    }
+
+    /* Video */
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .video-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .section {
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 18px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--accent);
+      color: #05070b;
+      padding: 0.75rem 1.5rem;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .depth-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.75rem;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .depth-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <a href="./index.html">CAPITALGRID</a>
+    <span style="color: var(--text-dim); font-weight: 400; font-family: var(--mono); font-size: 0.75rem;">/ DEEP SEA LAB</span>
+  </div>
+  <div class="topbar-links">
+    <a href="./index.html">← Portal</a>
+    <a href="https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/your-body-at-20-000-leagues-the-deep-sea-countdown.html" target="_blank" rel="noopener">Canonical</a>
+  </div>
+</div>
+
+<main>
+  <header class="hero">
+    <h1>Your Body at 20,000 Leagues: <span>The Deep Sea Countdown</span></h1>
+    <p>Model a human body's descent from the sunlit surface to the crushing abyss. Adjust depth, visualize pressure gradients, and read live telemetry for each oceanographic zone.</p>
+  </header>
+
+  <div class="grid">
+    <!-- Left: Controls -->
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span>Descent Controls</span>
+          <span class="badge">LIVE</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>DEPTH</span>
+            <span class="value" id="depthValueLabel">0 m</span>
+          </div>
+          <input type="range" id="depthSlider" min="0" max="10994" step="1" value="0" aria-label="Descent depth in meters">
+          <input type="number" class="depth-input" id="depthNumber" min="0" max="10994" value="0" aria-label="Depth numeric input">
+        </div>
+
+        <div class="control-group" style="margin-top: 1rem;">
+          <div class="control-label">
+            <span>WATER TEMP (°C)</span>
+            <span class="value" id="tempLabel">22.0</span>
+          </div>
+          <input type="range" id="tempSlider" min="-2" max="24" step="0.1" value="22" aria-label="Water temperature">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>BODY COMPRESSION</span>
+            <span class="value" id="compressionLabel">1.00×</span>
+          </div>
+          <input type="range" id="compressionSlider" min="0" max="100" step="1" value="0" aria-label="Body compression factor">
+        </div>
+
+        <div class="preset-grid" id="presetGrid">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem;">
+        <div class="card-title"><span>Telemetry Snapshot</span></div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Pressure</div>
+            <div class="kpi-value" id="kpiPressure">1.0</div>
+            <div class="kpi-unit">atm</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Depth</div>
+            <div class="kpi-value" id="kpiDepth">0</div>
+            <div class="kpi-unit">meters</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Feet</div>
+            <div class="kpi-value" id="kpiFeet">0</div>
+            <div class="kpi-unit">ft</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Temp</div>
+            <div class="kpi-value" id="kpiTemp">22.0</div>
+            <div class="kpi-unit">°C</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Zone</div>
+            <div class="kpi-value" id="kpiZone" style="font-size: 0.9rem;">Sunlight</div>
+            <div class="kpi-unit">ocean layer</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Force / m²</div>
+            <div class="kpi-value" id="kpiForce">101</div>
+            <div class="kpi-unit">kN</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="exportCsvBtn">Export CSV Telemetry</button>
+          <button class="btn secondary" id="copyLinkBtn">Copy Scenario Link</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Canvas -->
+    <div>
+      <div class="card" style="padding: 1rem;">
+        <div class="card-title">
+          <span>Descent Profile · Canvas Visualization</span>
+          <span class="badge" id="canvasZoneBadge">SUNLIGHT</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="descentCanvas" width="900" height="520"></canvas>
+          <div class="canvas-overlay" id="canvasOverlay">
+            <div>DEPTH <strong id="overlayDepth">0 m</strong></div>
+            <div>PRESSURE <strong id="overlayPressure">1.0 atm</strong></div>
+            <div>TEMP <strong id="overlayTemp">22.0 °C</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top: 1.5rem;">
+        <div class="flex-between">
+          <div class="section-title" style="margin-bottom: 0;">Zone Analytical Breakdown</div>
+          <button class="btn ghost" id="resetBtn" style="padding: 0.4rem 0.9rem;">Reset</button>
+        </div>
+        <div class="card" style="padding: 0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Zone</th>
+                  <th>Depth (m)</th>
+                  <th>Depth (ft)</th>
+                  <th>Pressure (atm)</th>
+                  <th>Temp (°C)</th>
+                  <th>Pressure Load</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <!-- populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video -->
+  <div class="section">
+    <div class="section-title">Source Briefing · Embedded Stream</div>
+    <div class="video-wrap">
+      <iframe
+        src="https://www.youtube.com/embed/hVHsRQPxp3I"
+        title="Your Body at 20,000 Leagues: The Deep Sea Countdown"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="section">
+    <div class="section-title">Analytical FAQ</div>
+    <div class="card">
+      <div class="faq-item">
+        <div class="faq-q">How is hydrostatic pressure calculated at depth?</div>
+        <div class="faq-a">Pressure increases by approximately 1 atmosphere (atm) for every 10 meters of seawater descent, plus the 1 atm of atmospheric pressure at the surface. The simulator uses the standard approximation: P = 1 + (depth / 10.06) atm, which accounts for average seawater density of ~1025 kg/m³.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Why does the body compression factor matter at extreme depths?</div>
+        <div class="faq-a">At 10,994 m, the pressure reaches approximately 1,094 atm — enough to compress air-filled spaces (lungs, sinuses) to roughly 1/1094 of their volume and crush rigid structures. The compression slider models the volumetric reduction of a hypothetical air-filled cavity relative to surface conditions.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What defines the sunlight, twilight, midnight, abyssal, and hadal zones?</div>
+        <div class="faq-a">These zones are defined primarily by light penetration and depth: Sunlight (0–200 m) supports photosynthesis; Twilight (200–1,000 m) receives minimal light; Midnight (1,000–4,000 m) is entirely dark; Abyssal (4,000–6,000 m) covers most of the ocean floor; Hadal (6,000–10,994 m) exists only in deep-sea trenches.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How does water temperature change with depth?</div>
+        <div class="faq-a">Surface waters average 22°C in tropical regions. Below the thermocline (typically 200–1,000 m), temperature drops to ~4°C. Below 1,000 m, water remains near-freezing (1–4°C) all the way to the hadal zone. The temperature slider allows manual override for scenario exploration.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I share my exact scenario configuration?</div>
+        <div class="faq-a">Yes. Use the "Copy Scenario Link" button to generate a URL with your depth, temperature, and compression parameters encoded as query parameters. The link will restore your exact configuration when opened.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  CAPITALGRID · Deep Sea Descent Workstation · <a href="./index.html">Return to Portal</a> · Data modeled from "Your Body at 20,000 Leagues"
+</footer>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CAPITALGRID Deep Sea Descent Workstation",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web Browser",
+  "description": "Interactive pressure simulation workstation modeling a human body's descent from the ocean surface to the hadal zone. Adjust depth, temperature, and body compression; visualize pressure gradients across five oceanographic zones.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/your-body-at-20-000-leagues-the-deep-sea-countdown.html",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "CAPITALGRID"
+  },
+  "isAccessibleForFree": true,
+  "featureList": [
+    "Depth simulation from 0 to 10,994 meters",
+    "Hydrostatic pressure calculation",
+    "Oceanographic zone detection",
+    "Interactive canvas visualization",
+    "CSV telemetry export",
+    "Scenario link sharing"
+  ]
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+
+  // ---- Data from payload ----
+  const ZONES = [
+    { name: 'The Sunlight Zone',      short: 'Sunlight', depth: 200,   display: '200 m / 656 ft',    fullDepth: 200 },
+    { name: 'The Twilight Zone',      short: 'Twilight', depth: 1000,  display: '1,000 m / 3,280 ft', fullDepth: 1000 },
+    { name: 'The Midnight Zone',      short: 'Midnight', depth: 4000,  display: '4,000 m / 13,123 ft', fullDepth: 4000 },
+    { name: 'The Abyssal Zone',       short: 'Abyssal',  depth: 6000,  display: '6,000 m / 19,685 ft', fullDepth: 6000 },
+    { name: 'The Hadal Zone',         short: 'Hadal',    depth: 10994, display: '10,994 m / 36,070 ft', fullDepth: 10994 }
+  ];
+
+  const MAX_DEPTH = 10994;
+
+  // Baseline (default) temperatures at each zone's mid-depth for the auto-curve
+  function tempAtDepth(depth) {
+    if (depth <= 200) return 22 - (depth / 200) * 2;          // 22 -> 20
+    if (depth <= 1000) return 20 - ((depth - 200) / 800) * 16; // 20 -> 4
+    if (depth <= 4000) return 4 - ((depth - 1000) / 3000) * 2; // 4 -> 2
+    if (depth <= 6000) return 2 - ((depth - 4000) / 2000) * 0.7; // 2 -> 1.3
+    return 1.3 - ((depth - 6000) / (MAX_DEPTH - 6000)) * 0.3;    // 1.3 -> 1
+  }
+
+  function pressureAtDepth(depth) {
+    return 1 + depth / 10.06;
+  }
+
+  function zoneForDepth(depth) {
+    if (depth <= 200) return ZONES[0];
+    if (depth <= 1000) return ZONES[1];
+    if (depth <= 4000) return ZONES[2];
+    if (depth <= 6000) return ZONES[3];
+    return ZONES[4];
+  }
+
+  function fmt(n, dec) {
+    if (dec === undefined) dec = 0;
+    return n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  // ---- State ----
+  const state = {
+    depth: 0,
+    temp: 22,
+    compression: 0, // 0-100 slider
+    tempOverride: false
+  };
+
+  // ---- DOM refs ----
+  const depthSlider   = document.getElementById('depthSlider');
+  const depthNumber   = document.getElementById('depthNumber');
+  const tempSlider    = document.getElementById('tempSlider');
+  const compSlider    = document.getElementById('compressionSlider');
+  const depthLabel    = document.getElementById('depthValueLabel');
+  const tempLabel     = document.getElementById('tempLabel');
+  const compLabel     = document.getElementById('compressionLabel');
+  const kpiPressure   = document.getElementById('kpiPressure');
+  const kpiDepth      = document.getElementById('kpiDepth');
+  const kpiFeet       = document.getElementById('kpiFeet');
+  const kpiTemp       = document.getElementById('kpiTemp');
+  const kpiZone       = document.getElementById('kpiZone');
+  const kpiForce      = document.getElementById('kpiForce');
+  const tableBody     = document.getElementById('tableBody');
+  const presetGrid    = document.getElementById('presetGrid');
+  const canvas        = document.getElementById('descentCanvas');
+  const ctx           = canvas.getContext('2d');
+  const overlayDepth  = document.getElementById('overlayDepth');
+  const overlayPress  = document.getElementById('overlayPressure');
+  const overlayTemp   = document.getElementById('overlayTemp');
+  const canvasZone    = document.getElementById('canvasZoneBadge');
+  const toast         = document.getElementById('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  // ---- Build presets ----
+  function buildPresets() {
+    presetGrid.innerHTML = '';
+    ZONES.forEach((z, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'preset-btn';
+      btn.dataset.depth = z.depth;
+      btn.innerHTML = z.short + (
+        ` <span class="depth">${z.depth === 10994 ? '10,994' : fmt(z.depth)} m</span>`
+      );
+      btn.addEventListener('click', () => {
+        setDepth(z.depth);
+      });
+      presetGrid.appendChild(btn);
+    });
+  }
+
+  // ---- Update functions ----
+  function setDepth(d) {
+    d = Math.max(0, Math.min(MAX_DEPTH, Math.round(d)));
+    state.depth = d;
+    depthSlider.value = d;
+    depthNumber.value = d;
+    // auto-temp unless overridden manually
+    if (!state.tempOverride) {
+      state.temp = Math.round(tempAtDepth(d) * 10) / 10;
+      tempSlider.value = state.temp;
+    }
+    updateAll();
+  }
+
+  function updateAll() {
+    const d = state.depth;
+    const t = state.temp;
+    const p = pressureAtDepth(d);
+    const feet = d * 3.28084;
+    const zone = zoneForDepth(d);
+    const compFactor = 1 / Math.max(0.0001, 1 - (state.compression / 100) * 0.99);
+
+    // Labels
+    depthLabel.textContent = fmt(d) + ' m';
+    tempLabel.textContent = t.toFixed(1);
+    compLabel.textContent = compFactor.toFixed(2) + '×';
+
+    // KPIs
+    kpiPressure.textContent = p.toFixed(1);
+    kpiDepth.textContent = fmt(d);
+    kpiFeet.textContent = fmt(feet);
+    kpiTemp.textContent = t.toFixed(1);
+    kpiZone.textContent = zone.short;
+    // force kN/m^2 = pressure(atm) * 101.325
+    kpiForce.textContent = fmt(p * 101.325, 0);
+
+    // Overlay
+    overlayDepth.textContent = fmt(d) + ' m';
+    overlayPress.textContent = p.toFixed(1) + ' atm';
+    overlayTemp.textContent = t.toFixed(1) + ' °C';
+    canvasZone.textContent = zone.short.toUpperCase();
+
+    // Active preset highlight
+    Array.from(presetGrid.children).forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.depth) === d);
+    });
+
+    // Table
+    renderTable();
+    // Canvas
+    drawCanvas();
+  }
+
+  function renderTable() {
+    let html = '';
+    ZONES.forEach((z) => {
+      const p = pressureAtDepth(z.depth);
+      const t = Math.round(tempAtDepth(z.depth) * 10) / 10;
+      const feet = fmt(z.depth * 3.28084);
+      const loadPct = Math.min(100, (p / pressureAtDepth(MAX_DEPTH)) * 100);
+      const isCurrent = z.depth === state.depth;
+      html += `<tr style="${isCurrent ? 'background: rgba(16,185,129,0.06);' : ''}">
+        <td class="zone-name">${z.name}${isCurrent ? ' <span class="accent-text">◄</span>' : ''}</td>
+        <td>${fmt(z.depth)}</td>
+        <td>${feet}</td>
+        <td class="accent-text">${p.toFixed(1)}</td>
+        <td>${t.toFixed(1)}</td>
+        <td class="bar-cell">
+          <div class="bar-bg"><div class="bar-fill" style="width:${loadPct}%"></div></div>
+        </td>
+      </tr>`;
+    });
+    tableBody.innerHTML = html;
+  }
+
+  // ---- Canvas rendering ----
+  function drawCanvas() {
+    const W = canvas.width;
+    const H = canvas.height;
+    const d = state.depth;
+    const p = pressureAtDepth(d);
+    const t = state.temp;
+
+    // Background gradient: surface light to abyss
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0a1a2e');
+    bg.addColorStop(0.15, '#071627');
+    bg.addColorStop(0.4, '#04101f');
+    bg.addColorStop(0.7, '#020812');
+    bg.addColorStop(1, '#000205');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Zone bands
+    const bandH = H / ZONES.length;
+    const bandColors = [
+      'rgba(56, 189, 248, 0.05)',
+      'rgba(59, 130, 246, 0.05)',
+      'rgba(99, 102, 241, 0.04)',
+      'rgba(139, 92, 246, 0.04)',
+      'rgba(16, 185, 129, 0.05)'
+    ];
+    ZONES.forEach((z, i) => {
+      const y1 = i * bandH;
+      ctx.fillStyle = bandColors[i];
+      ctx.fillRect(0, y1, W, bandH);
+      // separator lines
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.8)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, y1);
+      ctx.lineTo(W, y1);
+      ctx.stroke();
+
+      // zone label
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.font = '10px "Courier New", monospace';
+      ctx.fillText(z.short.toUpperCase(), 12, y1 + 16);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.fillText(fmt(z.depth) + ' m', 12, y1 + 30);
+    });
+
+    // Map depth to canvas y using sqrt scale for better visual distribution
+    function depthToY(depth) {
+      const frac = Math.sqrt(depth / MAX_DEPTH);
+      return frac * (H - 30) + 15;
+    }
+
+    // Pressure curve (accent green)
+    ctx.beginPath();
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#10b981';
+    ctx.shadowBlur = 8;
+    for (let x = 0; x <= W; x += 4) {
+      const frac = x / W;
+      const depthAt = frac * MAX_DEPTH;
+      const press = pressureAtDepth(depthAt);
+      const y = H - 15 - (press / pressureAtDepth(MAX_DEPTH)) * (H - 30);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Temperature curve (cyan)
+    ctx.beginPath();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    for (let x = 0; x <= W; x += 4) {
+      const frac = x / W;
+      const depthAt = frac * MAX_DEPTH;
+      const temp = tempAtDepth(depthAt);
+      const norm = (temp + 2) / 26; // -2..24 range
+      const y = H - 15 - norm * (H - 30);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Current depth marker — vertical line
+    const markerY = H - 15 - (p / pressureAtDepth(MAX_DEPTH)) * (H - 30);
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 4]);
+    ctx.moveTo(0, markerY);
+    ctx.lineTo(W, markerY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Marker dot
+    const markerX = Math.sqrt(d / MAX_DEPTH) * W;
+    ctx.beginPath();
+    ctx.fillStyle = '#10b981';
+    ctx.shadowColor = '#10b981';
+    ctx.shadowBlur = 15;
+    ctx.arc(markerX, markerY, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Marker pulse ring
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.arc(markerX, markerY, 15, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Depth scale on right
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.4)';
+    ctx.font = '9px "Courier New", monospace';
+    ctx.textAlign = 'right';
+    for (let dep = 0; dep <= MAX_DEPTH; dep += 2000) {
+      const y = H - 15 - (pressureAtDepth(dep) / pressureAtDepth(MAX_DEPTH)) * (H - 30);
+      ctx.fillText(fmt(dep) + 'm', W - 8, y - 3);
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.6)';
+      ctx.lineWidth = 1;
+      ctx.moveTo(W - 4, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    // Horizontal axis label
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
+    ctx.font = '9px "Courier New", monospace';
+    ctx.fillText('◄ DEPTH PROFILE · PRESSURE CURVE ►', 12, H - 6);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.6)';
+    ctx.fillText('TEMP CURVE', W - 8, 14);
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.8)';
+    ctx.fillText('PRESSURE', W - 8, 26);
+    ctx.textAlign = 'left';
+  }
+
+  // ---- CSV Export ----
+  function exportCSV() {
+    const rows = [];
+    rows.push('CAPITALGRID Deep Sea Descent Telemetry');
+    rows.push('Generated,' + new Date().toISOString());
+    rows.push('');
+    rows.push('Depth (m),Depth (ft),Pressure (atm),Temperature (°C),Force (kN/m²),Zone');
+    ZONES.forEach(z => {
+      const p = pressureAtDepth(z.depth);
+      const t = Math.round(tempAtDepth(z.depth) * 10) / 10;
+      rows.push([
+        z.depth,
+        Math.round(z.depth * 3.28084),
+        p.toFixed(2),
+        t.toFixed(1),
+        (p * 101.325).toFixed(1),
+        z.short
+      ].join(','));
+    });
+    rows.push('');
+    rows.push('Current Scenario,');
+    rows.push('Depth (m),' + state.depth);
+    rows.push('Depth (ft),' + Math.round(state.depth * 3.28084));
+    rows.push('Pressure (atm),' + pressureAtDepth(state.depth).toFixed(2));
+    rows.push('Temperature (°C),' + state.temp.toFixed(1));
+    rows.push('Compression Factor,' + (1 / Math.max(0.0001, 1 - (state.compression / 100) * 0.99)).toFixed(2));
+    rows.push('Zone,' + zoneForDepth(state.depth).short);
+
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'capitalgrid-deep-sea-telemetry-' + Date.now() + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('CSV telemetry exported');
+  }
+
+  // ---- Copy scenario link ----
+  function copyScenarioLink() {
+    const base = window.location.origin + window.location.pathname;
+    const params = new URLSearchParams();
+    params.set('depth', state.depth);
+    params.set('temp', state.temp.toFixed(1));
+    params.set('comp', state.compression);
+    const link = base + '?' + params.toString();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(() => {
+        showToast('Scenario link copied to clipboard');
+      }).catch(() => {
+        fallbackCopy(link);
+      });
+    } else {
+      fallbackCopy(link);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Scenario link copied to clipboard');
+    } catch (e) {
+      showToast('Copy failed — link in console');
+      console.log(text);
+    }
+    document.body.removeChild(ta);
+  }
+
+  // ---- Restore from URL params ----
+  function restoreFromParams() {
+    const params = new URLSearchParams(window.location.search);
+    const dParam = params.get('depth');
+    const tParam = params.get('temp');
+    const cParam = params.get('comp');
+    if (dParam !== null && !isNaN(Number(dParam))) {
+      const d = Math.max(0, Math.min(MAX_DEPTH, Number(dParam)));
+      state.depth = d;
+      depthSlider.value = d;
+      depthNumber.value = d;
+    }
+    if (tParam !== null && !isNaN(Number(tParam))) {
+      state.temp = Math.max(-2, Math.min(24, Number(tParam)));
+      state.tempOverride = true;
+      tempSlider.value = state.temp;
+    } else {
+      state.temp = Math.round(tempAtDepth(state.depth) * 10) / 10;
+      tempSlider.value = state.temp;
+    }
+    if (cParam !== null && !isNaN(Number(cParam))) {
+      state.compression = Math.max(0, Math.min(100, Number(cParam)));
+      compSlider.value = state.compression;
+    }
+  }
+
+  // ---- Event listeners ----
+  depthSlider.addEventListener('input', (e) => {
+    setDepth(Number(e.target.value));
+  });
+
+  depthNumber.addEventListener('input', (e) => {
+    let v = Number(e.target.value);
+    if (isNaN(v)) return;
+    v = Math.max(0, Math.min(MAX_DEPTH, v));
+    state.depth = v;
+    depthSlider.value = v;
+    if (!state.tempOverride) {
+      state.temp = Math.round(tempAtDepth(v) * 10) / 10;
+      tempSlider.value = state.temp;
+    }
+    updateAll();
+  });
+
+  depthNumber.addEventListener('blur', (e) => {
+    setDepth(Number(e.target.value) || 0);
+  });
+
+  tempSlider.addEventListener('input', (e) => {
+    state.tempOverride = true;
+    state.temp = Number(e.target.value);
+    updateAll();
+  });
+
+  compSlider.addEventListener('input', (e) => {
+    state.compression = Number(e.target.value);
+    updateAll();
+  });
+
+  document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+  document.getElementById('copyLinkBtn').addEventListener('click', copyScenarioLink);
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.tempOverride = false;
+    state.compression = 0;
+    compSlider.value = 0;
+    setDepth(0);
+    tempSlider.value = state.temp;
+    updateAll();
+    showToast('Workstation reset');
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      item.classList.toggle('open');
+    });
+  });
+
+  // ---- Init ----
+  function init() {
+    buildPresets();
+    restoreFromParams();
+    updateAll();
+  }
+
+  init();
+
+})();
+</script>
+
+</body>
+</html>
