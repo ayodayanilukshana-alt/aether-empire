@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · Glass Frog vs Poison Dart · Ball Maze Physics Duel</title>
+  <meta name="description" content="60FPS rigid-body physics rivalry simulation. Interactive workstation for Glass Frog vs Poison Dart ball maze physics duel.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/glass-frog-vs-poison-dart-epic-ball-maze-physics-duel.html">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    /* Header */
+    .brand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1rem;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand {
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #f43f5e;
+      font-weight: 600;
+    }
+    .brand span {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    .portal-link {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid #1e293b;
+      padding: 0.4rem 0.9rem;
+      border-radius: 30px;
+      transition: all 0.2s;
+    }
+    .portal-link:hover {
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      color: #f8fafc;
+    }
+    .subhead {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      max-width: 800px;
+      margin-bottom: 2rem;
+      border-left: 3px solid #f43f5e;
+      padding-left: 1rem;
+    }
+    /* Grid layout */
+    .workstation-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+    @media (max-width: 1024px) {
+      .workstation-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* Cards */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.75rem;
+    }
+    .card-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+    }
+    .team-badge {
+      display: flex;
+      gap: 0.6rem;
+    }
+    .badge-a {
+      background: #0f2e3a;
+      color: #2dd4bf;
+      border: 1px solid #2dd4bf40;
+      padding: 0.2rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-b {
+      background: #3a1a1f;
+      color: #f43f5e;
+      border: 1px solid #f43f5e40;
+      padding: 0.2rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    /* Controls */
+    .control-group {
+      margin-bottom: 1.2rem;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .control-label span:last-child {
+      color: #f1f5f9;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 5px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 5px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f43f5e;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 0 1px #f43f5e;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1.4rem 0 1rem;
+    }
+    .preset-btn {
+      background: #0f141e;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.4rem 0.9rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .preset-btn:hover {
+      border-color: #f43f5e;
+      color: #f43f5e;
+      background: #0b0f17;
+    }
+    .preset-btn.active {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 600;
+    }
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1.4rem;
+    }
+    .btn-primary, .btn-secondary {
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+      font-family: 'JetBrains Mono', monospace;
+      flex: 1 1 auto;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      color: #05070b;
+      border-color: #f43f5e;
+    }
+    .btn-primary:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+    }
+    .btn-secondary {
+      background: transparent;
+      border-color: #1e293b;
+      color: #cbd5e1;
+    }
+    .btn-secondary:hover {
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+    /* Canvas */
+    .canvas-container {
+      background: #05070b;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      padding: 0.75rem;
+      margin-bottom: 1.2rem;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #05070b;
+      border-radius: 6px;
+    }
+    /* KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 500px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .kpi-item {
+      background: #0f141e;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+    }
+    .kpi-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.2rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .kpi-value {
+      font-size: 1.2rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      color: #f8fafc;
+    }
+    .kpi-value.a { color: #2dd4bf; }
+    .kpi-value.b { color: #f43f5e; }
+    /* Table */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 2rem 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    th {
+      text-align: left;
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid #1e293b;
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.7rem;
+    }
+    td {
+      padding: 0.7rem 0.5rem;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+    tr:hover td {
+      background: #0f141e;
+    }
+    .analytics-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 1rem 0;
+    }
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+    .faq-question {
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 0.4rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+    }
+    .faq-answer {
+      color: #94a3b8;
+      font-size: 0.88rem;
+      padding-left: 0.2rem;
+      line-height: 1.6;
+    }
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      margin: 2rem 0;
+      background: #0b0f17;
+    }
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .footer {
+      border-top: 1px solid #1e293b;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      color: #64748b;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+    .footer a:hover {
+      color: #f43f5e;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 6px;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .small-mono {
+      font-size: 0.68rem;
+      color: #64748b;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f141e;
+      border: 1px solid #f43f5e;
+      color: #f1f5f9;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Brand bar -->
+  <div class="brand-bar">
+    <div class="brand">KINETICZEN <span>LABS</span></div>
+    <a href="./index.html" class="portal-link">← AETHER EMPIRE PORTAL</a>
+  </div>
+
+  <!-- Title -->
+  <h1>Glass Frog vs Poison Dart</h1>
+  <p class="subhead">Epic Ball Maze Physics Duel · 60FPS rigid-body rivalry simulation. Adjust maze turbulence, ball mass, and dash impulse to analyze the outcome.</p>
+
+  <!-- Workstation grid -->
+  <div class="workstation-grid">
+    <!-- Controls column -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Simulation Controls</h2>
+        <span class="small-mono"><span class="status-dot"></span>LIVE</span>
+      </div>
+
+      <div class="team-badge">
+        <span class="badge-a">GLASS FROG</span>
+        <span class="badge-b">POISON DART</span>
+      </div>
+
+      <div class="control-group" style="margin-top:1.2rem;">
+        <div class="control-label"><span>MAZE TURBULENCE</span><span id="turbulenceVal" class="mono">0.65</span></div>
+        <input type="range" id="turbulence" min="0" max="1" step="0.01" value="0.65">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>GLASS FROG MASS</span><span id="massAVal" class="mono">1.00</span></div>
+        <input type="range" id="massA" min="0.5" max="2.0" step="0.05" value="1.0">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>POISON DART MASS</span><span id="massBVal" class="mono">1.00</span></div>
+        <input type="range" id="massB" min="0.5" max="2.0" step="0.05" value="1.0">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>DASH IMPULSE (N)</span><span id="impulseVal" class="mono">4.5</span></div>
+        <input type="range" id="impulse" min="1" max="10" step="0.1" value="4.5">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>FRICTION COEFFICIENT</span><span id="frictionVal" class="mono">0.12</span></div>
+        <input type="range" id="friction" min="0.01" max="0.5" step="0.01" value="0.12">
+      </div>
+
+      <div class="preset-row">
+        <button class="preset-btn active" data-preset="default">DEFAULT</button>
+        <button class="preset-btn" data-preset="frog">FROG ADV</button>
+        <button class="preset-btn" data-preset="dart">DART ADV</button>
+        <button class="preset-btn" data-preset="turbulent">TURBULENT</button>
+        <button class="preset-btn" data-preset="precision">PRECISION</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="simulateBtn">▶ RUN SIMULATION</button>
+        <button class="btn-secondary" id="resetBtn">⟲ RESET</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" id="exportCsv">⬇ EXPORT CSV TELEMETRY</button>
+        <button class="btn-secondary" id="copyLink">🔗 COPY SCENARIO LINK</button>
+      </div>
+    </div>
+
+    <!-- Visualization column -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Ball Maze · Rigid-Body Physics</h2>
+        <span class="small-mono" id="fpsDisplay">-- FPS</span>
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="mazeCanvas" width="800" height="450"></canvas>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <div class="kpi-label">GLASS FROG POS</div>
+          <div class="kpi-value a mono" id="kpiApos">0.00</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">POISON DART POS</div>
+          <div class="kpi-value b mono" id="kpiBpos">0.00</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">LEADER</div>
+          <div class="kpi-value mono" id="kpiLeader">--</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">A VELOCITY</div>
+          <div class="kpi-value a mono" id="kpiAvel">0.00</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">B VELOCITY</div>
+          <div class="kpi-value b mono" id="kpiBvel">0.00</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">COLLISIONS</div>
+          <div class="kpi-value mono" id="kpiCollisions">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytical breakdown table -->
+  <div class="analytics-card">
+    <h2 style="font-size:1rem; text-transform:uppercase; letter-spacing:0.08em; color:#cbd5e1; margin-bottom:1.2rem; border-bottom:1px solid #1e293b; padding-bottom:0.75rem;">Analytical Breakdown · Physics Metrics</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>METRIC</th>
+            <th>GLASS FROG</th>
+            <th>POISON DART</th>
+            <th>DELTA</th>
+            <th>WINNER</th>
+          </tr>
+        </thead>
+        <tbody id="analyticsBody">
+          <!-- populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Video embed -->
+  <h2 style="font-size:1.1rem; font-weight:600; color:#f1f5f9; margin-bottom:1rem; letter-spacing:0.02em;">Watch the Duel</h2>
+  <div class="video-container">
+    <iframe src="https://www.youtube.com/embed/aZGPyQHDRx8" title="Glass Frog vs Poison Dart: Epic Ball Maze Physics Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card" style="margin-bottom:2rem;">
+    <h2 style="font-size:1rem; text-transform:uppercase; letter-spacing:0.08em; color:#cbd5e1; margin-bottom:1.2rem; border-bottom:1px solid #1e293b; padding-bottom:0.75rem;">Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <div class="faq-question">What does the Ball Maze Physics Duel simulate?</div>
+      <div class="faq-answer">The simulation models two competing rigid bodies (Glass Frog and Poison Dart) navigating a turbulent maze environment. Each ball is subject to mass, friction, and impulse forces, and their positions are tracked in real-time. The goal is to analyze which team's physical parameters yield better maze navigation performance.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How are the KPI values calculated?</div>
+      <div class="faq-answer">KPIs represent normalized positional progress (0 to 1) and instantaneous velocity magnitude from the physics integration. Leader is determined by which ball has the higher current position. Collisions count wall impacts during the simulation run.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Can I export the telemetry data?</div>
+      <div class="faq-answer">Yes. The "Export CSV Telemetry" button generates a CSV file containing the last simulation's frame-by-frame position, velocity, and collision data for both teams. The file is downloaded directly to your machine.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How does the scenario link work?</div>
+      <div class="faq-answer">The "Copy Scenario Link" button encodes your current slider configuration into the URL hash. You can share this link, and when opened, the workstation will automatically restore your exact parameter set.</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div>© KINETICZEN LABS · <a href="./index.html">Aether Empire Portal</a></div>
+    <div class="small-mono">Glass Frog vs Poison Dart · Epic Ball Maze Physics Duel</div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<!-- JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KINETICZEN LABS · Glass Frog vs Poison Dart · Ball Maze Physics Duel",
+  "description": "60FPS rigid-body physics rivalry simulation. Interactive workstation for Glass Frog vs Poison Dart ball maze physics duel with real-time parameter controls, canvas visualization, telemetry export, and analytical breakdown.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/glass-frog-vs-poison-dart-epic-ball-maze-physics-duel.html",
+  "applicationCategory": "SimulationGame",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "creator": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS"
+  },
+  "video": {
+    "@type": "VideoObject",
+    "name": "Glass Frog vs Poison Dart: Epic Ball Maze Physics Duel",
+    "description": "60FPS Matter.js rigid-body physics rivalry simulation.",
+    "embedUrl": "https://www.youtube.com/embed/aZGPyQHDRx8",
+    "thumbnailUrl": "https://img.youtube.com/vi/aZGPyQHDRx8/maxresdefault.jpg",
+    "uploadDate": "2025-01-01"
+  }
+}
+</script>
+
+<script>
+(function(){
+  // --- DOM references ---
+  const canvas = document.getElementById('mazeCanvas');
+  const ctx = canvas.getContext('2d');
+  const turbulenceSlider = document.getElementById('turbulence');
+  const massASlider = document.getElementById('massA');
+  const massBSlider = document.getElementById('massB');
+  const impulseSlider = document.getElementById('impulse');
+  const frictionSlider = document.getElementById('friction');
+  const turbulenceVal = document.getElementById('turbulenceVal');
+  const massAVal = document.getElementById('massAVal');
+  const massBVal = document.getElementById('massBVal');
+  const impulseVal = document.getElementById('impulseVal');
+  const frictionVal = document.getElementById('frictionVal');
+  const kpiApos = document.getElementById('kpiApos');
+  const kpiBpos = document.getElementById('kpiBpos');
+  const kpiLeader = document.getElementById('kpiLeader');
+  const kpiAvel = document.getElementById('kpiAvel');
+  const kpiBvel = document.getElementById('kpiBvel');
+  const kpiCollisions = document.getElementById('kpiCollisions');
+  const fpsDisplay = document.getElementById('fpsDisplay');
+  const analyticsBody = document.getElementById('analyticsBody');
+  const toast = document.getElementById('toast');
+  const simulateBtn = document.getElementById('simulateBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const exportCsvBtn = document.getElementById('exportCsv');
+  const copyLinkBtn = document.getElementById('copyLink');
+
+  // --- Physics state ---
+  const canvasW = 800, canvasH = 450;
+  const ballRadius = 14;
+
+  // Walls: array of {x, y, w, h} (maze walls)
+  let walls = [];
+
+  // Ball state
+  let ballA = {
+    x: 80, y: 80,
+    vx: 0, vy: 0,
+    mass: 1.0,
+    color: '#2dd4bf',
+    name: 'GLASS FROG'
+  };
+  let ballB = {
+    x: 720, y: 370,
+    vx: 0, vy: 0,
+    mass: 1.0,
+    color: '#f43f5e',
+    name: 'POISON DART'
+  };
+
+  let turbulence = 0.65;
+  let impulse = 4.5;
+  let friction = 0.12;
+
+  let simulationRunning = false;
+  let collisions = 0;
+  let frameCount = 0;
+  let lastFpsTime = performance.now();
+  let telemetry = []; // array of frame snapshots
+
+  // Build the maze walls (procedural grid barrier)
+  function buildMaze() {
+    walls = [];
+    // Outer boundary is implicitly handled by clamping
+    // Horizontal and vertical dividers
+    const W = canvasW, H = canvasH;
+    // Horizontal bars
+    walls.push({x: 100, y: 130, w: 200, h: 10});
+    walls.push({x: 500, y: 130, w: 200, h: 10});
+    walls.push({x: 300, y: 240, w: 200, h: 10});
+    walls.push({x: 100, y: 350, w: 200, h: 10});
+    walls.push({x: 500, y: 350, w: 200, h: 10});
+    // Vertical bars
+    walls.push({x: 200, y: 50, w: 10, h: 180});
+    walls.push({x: 590, y: 50, w: 10, h: 180});
+    walls.push({x: 200, y: 300, w: 10, h: 120});
+    walls.push({x: 590, y: 300, w: 10, h: 120});
+    // Central obstacle
+    walls.push({x: 380, y: 160, w: 40, h: 60});
+  }
+  buildMaze();
+
+  // --- Utility: show toast ---
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  // --- Update display values ---
+  function updateControlDisplay() {
+    turbulenceVal.textContent = parseFloat(turbulenceSlider.value).toFixed(2);
+    massAVal.textContent = parseFloat(massASlider.value).toFixed(2);
+    massBVal.textContent = parseFloat(massBSlider.value).toFixed(2);
+    impulseVal.textContent = parseFloat(impulseSlider.value).toFixed(2);
+    frictionVal.textContent = parseFloat(frictionSlider.value).toFixed(2);
+  }
+
+  // --- Read sliders into state ---
+  function readSliders() {
+    turbulence = parseFloat(turbulenceSlider.value);
+    impulse = parseFloat(impulseSlider.value);
+    friction = parseFloat(frictionSlider.value);
+    ballA.mass = parseFloat(massASlider.value);
+    ballB.mass = parseFloat(massBSlider.value);
+  }
+
+  // --- Reset simulation state ---
+  function resetSimulation() {
+    simulationRunning = false;
+    ballA.x = 80; ballA.y = 80;
+    ballA.vx = 0; ballA.vy = 0;
+    ballB.x = 720; ballB.y = 370;
+    ballB.vx = 0; ballB.vy = 0;
+    collisions = 0;
+    frameCount = 0;
+    telemetry = [];
+    readSliders();
+    updateKPIs();
+    draw();
+  }
+
+  // --- Update KPI readouts ---
+  function updateKPIs() {
+    const normA = Math.min(1, Math.max(0, (ballA.x + ballA.y) / (canvasW + canvasH)));
+    const normB = Math.min(1, Math.max(0, (ballB.x + ballB.y) / (canvasW + canvasH)));
+    kpiApos.textContent = normA.toFixed(4);
+    kpiBpos.textContent = normB.toFixed(4);
+    kpiAvel.textContent = Math.hypot(ballA.vx, ballA.vy).toFixed(3);
+    kpiBvel.textContent = Math.hypot(ballB.vx, ballB.vy).toFixed(3);
+    if (normA > normB + 0.001) kpiLeader.textContent = 'GLASS FROG';
+    else if (normB > normA + 0.001) kpiLeader.textContent = 'POISON DART';
+    else kpiLeader.textContent = 'TIE';
+    kpiLeader.style.color = (normA > normB + 0.001) ? '#2dd4bf' : (normB > normA + 0.001) ? '#f43f5e' : '#f1f5f9';
+    kpiCollisions.textContent = collisions;
+
+    // Update analytics table
+    const speedA = Math.hypot(ballA.vx, ballA.vy);
+    const speedB = Math.hypot(ballB.vx, ballB.vy);
+    const deltaPos = (normA - normB).toFixed(4);
+    const deltaSpeed = (speedA - speedB).toFixed(3);
+    const winnerPos = normA > normB + 0.001 ? 'GLASS FROG' : normB > normA + 0.001 ? 'POISON DART' : 'TIE';
+    const winnerSpeed = speedA > speedB + 0.01 ? 'GLASS FROG' : speedB > speedA + 0.01 ? 'POISON DART' : 'TIE';
+    analyticsBody.innerHTML = `
+      <tr><td>Normalized Position</td><td class="mono" style="color:#2dd4bf">${normA.toFixed(4)}</td><td class="mono" style="color:#f43f5e">${normB.toFixed(4)}</td><td class="mono">${deltaPos}</td><td>${winnerPos}</td></tr>
+      <tr><td>Velocity Magnitude</td><td class="mono" style="color:#2dd4bf">${speedA.toFixed(3)}</td><td class="mono" style="color:#f43f5e">${speedB.toFixed(3)}</td><td class="mono">${deltaSpeed}</td><td>${winnerSpeed}</td></tr>
+      <tr><td>Mass (kg)</td><td class="mono" style="color:#2dd4bf">${ballA.mass.toFixed(2)}</td><td class="mono" style="color:#f43f5e">${ballB.mass.toFixed(2)}</td><td class="mono">${(ballA.mass - ballB.mass).toFixed(2)}</td><td>${ballA.mass < ballB.mass ? 'GLASS FROG' : ballB.mass < ballA.mass ? 'POISON DART' : 'TIE'}</td></tr>
+      <tr><td>Impulse (N)</td><td class="mono" style="color:#2dd4bf">${impulse.toFixed(1)}</td><td class="mono" style="color:#f43f5e">${impulse.toFixed(1)}</td><td class="mono">0.0</td><td>SHARED</td></tr>
+      <tr><td>Friction Coeff</td><td class="mono" style="color:#2dd4bf">${friction.toFixed(2)}</td><td class="mono" style="color:#f43f5e">${friction.toFixed(2)}</td><td class="mono">0.00</td><td>SHARED</td></tr>
+      <tr><td>Collisions</td><td class="mono" style="color:#2dd4bf">-</td><td class="mono" style="color:#f43f5e">-</td><td class="mono">${collisions}</td><td>TOTAL</td></tr>
+    `;
+  }
+
+  // --- Collision detection with walls (AABB vs circle) ---
+  function resolveWallCollision(ball) {
+    let hit = false;
+    for (const wall of walls) {
+      // Find closest point on wall to ball center
+      const closestX = Math.max(wall.x, Math.min(ball.x, wall.x + wall.w));
+      const closestY = Math.max(wall.y, Math.min(ball.y, wall.y + wall.h));
+      const dx = ball.x - closestX;
+      const dy = ball.y - closestY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < ballRadius && dist > 0.001) {
+        hit = true;
+        const overlap = ballRadius - dist;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        // Push ball out
+        ball.x += nx * overlap;
+        ball.y += ny * overlap;
+        // Reflect velocity
+        const vn = ball.vx * nx + ball.vy * ny;
+        if (vn < 0) {
+          ball.vx -= 2 * vn * nx;
+          ball.vy -= 2 * vn * ny;
+          // Apply friction on bounce
+          ball.vx *= (1 - friction);
+          ball.vy *= (1 - friction);
+        }
+      }
+    }
+    // Boundary collisions
+    if (ball.x - ballRadius < 0) { ball.x = ballRadius; ball.vx = Math.abs(ball.vx) * (1 - friction); hit = true; }
+    if (ball.x + ballRadius > canvasW) { ball.x = canvasW - ballRadius; ball.vx = -Math.abs(ball.vx) * (1 - friction); hit = true; }
+    if (ball.y - ballRadius < 0) { ball.y = ballRadius; ball.vy = Math.abs(ball.vy) * (1 - friction); hit = true; }
+    if (ball.y + ballRadius > canvasH) { ball.y = canvasH - ballRadius; ball.vy = -Math.abs(ball.vy) * (1 - friction); hit = true; }
+    return hit;
+  }
+
+  // --- Physics step ---
+  function physicsStep() {
+    if (!simulationRunning) return;
+
+    const dt = 1/60;
+
+    // Apply turbulence as random acceleration
+    ballA.vx += (Math.random() - 0.5) * turbulence * 3.0;
+    ballA.vy += (Math.random() - 0.5) * turbulence * 3.0;
+    ballB.vx += (Math.random() - 0.5) * turbulence * 3.0;
+    ballB.vy += (Math.random() - 0.5) * turbulence * 3.0;
+
+    // Apply impulse toward the center (dash toward finish area)
+    const targetAX = canvasW * 0.85, targetAY = canvasH * 0.5;
+    const targetBX = canvasW * 0.15, targetBY = canvasH * 0.5;
+    const dirAx = targetAX - ballA.x, dirAy = targetAY - ballA.y;
+    const distA = Math.hypot(dirAx, dirAy) || 1;
+    ballA.vx += (dirAx / distA) * impulse * 0.08;
+    ballA.vy += (dirAy / distA) * impulse * 0.08;
+
+    const dirBx = targetBX - ballB.x, dirBy = targetBY - ballB.y;
+    const distB = Math.hypot(dirBx, dirBy) || 1;
+    ballB.vx += (dirBx / distB) * impulse * 0.08;
+    ballB.vy += (dirBy / distB) * impulse * 0.08;
+
+    // Apply friction
+    ballA.vx *= (1 - friction * 0.5);
+    ballA.vy *= (1 - friction * 0.5);
+    ballB.vx *= (1 - friction * 0.5);
+    ballB.vy *= (1 - friction * 0.5);
+
+    // Mass affects acceleration (heavier = harder to move)
+    ballA.vx *= (1 / Math.sqrt(ballA.mass));
+    ballA.vy *= (1 / Math.sqrt(ballA.mass));
+    ballB.vx *= (1 / Math.sqrt(ballB.mass));
+    ballB.vy *= (1 / Math.sqrt(ballB.mass));
+
+    // Integrate position
+    ballA.x += ballA.vx * dt * 60;
+    ballA.y += ballA.vy * dt * 60;
+    ballB.x += ballB.vx * dt * 60;
+    ballB.y += ballB.vy * dt * 60;
+
+    // Wall collisions
+    if (resolveWallCollision(ballA)) collisions++;
+    if (resolveWallCollision(ballB)) collisions++;
+
+    // Ball-to-ball collision (simple elastic)
+    const dx = ballB.x - ballA.x;
+    const dy = ballB.y - ballA.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < ballRadius * 2 && dist > 0.001) {
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const overlap = ballRadius * 2 - dist;
+      ballA.x -= nx * overlap * 0.5;
+      ballA.y -= ny * overlap * 0.5;
+      ballB.x += nx * overlap * 0.5;
+      ballB.y += ny * overlap * 0.5;
+      // Relative velocity
+      const dvx = ballB.vx - ballA.vx;
+      const dvy = ballB.vy - ballA.vy;
+      const vn = dvx * nx + dvy * ny;
+      if (vn < 0) {
+        const restitution = 0.7;
+        const impulseMag = -(1 + restitution) * vn / (1/ballA.mass + 1/ballB.mass);
+        ballA.vx -= (impulseMag / ballA.mass) * nx;
+        ballA.vy -= (impulseMag / ballA.mass) * ny;
+        ballB.vx += (impulseMag / ballB.mass) * nx;
+        ballB.vy += (impulseMag / ballB.mass) * ny;
+        collisions++;
+      }
+    }
+
+    // Cap velocity
+    const maxVel = 8;
+    ballA.vx = Math.max(-maxVel, Math.min(maxVel, ballA.vx));
+    ballA.vy = Math.max(-maxVel, Math.min(maxVel, ballA.vy));
+    ballB.vx = Math.max(-maxVel, Math.min(maxVel, ballB.vx));
+    ballB.vy = Math.max(-maxVel, Math.min(maxVel, ballB.vy));
+
+    // Clamp positions
+    ballA.x = Math.max(ballRadius, Math.min(canvasW - ballRadius, ballA.x));
+    ballA.y = Math.max(ballRadius, Math.min(canvasH - ballRadius, ballA.y));
+    ballB.x = Math.max(ballRadius, Math.min(canvasW - ballRadius, ballB.x));
+    ballB.y = Math.max(ballRadius, Math.min(canvasH - ballRadius, ballB.y));
+
+    // Telemetry snapshot
+    frameCount++;
+    if (frameCount % 3 === 0) {
+      telemetry.push({
+        frame: frameCount,
+        ax: ballA.x.toFixed(2), ay: ballA.y.toFixed(2),
+        avx: ballA.vx.toFixed(3), avy: ballA.vy.toFixed(3),
+        bx: ballB.x.toFixed(2), by: ballB.y.toFixed(2),
+        bvx: ballB.vx.toFixed(3), bvy: ballB.vy.toFixed(3),
+        collisions: collisions
+      });
+    }
+
+    updateKPIs();
+  }
+
+  // --- Draw function ---
+  function draw() {
+    ctx.clearRect(0, 0, canvasW, canvasH);
+
+    // Grid lines
+    ctx.strokeStyle = '#0f141e';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < canvasW; i += 40) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, canvasH);
+      ctx.stroke();
+    }
+    for (let i = 0; i < canvasH; i += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, i);
+      ctx.lineTo(canvasW, i);
+      ctx.stroke();
+    }
+
+    // Walls
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    for (const wall of walls) {
+      ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+      ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+    }
+
+    // Target zones
+    ctx.fillStyle = 'rgba(45, 212, 191, 0.12)';
+    ctx.fillRect(canvasW - 60, canvasH/2 - 30, 50, 60);
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
+    ctx.fillRect(10, canvasH/2 - 30, 50, 60);
+
+    // Balls
+    // Glass Frog (teal)
+    ctx.shadowColor = ballA.color;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(ballA.x, ballA.y, ballRadius, 0, Math.PI * 2);
+    ctx.fillStyle = ballA.color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#0b0f17';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Poison Dart (rose)
+    ctx.shadowColor = ballB.color;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(ballB.x, ballB.y, ballRadius, 0, Math.PI * 2);
+    ctx.fillStyle = ballB.color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#0b0f17';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Labels
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('GLASS FROG', ballA.x + 18, ballA.y - 10);
+    ctx.fillText('POISON DART', ballB.x + 18, ballB.y - 10);
+  }
+
+  // --- Main animation loop ---
+  let animationId = null;
+  let lastTimestamp = 0;
+
+  function loop(timestamp) {
+    if (lastTimestamp === 0) lastTimestamp = timestamp;
+    const elapsed = timestamp - lastTimestamp;
+
+    // Physics at ~60fps
+    physicsStep();
+
+    // Draw every frame
+    draw();
+
+    // FPS counter
+    frameCount++;
+    if (timestamp - lastFpsTime >= 500) {
+      const fps = Math.round((frameCount * 1000) / (timestamp - lastFpsTime));
+      fpsDisplay.textContent = fps + ' FPS';
+      frameCount = 0;
+      lastFpsTime = timestamp;
+    }
+
+    animationId = requestAnimationFrame(loop);
+  }
+
+  // --- Start / stop simulation ---
+  function startSimulation() {
+    if (animationId) cancelAnimationFrame(animationId);
+    simulationRunning = true;
+    lastTimestamp = 0;
+    lastFpsTime = performance.now();
+    frameCount = 0;
+    // Initial telemetry
+    telemetry.push({
+      frame: 0,
+      ax: ballA.x.toFixed(2), ay: ballA.y.toFixed(2),
+      avx: '0.000', avy: '0.000',
+      bx: ballB.x.toFixed(2), by: ballB.y.toFixed(2),
+      bvx: '0.000', bvy: '0.000',
+      collisions: 0
+    });
+    animationId = requestAnimationFrame(loop);
+  }
+
+  // --- Event listeners ---
+  turbulenceSlider.addEventListener('input', () => {
+    updateControlDisplay();
+    readSliders();
+    if (!simulationRunning) { updateKPIs(); draw(); }
+  });
+  massASlider.addEventListener('input', () => {
+    updateControlDisplay();
+    readSliders();
+    if (!simulationRunning) { updateKPIs(); draw(); }
+  });
+  massBSlider.addEventListener('input', () => {
+    updateControlDisplay();
+    readSliders();
+    if (!simulationRunning) { updateKPIs(); draw(); }
+  });
+  impulseSlider.addEventListener('input', () => {
+    updateControlDisplay();
+    readSliders();
+    if (!simulationRunning) { updateKPIs(); draw(); }
+  });
+  frictionSlider.addEventListener('input', () => {
+    updateControlDisplay();
+    readSliders();
+    if (!simulationRunning) { updateKPIs(); draw(); }
+  });
+
+  simulateBtn.addEventListener('click', () => {
+    resetSimulation();
+    startSimulation();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    if (animationId) cancelAnimationFrame(animationId);
+    animationId = null;
+    resetSimulation();
+  });
+
+  // --- Presets ---
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const preset = btn.dataset.preset;
+      if (preset === 'default') {
+        turbulenceSlider.value = 0.65; massASlider.value = 1.0; massBSlider.value = 1.0;
+        impulseSlider.value = 4.5; frictionSlider.value = 0.12;
+      } else if (preset === 'frog') {
+        turbulenceSlider.value = 0.4; massASlider.value = 0.7; massBSlider.value = 1.6;
+        impulseSlider.value = 6.0; frictionSlider.value = 0.08;
+      } else if (preset === 'dart') {
+        turbulenceSlider.value = 0.4; massASlider.value = 1.6; massBSlider.value = 0.7;
+        impulseSlider.value = 6.0; frictionSlider.value = 0.08;
+      } else if (preset === 'turbulent') {
+        turbulenceSlider.value = 0.95; massASlider.value = 1.0; massBSlider.value = 1.0;
+        impulseSlider.value = 3.0; frictionSlider.value = 0.3;
+      } else if (preset === 'precision') {
+        turbulenceSlider.value = 0.1; massASlider.value = 1.2; massBSlider.value = 1.2;
+        impulseSlider.value = 8.0; frictionSlider.value = 0.05;
+      }
+      updateControlDisplay();
+      readSliders();
+      if (simulationRunning) {
+        resetSimulation();
+        startSimulation();
+      } else {
+        resetSimulation();
+      }
+    });
+  });
+
+  // --- Export CSV ---
+  exportCsvBtn.addEventListener('click', () => {
+    if (telemetry.length === 0) {
+      // Generate a small synthetic telemetry if no sim has run
+      const header = 'frame,ax,ay,avx,avy,bx,by,bvx,bvy,collisions\n';
+      const row = '0,80.00,80.00,0.000,0.000,720.00,370.00,0.000,0.000,0\n';
+      const blob = new Blob([header + row], {type: 'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kineticzen_frog_vs_dart_telemetry.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported (baseline)');
+      return;
+    }
+    const header = 'frame,ax,ay,avx,avy,bx,by,bvx,bvy,collisions\n';
+    const rows = telemetry.map(t =>
+      `${t.frame},${t.ax},${t.ay},${t.avx},${t.avy},${t.bx},${t.by},${t.bvx},${t.bvy},${t.collisions}`
+    ).join('\n');
+    const blob = new Blob([header + rows], {type: 'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kineticzen_frog_vs_dart_telemetry.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('CSV exported · ' + telemetry.length + ' frames');
+  });
+
+  // --- Copy scenario link ---
+  copyLinkBtn.addEventListener('click', () => {
+    const params = new URLSearchParams();
+    params.set('t', turbulenceSlider.value);
+    params.set('ma', massASlider.value);
+    params.set('mb', massBSlider.value);
+    params.set('i', impulseSlider.value);
+    params.set('f', frictionSlider.value);
+    const hash = params.toString();
+    const url = window.location.origin + window.location.pathname + '#' + hash;
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('Scenario link copied to clipboard');
+    }).catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Scenario link copied');
+    });
+  });
+
+  // --- Load scenario from URL hash ---
+  function loadFromHash() {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const params = new URLSearchParams(hash);
+    if (params.has('t')) turbulenceSlider.value = params.get('t');
+    if (params.has('ma')) massASlider.value = params.get('ma');
+    if (params.has('mb')) massBSlider.value = params.get('mb');
+    if (params.has('i')) impulseSlider.value = params.get('i');
+    if (params.has('f')) frictionSlider.value = params.get('f');
+    updateControlDisplay();
+    readSliders();
+    // Remove active preset highlight
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  // --- Init ---
+  function init() {
+    updateControlDisplay();
+    readSliders();
+    loadFromHash();
+    resetSimulation();
+    // Start with a static draw, simulation only runs on button press
+    draw();
+    updateKPIs();
+  }
+
+  init();
+
+  // Cleanup on page unload
+  window.addEventListener('beforeunload', () => {
+    if (animationId) cancelAnimationFrame(animationId);
+  });
+})();
+</script>
+</body>
+</html>
