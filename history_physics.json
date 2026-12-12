@@ -58,7 +58,8 @@
     "Octopus vs Squid: Ink Ball Maze Physics Duel!",
     "Swordfish vs Marlin: Epic Ball Maze Physics Duel!",
     "Lava vs Squid: Molten Ball Maze Physics Duel!",
-    "Glass Frog vs Poison Dart: Epic Ball Maze Physics Duel"
+    "Glass Frog vs Poison Dart: Epic Ball Maze Physics Duel",
+    "Black Mamba vs King Cobra: Venom Ball Arena Duel"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -73,12 +74,6 @@
   "used_domains": [],
   "playlist_id": "PLa-eIeoLvXlk",
   "published_videos": [
-    {
-      "video_id": "n7uOO77hFfQ",
-      "title": "Samurai vs Cowboy: Blade & Bullet Ball Maze Physics #shorts",
-      "published_at": 1795311352,
-      "ab_tested": true
-    },
     {
       "video_id": "O_7IGH7yIec",
       "title": "Pikachu vs Agumon: Electric vs Fire Ball Maze Physics Duel #shorts",
@@ -304,12 +299,19 @@
     {
       "video_id": "4uJ8gTHaHns",
       "title": "Lava vs Squid: Molten Ball Maze Physics Duel! #shorts",
-      "published_at": 1797010802
+      "published_at": 1797010802,
+      "ab_tested": true
     },
     {
       "video_id": "aZGPyQHDRx8",
       "title": "Glass Frog vs Poison Dart: Epic Ball Maze Physics Duel #shorts",
-      "published_at": 1797039407
+      "published_at": 1797039407,
+      "ab_tested": true
+    },
+    {
+      "video_id": "2siJKZuHoqQ",
+      "title": "Black Mamba vs King Cobra: Venom Ball Arena Duel #shorts",
+      "published_at": 1797097262
     }
   ]
 }
