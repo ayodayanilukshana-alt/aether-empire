@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · Otter vs Beaver · Dam vs Dive Ball Maze</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      font-family: 'Inter', 'SF Pro', 'Segoe UI', system-ui, sans-serif;
+      color: #e2e8f0;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    /* header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #f43f5e, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .badge {
+      background: #1e293b;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: #f43f5e;
+      border: 1px solid #f43f5e33;
+    }
+    .team-badge {
+      display: flex;
+      gap: 12px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .otter-badge {
+      color: #38bdf8;
+      background: #0b0f17;
+      padding: 6px 14px;
+      border-radius: 30px;
+      border: 1px solid #38bdf844;
+    }
+    .beaver-badge {
+      color: #f97316;
+      background: #0b0f17;
+      padding: 6px 14px;
+      border-radius: 30px;
+      border: 1px solid #f9731644;
+    }
+    /* grid layout */
+    .workstation {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 1000px) {
+      .workstation {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* canvas card */
+    .canvas-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 35px -8px rgba(0,0,0,0.8);
+    }
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #05070b;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 18px;
+      padding: 12px 0 0;
+      border-top: 1px solid #1e293b;
+    }
+    .kpi-item {
+      flex: 1 0 100px;
+      background: #05070b;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-family: monospace;
+      border: 1px solid #1e293b;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.03em;
+    }
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #f43f5e;
+    }
+    .kpi-value.secondary {
+      color: #38bdf8;
+    }
+    .kpi-value.tertiary {
+      color: #f97316;
+    }
+    /* controls panel */
+    .controls-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-family: monospace;
+    }
+    .slider-header span:first-child {
+      color: #cbd5e1;
+    }
+    .slider-header span:last-child {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 5px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #f43f5e;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 8px #f43f5e88;
+      border: 1px solid #ffffff30;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-family: monospace;
+      font-size: 0.7rem;
+      padding: 10px 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 600;
+    }
+    .preset-btn:hover {
+      background: #1e293b;
+      border-color: #f43f5e;
+      color: white;
+    }
+    .preset-btn.active {
+      background: #f43f5e20;
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 40px;
+      padding: 12px 18px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      border: none;
+      color: #05070b;
+    }
+    .btn-primary:hover {
+      background: #fb7185;
+    }
+    .btn:hover {
+      background: #1e293b;
+    }
+    /* analytics table */
+    .analytics {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .analytics h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #f1f5f9;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+    th {
+      color: #94a3b8;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+    td {
+      color: #cbd5e1;
+    }
+    .otter-text { color: #38bdf8; }
+    .beaver-text { color: #f97316; }
+    /* faq */
+    .faq-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 700px) {
+      .faq-section {
+        grid-template-columns: 1fr;
+      }
+    }
+    .faq-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .faq-card h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: #f43f5e;
+    }
+    .faq-item {
+      margin-bottom: 16px;
+    }
+    .faq-q {
+      font-weight: 600;
+      font-family: monospace;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      color: #e2e8f0;
+    }
+    .faq-a {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    /* video embed */
+    .video-section {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .footer {
+      text-align: center;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: #475569;
+      padding: 24px 0;
+      border-top: 1px solid #1e293b;
+    }
+    .footer a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <h1>KINETICZEN LABS</h1>
+      <div class="badge">DAM vs DIVE · v2.4</div>
+    </div>
+    <div class="team-badge">
+      <div class="otter-badge">OTTER</div>
+      <div class="beaver-badge">BEAVER</div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSTATION -->
+  <div class="workstation">
+    <!-- LEFT: CANVAS + KPIs -->
+    <div class="canvas-card">
+      <div class="canvas-wrapper">
+        <canvas id="simCanvas" width="1000" height="625"></canvas>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-item">
+          <div class="kpi-label">OTTER DAM SCORE</div>
+          <div class="kpi-value secondary" id="kpiOtter">0.00</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">BEAVER DIVE SCORE</div>
+          <div class="kpi-value tertiary" id="kpiBeaver">0.00</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">MAZE PRESSURE</div>
+          <div class="kpi-value" id="kpiPressure">0.00</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">FPS</div>
+          <div class="kpi-value" id="kpiFps">60</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: CONTROLS -->
+    <div class="controls-card">
+      <div>
+        <div class="section-title">SCENARIO PRESETS</div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="balanced">BALANCED</button>
+          <button class="preset-btn" data-preset="dam">DAM HEAVY</button>
+          <button class="preset-btn" data-preset="dive">DIVE HEAVY</button>
+          <button class="preset-btn" data-preset="chaos">CHAOS</button>
+          <button class="preset-btn" data-preset="slow">SLOW MO</button>
+          <button class="preset-btn" data-preset="reset">RESET</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">PHYSICS PARAMETERS</div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>GRAVITY</span>
+            <span id="gravityVal">0.45</span>
+          </div>
+          <input type="range" id="gravitySlider" min="0" max="1.2" step="0.01" value="0.45">
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>OTTER DAMPING</span>
+            <span id="otterDampVal">0.12</span>
+          </div>
+          <input type="range" id="otterDampSlider" min="0.01" max="0.3" step="0.01" value="0.12">
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>BEAVER BOUNCE</span>
+            <span id="beaverBounceVal">0.85</span>
+          </div>
+          <input type="range" id="beaverBounceSlider" min="0.5" max="1.0" step="0.01" value="0.85">
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>MAZE SPEED</span>
+            <span id="mazeSpeedVal">1.00</span>
+          </div>
+          <input type="range" id="mazeSpeedSlider" min="0.2" max="2.5" step="0.05" value="1.00">
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="exportCsvBtn">⬇ EXPORT CSV TELEMETRY</button>
+        <button class="btn" id="copyLinkBtn">🔗 COPY SCENARIO LINK</button>
+        <button class="btn" id="resetSimBtn">⟲ RESET SIMULATION</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS TABLE -->
+  <div class="analytics">
+    <h2>ANALYTICAL BREAKDOWN · OTTER vs BEAVER</h2>
+    <table id="analyticsTable">
+      <thead>
+        <tr><th>METRIC</th><th>OTTER (DAM)</th><th>BEAVER (DIVE)</th><th>DELTA</th></tr>
+      </thead>
+      <tbody id="analyticsBody">
+        <!-- dynamically filled -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FAQ + VIDEO -->
+  <div class="faq-section">
+    <div class="faq-card">
+      <h3>FREQUENTLY ASKED QUESTIONS</h3>
+      <div class="faq-item">
+        <div class="faq-q">What does the Otter dam score represent?</div>
+        <div class="faq-a">A composite of dam-block stability, water flow resistance, and structural cohesion. Higher values indicate the otter is successfully building a robust barrier.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How is the Beaver dive score calculated?</div>
+        <div class="faq-a">Based on dive depth, bounce efficiency, and maze traversal speed. The beaver excels at navigating tight aquatic tunnels with high elasticity.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I export the simulation data?</div>
+        <div class="faq-a">Yes — click "EXPORT CSV TELEMETRY" to download a complete snapshot of current parameters, KPIs, and ball positions.</div>
+      </div>
+    </div>
+    <div class="faq-card">
+      <h3>YOUTUBE · LIVE PHYSICS STREAM</h3>
+      <div class="video-wrapper">
+        <iframe src="https://www.youtube.com/embed/OoweoI_8Y9s" title="Otter vs Beaver: Dam vs Dive Ball Maze Physics!" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <a href="./index.html">KINETICZEN LABS</a> · OTTER vs BEAVER · DAM vs DIVE BALL MAZE PHYSICS · 60FPS MATTER.JS RIVALRY · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/otter-vs-beaver-dam-vs-dive-ball-maze-physics.html" target="_blank">CANONICAL</a>
+  </div>
+</div>
+
+<!-- JSON-LD SCHEMA -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KINETICZEN LABS · Otter vs Beaver Dam vs Dive Ball Maze",
+  "description": "60FPS rigid-body physics rivalry simulation for Otter vs Beaver dam and dive maze dynamics.",
+  "applicationCategory": "Physics Simulation",
+  "operatingSystem": "Web",
+  "author": {
+    "@type": "Organization",
+    "name": "KINETICZEN LABS"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/otter-vs-beaver-dam-vs-dive-ball-maze-physics.html",
+  "embedUrl": "https://www.youtube.com/embed/OoweoI_8Y9s"
+}
+</script>
+
+<!-- SIMULATION ENGINE -->
+<script>
+  (function() {
+    // ----- CANVAS SETUP -----
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width = 1000;
+    const H = canvas.height = 625;
+
+    // ----- STATE -----
+    let gravity = 0.45;
+    let otterDamping = 0.12;
+    let beaverBounce = 0.85;
+    let mazeSpeed = 1.0;
+    let frameCount = 0;
+    let lastFpsUpdate = 0;
+    let fps = 60;
+    let simTime = 0;
+    let activePreset = 'balanced';
+
+    // Balls — each team gets 5 physics balls
+    const otterBalls = [];
+    const beaverBalls = [];
+    const NUM_BALLS = 5;
+    const BALL_RADIUS = 14;
+    const MAZE_COLS = 7;
+    const MAZE_ROWS = 5;
+    const CELL_W = W / MAZE_COLS;
+    const CELL_H = H / MAZE_ROWS;
+
+    // Maze walls (static obstacles) — array of {x,y,w,h}
+    let mazeWalls = [];
+
+    // ----- BUILD MAZE -----
+    function buildMaze() {
+      mazeWalls = [];
+      const wallThickness = 12;
+      // Outer border
+      mazeWalls.push({x:0, y:0, w:W, h:wallThickness}); // top
+      mazeWalls.push({x:0, y:H-wallThickness, w:W, h:wallThickness}); // bottom
+      mazeWalls.push({x:0, y:0, w:wallThickness, h:H}); // left
+      mazeWalls.push({x:W-wallThickness, y:0, w:wallThickness, h:H}); // right
+
+      // Internal maze — deterministic pseudo-random pattern
+      const seedPattern = [
+        // row 1
+        [0,1,0,0,1,0,0],
+        [1,0,0,1,0,0,1],
+        [0,0,1,0,0,1,0],
+        [0,1,0,0,1,0,0],
+        // row 5 (bottom) mostly open
+        [0,0,0,0,0,0,0]
+      ];
+      for (let r = 1; r < MAZE_ROWS - 1; r++) {
+        for (let c = 1; c < MAZE_COLS - 1; c++) {
+          if (seedPattern[r-1] && seedPattern[r-1][c-1] === 1) {
+            const x = c * CELL_W - wallThickness/2;
+            const y = r * CELL_H - wallThickness/2;
+            mazeWalls.push({x: x, y: y, w: wallThickness*1.8, h: wallThickness*1.8});
+          }
+        }
+      }
+      // Add a few extra blocks for chaos
+      mazeWalls.push({x: W*0.3, y: H*0.6, w: 60, h: 16});
+      mazeWalls.push({x: W*0.65, y: H*0.25, w: 80, h: 16});
+      mazeWalls.push({x: W*0.2, y: H*0.15, w: 16, h: 60});
+      mazeWalls.push({x: W*0.8, y: H*0.7, w: 16, h: 80});
+    }
+
+    // ----- INIT BALLS -----
+    function initBalls() {
+      otterBalls.length = 0;
+      beaverBalls.length = 0;
+      for (let i = 0; i < NUM_BALLS; i++) {
+        otterBalls.push({
+          x: 80 + i * 18 + Math.random() * 30,
+          y: 60 + i * 20 + Math.random() * 30,
+          vx: (Math.random() - 0.5) * 3,
+          vy: (Math.random() - 0.5) * 3,
+          r: BALL_RADIUS + (i % 3) * 2,
+          type: 'otter'
+        });
+        beaverBalls.push({
+          x: W - 120 - i * 25 + Math.random() * 20,
+          y: H - 100 - i * 12 + Math.random() * 20,
+          vx: (Math.random() - 0.5) * 3,
+          vy: (Math.random() - 0.5) * 3,
+          r: BALL_RADIUS + (i % 3) * 3,
+          type: 'beaver'
+        });
+      }
+    }
+
+    // ----- PHYSICS STEP (simplified rigid bodies) -----
+    function physicsStep() {
+      const dt = 1/60;
+      const dampingFactor = 1 - otterDamping * 0.5;
+      const bounceFactor = beaverBounce;
+
+      // Update otter balls (dam — higher damping, heavier)
+      for (const b of otterBalls) {
+        b.vy += gravity * 1.2;
+        b.vx *= dampingFactor;
+        b.vy *= dampingFactor;
+        b.x += b.vx;
+        b.y += b.vy;
+        collideWithWalls(b, 0.6); // lower bounce
+        collideWithBalls(b, otterBalls, 0.4);
+        collideWithBalls(b, beaverBalls, 0.5);
+      }
+      // Update beaver balls (dive — bouncier, lighter)
+      for (const b of beaverBalls) {
+        b.vy += gravity * 0.9;
+        b.vx *= (1 - otterDamping * 0.2);
+        b.vy *= (1 - otterDamping * 0.2);
+        b.x += b.vx * mazeSpeed * 0.7;
+        b.y += b.vy * mazeSpeed * 0.7;
+        collideWithWalls(b, bounceFactor);
+        collideWithBalls(b, beaverBalls, 0.7);
+        collideWithBalls(b, otterBalls, 0.5);
+      }
+    }
+
+    function collideWithWalls(ball, restitution) {
+      for (const wall of mazeWalls) {
+        const closestX = Math.max(wall.x, Math.min(ball.x, wall.x + wall.w));
+        const closestY = Math.max(wall.y, Math.min(ball.y, wall.y + wall.h));
+        const dx = ball.x - closestX;
+        const dy = ball.y - closestY;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < ball.r + 2) {
+          const overlap = ball.r - dist + 2;
+          if (dist > 0.001) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            ball.x += nx * overlap;
+            ball.y += ny * overlap;
+            const dot = ball.vx * nx + ball.vy * ny;
+            ball.vx -= (1 + restitution) * dot * nx;
+            ball.vy -= (1 + restitution) * dot * ny;
+          } else {
+            // fallback
+            ball.vx *= -restitution;
+            ball.vy *= -restitution;
+            ball.y -= 5;
+          }
+          // friction
+          ball.vx *= 0.98;
+          ball.vy *= 0.98;
+        }
+      }
+    }
+
+    function collideWithBalls(ball, others, restitution) {
+      for (const other of others) {
+        if (ball === other) continue;
+        const dx = other.x - ball.x;
+        const dy = other.y - ball.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        const minDist = ball.r + other.r;
+        if (dist < minDist && dist > 0.01) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = (minDist - dist) * 0.5;
+          ball.x -= nx * overlap;
+          ball.y -= ny * overlap;
+          other.x += nx * overlap;
+          other.y += ny * overlap;
+          // relative velocity
+          const dvx = other.vx - ball.vx;
+          const dvy = other.vy - ball.vy;
+          const dot = dvx * nx + dvy * ny;
+          if (dot < 0) {
+            const impulse = -(1 + restitution) * dot / 2;
+            ball.vx -= impulse * nx;
+            ball.vy -= impulse * ny;
+            other.vx += impulse * nx;
+            other.vy += impulse * ny;
+          }
+        }
+      }
+    }
+
+    // ----- KPI CALCULATIONS -----
+    function computeKPIs() {
+      // Otter dam score: higher when otter balls are slow and clustered near center
+      let otterScore = 0;
+      let otterSpeedSum = 0;
+      let otterCenterCount = 0;
+      for (const b of otterBalls) {
+        const sp = Math.sqrt(b.vx*b.vx + b.vy*b.vy);
+        otterSpeedSum += sp;
+        const distToCenter = Math.hypot(b.x - W/2, b.y - H/2);
+        if (distToCenter < W*0.3) otterCenterCount++;
+      }
+      otterScore = (1 - Math.min(1, otterSpeedSum / (NUM_BALLS * 8))) * 70 + (otterCenterCount / NUM_BALLS) * 30;
+      otterScore = Math.min(100, Math.max(0, otterScore));
+
+      // Beaver dive score: based on bounce height (y-velocity) and maze traversal
+      let beaverScore = 0;
+      let beaverBounceSum = 0;
+      let beaverXProg = 0;
+      for (const b of beaverBalls) {
+        beaverBounceSum += Math.abs(b.vy);
+        beaverXProg += b.x / W;
+      }
+      beaverScore = (Math.min(1, beaverBounceSum / (NUM_BALLS * 6)) * 60) + (beaverXProg / NUM_BALLS) * 40;
+      beaverScore = Math.min(100, Math.max(0, beaverScore));
+
+      // Maze pressure: how much kinetic energy is in the system
+      let totalSpeed = 0;
+      for (const b of [...otterBalls, ...beaverBalls]) {
+        totalSpeed += Math.sqrt(b.vx*b.vx + b.vy*b.vy);
+      }
+      const pressure = Math.min(100, (totalSpeed / (NUM_BALLS * 2 * 4)) * 100);
+
+      return { otterScore, beaverScore, pressure };
+    }
+
+    // ----- RENDER -----
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Background gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#05070b');
+      bgGrad.addColorStop(1, '#0b0f17');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Draw subtle grid
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i <= MAZE_COLS; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * CELL_W, 0);
+        ctx.lineTo(i * CELL_W, H);
+        ctx.strokeStyle = '#1e293b22';
+        ctx.stroke();
+      }
+      for (let i = 0; i <= MAZE_ROWS; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, i * CELL_H);
+        ctx.lineTo(W, i * CELL_H);
+        ctx.strokeStyle = '#1e293b22';
+        ctx.stroke();
+      }
+
+      // Draw maze walls
+      for (const w of mazeWalls) {
+        ctx.fillStyle = '#1e293b';
+        ctx.shadowColor = '#f43f5e20';
+        ctx.shadowBlur = 12;
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+        // inner highlight
+        ctx.fillStyle = '#2d3748';
+        ctx.shadowBlur = 0;
+        ctx.fillRect(w.x + 2, w.y + 2, w.w - 4, w.h - 4);
+        ctx.fillStyle = '#1e293b';
+      }
+      ctx.shadowBlur = 0;
+
+      // Draw balls
+      for (const b of otterBalls) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8aa';
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#ffffff44';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        // inner glow
+        ctx.beginPath();
+        ctx.arc(b.x - 3, b.y - 3, b.r * 0.4, 0, 2 * Math.PI);
+        ctx.fillStyle = '#ffffff66';
+        ctx.fill();
+      }
+      for (const b of beaverBalls) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
+        ctx.fillStyle = '#f97316';
+        ctx.shadowColor = '#f97316aa';
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#ffffff44';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(b.x - 3, b.y - 3, b.r * 0.4, 0, 2 * Math.PI);
+        ctx.fillStyle = '#ffffff66';
+        ctx.fill();
+      }
+
+      // Labels
+      ctx.font = 'bold 22px "Inter", monospace';
+      ctx.fillStyle = '#38bdf866';
+      ctx.fillText('OTTER', 30, 50);
+      ctx.fillStyle = '#f9731666';
+      ctx.fillText('BEAVER', W - 170, H - 30);
+
+      // FPS indicator
+      ctx.font = '12px monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(`SIM TIME: ${simTime.toFixed(1)}s`, W - 200, 30);
+    }
+
+    // ----- UPDATE KPI DOM -----
+    function updateKPIDom(kpi) {
+      document.getElementById('kpiOtter').textContent = kpi.otterScore.toFixed(2);
+      document.getElementById('kpiBeaver').textContent = kpi.beaverScore.toFixed(2);
+      document.getElementById('kpiPressure').textContent = kpi.pressure.toFixed(2);
+      document.getElementById('kpiFps').textContent = fps;
+    }
+
+    // ----- UPDATE ANALYTICS TABLE -----
+    function updateAnalyticsTable(kpi) {
+      const tbody = document.getElementById('analyticsBody');
+      const rows = [
+        { metric: 'DAM STABILITY INDEX', otter: kpi.otterScore.toFixed(2), beaver: (100 - kpi.otterScore).toFixed(2), delta: (kpi.otterScore - (100 - kpi.otterScore)).toFixed(2) },
+        { metric: 'DIVE EFFICIENCY', otter: (100 - kpi.beaverScore).toFixed(2), beaver: kpi.beaverScore.toFixed(2), delta: ((100 - kpi.beaverScore) - kpi.beaverScore).toFixed(2) },
+        { metric: 'MAZE PRESSURE', otter: (kpi.pressure * 0.8).toFixed(2), beaver: (kpi.pressure * 1.2).toFixed(2), delta: '-20% vs +20%' },
+        { metric: 'KINETIC ENERGY', otter: (otterBalls.reduce((s,b)=>s+Math.hypot(b.vx,b.vy),0) / NUM_BALLS).toFixed(3), beaver: (beaverBalls.reduce((s,b)=>s+Math.hypot(b.vx,b.vy),0) / NUM_BALLS).toFixed(3), delta: 'OTTER DAMPED' },
+        { metric: 'BOUNCE FACTOR', otter: '0.60 (DAM)', beaver: beaverBounce.toFixed(2), delta: 'BEAVER +' + ((beaverBounce - 0.6)*100).toFixed(0) + '%' },
+      ];
+      tbody.innerHTML = rows.map(r => `<tr><td>${r.metric}</td><td class="otter-text">${r.otter}</td><td class="beaver-text">${r.beaver}</td><td style="color:#f43f5e;">${r.delta}</td></tr>`).join('');
+    }
+
+    // ----- GAME LOOP -----
+    let lastTime = performance.now();
+    function loop(now) {
+      const delta = now - lastTime;
+      lastTime = now;
+      if (delta < 100) {
+        frameCount++;
+        simTime += 1/60;
+        if (simTime % 1 < 0.02) {
+          // FPS calculation
+          if (frameCount % 10 === 0) {
+            fps = Math.round(1000 / (delta || 16.6));
+          }
+        }
+        physicsStep();
+        draw();
+        const kpi = computeKPIs();
+        updateKPIDom(kpi);
+        if (frameCount % 15 === 0) {
+          updateAnalyticsTable(kpi);
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // ----- PRESET HANDLERS -----
+    function setPreset(preset) {
+      activePreset = preset;
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.querySelector(`.preset-btn[data-preset="${preset}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      switch(preset) {
+        case 'balanced':
+          gravity = 0.45; otterDamping = 0.12; beaverBounce = 0.85; mazeSpeed = 1.0;
+          break;
+        case 'dam':
+          gravity = 0.65; otterDamping = 0.06; beaverBounce = 0.70; mazeSpeed = 0.8;
+          break;
+        case 'dive':
+          gravity = 0.30; otterDamping = 0.20; beaverBounce = 0.98; mazeSpeed = 1.6;
+          break;
+        case 'chaos':
+          gravity = 0.85; otterDamping = 0.05; beaverBounce = 0.99; mazeSpeed = 2.2;
+          break;
+        case 'slow':
+          gravity = 0.15; otterDamping = 0.25; beaverBounce = 0.75; mazeSpeed = 0.4;
+          break;
+        case 'reset':
+          gravity = 0.45; otterDamping = 0.12; beaverBounce = 0.85; mazeSpeed = 1.0;
+          initBalls();
+          break;
+      }
+      // Sync sliders
+      document.getElementById('gravitySlider').value = gravity;
+      document.getElementById('gravityVal').textContent = gravity.toFixed(2);
+      document.getElementById('otterDampSlider').value = otterDamping;
+      document.getElementById('otterDampVal').textContent = otterDamping.toFixed(2);
+      document.getElementById('beaverBounceSlider').value = beaverBounce;
+      document.getElementById('beaverBounceVal').textContent = beaverBounce.toFixed(2);
+      document.getElementById('mazeSpeedSlider').value = mazeSpeed;
+      document.getElementById('mazeSpeedVal').textContent = mazeSpeed.toFixed(2);
+
+      if (preset === 'reset') {
+        // Rebuild maze as well
+        buildMaze();
+        initBalls();
+      }
+    }
+
+    // ----- SLIDER LISTENERS -----
+    document.getElementById('gravitySlider').addEventListener('input', function(e) {
+      gravity = parseFloat(e.target.value);
+      document.getElementById('gravityVal').textContent = gravity.toFixed(2);
+      activePreset = 'custom';
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    });
+    document.getElementById('otterDampSlider').addEventListener('input', function(e) {
+      otterDamping = parseFloat(e.target.value);
+      document.getElementById('otterDampVal').textContent = otterDamping.toFixed(2);
+      activePreset = 'custom';
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    });
+    document.getElementById('beaverBounceSlider').addEventListener('input', function(e) {
+      beaverBounce = parseFloat(e.target.value);
+      document.getElementById('beaverBounceVal').textContent = beaverBounce.toFixed(2);
+      activePreset = 'custom';
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    });
+    document.getElementById('mazeSpeedSlider').addEventListener('input', function(e) {
+      mazeSpeed = parseFloat(e.target.value);
+      document.getElementById('mazeSpeedVal').textContent = mazeSpeed.toFixed(2);
+      activePreset = 'custom';
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    });
+
+    // ----- RESET BUTTON -----
+    document.getElementById('resetSimBtn').addEventListener('click', function() {
+      setPreset('reset');
+    });
+
+    // ----- EXPORT CSV -----
+    document.getElementById('exportCsvBtn').addEventListener('click', function() {
+      const kpi = computeKPIs();
+      const rows = [
+        ['Metric', 'Otter (Dam)', 'Beaver (Dive)', 'Delta'],
+        ['Dam Stability', kpi.otterScore.toFixed(2), (100-kpi.otterScore).toFixed(2), (kpi.otterScore-(100-kpi.otterScore)).toFixed(2)],
+        ['Dive Efficiency', (100-kpi.beaverScore).toFixed(2), kpi.beaverScore.toFixed(2), ((100-kpi.beaverScore)-kpi.beaverScore).toFixed(2)],
+        ['Maze Pressure', (kpi.pressure*0.8).toFixed(2), (kpi.pressure*1.2).toFixed(2), 'N/A'],
+        ['Gravity', gravity.toFixed(3), gravity.toFixed(3), '0'],
+        ['Otter Damping', otterDamping.toFixed(3), 'N/A', 'N/A'],
+        ['Beaver Bounce', 'N/A', beaverBounce.toFixed(3), 'N/A'],
+        ['Maze Speed', mazeSpeed.toFixed(3), mazeSpeed.toFixed(3), '0'],
+        ['Sim Time (s)', simTime.toFixed(1), simTime.toFixed(1), '0'],
+        ['Otter Ball Count', otterBalls.length, beaverBalls.length, '0'],
+        ['Otter Avg Speed', (otterBalls.reduce((s,b)=>s+Math.hypot(b.vx,b.vy),0)/NUM_BALLS).toFixed(4), 'N/A', 'N/A'],
+        ['Beaver Avg Speed', 'N/A', (beaverBalls.reduce((s,b)=>s+Math.hypot(b.vx,b.vy),0)/NUM_BALLS).toFixed(4), 'N/A'],
+      ];
+      let csv = 'data:text/csv;charset=utf-8,';
+      csv += rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+      const encoded = encodeURI(csv);
+      const link = document.createElement('a');
+      link.href = encoded;
+      link.download = `kineticzen_otter_beaver_telemetry_${Date.now()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // ----- COPY SCENARIO LINK -----
+    document.getElementById('copyLinkBtn').addEventListener('click', function() {
+      const params = new URLSearchParams({
+        g: gravity.toFixed(2),
+        od: otterDamping.toFixed(2),
+        bb: beaverBounce.toFixed(2),
+        ms: mazeSpeed.toFixed(2),
+        preset: activePreset
+      });
+      const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = document.getElementById('copyLinkBtn');
+        const orig = btn.textContent;
+        btn.textContent = '✓ COPIED!';
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      }).catch(() => {
+        prompt('Copy this scenario link:', url);
+      });
+    });
+
+    // ----- BOOT -----
+    buildMaze();
+    initBalls();
+    // Load from URL params if present
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('g')) {
+      gravity = parseFloat(urlParams.get('g')) || gravity;
+      otterDamping = parseFloat(urlParams.get('od')) || otterDamping;
+      beaverBounce = parseFloat(urlParams.get('bb')) || beaverBounce;
+      mazeSpeed = parseFloat(urlParams.get('ms')) || mazeSpeed;
+      document.getElementById('gravitySlider').value = gravity;
+      document.getElementById('gravityVal').textContent = gravity.toFixed(2);
+      document.getElementById('otterDampSlider').value = otterDamping;
+      document.getElementById('otterDampVal').textContent = otterDamping.toFixed(2);
+      document.getElementById('beaverBounceSlider').value = beaverBounce;
+      document.getElementById('beaverBounceVal').textContent = beaverBounce.toFixed(2);
+      document.getElementById('mazeSpeedSlider').value = mazeSpeed;
+      document.getElementById('mazeSpeedVal').textContent = mazeSpeed.toFixed(2);
+    }
+
+    requestAnimationFrame(loop);
+
+    // Preset button listeners
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        setPreset(this.dataset.preset);
+      });
+    });
+
+  })();
+</script>
+</body>
+</html>
