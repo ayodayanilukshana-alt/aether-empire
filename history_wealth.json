@@ -47,7 +47,8 @@
     "Your Body at 20,000 Leagues: The Deep Sea Countdown",
     "How Deep Can a Human Body Survive?",
     "How Ancient Humans Moved 1,000-Ton Stones",
-    "They Moved 1,000-Ton Stones Without Wheels"
+    "They Moved 1,000-Ton Stones Without Wheels",
+    "1945 to 2035: The 90-Year Machine Takeover"
   ],
   "used_items": [],
   "used_domains": [],
@@ -194,12 +195,18 @@
     {
       "video_id": "hVHsRQPxp3I",
       "title": "Your Body at 20,000 Leagues: The Deep Sea Countdown",
-      "published_at": 1797079609
+      "published_at": 1797079609,
+      "ab_tested": true
     },
     {
       "video_id": "1RjUMNsSHjE",
       "title": "They Moved 1,000-Ton Stones Without Wheels #shorts",
       "published_at": 1797097180
+    },
+    {
+      "video_id": "bp6oHzlQHto",
+      "title": "1945 to 2035: The 90-Year Machine Takeover #shorts",
+      "published_at": 1797126035
     }
   ]
 }
