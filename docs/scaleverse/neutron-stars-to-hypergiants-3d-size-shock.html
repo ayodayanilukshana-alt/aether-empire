@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D · Neutron Stars to Hypergiants</title>
+
+    <!-- JSON-LD SoftwareApplication Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "SCALEVERSE 3D — Neutron Stars to Hypergiants: 3D Size Shock",
+      "description": "Interactive logarithmic scale visualization of extreme celestial object sizes, from neutron stars to hypergiant suns.",
+      "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/neutron-stars-to-hypergiants-3d-size-shock.html",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript and HTML5 Canvas",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "SCALEVERSE 3D"
+      }
+    }
+    </script>
+
+    <style>
+        /* ---------- institutional dark UI ---------- */
+        :root {
+            --bg: #05070b;
+            --card: #0b0f17;
+            --border: #1e293b;
+            --accent: #38bdf8;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: var(--bg);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header / brand */
+        .brand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        .brand span {
+            color: var(--text);
+            font-weight: 300;
+        }
+        .portal-link {
+            color: var(--accent);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background 0.2s, border-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .portal-link:hover {
+            background: #111927;
+            border-color: var(--accent);
+        }
+
+        /* main grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
+        }
+        @media (max-width: 950px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* card style */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px 20px;
+            box-shadow: 0 10px 25px -8px rgba(0,0,0,0.6);
+        }
+        .card h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 16px;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 3px solid var(--accent);
+            padding-left: 12px;
+        }
+        .card-sub {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-bottom: 18px;
+            font-family: var(--mono);
+            letter-spacing: 0.2px;
+        }
+
+        /* canvas */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #020408;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* controls */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 20px 0 10px;
+        }
+        .slider-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .slider-row label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-family: var(--mono);
+            color: var(--muted);
+            letter-spacing: 0.3px;
+        }
+        .slider-row label .value {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #1a2536;
+            border-radius: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 12px #38bdf866;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+        }
+
+        /* preset buttons */
+        .preset-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0 8px;
+        }
+        .btn {
+            background: #131c2b;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--mono);
+            letter-spacing: 0.3px;
+        }
+        .btn:hover {
+            background: #1e2a3d;
+            border-color: var(--accent);
+            color: #fff;
+        }
+        .btn-accent {
+            background: var(--accent);
+            border: 1px solid var(--accent);
+            color: #05070b;
+            font-weight: 700;
+        }
+        .btn-accent:hover {
+            background: #7dd3fc;
+            border-color: #7dd3fc;
+            color: #05070b;
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        /* kpi / telemetry readout */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 18px 0 8px;
+        }
+        .kpi-item {
+            background: #020408;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .kpi-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+        .kpi-value {
+            font-family: var(--mono);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            word-break: break-word;
+        }
+        .kpi-unit {
+            font-size: 0.7rem;
+            color: var(--accent);
+            font-weight: 400;
+            margin-left: 4px;
+        }
+
+        /* table */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: #020408;
+            margin-top: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            font-family: var(--mono);
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: #0f172a;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            color: #e2e8f0;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .accent-text {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* FAQ */
+        details {
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
+        }
+        details:last-child {
+            border-bottom: none;
+        }
+        summary {
+            cursor: pointer;
+            font-weight: 500;
+            color: #f1f5f9;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        summary::after {
+            content: "+";
+            color: var(--accent);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+        details[open] summary::after {
+            content: "−";
+        }
+        details p {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* video embed */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* utility */
+        .mono {
+            font-family: var(--mono);
+        }
+        .text-muted {
+            color: var(--muted);
+        }
+        .mt-2 {
+            margin-top: 8px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        hr {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 16px 0;
+        }
+
+        /* footer */
+        .footer-note {
+            color: #334155;
+            font-size: 0.7rem;
+            text-align: center;
+            padding-top: 10px;
+            font-family: var(--mono);
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="brand-bar">
+    <div class="brand">SCALEVERSE<span> 3D</span></div>
+    <a class="portal-link" href="./index.html">← Portal</a>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div class="dashboard">
+    <!-- LEFT COLUMN : CANVAS + SLIDER + PRESETS -->
+    <div class="card">
+        <h2>Logarithmic size shock</h2>
+        <div class="card-sub">canvas · real-time relative diameters (log scale)</div>
+        <div class="canvas-wrapper">
+            <canvas id="sizeCanvas" width="800" height="500"></canvas>
+        </div>
+
+        <!-- SLIDER & PRESETS -->
+        <div class="control-group">
+            <div class="slider-row">
+                <label>
+                    <span>Log₁₀ scale factor</span>
+                    <span class="value" id="scaleValue">1.00×</span>
+                </label>
+                <input type="range" id="logSlider" min="0.6" max="1.8" step="0.01" value="1.0">
+            </div>
+        </div>
+
+        <div class="preset-grid" id="presetContainer">
+            <button class="btn" data-preset="neutron">Neutron Star</button>
+            <button class="btn" data-preset="white">White Dwarf</button>
+            <button class="btn" data-preset="betelgeuse">Betelgeuse</button>
+            <button class="btn" data-preset="uy">UY Scuti</button>
+            <button class="btn" data-preset="vy">VY CMa</button>
+            <button class="btn btn-accent" data-preset="all">Full range</button>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn btn-accent" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+            <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+        </div>
+
+        <!-- KPI READOUT -->
+        <div class="kpi-grid">
+            <div class="kpi-item">
+                <div class="kpi-label">Selected object</div>
+                <div class="kpi-value" id="kpiName">—</div>
+            </div>
+            <div class="kpi-item">
+                <div class="kpi-label">Diameter (km)</div>
+                <div class="kpi-value" id="kpiMeters">—</div>
+            </div>
+            <div class="kpi-item">
+                <div class="kpi-label">Log₁₀(m)</div>
+                <div class="kpi-value" id="kpiLog">—</div>
+            </div>
+            <div class="kpi-item">
+                <div class="kpi-label">Scale factor</div>
+                <div class="kpi-value" id="kpiScale">1.00×</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN : TABLE + VIDEO -->
+    <div class="card" style="display: flex; flex-direction: column; gap: 18px;">
+        <div>
+            <h2>Analytical breakdown</h2>
+            <div class="table-wrap">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Object</th>
+                            <th>Diameter (m)</th>
+                            <th>Log₁₀(m)</th>
+                            <th>Relative</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- dynamically populated -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <h2>Deep dive stream</h2>
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/HFMcnImBmwU" title="Neutron Stars to Hypergiants: 3D Size Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FAQ SECTION -->
+<div class="card full-width">
+    <h2>Frequently asked questions</h2>
+    <details>
+        <summary>How is the logarithmic scale used?</summary>
+        <p>The visualization uses a base-10 logarithmic scale to map diameters from 20 km (neutron star) to 3,000,000,000 km (VY Canis Majoris). This compresses the enormous range into a visible canvas, with a slider to adjust the exponent multiplier for exploration.</p>
+    </details>
+    <details>
+        <summary>What does the scale factor slider do?</summary>
+        <p>It multiplies the log₁₀ value of each object's diameter, effectively zooming the visual comparison. A value of 1.0 shows the true log-scale; higher values exaggerate the differences, while lower values compress them.</p>
+    </details>
+    <details>
+        <summary>Can I export the current scenario?</summary>
+        <p>Yes — click "Export CSV Telemetry" to download a CSV of the exact numeric data and the current slider state. The "Copy Scenario Link" button copies a URL with the slider position encoded, allowing you to share your view.</p>
+    </details>
+    <details>
+        <summary>What are the real-world diameters?</summary>
+        <p>Neutron star: ~20 km; White dwarf: ~12,000 km; Betelgeuse: ~1.2 billion km; UY Scuti: ~2.4 billion km; VY Canis Majoris: ~3 billion km. These are approximate mean diameters.</p>
+    </details>
+</div>
+
+<div class="footer-note">
+    SCALEVERSE 3D · data-driven visualization · canonical: https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/neutron-stars-to-hypergiants-3d-size-shock.html
+</div>
+
+<script>
+    // ---------- DATA PAYLOAD ----------
+    const OBJECTS = [
+        { name: "Neutron Star", meters: 20000, metric: "~20 km diameter", color: "#38bdf8" },
+        { name: "White Dwarf", meters: 12000000, metric: "~12,000 km diameter", color: "#a78bfa" },
+        { name: "Betelgeuse", meters: 1200000000000, metric: "~1.2 billion km diameter", color: "#fbbf24" },
+        { name: "UY Scuti", meters: 2400000000000, metric: "~2.4 billion km diameter", color: "#f97316" },
+        { name: "VY Canis Majoris", meters: 3000000000000, metric: "~3 billion km diameter", color: "#ef4444" }
+    ];
+
+    // ---------- DOM refs ----------
+    const canvas = document.getElementById('sizeCanvas');
+    const ctx = canvas.getContext('2d');
+    const logSlider = document.getElementById('logSlider');
+    const scaleValue = document.getElementById('scaleValue');
+    const kpiName = document.getElementById('kpiName');
+    const kpiMeters = document.getElementById('kpiMeters');
+    const kpiLog = document.getElementById('kpiLog');
+    const kpiScale = document.getElementById('kpiScale');
+    const tableBody = document.getElementById('tableBody');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const presetContainer = document.getElementById('presetContainer');
+
+    // global state
+    let currentSlider = 1.0;
+    let selectedIndex = -1; // -1 = none
+
+    // ---------- helper log10 ----------
+    const log10 = Math.log10;
+
+    // ---------- draw canvas ----------
+    function draw() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // background grid
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i <= 10; i++) {
+            const x = (i / 10) * w;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+        }
+        for (let i = 0; i <= 6; i++) {
+            const y = (i / 6) * h;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+        }
+
+        // layout: horizontal bar chart on log scale
+        const paddingLeft = 100;
+        const paddingTop = 60;
+        const paddingBottom = 40;
+        const barHeight = 36;
+        const gap = 22;
+        const availableHeight = h - paddingTop - paddingBottom - gap * (OBJECTS.length - 1);
+        const actualBarHeight = Math.min(barHeight, availableHeight / OBJECTS.length);
+        const startY = paddingTop;
+
+        // compute min max log
+        const logs = OBJECTS.map(o => log10(o.meters));
+        const minLog = Math.min(...logs);
+        const maxLog = Math.max(...logs);
+        const logRange = maxLog - minLog || 1;
+
+        const maxBarWidth = w - paddingLeft - 40;
+
+        OBJECTS.forEach((obj, idx) => {
+            const logVal = log10(obj.meters);
+            // apply slider multiplier to normalized position
+            const normalized = (logVal - minLog) / logRange; // 0..1
+            const sliderNormalized = normalized * currentSlider;
+            const barWidth = Math.max(4, sliderNormalized * maxBarWidth);
+
+            const y = startY + idx * (actualBarHeight + gap);
+
+            // bar background
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(paddingLeft, y, maxBarWidth, actualBarHeight, 6);
+            ctx.fill();
+
+            // bar fill
+            const gradient = ctx.createLinearGradient(paddingLeft, y, paddingLeft + barWidth, y);
+            gradient.addColorStop(0, obj.color + 'cc');
+            gradient.addColorStop(1, obj.color);
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.roundRect(paddingLeft, y, barWidth, actualBarHeight, 6);
+            ctx.fill();
+
+            // highlight selected
+            if (idx === selectedIndex) {
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(paddingLeft - 2, y - 2, barWidth + 4, actualBarHeight + 4, 8);
+                ctx.stroke();
+            }
+
+            // label left
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 11px "SF Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(obj.name, paddingLeft - 14, y + actualBarHeight / 2);
+
+            // value right
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '11px "SF Mono", monospace';
+            ctx.textAlign = 'left';
+            const displayVal = obj.meters >= 1e9 ? (obj.meters / 1e9).toFixed(1) + 'B' : obj.meters.toExponential(1);
+            ctx.fillText(displayVal + ' m', paddingLeft + barWidth + 10, y + actualBarHeight / 2);
+        });
+
+        // title
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px "SF Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('log₁₀(meters) · scaled by ' + currentSlider.toFixed(2) + '×', paddingLeft, 30);
+    }
+
+    // canvas roundRect polyfill
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+        if (w < 2 * r) r = w / 2;
+        if (h < 2 * r) r = h / 2;
+        this.moveTo(x + r, y);
+        this.lineTo(x + w - r, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r);
+        this.lineTo(x + w, y + h - r);
+        this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        this.lineTo(x + r, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r);
+        this.lineTo(x, y + r);
+        this.quadraticCurveTo(x, y, x + r, y);
+        return this;
+    };
+
+    // ---------- update UI elements ----------
+    function updateUI() {
+        // table
+        let tableHtml = '';
+        OBJECTS.forEach((obj, i) => {
+            const logVal = log10(obj.meters).toFixed(3);
+            const rel = (obj.meters / OBJECTS[0].meters).toFixed(1);
+            tableHtml += `<tr style="cursor:pointer;" onclick="selectRow(${i})">
+                <td><span style="color:${obj.color};">●</span> ${obj.name}</td>
+                <td>${obj.meters.toExponential(2)}</td>
+                <td>${logVal}</td>
+                <td>${rel}×</td>
+            </tr>`;
+        });
+        tableBody.innerHTML = tableHtml;
+
+        // KPI
+        if (selectedIndex >= 0 && selectedIndex < OBJECTS.length) {
+            const sel = OBJECTS[selectedIndex];
+            kpiName.textContent = sel.name;
+            kpiMeters.innerHTML = sel.meters.toLocaleString() + ' <span class="kpi-unit">m</span>';
+            kpiLog.textContent = log10(sel.meters).toFixed(3);
+        } else {
+            kpiName.textContent = '—';
+            kpiMeters.textContent = '—';
+            kpiLog.textContent = '—';
+        }
+        kpiScale.textContent = currentSlider.toFixed(2) + '×';
+        scaleValue.textContent = currentSlider.toFixed(2) + '×';
+    }
+
+    // global selectRow for inline onclick
+    window.selectRow = function(index) {
+        selectedIndex = index;
+        updateUI();
+        draw();
+    };
+
+    // ---------- adjust slider and redraw ----------
+    function setSlider(value) {
+        currentSlider = parseFloat(value);
+        logSlider.value = currentSlider;
+        updateUI();
+        draw();
+    }
+
+    // ---------- preset handler ----------
+    function handlePreset(preset) {
+        if (preset === 'neutron') { selectRow(0); setSlider(1.0); }
+        else if (preset === 'white') { selectRow(1); setSlider(1.0); }
+        else if (preset === 'betelgeuse') { selectRow(2); setSlider(1.0); }
+        else if (preset === 'uy') { selectRow(3); setSlider(1.0); }
+        else if (preset === 'vy') { selectRow(4); setSlider(1.0); }
+        else if (preset === 'all') { selectedIndex = -1; setSlider(1.0); }
+        // clear highlight if needed
+        if (preset !== 'all') {
+            // selection already set
+        } else {
+            selectedIndex = -1;
+        }
+        updateUI();
+        draw();
+    }
+
+    // ---------- export CSV ----------
+    function exportCSV() {
+        let csv = 'Object,Meters,Log10(m),Relative_to_Neutron_Star,Scale_Factor\n';
+        OBJECTS.forEach(obj => {
+            const rel = (obj.meters / OBJECTS[0].meters).toFixed(4);
+            csv += `"${obj.name}",${obj.meters},${log10(obj.meters).toFixed(4)},${rel},${currentSlider.toFixed(2)}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'scaleverse_telemetry.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // ---------- copy scenario link ----------
+    function copyScenarioLink() {
+        const url = new URL(window.location.href);
+        url.searchParams.set('scale', currentSlider.toFixed(2));
+        if (selectedIndex >= 0) {
+            url.searchParams.set('obj', selectedIndex);
+        } else {
+            url.searchParams.delete('obj');
+        }
+        navigator.clipboard.writeText(url.toString()).then(() => {
+            const btn = copyLinkBtn;
+            const original = btn.textContent;
+            btn.textContent = '✓ Copied!';
+            setTimeout(() => { btn.textContent = original; }, 1500);
+        }).catch(() => {
+            prompt('Copy this link:', url.toString());
+        });
+    }
+
+    // ---------- parse URL params on load ----------
+    function loadFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        const scale = params.get('scale');
+        if (scale) {
+            const parsed = parseFloat(scale);
+            if (!isNaN(parsed) && parsed >= 0.6 && parsed <= 1.8) {
+                currentSlider = parsed;
+                logSlider.value = parsed;
+            }
+        }
+        const obj = params.get('obj');
+        if (obj !== null) {
+            const idx = parseInt(obj, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < OBJECTS.length) {
+                selectedIndex = idx;
+            }
+        }
+    }
+
+    // ---------- initialisation ----------
+    function init() {
+        loadFromURL();
+        updateUI();
+        draw();
+
+        // slider event
+        logSlider.addEventListener('input', (e) => {
+            setSlider(e.target.value);
+        });
+
+        // preset event
+        presetContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-preset]');
+            if (!btn) return;
+            handlePreset(btn.dataset.preset);
+        });
+
+        // export
+        exportCsvBtn.addEventListener('click', exportCSV);
+        copyLinkBtn.addEventListener('click', copyScenarioLink);
+
+        // redraw on resize
+        window.addEventListener('resize', () => {
+            // keep canvas resolution fixed but redraw
+            draw();
+        });
+
+        // click on canvas to select? optional — we keep table selection.
+        // also highlight on canvas click: maybe map bar? skip for simplicity.
+        // but we can add: select nearest bar on canvas click
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseY = (e.clientY - rect.top) * scaleY;
+
+            // compute layout same as draw
+            const paddingLeft = 100;
+            const paddingTop = 60;
+            const paddingBottom = 40;
+            const barHeight = 36;
+            const gap = 22;
+            const h = canvas.height;
+            const availableHeight = h - paddingTop - paddingBottom - gap * (OBJECTS.length - 1);
+            const actualBarHeight = Math.min(barHeight, availableHeight / OBJECTS.length);
+            const startY = paddingTop;
+
+            for (let idx = 0; idx < OBJECTS.length; idx++) {
+                const y = startY + idx * (actualBarHeight + gap);
+                if (mouseY >= y && mouseY <= y + actualBarHeight && mouseX >= paddingLeft) {
+                    window.selectRow(idx);
+                    break;
+                }
+            }
+        });
+    }
+
+    // launch
+    init();
+</script>
+</body>
+</html>
