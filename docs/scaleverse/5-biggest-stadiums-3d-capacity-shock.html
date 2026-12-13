@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D · Stadium Capacity Shock</title>
+    <meta name="description" content="Interactive 3D workstation for the 5 biggest stadiums. Adjust scale, compare capacities, export telemetry.">
+    <meta name="theme-color" content="#05070b">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-biggest-stadiums-3d-capacity-shock.html">
+    <!-- Fonts & minimal reset -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #05070b;
+            --card: #0b0f17;
+            --border: #1e293b;
+            --accent: #38bdf8;
+            --accent-dim: #0ea5e9;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --mono: 'SFMono-Regular', 'Menlo', 'Monaco', 'Cascadia Code', 'Consolas', monospace;
+            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-mark {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: linear-gradient(135deg, var(--accent), #0ea5e9, #6366f1);
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 0.8rem;
+            color: #000;
+            font-family: var(--mono);
+            letter-spacing: -0.5px;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .brand h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand h1 span {
+            color: var(--accent);
+            font-weight: 300;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: 0.3px;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            background: #111827;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+
+        .btn-accent:hover {
+            background: #7dd3fc;
+            border-color: #7dd3fc;
+            color: #000;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.7rem;
+        }
+
+        /* Layout grid */
+        .grid-main {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+        }
+
+        .panel h2 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+            font-family: var(--mono);
+            font-weight: 600;
+        }
+
+        /* Controls */
+        .control-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 0.4rem;
+            color: var(--text-dim);
+        }
+
+        .control-group label .val {
+            font-family: var(--mono);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: 2px solid #000;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: 2px solid #000;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .preset-btn {
+            background: #111827;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 0.4rem 0.5rem;
+            border-radius: 4px;
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .preset-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .kpi {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+        }
+
+        .kpi .label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            font-family: var(--mono);
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi .value {
+            font-family: var(--mono);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+        }
+
+        .kpi .unit {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        /* Canvas */
+        .canvas-wrapper {
+            background: #020408;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16 / 10;
+            width: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            bottom: 0.75rem;
+            left: 0.75rem;
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            background: rgba(5, 7, 11, 0.8);
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            pointer-events: none;
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.85rem 1rem;
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border);
+            background: #0d111a;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--text);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(56, 189, 248, 0.03);
+        }
+
+        .capacity-cell {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .bar-cell {
+            width: 120px;
+        }
+
+        .bar-track {
+            height: 6px;
+            background: #1e293b;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Section headings */
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 2rem 0 1rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 3px;
+            height: 1.2rem;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Video */
+        .video-wrap {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border: none;
+        }
+
+        /* FAQ */
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-q {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text);
+            text-align: left;
+            padding: 1rem 0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            font-family: var(--sans);
+        }
+
+        .faq-q:hover {
+            color: var(--accent);
+        }
+
+        .faq-q .icon {
+            font-family: var(--mono);
+            color: var(--accent);
+            font-size: 1.1rem;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+
+        .faq-q.open .icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-a {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            line-height: 1.6;
+        }
+
+        .faq-a-inner {
+            padding: 0 0 1rem;
+        }
+
+        .faq-q.open + .faq-a {
+            max-height: 300px;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            font-family: var(--mono);
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Misc */
+        .mono {
+            font-family: var(--mono);
+        }
+
+        .text-dim {
+            color: var(--text-dim);
+        }
+
+        .accent {
+            color: var(--accent);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent);
+            color: #000;
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            pointer-events: none;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.5);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <div class="brand-mark">SV</div>
+                <h1>SCALEVERSE <span>3D</span></h1>
+            </div>
+            <div class="header-actions">
+                <a href="./index.html" class="btn btn-sm">&larr; Portal</a>
+                <button class="btn btn-sm" id="copyLinkBtn">Copy Scenario Link</button>
+                <button class="btn btn-sm btn-accent" id="exportCsvBtn">Export CSV Telemetry</button>
+            </div>
+        </header>
+
+        <!-- Main grid: controls + canvas -->
+        <div class="grid-main">
+            <!-- Left: controls -->
+            <div class="panel">
+                <h2>Simulation Controls</h2>
+
+                <div class="control-group">
+                    <label>Scale Factor <span class="val" id="scaleVal">1.00x</span></label>
+                    <input type="range" id="scaleSlider" min="0.5" max="2.5" step="0.05" value="1.0">
+                </div>
+
+                <div class="control-group">
+                    <label>Rotation Speed <span class="val" id="rotVal">0.30</span></label>
+                    <input type="range" id="rotSlider" min="0" max="1.5" step="0.05" value="0.3">
+                </div>
+
+                <div class="control-group">
+                    <label>Camera Zoom <span class="val" id="zoomVal">1.00x</span></label>
+                    <input type="range" id="zoomSlider" min="0.6" max="2.0" step="0.05" value="1.0">
+                </div>
+
+                <div class="control-group">
+                    <label>Presets</label>
+                    <div class="preset-grid" id="presetGrid">
+                        <button class="preset-btn" data-preset="default">Default</button>
+                        <button class="preset-btn" data-preset="wide">Wide</button>
+                        <button class="preset-btn" data-preset="close">Close-up</button>
+                        <button class="preset-btn" data-preset="fast">Fast Spin</button>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <h2>KPI Readout</h2>
+                <div class="kpi-grid">
+                    <div class="kpi">
+                        <div class="label">Total Capacity</div>
+                        <div class="value" id="kpiTotal">0</div>
+                        <div class="unit">seats</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">Avg Capacity</div>
+                        <div class="value" id="kpiAvg">0</div>
+                        <div class="unit">seats</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">Max Capacity</div>
+                        <div class="value" id="kpiMax">0</div>
+                        <div class="unit">seats</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">Min Capacity</div>
+                        <div class="value" id="kpiMin">0</div>
+                        <div class="unit">seats</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: canvas -->
+            <div class="canvas-wrapper">
+                <canvas id="sceneCanvas"></canvas>
+                <div class="canvas-overlay">3D STADIUM ARRAY · SCALEVERSE</div>
+            </div>
+        </div>
+
+        <!-- Analytical table -->
+        <div class="section-title">Analytical Breakdown</div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Stadium</th>
+                        <th>Capacity</th>
+                        <th>Relative Scale</th>
+                        <th class="bar-cell">Bar</th>
+                        <th>Elevation (m)</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- populated by JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Video + FAQ -->
+        <div class="section-title">Video Stream &amp; FAQ</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;" id="videoFaqGrid">
+            <div class="video-wrap">
+                <iframe src="https://www.youtube.com/embed/v8dV6pYOAdE" title="Stadium Capacity Shock" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="panel" style="margin: 0;">
+                <h2 style="margin-bottom: 0.5rem;">FAQ</h2>
+                <div id="faqContainer">
+                    <div class="faq-item">
+                        <button class="faq-q">What does the scale factor control? <span class="icon">+</span></button>
+                        <div class="faq-a"><div class="faq-a-inner">The scale factor multiplies each stadium's visual diameter, making smaller venues easier to compare against the largest ones. It does not change capacity data.</div></div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-q">How is the relative scale computed? <span class="icon">+</span></button>
+                        <div class="faq-a"><div class="faq-a-inner">Relative scale is capacity divided by the maximum capacity (132,000). It ranges from 0 to 1 and drives the bar widths in the table and the ring thickness in the 3D view.</div></div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-q">What does the CSV export contain? <span class="icon">+</span></button>
+                        <div class="faq-a"><div class="faq-a-inner">The CSV includes stadium name, capacity, elevation in meters, computed relative scale, and current simulator parameters (scale, rotation, zoom) for reproducibility.</div></div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-q">Can I share my exact simulation state? <span class="icon">+</span></button>
+                        <div class="faq-a"><div class="faq-a-inner">Yes. The "Copy Scenario Link" button generates a URL with scale, rotation, and zoom query parameters. Opening it restores your settings.</div></div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-q">Why is elevation shown in meters? <span class="icon">+</span></button>
+                        <div class="faq-a"><div class="faq-a-inner">The source dataset provided an elevation-like metric ("meters") for each stadium. We honor that field in the table for direct reference.</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div>SCALEVERSE 3D · STADIUM CAPACITY SHOCK · DATA PAYLOAD</div>
+            <div><a href="./index.html">Portal</a> · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-biggest-stadiums-3d-capacity-shock.html" target="_blank" rel="noopener">Canonical</a></div>
+        </footer>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- JSON-LD Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SCALEVERSE 3D Stadium Capacity Shock",
+        "description": "Interactive 3D workstation for comparing the five biggest stadiums by capacity, with telemetry export and scenario linking.",
+        "applicationCategory": "SimulationApplication",
+        "operatingSystem": "Web",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "featureList": "3D canvas visualization, capacity sliders, preset scenarios, CSV telemetry export, shareable scenario links",
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/5-biggest-stadiums-3d-capacity-shock.html"
+    }
+    </script>
+
+    <!-- Main logic -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ---- DATA PAYLOAD (exact) ----
+            const STADIUMS = [
+                { name: "Stade de France", meters: 1.5, metric: "81,338 Capacity", capacity: 81338 },
+                { name: "Wembley Stadium", meters: 12, metric: "90,000 Capacity", capacity: 90000 },
+                { name: "Camp Nou", meters: 85, metric: "99,354 Capacity", capacity: 99354 },
+                { name: "Melbourne Cricket Ground", meters: 450, metric: "100,024 Capacity", capacity: 100024 },
+                { name: "Narendra Modi Stadium", meters: 3200, metric: "132,000 Capacity", capacity: 132000 }
+            ];
+
+            const MAX_CAPACITY = Math.max(...STADIUMS.map(s => s.capacity));
+            const MIN_CAPACITY = Math.min(...STADIUMS.map(s => s.capacity));
+            const TOTAL_CAPACITY = STADIUMS.reduce((a, s) => a + s.capacity, 0);
+            const AVG_CAPACITY = Math.round(TOTAL_CAPACITY / STADIUMS.length);
+
+            // ---- State ----
+            const state = {
+                scale: 1.0,
+                rotationSpeed: 0.3,
+                zoom: 1.0,
+                angle: 0,
+                lastTime: performance.now()
+            };
+
+            // ---- DOM refs ----
+            const canvas = document.getElementById('sceneCanvas');
+            const ctx = canvas.getContext('2d');
+            const scaleSlider = document.getElementById('scaleSlider');
+            const rotSlider = document.getElementById('rotSlider');
+            const zoomSlider = document.getElementById('zoomSlider');
+            const scaleVal = document.getElementById('scaleVal');
+            const rotVal = document.getElementById('rotVal');
+            const zoomVal = document.getElementById('zoomVal');
+            const kpiTotal = document.getElementById('kpiTotal');
+            const kpiAvg = document.getElementById('kpiAvg');
+            const kpiMax = document.getElementById('kpiMax');
+            const kpiMin = document.getElementById('kpiMin');
+            const tableBody = document.getElementById('tableBody');
+            const toast = document.getElementById('toast');
+
+            // ---- Debug: ensure critical elements ----
+            if (!canvas || !ctx) console.error('Canvas not supported.');
+
+            // ---- Resize handling for crisp canvas ----
+            function resizeCanvas() {
+                const wrapper = canvas.parentElement;
+                const rect = wrapper.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                draw();
+            }
+
+            // ---- Draw the 3D scene (2.5D isometric rings) ----
+            function draw() {
+                if (!ctx) return;
+                const rect = canvas.getBoundingClientRect();
+                const w = rect.width;
+                const h = rect.height;
+
+                // Clear with dark bg
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = '#020408';
+                ctx.fillRect(0, 0, w, h);
+
+                // Compute base radius from canvas size
+                const baseRadius = Math.min(w, h) * 0.12;
+                const centerX = w / 2;
+                const centerY = h * 0.55;
+
+                // Slight dynamic tilt using sin for "3D" feel
+                const tilt = Math.sin(state.angle * 0.5) * 0.05;
+
+                // Draw each stadium as a ring (back to front by capacity? Sort descending by capacity so biggest behind? Better: draw from largest to smallest so smaller are on top)
+                const sorted = [...STADIUMS].sort((a, b) => b.capacity - a.capacity);
+
+                sorted.forEach((stadium, idx) => {
+                    const relScale = stadium.capacity / MAX_CAPACITY; // 0..1
+                    // Visual radius scaled by capacity + user scale
+                    const radius = baseRadius * (0.5 + relScale * 1.5) * state.scale * state.zoom;
+                    // Vertical offset: separate rings vertically based on capacity (bigger higher)
+                    const verticalOffset = (relScale - 0.5) * baseRadius * 1.2 * state.zoom;
+                    const cx = centerX;
+                    const cy = centerY + verticalOffset;
+
+                    // Use accent color with varying alpha
+                    const hue = 200 - relScale * 20; // 200-180
+                    const lightness = 55 + relScale * 15;
+                    const alpha = 0.5 + relScale * 0.4;
+
+                    // Draw ring (isometric ellipse)
+                    ctx.beginPath();
+                    const ellipseRx = radius;
+                    const ellipseRy = radius * (0.35 + tilt);
+                    ctx.ellipse(cx, cy, ellipseRx, ellipseRy, 0, 0, Math.PI * 2);
+                    ctx.strokeStyle = `hsla(${hue}, 90%, ${lightness}%, ${alpha})`;
+                    ctx.lineWidth = 2 + relScale * 3;
+                    ctx.stroke();
+
+                    // Fill with very low opacity
+                    ctx.fillStyle = `hsla(${hue}, 80%, ${lightness}%, 0.06)`;
+                    ctx.fill();
+
+                    // Inner ring for depth
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, ellipseRx * 0.75, ellipseRy * 0.75, 0, 0, Math.PI * 2);
+                    ctx.strokeStyle = `hsla(${hue}, 90%, ${lightness}%, ${alpha * 0.5})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    // Label
+                    ctx.font = '600 ' + Math.max(8, 9 + relScale * 4) + 'px "SFMono-Regular", Menlo, monospace';
+                    ctx.fillStyle = `rgba(226, 232, 240, ${0.6 + relScale * 0.4})`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(stadium.name.split(' ')[0], cx, cy - ellipseRy - 6);
+                    ctx.fillStyle = `hsla(${hue}, 90%, 70%, 0.9)`;
+                    ctx.font = '700 ' + Math.max(9, 10 + relScale * 5) + 'px "SFMono-Regular", Menlo, monospace';
+                    ctx.fillText((stadium.capacity / 1000).toFixed(1) + 'k', cx, cy + 4);
+                });
+
+                // Draw center hub
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fill();
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 15;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Ground grid hints
+                ctx.strokeStyle = 'rgba(30, 41, 59, 0.4)';
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i < 6; i++) {
+                    const r = baseRadius * (0.6 + i * 0.5) * state.zoom;
+                    ctx.beginPath();
+                    ctx.ellipse(centerX, centerY, r, r * 0.3, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            // ---- Animation loop ----
+            function animate(now) {
+                const dt = Math.min(0.1, (now - state.lastTime) / 1000);
+                state.lastTime = now;
+                state.angle += dt * state.rotationSpeed;
+                draw();
+                requestAnimationFrame(animate);
+            }
+
+            // ---- Update KPIs ----
+            function updateKPIs() {
+                kpiTotal.textContent = TOTAL_CAPACITY.toLocaleString();
+                kpiAvg.textContent = AVG_CAPACITY.toLocaleString();
+                kpiMax.textContent = MAX_CAPACITY.toLocaleString();
+                kpiMin.textContent = MIN_CAPACITY.toLocaleString();
+            }
+
+            // ---- Render table ----
+            function renderTable() {
+                if (!tableBody) return;
+                tableBody.innerHTML = '';
+                const sorted = [...STADIUMS].sort((a, b) => b.capacity - a.capacity);
+                sorted.forEach(s => {
+                    const rel = (s.capacity / MAX_CAPACITY);
+                    const tr = document.createElement('tr');
+
+                    // Name
+                    const tdName = document.createElement('td');
+                    tdName.textContent = s.name;
+                    tdName.style.fontWeight = '600';
+                    tdName.style.color = '#e2e8f0';
+                    tr.appendChild(tdName);
+
+                    // Capacity
+                    const tdCap = document.createElement('td');
+                    tdCap.className = 'capacity-cell';
+                    tdCap.textContent = s.capacity.toLocaleString();
+                    tr.appendChild(tdCap);
+
+                    // Relative scale
+                    const tdRel = document.createElement('td');
+                    tdRel.textContent = (rel * 100).toFixed(1) + '%';
+                    tdRel.style.color = '#94a3b8';
+                    tr.appendChild(tdRel);
+
+                    // Bar
+                    const tdBar = document.createElement('td');
+                    tdBar.className = 'bar-cell';
+                    const track = document.createElement('div');
+                    track.className = 'bar-track';
+                    const fill = document.createElement('div');
+                    fill.className = 'bar-fill';
+                    fill.style.width = (rel * 100).toFixed(1) + '%';
+                    track.appendChild(fill);
+                    tdBar.appendChild(track);
+                    tr.appendChild(tdBar);
+
+                    // Elevation (meters)
+                    const tdM = document.createElement('td');
+                    tdM.textContent = s.meters.toLocaleString();
+                    tdM.style.color = '#94a3b8';
+                    tr.appendChild(tdM);
+
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            // ---- Toast helper ----
+            let toastTimer;
+            function showToast(msg) {
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+            }
+
+            // ---- URL params sync ----
+            function readURLParams() {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('scale')) {
+                    const v = parseFloat(params.get('scale'));
+                    if (!isNaN(v) && v >= 0.5 && v <= 2.5) {
+                        state.scale = v;
+                        scaleSlider.value = v;
+                    }
+                }
+                if (params.has('rot')) {
+                    const v = parseFloat(params.get('rot'));
+                    if (!isNaN(v) && v >= 0 && v <= 1.5) {
+                        state.rotationSpeed = v;
+                        rotSlider.value = v;
+                    }
+                }
+                if (params.has('zoom')) {
+                    const v = parseFloat(params.get('zoom'));
+                    if (!isNaN(v) && v >= 0.6 && v <= 2.0) {
+                        state.zoom = v;
+                        zoomSlider.value = v;
+                    }
+                }
+                updateControlLabels();
+                draw();
+            }
+
+            function updateControlLabels() {
+                scaleVal.textContent = state.scale.toFixed(2) + 'x';
+                rotVal.textContent = state.rotationSpeed.toFixed(2);
+                zoomVal.textContent = state.zoom.toFixed(2) + 'x';
+            }
+
+            // ---- Slider listeners ----
+            scaleSlider.addEventListener('input', function() {
+                state.scale = parseFloat(this.value);
+                updateControlLabels();
+                draw();
+            });
+
+            rotSlider.addEventListener('input', function() {
+                state.rotationSpeed = parseFloat(this.value);
+                updateControlLabels();
+            });
+
+            zoomSlider.addEventListener('input', function() {
+                state.zoom = parseFloat(this.value);
+                updateControlLabels();
+                draw();
+            });
+
+            // ---- Preset buttons ----
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const preset = this.dataset.preset;
+                    switch (preset) {
+                        case 'default':
+                            state.scale = 1.0;
+                            state.rotationSpeed = 0.3;
+                            state.zoom = 1.0;
+                            break;
+                        case 'wide':
+                            state.scale = 0.7;
+                            state.rotationSpeed = 0.15;
+                            state.zoom = 0.8;
+                            break;
+                        case 'close':
+                            state.scale = 1.8;
+                            state.rotationSpeed = 0.1;
+                            state.zoom = 1.6;
+                            break;
+                        case 'fast':
+                            state.scale = 1.2;
+                            state.rotationSpeed = 1.2;
+                            state.zoom = 1.0;
+                            break;
+                    }
+                    scaleSlider.value = state.scale;
+                    rotSlider.value = state.rotationSpeed;
+                    zoomSlider.value = state.zoom;
+                    updateControlLabels();
+                    draw();
+                });
+            });
+
+            // ---- Export CSV ----
+            document.getElementById('exportCsvBtn').addEventListener('click', function() {
+                const headers = ['Stadium', 'Capacity', 'Elevation (m)', 'Relative Scale', 'Sim Scale', 'Sim Rotation', 'Sim Zoom'];
+                const rows = STADIUMS.map(s => [
+                    `"${s.name.replace(/"/g, '""')}"`,
+                    s.capacity,
+                    s.meters,
+                    (s.capacity / MAX_CAPACITY).toFixed(4),
+                    state.scale.toFixed(2),
+                    state.rotationSpeed.toFixed(2),
+                    state.zoom.toFixed(2)
+                ]);
+                const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'scaleverse_stadium_telemetry.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('CSV Telemetry Exported');
+            });
+
+            // ---- Copy Scenario Link ----
+            document.getElementById('copyLinkBtn').addEventListener('click', function() {
+                const base = window.location.origin + window.location.pathname;
+                const params = new URLSearchParams();
+                params.set('scale', state.scale.toFixed(2));
+                params.set('rot', state.rotationSpeed.toFixed(2));
+                params.set('zoom', state.zoom.toFixed(2));
+                const url = base + '?' + params.toString();
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Scenario Link Copied');
+                }).catch(() => {
+                    // fallback
+                    const textarea = document.createElement('textarea');
+                    textarea.value = url;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    showToast('Scenario Link Copied (fallback)');
+                });
+            });
+
+            // ---- FAQ accordion ----
+            document.querySelectorAll('.faq-q').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.classList.toggle('open');
+                });
+            });
+
+            // ---- Responsive handling for video+faq grid ----
+            function handleResponsive() {
+                const grid = document.getElementById('videoFaqGrid');
+                if (!grid) return;
+                if (window.innerWidth < 900) {
+                    grid.style.gridTemplateColumns = '1fr';
+                } else {
+                    grid.style.gridTemplateColumns = '1fr 1fr';
+                }
+            }
+            window.addEventListener('resize', handleResponsive);
+            handleResponsive();
+
+            // ---- Initialisation ----
+            function init() {
+                // KPIs
+                updateKPIs();
+
+                // Table
+                renderTable();
+
+                // Read URL params
+                readURLParams();
+
+                // Resize canvas
+                resizeCanvas();
+                window.addEventListener('resize', resizeCanvas);
+
+                // Ensure canvas has size after layout
+                setTimeout(() => {
+                    resizeCanvas();
+                    draw();
+                }, 50);
+
+                // Start animation
+                requestAnimationFrame(animate);
+
+                // Set active preset to default
+                const defaultPreset = document.querySelector('[data-preset="default"]');
+                if (defaultPreset) defaultPreset.classList.add('active');
+
+                // Initial label update
+                updateControlLabels();
+            }
+
+            // Start when DOM ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
