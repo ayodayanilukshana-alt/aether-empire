@@ -2,6 +2,16 @@
   {
     "pod": "PHYSICS",
     "channel_slug": "kineticzen",
+    "video_id": "_3Zhf5fl1FE",
+    "title": "Mantis vs Wasp: Punch vs Sting Ball Maze Duel!",
+    "slug": "mantis-vs-wasp-punch-vs-sting-ball-maze-duel",
+    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
+    "views": 1,
+    "published_at": "2026-12-13"
+  },
+  {
+    "pod": "PHYSICS",
+    "channel_slug": "kineticzen",
     "video_id": "u7QR7S8RRbw",
     "title": "Mantis vs Centipede: Punch vs Poison Ball Maze Duel!",
     "slug": "mantis-vs-centipede-punch-vs-poison-ball-maze-duel",
@@ -588,15 +598,5 @@
     "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
     "views": 1,
     "published_at": "2026-11-23"
-  },
-  {
-    "pod": "PHYSICS",
-    "channel_slug": "kineticzen",
-    "video_id": "O_7IGH7yIec",
-    "title": "Pikachu vs Agumon: Electric vs Fire Ball Maze Physics Duel",
-    "slug": "pikachu-vs-agumon-electric-vs-fire-ball-maze-physics-duel",
-    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
-    "views": 1,
-    "published_at": "2026-11-22"
   }
 ]
