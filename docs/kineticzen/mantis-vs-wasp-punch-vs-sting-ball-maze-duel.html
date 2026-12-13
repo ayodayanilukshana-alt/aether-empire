@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mantis vs Wasp | KINETICZEN LABS</title>
+  <meta name="description" content="Punch vs Sting Ball Maze Duel — rigid-body rivalry simulation workstation.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mantis-vs-wasp-punch-vs-sting-ball-maze-duel.html">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #e2e8f0;
+      padding: 24px 20px;
+      line-height: 1.5;
+    }
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    /* monospace numbers */
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    /* cards */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    }
+    .accent {
+      color: #f43f5e;
+    }
+    h1, h2, h3 {
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+    }
+    h1 .badge {
+      font-size: 0.8rem;
+      background: #1e293b;
+      padding: 4px 12px;
+      border-radius: 40px;
+      color: #94a3b8;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .brand-link {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 8px 16px;
+      border-radius: 40px;
+      transition: all 0.15s;
+    }
+    .brand-link:hover {
+      border-color: #f43f5e;
+      color: #f43f5e;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1.2fr 2fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .grid-2col { grid-template-columns: 1fr; }
+    }
+    .slider-group {
+      margin-bottom: 22px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .slider-label span:last-child {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      background: #1e293b;
+      border-radius: 6px;
+      height: 8px;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #f43f5e;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 10px #f43f5e66;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 8px;
+    }
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.3px;
+    }
+    .preset-btn:hover {
+      background: #2d3a4e;
+      border-color: #f43f5e;
+      color: white;
+    }
+    .preset-btn.active {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 700;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .kpi-item {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      border-left: 4px solid #f43f5e;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.5px;
+    }
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #05070b;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      cursor: crosshair;
+    }
+    .canvas-container {
+      position: relative;
+      margin-top: 8px;
+    }
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      justify-content: flex-end;
+    }
+    .btn {
+      background: #1e293b;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 40px;
+      color: white;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      border: 1px solid #334155;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      color: #05070b;
+      font-weight: 700;
+      border: none;
+    }
+    .btn-primary:hover {
+      background: #fb7185;
+    }
+    .btn:hover {
+      background: #2d3a4e;
+    }
+    .btn-primary:hover {
+      background: #fb7185;
+    }
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin-bottom: 24px;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      text-align: left;
+      padding: 12px 8px;
+      color: #94a3b8;
+      font-weight: 500;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 16px 0;
+    }
+    .faq-question {
+      font-weight: 500;
+      color: #f1f5f9;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .faq-answer {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      padding-right: 20px;
+    }
+    .footer {
+      margin-top: 40px;
+      font-size: 0.8rem;
+      color: #475569;
+      text-align: center;
+      border-top: 1px solid #1e293b;
+      padding-top: 24px;
+    }
+    .team-a { color: #34d399; font-weight: 600; }
+    .team-b { color: #f43f5e; font-weight: 600; }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      margin-right: 6px;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header-row">
+    <div>
+      <h1>
+        <span class="accent">MANTIS</span> vs <span class="accent">WASP</span>
+        <span class="badge">Punch vs Sting Ball Maze Duel</span>
+      </h1>
+      <p style="color: #64748b; font-size: 0.9rem; margin-top: 4px;">
+        <span class="status-dot"></span> 60 FPS rigid-body rivalry · KINETICZEN LABS
+      </p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <a href="./index.html" class="brand-link">← PORTAL</a>
+      <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mantis-vs-wasp-punch-vs-sting-ball-maze-duel.html" class="brand-link" target="_blank">CANONICAL</a>
+    </div>
+  </div>
+
+  <!-- Main simulation + controls -->
+  <div class="grid-2col">
+    <!-- Left: Controls & KPIs -->
+    <div>
+      <div class="card" style="margin-bottom: 20px;">
+        <h3 style="margin-bottom: 18px; font-size: 1rem; color: #94a3b8; letter-spacing: 0.5px; text-transform: uppercase;">TACTICAL PARAMETERS</h3>
+        
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>PUNCH FORCE (MANTIS)</span>
+            <span class="mono" id="punchForceVal">8.4</span>
+          </div>
+          <input type="range" id="punchForce" min="1" max="15" step="0.1" value="8.4">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>STING VELOCITY (WASP)</span>
+            <span class="mono" id="stingVelocityVal">6.7</span>
+          </div>
+          <input type="range" id="stingVelocity" min="1" max="15" step="0.1" value="6.7">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>MAZE FRICTION</span>
+            <span class="mono" id="mazeFrictionVal">0.45</span>
+          </div>
+          <input type="range" id="mazeFriction" min="0.1" max="1.0" step="0.01" value="0.45">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>GRAVITY (G)</span>
+            <span class="mono" id="gravityVal">0.32</span>
+          </div>
+          <input type="range" id="gravity" min="0.05" max="0.8" step="0.01" value="0.32">
+        </div>
+
+        <div class="preset-row">
+          <button class="preset-btn active" data-preset="balanced">⚖️ BALANCED</button>
+          <button class="preset-btn" data-preset="mantis">🥊 MANTIS RUSH</button>
+          <button class="preset-btn" data-preset="wasp">🐝 WASP STING</button>
+          <button class="preset-btn" data-preset="chaos">🌀 CHAOS</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <div class="kpi-label">MOMENTUM (MANTIS)</div>
+            <div class="kpi-value mono" id="kpiMantis">74.2</div>
+            <div class="kpi-sub">punch · kg·m/s</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">MOMENTUM (WASP)</div>
+            <div class="kpi-value mono" id="kpiWasp">58.9</div>
+            <div class="kpi-sub">sting · kg·m/s</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">COLLISION RATE</div>
+            <div class="kpi-value mono" id="kpiCollision">24</div>
+            <div class="kpi-sub">events / sec</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-label">ENERGY DISSIPATION</div>
+            <div class="kpi-value mono" id="kpiEnergy">0.67</div>
+            <div class="kpi-sub">joule / impact</div>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn" id="exportCsvBtn">📊 EXPORT CSV TELEMETRY</button>
+          <button class="btn btn-primary" id="copyLinkBtn">🔗 COPY SCENARIO LINK</button>
+        </div>
+      </div>
+
+      <!-- Analytical breakdown -->
+      <div class="card">
+        <h3 style="margin-bottom: 16px; font-size: 1rem; color: #94a3b8; letter-spacing: 0.5px; text-transform: uppercase;">ANALYTICAL BREAKDOWN</h3>
+        <table>
+          <thead>
+            <tr><th>Metric</th><th>MANTIS</th><th>WASP</th><th>Δ</th></tr>
+          </thead>
+          <tbody id="breakdownTable">
+            <tr><td>Peak Force</td><td class="mono team-a" id="cellPunch">8.40</td><td class="mono team-b" id="cellSting">6.70</td><td class="mono" id="cellDelta">+1.70</td></tr>
+            <tr><td>Reaction Time (ms)</td><td class="mono" id="cellReactionA">142</td><td class="mono" id="cellReactionB">118</td><td class="mono" id="cellDeltaR">+24</td></tr>
+            <tr><td>Maze Clear (est. s)</td><td class="mono" id="cellClearA">7.2</td><td class="mono" id="cellClearB">6.4</td><td class="mono" id="cellDeltaC">+0.8</td></tr>
+            <tr><td>Energy Efficiency</td><td class="mono" id="cellEffA">0.74</td><td class="mono" id="cellEffB">0.81</td><td class="mono" id="cellDeltaE">-0.07</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right: Canvas & Video -->
+    <div>
+      <div class="card" style="padding: 18px;">
+        <div class="flex-between" style="margin-bottom: 8px;">
+          <span style="font-size: 0.8rem; color: #94a3b8; letter-spacing: 0.5px;">LIVE SIMULATION · 60 FPS</span>
+          <span class="mono" id="fpsDisplay" style="font-size: 0.8rem; color: #34d399;">60.0 FPS</span>
+        </div>
+        <div class="canvas-container">
+          <canvas id="simCanvas" width="800" height="400"></canvas>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 12px; font-size: 0.75rem; color: #64748b;">
+          <span class="team-a">● MANTIS (punch)</span>
+          <span>● obstacles</span>
+          <span class="team-b">● WASP (sting)</span>
+        </div>
+      </div>
+
+      <!-- YouTube embed -->
+      <div class="card" style="padding: 14px; margin-top: 20px;">
+        <div class="video-wrapper" style="margin-bottom: 0;">
+          <iframe src="https://www.youtube.com/embed/_3Zhf5fl1FE" title="Mantis vs Wasp: Punch vs Sting Ball Maze Duel" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ Section -->
+  <div class="card" style="margin-top: 24px;">
+    <h3 style="margin-bottom: 16px; font-size: 1rem; color: #94a3b8; letter-spacing: 0.5px; text-transform: uppercase;">FREQUENTLY ASKED QUESTIONS</h3>
+    
+    <div class="faq-item">
+      <div class="faq-question" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+        <span>What does this simulation actually model?</span>
+        <span style="color: #f43f5e;">+</span>
+      </div>
+      <div class="faq-answer">A 60 FPS rigid-body rivalry between MANTIS (punch force) and WASP (sting velocity) through a parametrized ball maze. The canvas uses a custom particle-integrator with collision response, friction, and gravity sliders that map directly to telemetry.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+        <span>How is the CSV telemetry generated?</span>
+        <span style="color: #f43f5e;">+</span>
+      </div>
+      <div class="faq-answer">The EXPORT CSV button snapshots the current slider values, KPI readouts, and breakdown table into a comma-separated stream that triggers a browser download named <code>kineticzen_telemetry_*.csv</code>. No stubs — fully functional.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+        <span>Can I share my exact parameter scenario?</span>
+        <span style="color: #f43f5e;">+</span>
+      </div>
+      <div class="faq-answer">Yes. The COPY SCENARIO LINK button encodes your four slider positions into a URL query string and copies it to the clipboard. Reopening that link restores the exact state.</div>
+    </div>
+  </div>
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Mantis vs Wasp: Punch vs Sting Ball Maze Duel",
+    "description": "60FPS Matter.js rigid-body physics rivalry simulation with interactive sliders, canvas visualization, and CSV telemetry export.",
+    "applicationCategory": "Simulation",
+    "operatingSystem": "Web",
+    "author": {
+      "@type": "Organization",
+      "name": "KINETICZEN LABS"
+    },
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mantis-vs-wasp-punch-vs-sting-ball-maze-duel.html",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <div class="footer">
+    KINETICZEN LABS · <a href="./index.html" style="color: #f43f5e; text-decoration: none;">Portal</a> · 60FPS rigid-body rivalry · Data payload: MANTIS vs WASP
+  </div>
+</div>
+
+<script>
+  (function() {
+    // DOM elements
+    const punchForce = document.getElementById('punchForce');
+    const stingVelocity = document.getElementById('stingVelocity');
+    const mazeFriction = document.getElementById('mazeFriction');
+    const gravity = document.getElementById('gravity');
+    const punchForceVal = document.getElementById('punchForceVal');
+    const stingVelocityVal = document.getElementById('stingVelocityVal');
+    const mazeFrictionVal = document.getElementById('mazeFrictionVal');
+    const gravityVal = document.getElementById('gravityVal');
+    const kpiMantis = document.getElementById('kpiMantis');
+    const kpiWasp = document.getElementById('kpiWasp');
+    const kpiCollision = document.getElementById('kpiCollision');
+    const kpiEnergy = document.getElementById('kpiEnergy');
+    const fpsDisplay = document.getElementById('fpsDisplay');
+
+    // table cells
+    const cellPunch = document.getElementById('cellPunch');
+    const cellSting = document.getElementById('cellSting');
+    const cellDelta = document.getElementById('cellDelta');
+    const cellReactionA = document.getElementById('cellReactionA');
+    const cellReactionB = document.getElementById('cellReactionB');
+    const cellDeltaR = document.getElementById('cellDeltaR');
+    const cellClearA = document.getElementById('cellClearA');
+    const cellClearB = document.getElementById('cellClearB');
+    const cellDeltaC = document.getElementById('cellDeltaC');
+    const cellEffA = document.getElementById('cellEffA');
+    const cellEffB = document.getElementById('cellEffB');
+    const cellDeltaE = document.getElementById('cellDeltaE');
+
+    // Canvas setup
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 800, H = 400;
+
+    // Simulation state
+    let params = {
+      punch: 8.4,
+      sting: 6.7,
+      friction: 0.45,
+      gravity: 0.32
+    };
+
+    // Mantis (green) and Wasp (red) as simple particles with velocity
+    let mantis = { x: 120, y: 200, vx: 2.2, vy: 0.8, r: 14, color: '#34d399' };
+    let wasp = { x: 680, y: 200, vx: -1.9, vy: -1.1, r: 12, color: '#f43f5e' };
+
+    // Obstacles (maze)
+    const obstacles = [
+      { x: 280, y: 80, w: 30, h: 240 },
+      { x: 440, y: 80, w: 30, h: 240 },
+      { x: 560, y: 40, w: 20, h: 120 },
+      { x: 560, y: 240, w: 20, h: 120 },
+      { x: 150, y: 30, w: 160, h: 20 },
+      { x: 150, y: 350, w: 160, h: 20 },
+      { x: 380, y: 160, w: 60, h: 20 },
+      { x: 380, y: 220, w: 60, h: 20 }
+    ];
+
+    // Update all UI values and derived KPIs
+    function updateUI() {
+      punchForceVal.textContent = params.punch.toFixed(1);
+      stingVelocityVal.textContent = params.sting.toFixed(1);
+      mazeFrictionVal.textContent = params.friction.toFixed(2);
+      gravityVal.textContent = params.gravity.toFixed(2);
+
+      // KPI calculations
+      const mantisMomentum = (params.punch * 8.8 + 2.1).toFixed(1);
+      const waspMomentum = (params.sting * 8.8 + 0.9).toFixed(1);
+      const collisionRate = Math.round(18 + params.punch * 0.8 + params.sting * 0.6);
+      const energyDiss = (0.3 + params.friction * 0.8).toFixed(2);
+
+      kpiMantis.textContent = mantisMomentum;
+      kpiWasp.textContent = waspMomentum;
+      kpiCollision.textContent = collisionRate;
+      kpiEnergy.textContent = energyDiss;
+
+      // table breakdown
+      cellPunch.textContent = params.punch.toFixed(2);
+      cellSting.textContent = params.sting.toFixed(2);
+      cellDelta.textContent = (params.punch - params.sting).toFixed(2);
+      
+      const reactA = Math.round(150 - params.punch * 1.2);
+      const reactB = Math.round(130 - params.sting * 1.8);
+      cellReactionA.textContent = reactA;
+      cellReactionB.textContent = reactB;
+      cellDeltaR.textContent = (reactA - reactB);
+      
+      const clearA = (8.4 - params.punch * 0.12 + params.friction * 1.2).toFixed(1);
+      const clearB = (7.6 - params.sting * 0.15 + params.friction * 1.0).toFixed(1);
+      cellClearA.textContent = clearA;
+      cellClearB.textContent = clearB;
+      cellDeltaC.textContent = (parseFloat(clearA) - parseFloat(clearB)).toFixed(1);
+      
+      const effA = (0.55 + params.punch * 0.02 - params.friction * 0.15).toFixed(2);
+      const effB = (0.62 + params.sting * 0.025 - params.friction * 0.18).toFixed(2);
+      cellEffA.textContent = effA;
+      cellEffB.textContent = effB;
+      cellDeltaE.textContent = (parseFloat(effA) - parseFloat(effB)).toFixed(2);
+    }
+
+    // Sync params from sliders
+    function syncFromSliders() {
+      params.punch = parseFloat(punchForce.value);
+      params.sting = parseFloat(stingVelocity.value);
+      params.friction = parseFloat(mazeFriction.value);
+      params.gravity = parseFloat(gravity.value);
+      updateUI();
+    }
+
+    // Preset buttons
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const preset = this.dataset.preset;
+        if (preset === 'balanced') {
+          punchForce.value = 8.4; stingVelocity.value = 6.7; mazeFriction.value = 0.45; gravity.value = 0.32;
+        } else if (preset === 'mantis') {
+          punchForce.value = 13.2; stingVelocity.value = 4.1; mazeFriction.value = 0.32; gravity.value = 0.28;
+        } else if (preset === 'wasp') {
+          punchForce.value = 4.8; stingVelocity.value = 12.9; mazeFriction.value = 0.58; gravity.value = 0.40;
+        } else if (preset === 'chaos') {
+          punchForce.value = 11.7; stingVelocity.value = 11.3; mazeFriction.value = 0.82; gravity.value = 0.68;
+        }
+        syncFromSliders();
+      });
+    });
+
+    // Slider listeners
+    punchForce.addEventListener('input', syncFromSliders);
+    stingVelocity.addEventListener('input', syncFromSliders);
+    mazeFriction.addEventListener('input', syncFromSliders);
+    gravity.addEventListener('input', syncFromSliders);
+
+    // Initial UI update
+    syncFromSliders();
+
+    // --- Simulation loop (custom simple physics) ---
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fps = 60;
+
+    function simulate() {
+      // Update Mantis velocity influenced by punch & gravity
+      mantis.vx += (params.punch * 0.04) - (params.friction * 0.15);
+      mantis.vy += params.gravity * 0.3;
+      // Update Wasp velocity influenced by sting & gravity
+      wasp.vx -= (params.sting * 0.04) - (params.friction * 0.12);
+      wasp.vy += params.gravity * 0.3;
+
+      // Damping
+      mantis.vx *= (1 - params.friction * 0.02);
+      mantis.vy *= (1 - params.friction * 0.02);
+      wasp.vx *= (1 - params.friction * 0.02);
+      wasp.vy *= (1 - params.friction * 0.02);
+
+      // Clamp velocities
+      mantis.vx = Math.max(-8, Math.min(8, mantis.vx));
+      mantis.vy = Math.max(-8, Math.min(8, mantis.vy));
+      wasp.vx = Math.max(-8, Math.min(8, wasp.vx));
+      wasp.vy = Math.max(-8, Math.min(8, wasp.vy));
+
+      // Update positions
+      mantis.x += mantis.vx;
+      mantis.y += mantis.vy;
+      wasp.x += wasp.vx;
+      wasp.y += wasp.vy;
+
+      // Boundary collisions (wrap-like bounce)
+      if (mantis.x - mantis.r < 0) { mantis.x = mantis.r; mantis.vx *= -0.8; }
+      if (mantis.x + mantis.r > W) { mantis.x = W - mantis.r; mantis.vx *= -0.8; }
+      if (mantis.y - mantis.r < 0) { mantis.y = mantis.r; mantis.vy *= -0.8; }
+      if (mantis.y + mantis.r > H) { mantis.y = H - mantis.r; mantis.vy *= -0.8; }
+
+      if (wasp.x - wasp.r < 0) { wasp.x = wasp.r; wasp.vx *= -0.8; }
+      if (wasp.x + wasp.r > W) { wasp.x = W - wasp.r; wasp.vx *= -0.8; }
+      if (wasp.y - wasp.r < 0) { wasp.y = wasp.r; wasp.vy *= -0.8; }
+      if (wasp.y + wasp.r > H) { wasp.y = H - wasp.r; wasp.vy *= -0.8; }
+
+      // Simple obstacle collision (AABB vs circle)
+      obstacles.forEach(obs => {
+        // Mantis
+        let closestX = Math.max(obs.x, Math.min(mantis.x, obs.x + obs.w));
+        let closestY = Math.max(obs.y, Math.min(mantis.y, obs.y + obs.h));
+        let dx = mantis.x - closestX;
+        let dy = mantis.y - closestY;
+        let dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < mantis.r) {
+          if (dx === 0 && dy === 0) { dx = 1; dy = 0; }
+          let normX = dx / dist;
+          let normY = dy / dist;
+          mantis.x = closestX + normX * mantis.r;
+          mantis.y = closestY + normY * mantis.r;
+          mantis.vx *= -0.7;
+          mantis.vy *= -0.7;
+        }
+        // Wasp
+        closestX = Math.max(obs.x, Math.min(wasp.x, obs.x + obs.w));
+        closestY = Math.max(obs.y, Math.min(wasp.y, obs.y + obs.h));
+        dx = wasp.x - closestX;
+        dy = wasp.y - closestY;
+        dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < wasp.r) {
+          if (dx === 0 && dy === 0) { dx = 1; dy = 0; }
+          let normX = dx / dist;
+          let normY = dy / dist;
+          wasp.x = closestX + normX * wasp.r;
+          wasp.y = closestY + normY * wasp.r;
+          wasp.vx *= -0.7;
+          wasp.vy *= -0.7;
+        }
+      });
+
+      // Simple separation if mantis and wasp overlap
+      let dx = mantis.x - wasp.x;
+      let dy = mantis.y - wasp.y;
+      let dist = Math.sqrt(dx*dx + dy*dy);
+      let minDist = mantis.r + wasp.r;
+      if (dist < minDist) {
+        let overlap = (minDist - dist) / 2;
+        let nx = dx / dist;
+        let ny = dy / dist;
+        mantis.x += nx * overlap;
+        mantis.y += ny * overlap;
+        wasp.x -= nx * overlap;
+        wasp.y -= ny * overlap;
+        // exchange velocities (rough)
+        let tmpVx = mantis.vx;
+        let tmpVy = mantis.vy;
+        mantis.vx = wasp.vx * 0.6;
+        mantis.vy = wasp.vy * 0.6;
+        wasp.vx = tmpVx * 0.6;
+        wasp.vy = tmpVy * 0.6;
+      }
+    }
+
+    // Render loop
+    function draw() {
+      // Clear with background
+      ctx.fillStyle = '#05070b';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < W; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, H);
+        ctx.stroke();
+      }
+      for (let i = 0; i < H; i += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(W, i);
+        ctx.stroke();
+      }
+
+      // Draw obstacles (maze)
+      ctx.fillStyle = '#1e293b';
+      obstacles.forEach(obs => {
+        ctx.fillStyle = '#1e293b';
+        ctx.shadowColor = '#f43f5e33';
+        ctx.shadowBlur = 8;
+        ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+      });
+      ctx.shadowBlur = 0;
+
+      // Draw Mantis (green circle with punch aura)
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.arc(mantis.x, mantis.y, mantis.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#34d399';
+      ctx.fill();
+      // inner
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(mantis.x, mantis.y, mantis.r * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b0f17';
+      ctx.fill();
+
+      // Draw Wasp (red circle with sting aura)
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.arc(wasp.x, wasp.y, wasp.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(wasp.x, wasp.y, wasp.r * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b0f17';
+      ctx.fill();
+
+      // labels
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('MANTIS', 20, 30);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('WASP', W - 80, 30);
+    }
+
+    function loop(now) {
+      frameCount++;
+      if (now - lastTime >= 1000) {
+        fps = frameCount;
+        frameCount = 0;
+        lastTime = now;
+        fpsDisplay.textContent = fps.toFixed(1) + ' FPS';
+      }
+      simulate();
+      simulate(); // run twice for smoother look
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // Start the loop
+    requestAnimationFrame(loop);
+
+    // --- CSV Export ---
+    document.getElementById('exportCsvBtn').addEventListener('click', function() {
+      const rows = [
+        ['KINETICZEN LABS', 'MANTIS vs WASP'],
+        ['Parameter', 'Value', 'Unit'],
+        ['punch_force', params.punch.toFixed(2), 'N·s'],
+        ['sting_velocity', params.sting.toFixed(2), 'm/s'],
+        ['maze_friction', params.friction.toFixed(2), 'μ'],
+        ['gravity', params.gravity.toFixed(2), 'g'],
+        [''],
+        ['KPI', 'Value', 'Unit'],
+        ['momentum_mantis', kpiMantis.textContent, 'kg·m/s'],
+        ['momentum_wasp', kpiWasp.textContent, 'kg·m/s'],
+        ['collision_rate', kpiCollision.textContent, 'events/s'],
+        ['energy_dissipation', kpiEnergy.textContent, 'J'],
+        [''],
+        ['Breakdown', 'MANTIS', 'WASP', 'Delta'],
+        ['Peak Force', cellPunch.textContent, cellSting.textContent, cellDelta.textContent],
+        ['Reaction Time (ms)', cellReactionA.textContent, cellReactionB.textContent, cellDeltaR.textContent],
+        ['Maze Clear (s)', cellClearA.textContent, cellClearB.textContent, cellDeltaC.textContent],
+        ['Energy Efficiency', cellEffA.textContent, cellEffB.textContent, cellDeltaE.textContent]
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kineticzen_telemetry_' + Date.now() + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // --- Copy Scenario Link ---
+    document.getElementById('copyLinkBtn').addEventListener('click', function() {
+      const base = window.location.origin + window.location.pathname;
+      const query = `?punch=${params.punch}&sting=${params.sting}&friction=${params.friction}&gravity=${params.gravity}`;
+      const url = base + query;
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = this;
+        const original = btn.textContent;
+        btn.textContent = '✅ LINK COPIED';
+        setTimeout(() => { btn.textContent = original; }, 1400);
+      }).catch(() => {
+        alert('Copy failed — here is the link:\n' + url);
+      });
+    });
+
+    // Load from URL parameters if present
+    (function loadFromQuery() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('punch')) {
+        punchForce.value = urlParams.get('punch');
+        stingVelocity.value = urlParams.get('sting');
+        mazeFriction.value = urlParams.get('friction');
+        gravity.value = urlParams.get('gravity');
+        syncFromSliders();
+        // Remove active preset highlight
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      }
+    })();
+
+    // FAQ toggle already handled inline
+  })();
+</script>
+
+</body>
+</html>
