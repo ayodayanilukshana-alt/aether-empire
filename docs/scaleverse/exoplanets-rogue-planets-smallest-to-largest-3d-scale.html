@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D · Exoplanet Scale Workstation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #05070b;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header / brand */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+        }
+
+        .brand h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #f0f4fa;
+            text-shadow: 0 2px 10px rgba(56, 189, 248, 0.2);
+        }
+
+        .brand .accent {
+            color: #38bdf8;
+        }
+
+        .brand .tag {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+
+        .portal-link a {
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed #38bdf8;
+        }
+
+        /* cards */
+        .card {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+            transition: border-color 0.2s;
+        }
+
+        .card-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 0.5rem;
+        }
+
+        /* grid layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.8fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1000px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* left panel - controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .slider-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        input[type=range] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0b0f17;
+            cursor: pointer;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            background: #0b0f17;
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            border-color: #38bdf8;
+            background: #111827;
+            color: #38bdf8;
+        }
+
+        .btn-accent {
+            background: #38bdf8;
+            color: #05070b;
+            border: none;
+            font-weight: 700;
+        }
+
+        .btn-accent:hover {
+            background: #7dd3fc;
+            color: #05070b;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+        }
+
+        .btn-outline:hover {
+            background: #38bdf8;
+            color: #05070b;
+        }
+
+        /* canvas */
+        .canvas-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        #scaleCanvas {
+            width: 100%;
+            height: auto;
+            background: #03050a;
+            border-radius: 0.75rem;
+            border: 1px solid #1e293b;
+            display: block;
+            cursor: grab;
+        }
+
+        #scaleCanvas:active {
+            cursor: grabbing;
+        }
+
+        /* KPI */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .kpi-item {
+            background: #0f131d;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+        }
+
+        .kpi-label {
+            font-size: 0.65rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #f0f4fa;
+            line-height: 1.2;
+        }
+
+        .kpi-unit {
+            font-size: 0.7rem;
+            color: #38bdf8;
+            margin-left: 0.2rem;
+        }
+
+        /* table */
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .breakdown-table th,
+        .breakdown-table td {
+            padding: 0.75rem 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .breakdown-table th {
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+        }
+
+        .breakdown-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .breakdown-table td:not(:first-child) {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* faq */
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .faq-item {
+            background: #0f131d;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            color: #38bdf8;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .faq-answer {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        /* video */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            background: #03050a;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* utility */
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .mt-2 {
+            margin-top: 1.5rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 0.75rem;
+        }
+
+        .text-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .text-accent {
+            color: #38bdf8;
+        }
+
+        .text-muted {
+            color: #64748b;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* footer */
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            color: #334155;
+            font-size: 0.7rem;
+            border-top: 1px solid #1e293b;
+            padding-top: 1.5rem;
+        }
+
+        /* canvas overlay */
+        .canvas-overlay {
+            position: relative;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.7rem;
+            margin-top: 0.5rem;
+            color: #94a3b8;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="brand">
+                <h1>SCALEVERSE <span class="accent">3D</span></h1>
+                <span class="tag">EXOPLANET SCALE</span>
+            </div>
+            <div class="portal-link">
+                <a href="./index.html">← Back to Portal</a>
+            </div>
+        </div>
+
+        <!-- MAIN DASHBOARD -->
+        <div class="dashboard">
+            <!-- LEFT: CONTROLS -->
+            <div class="card controls">
+                <div class="card-title">Simulation Controls</div>
+                <div class="slider-group">
+                    <label>Scale Factor <span id="scaleValue" class="text-mono text-accent">1.00×</span></label>
+                    <input type="range" id="scaleSlider" min="0.3" max="2.5" step="0.01" value="1.0">
+                </div>
+                <div class="slider-group">
+                    <label>Camera Zoom <span id="zoomValue" class="text-mono text-accent">1.00×</span></label>
+                    <input type="range" id="zoomSlider" min="0.5" max="2.0" step="0.01" value="1.0">
+                </div>
+
+                <div class="preset-buttons">
+                    <button class="btn" data-preset="earth">Earth Ref</button>
+                    <button class="btn" data-preset="all">All Planets</button>
+                    <button class="btn" data-preset="rogue">Rogue Focus</button>
+                    <button class="btn" data-preset="reset">Reset</button>
+                </div>
+
+                <div style="margin-top: 0.5rem;">
+                    <button id="exportCSV" class="btn btn-accent" style="width:100%;">📊 Export CSV Telemetry</button>
+                    <button id="copyLink" class="btn btn-outline" style="width:100%; margin-top: 0.5rem;">🔗 Copy Scenario Link</button>
+                </div>
+
+                <!-- KPI READOUT -->
+                <div class="kpi-grid">
+                    <div class="kpi-item">
+                        <div class="kpi-label">Total Bodies</div>
+                        <div class="kpi-value" id="kpiCount">5</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label">Largest</div>
+                        <div class="kpi-value" id="kpiLargest">HD 100546 b</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label">Max Diameter</div>
+                        <div class="kpi-value" id="kpiMaxDiam">986,000 <span class="kpi-unit">km</span></div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label">Smallest</div>
+                        <div class="kpi-value" id="kpiSmallest">Kepler-78b</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER: CANVAS -->
+            <div class="card canvas-wrapper">
+                <div class="card-title">3D Scale Render (Interactive)</div>
+                <canvas id="scaleCanvas" width="800" height="500"></canvas>
+                <div class="legend">
+                    <span><span class="legend-dot" style="background:#f87171;"></span> Terrestrial (≤1.5 R⊕)</span>
+                    <span><span class="legend-dot" style="background:#38bdf8;"></span> Ice Giant / Sub-Neptune</span>
+                    <span><span class="legend-dot" style="background:#a78bfa;"></span> Gas Giant (>1 R♃)</span>
+                </div>
+                <div style="margin-top: 0.5rem; font-size: 0.7rem; color: #64748b; display: flex; justify-content: space-between;">
+                    <span>Drag to rotate</span>
+                    <span>Scroll to zoom</span>
+                </div>
+            </div>
+
+            <!-- RIGHT: QUICK STATS -->
+            <div class="card">
+                <div class="card-title">Diameter Comparison</div>
+                <table class="breakdown-table" id="quickStatsTable">
+                    <thead>
+                        <tr><th>Planet</th><th>Diameter (km)</th><th>vs Earth</th></tr>
+                    </thead>
+                    <tbody id="quickStatsBody"></tbody>
+                </table>
+                <div style="margin-top: 1rem; font-size: 0.7rem; color: #64748b;">
+                    * Relative to Earth (12,742 km)
+                </div>
+            </div>
+        </div>
+
+        <!-- DETAILED BREAKDOWN TABLE -->
+        <div class="card mt-2">
+            <div class="card-title">Detailed Analytical Breakdown</div>
+            <table class="breakdown-table" id="fullTable">
+                <thead>
+                    <tr>
+                        <th>Body Name</th>
+                        <th>Diameter (km)</th>
+                        <th>Diameter (m)</th>
+                        <th>Ratio to Earth</th>
+                        <th>Classification</th>
+                        <th>Scale Factor (×)</th>
+                    </tr>
+                </thead>
+                <tbody id="fullTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- FAQ SECTION -->
+        <div class="card mt-2">
+            <div class="card-title">FAQ / Analysis</div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <div class="faq-question">Why is HD 100546 b so large?</div>
+                    <div class="faq-answer">HD 100546 b is a massive gas giant (or brown dwarf) with a diameter of ~986,000 km, roughly 7 times Jupiter's size. Its extreme radius is due to its young age and high temperature, causing the atmosphere to expand.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">What is a rogue planet?</div>
+                    <div class="faq-answer">A rogue planet is a planetary-mass object that does not orbit a star. It drifts freely through interstellar space. Some may have formed in planetary systems and were ejected by gravitational interactions.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">How does Kepler-78b compare to Earth?</div>
+                    <div class="faq-answer">Kepler-78b has a diameter of 12,742 km, identical to Earth's, but it orbits extremely close to its star (a scorched lava world).</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">What does "1.1× Earth" mean?</div>
+                    <div class="faq-answer">It means the planet's diameter is 1.1 times that of Earth. Proxima Centauri b is 13,800 km, which is about 1.083× Earth's diameter.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- YOUTUBE EMBED -->
+        <div class="card mt-2">
+            <div class="card-title">Video: Exoplanets & Rogue Planets: Smallest to LARGEST 3D Scale!</div>
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/ZfW_a4n5Enk" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            SCALEVERSE 3D · Exoplanet Scale Workstation · Data from NASA Exoplanet Archive · © 2025
+        </div>
+    </div>
+
+    <!-- JSON-LD STRUCTURED DATA -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SCALEVERSE 3D - Exoplanet Scale Workstation",
+        "description": "Interactive 3D scale simulation of exoplanets and rogue planets from smallest to largest, with real-time diameter comparisons, telemetry export, and scenario sharing.",
+        "applicationCategory": "ScienceApplication",
+        "operatingSystem": "Web",
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/exoplanets-rogue-planets-smallest-to-largest-3d-scale.html",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "SCALEVERSE 3D"
+        }
+    }
+    </script>
+
+    <script>
+        (function() {
+            // ---- DATA PAYLOAD ----
+            const DATA = {
+                title: "Exoplanets & Rogue Planets: Smallest to LARGEST 3D Scale!",
+                summary: "From a scorched lava world smaller than Earth to a Jupiter-sized rogue planet drifting starless through the cosmos, witness the mind-blowing scale of alien worlds.",
+                items: [
+                    { name: "Kepler-78b", meters: 12742000, metric: "12,742 km diameter (1.2× Earth)" },
+                    { name: "Proxima Centauri b", meters: 13800000, metric: "13,800 km diameter (1.1× Earth)" },
+                    { name: "Gliese 436 b", meters: 52000000, metric: "52,000 km diameter (4× Earth)" },
+                    { name: "51 Pegasi b", meters: 180000000, metric: "180,000 km diameter (1.9× Jupiter)" },
+                    { name: "HD 100546 b", meters: 986000000, metric: "986,000 km diameter (7× Jupiter)" }
+                ],
+                earthDiameterM: 12742000,
+                jupiterDiameterM: 139820000
+            };
+
+            // ---- STATE ----
+            let state = {
+                scale: 1.0,
+                zoom: 1.0,
+                rotationX: 0.3,
+                rotationY: 0.5,
+                isDragging: false,
+                lastMouseX: 0,
+                lastMouseY: 0
+            };
+
+            // ---- DOM ELEMENTS ----
+            const canvas = document.getElementById('scaleCanvas');
+            const ctx = canvas.getContext('2d');
+            const scaleSlider = document.getElementById('scaleSlider');
+            const zoomSlider = document.getElementById('zoomSlider');
+            const scaleValue = document.getElementById('scaleValue');
+            const zoomValue = document.getElementById('zoomValue');
+            const quickStatsBody = document.getElementById('quickStatsBody');
+            const fullTableBody = document.getElementById('fullTableBody');
+            const kpiCount = document.getElementById('kpiCount');
+            const kpiLargest = document.getElementById('kpiLargest');
+            const kpiMaxDiam = document.getElementById('kpiMaxDiam');
+            const kpiSmallest = document.getElementById('kpiSmallest');
+
+            // ---- HELPERS ----
+            function formatNumber(num) {
+                return num.toLocaleString('en-US');
+            }
+
+            function getRandomColor(index, total) {
+                const colors = ['#f87171', '#38bdf8', '#a78bfa', '#fbbf24', '#34d399'];
+                return colors[index % colors.length];
+            }
+
+            function classifyPlanet(diameterM) {
+                const earthD = DATA.earthDiameterM;
+                const jupiterD = DATA.jupiterDiameterM;
+                if (diameterM <= earthD * 1.5) return 'Terrestrial';
+                if (diameterM <= jupiterD * 0.5) return 'Ice Giant';
+                return 'Gas Giant';
+            }
+
+            // ---- RENDER TABLE ----
+            function renderTables() {
+                // Quick stats
+                let quickHtml = '';
+                DATA.items.forEach(item => {
+                    const ratio = (item.meters / DATA.earthDiameterM).toFixed(2);
+                    quickHtml += `<tr>
+                        <td>${item.name}</td>
+                        <td>${formatNumber(item.meters / 1000)}</td>
+                        <td>${ratio}×</td>
+                    </tr>`;
+                });
+                quickStatsBody.innerHTML = quickHtml;
+
+                // Full table
+                let fullHtml = '';
+                const maxDiameter = Math.max(...DATA.items.map(i => i.meters));
+                DATA.items.forEach((item, idx) => {
+                    const diamKm = item.meters / 1000;
+                    const ratioEarth = (item.meters / DATA.earthDiameterM).toFixed(2);
+                    const classification = classifyPlanet(item.meters);
+                    const scaleFactor = (item.meters / maxDiameter).toFixed(3);
+                    fullHtml += `<tr>
+                        <td><strong>${item.name}</strong></td>
+                        <td>${formatNumber(diamKm)}</td>
+                        <td>${formatNumber(item.meters)}</td>
+                        <td>${ratioEarth}×</td>
+                        <td>${classification}</td>
+                        <td>${scaleFactor}×</td>
+                    </tr>`;
+                });
+                fullTableBody.innerHTML = fullHtml;
+
+                // KPIs
+                kpiCount.textContent = DATA.items.length;
+                const sorted = [...DATA.items].sort((a, b) => b.meters - a.meters);
+                kpiLargest.textContent = sorted[0].name;
+                kpiMaxDiam.innerHTML = formatNumber(sorted[0].meters / 1000) + ' <span class="kpi-unit">km</span>';
+                kpiSmallest.textContent = sorted[sorted.length - 1].name;
+            }
+
+            // ---- CANVAS RENDER ----
+            function drawScene() {
+                const w = canvas.width;
+                const h = canvas.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Background stars
+                ctx.fillStyle = '#03050a';
+                ctx.fillRect(0, 0, w, h);
+                for (let i = 0; i < 200; i++) {
+                    const sx = (i * 137.5 + state.rotationX * 50) % w;
+                    const sy = (i * 73.3 + state.rotationY * 50) % h;
+                    ctx.fillStyle = `rgba(255,255,255,${0.2 + Math.sin(i) * 0.1})`;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 0.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const centerX = w / 2;
+                const centerY = h / 2;
+                const maxDiameter = Math.max(...DATA.items.map(i => i.meters));
+                const baseScale = (Math.min(w, h) * 0.35) / maxDiameter;
+
+                // Draw each planet
+                DATA.items.forEach((item, idx) => {
+                    const diameterM = item.meters;
+                    const radiusPx = (diameterM / 2) * baseScale * state.scale * state.zoom;
+                    const color = getRandomColor(idx, DATA.items.length);
+
+                    // position in circle
+                    const angle = (idx / DATA.items.length) * Math.PI * 2 + state.rotationY;
+                    const dist = 180 * state.zoom;
+                    const px = centerX + Math.cos(angle) * dist;
+                    const py = centerY + Math.sin(angle) * dist * 0.6;
+
+                    // glow
+                    const gradient = ctx.createRadialGradient(px, py, radiusPx * 0.1, px, py, radiusPx * 1.5);
+                    gradient.addColorStop(0, color + '80');
+                    gradient.addColorStop(1, 'transparent');
+                    ctx.beginPath();
+                    ctx.arc(px, py, radiusPx * 1.5, 0, Math.PI * 2);
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+
+                    // planet body
+                    ctx.beginPath();
+                    ctx.arc(px, py, radiusPx, 0, Math.PI * 2);
+                    ctx.fillStyle = color;
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 20;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    // label
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(item.name, px, py - radiusPx - 12);
+
+                    // diameter label
+                    ctx.font = '8px monospace';
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText(formatNumber(diameterM / 1000) + ' km', px, py - radiusPx - 2);
+                });
+
+                // Earth reference ring
+                const earthRadius = (DATA.earthDiameterM / 2) * baseScale * state.scale * state.zoom;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, earthRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 6]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.font = '9px monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.textAlign = 'center';
+                ctx.fillText('Earth (12,742 km)', centerX, centerY - earthRadius - 8);
+
+                // Title
+                ctx.font = 'bold 12px monospace';
+                ctx.fillStyle = '#f0f4fa';
+                ctx.textAlign = 'left';
+                ctx.fillText('SCALEVERSE 3D · Exoplanet Scale Comparison', 16, 24);
+
+                // Scale indicator
+                ctx.font = '9px monospace';
+                ctx.fillStyle = '#64748b';
+                ctx.textAlign = 'right';
+                ctx.fillText(`Scale: ${state.scale.toFixed(1)}× · Zoom: ${state.zoom.toFixed(1)}×`, w - 16, 24);
+            }
+
+            // ---- UPDATE UI ----
+            function updateUI() {
+                scaleValue.textContent = state.scale.toFixed(2) + '×';
+                zoomValue.textContent = state.zoom.toFixed(2) + '×';
+                drawScene();
+            }
+
+            // ---- PRESET HANDLERS ----
+            function applyPreset(preset) {
+                switch (preset) {
+                    case 'earth':
+                        state.scale = 0.5;
+                        state.zoom = 1.2;
+                        state.rotationY = 0.8;
+                        break;
+                    case 'all':
+                        state.scale = 1.0;
+                        state.zoom = 1.0;
+                        state.rotationY = 0.5;
+                        break;
+                    case 'rogue':
+                        state.scale = 1.5;
+                        state.zoom = 0.8;
+                        state.rotationY = 1.2;
+                        break;
+                    case 'reset':
+                        state.scale = 1.0;
+                        state.zoom = 1.0;
+                        state.rotationY = 0.5;
+                        state.rotationX = 0.3;
+                        break;
+                }
+                scaleSlider.value = state.scale;
+                zoomSlider.value = state.zoom;
+                updateUI();
+            }
+
+            // ---- EVENT LISTENERS ----
+            scaleSlider.addEventListener('input', (e) => {
+                state.scale = parseFloat(e.target.value);
+                updateUI();
+            });
+
+            zoomSlider.addEventListener('input', (e) => {
+                state.zoom = parseFloat(e.target.value);
+                updateUI();
+            });
+
+            document.querySelectorAll('[data-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applyPreset(btn.dataset.preset);
+                });
+            });
+
+            // Canvas mouse interaction
+            canvas.addEventListener('mousedown', (e) => {
+                state.isDragging = true;
+                state.lastMouseX = e.clientX;
+                state.lastMouseY = e.clientY;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!state.isDragging) return;
+                const dx = e.clientX - state.lastMouseX;
+                const dy = e.clientY - state.lastMouseY;
+                state.rotationY += dx * 0.01;
+                state.rotationX += dy * 0.01;
+                state.lastMouseX = e.clientX;
+                state.lastMouseY = e.clientY;
+                drawScene();
+            });
+
+            window.addEventListener('mouseup', () => {
+                state.isDragging = false;
+            });
+
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? -0.05 : 0.05;
+                state.zoom = Math.min(2.0, Math.max(0.5, state.zoom + delta));
+                zoomSlider.value = state.zoom;
+                updateUI();
+            });
+
+            // ---- CSV EXPORT ----
+            document.getElementById('exportCSV').addEventListener('click', () => {
+                const headers = ['Name', 'Diameter (m)', 'Diameter (km)', 'Metric', 'Ratio to Earth', 'Classification'];
+                const rows = DATA.items.map(item => [
+                    item.name,
+                    item.meters,
+                    item.meters / 1000,
+                    item.metric,
+                    (item.meters / DATA.earthDiameterM).toFixed(2),
+                    classifyPlanet(item.meters)
+                ]);
+
+                const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'scaleverse_exoplanets_telemetry.csv';
+                link.click();
+                URL.revokeObjectURL(link.href);
+            });
+
+            // ---- COPY LINK ----
+            document.getElementById('copyLink').addEventListener('click', () => {
+                const url = window.location.href;
+                navigator.clipboard.writeText(url).then(() => {
+                    const btn = document.getElementById('copyLink');
+                    const originalText = btn.textContent;
+                    btn.textContent = '✓ Copied!';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                    }, 2000);
+                }).catch(() => {
+                    alert('Failed to copy link. Please copy manually.');
+                });
+            });
+
+            // ---- INIT ----
+            renderTables();
+            updateUI();
+
+            // Make sure canvas size is updated on resize
+            window.addEventListener('resize', () => {
+                // For simplicity, keep fixed size but redraw
+                drawScene();
+            });
+
+        })();
+    </script>
+</body>
+</html>
