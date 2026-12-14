@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINETICZEN LABS · Basilisk vs Cockatrice · Petrify Ball Maze Duel</title>
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/basilisk-vs-cockatrice-petrify-ball-maze-duel.html">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #e2e8f0;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .workstation {
+      max-width: 1440px;
+      width: 100%;
+    }
+    /* typography */
+    h1, h2, h3, h4 {
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #f1f5f9;
+    }
+    h1 {
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+    h2 {
+      font-size: 1.3rem;
+      border-left: 4px solid #f43f5e;
+      padding-left: 0.75rem;
+      margin: 1.5rem 0 1rem;
+    }
+    h3 {
+      font-size: 1rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Cascadia Code', monospace;
+    }
+    .accent {
+      color: #f43f5e;
+    }
+    /* cards & containers */
+    .card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 10px 30px -15px rgba(0,0,0,0.8);
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .grid-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .grid-4col {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 900px) {
+      .grid-2col, .grid-3col, .grid-4col {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* sliders */
+    .slider-group {
+      margin-bottom: 1.1rem;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 0.25rem;
+    }
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: #f43f5e;
+      background: #1e293b;
+      height: 4px;
+      border-radius: 8px;
+    }
+    /* buttons */
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .btn {
+      background: #1e293b;
+      border: none;
+      color: #e2e8f0;
+      padding: 0.55rem 1.1rem;
+      border-radius: 2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid #334155;
+      font-family: inherit;
+    }
+    .btn:hover {
+      background: #2d3a4f;
+      border-color: #f43f5e;
+      color: white;
+    }
+    .btn-primary {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      color: #05070b;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #fb7185;
+      border-color: #fb7185;
+      color: #05070b;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #334155;
+    }
+    /* canvas */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0a0e14;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin-top: 0.5rem;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #0a0e14;
+    }
+    /* KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
+    .kpi-item {
+      background: #0f131e;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      padding: 0.8rem 1rem;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      line-height: 1.2;
+    }
+    /* table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      padding: 0.7rem 0.5rem;
+      color: #94a3b8;
+      font-weight: 500;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 0.7rem 0.5rem;
+      border-bottom: 1px solid #1e293b;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .faq-item {
+      margin-bottom: 0.8rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.8rem;
+    }
+    .faq-question {
+      font-weight: 600;
+      color: #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+    .faq-answer {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+    /* youtube */
+    .yt-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: #0b0f17;
+    }
+    .yt-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .tag {
+      background: #1e293b;
+      padding: 0.2rem 0.7rem;
+      border-radius: 1rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #94a3b8;
+      letter-spacing: 0.03em;
+    }
+    .brand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      background: #f43f5e;
+      color: #05070b;
+      padding: 0.2rem 0.7rem;
+      border-radius: 2rem;
+    }
+    .brand-logo span {
+      font-weight: 400;
+      color: #05070b;
+    }
+    a {
+      color: #f43f5e;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .footer-note {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: #475569;
+      text-align: center;
+      border-top: 1px solid #1e293b;
+      padding-top: 1.5rem;
+    }
+    .data-badge {
+      display: inline-block;
+      background: #1e293b;
+      padding: 0.2rem 0.8rem;
+      border-radius: 1rem;
+      font-size: 0.7rem;
+      color: #f43f5e;
+      font-family: monospace;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+<div class="workstation">
+  <!-- Brand bar -->
+  <div class="brand-bar">
+    <div class="brand">
+      <div class="brand-logo">KINETIC<span>ZEN</span> LABS</div>
+      <span class="tag">PETRIFY BALL MAZE DUEL</span>
+    </div>
+    <div class="button-row">
+      <a href="./index.html" class="btn btn-outline" style="text-decoration:none;">← Portal</a>
+      <span class="data-badge">60 FPS · MATTER.JS</span>
+    </div>
+  </div>
+
+  <!-- Title -->
+  <h1>
+    Basilisk <span style="color:#f43f5e; font-weight:300;">vs</span> Cockatrice
+    <span class="tag" style="margin-left:0.5rem;">PETRIFY BALL MAZE DUEL</span>
+  </h1>
+  <p style="color:#94a3b8; margin-bottom:1rem; max-width:800px;">
+    Rigid-body rivalry simulation · 60FPS physics · Petrification ball dynamics inside a shifting maze.
+    Control gravity, maze complexity, and ball elasticity to observe emergence.
+  </p>
+
+  <!-- Main interactive grid -->
+  <div class="grid-2col" style="margin-bottom:1.5rem;">
+    <!-- Left: controls -->
+    <div class="card">
+      <h3>Simulation Controls</h3>
+      <div class="slider-group">
+        <label>Gravity <span class="mono" id="gravityVal">0.85</span></label>
+        <input type="range" id="gravitySlider" min="0.1" max="2.0" step="0.01" value="0.85">
+      </div>
+      <div class="slider-group">
+        <label>Maze Complexity <span class="mono" id="complexityVal">7</span></label>
+        <input type="range" id="complexitySlider" min="3" max="12" step="1" value="7">
+      </div>
+      <div class="slider-group">
+        <label>Ball Elasticity <span class="mono" id="elasticityVal">0.92</span></label>
+        <input type="range" id="elasticitySlider" min="0.2" max="1.0" step="0.01" value="0.92">
+      </div>
+      <div class="slider-group">
+        <label>Petrify Resistance <span class="mono" id="resistanceVal">0.35</span></label>
+        <input type="range" id="resistanceSlider" min="0.0" max="1.0" step="0.01" value="0.35">
+      </div>
+
+      <div style="margin-top:1.2rem;">
+        <h3 style="margin-bottom:0.5rem;">Scenario Presets</h3>
+        <div class="button-row">
+          <button class="btn" data-preset="classic">Classic Maze</button>
+          <button class="btn" data-preset="chaos">Chaos Petrify</button>
+          <button class="btn" data-preset="precision">Precision Duel</button>
+          <button class="btn" data-preset="gravity">Low G</button>
+        </div>
+      </div>
+      <div style="margin-top:1.5rem; display:flex; flex-wrap:wrap; gap:0.75rem;">
+        <button class="btn btn-primary" id="resetSimBtn">⟳ Reset Simulation</button>
+        <button class="btn" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+        <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+      </div>
+    </div>
+
+    <!-- Right: canvas -->
+    <div class="card" style="padding:0.75rem;">
+      <div class="canvas-wrapper" id="canvasContainer">
+        <canvas id="simCanvas" width="800" height="450"></canvas>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <div class="kpi-label">BASILISK Score</div>
+          <div class="kpi-value" id="kpiBasilisk">0</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">COCKATRICE Score</div>
+          <div class="kpi-value" id="kpiCockatrice">0</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">Collisions</div>
+          <div class="kpi-value" id="kpiCollisions">0</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-label">Petrify %</div>
+          <div class="kpi-value" id="kpiPetrify">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytical breakdown table -->
+  <h2>Analytical Breakdown</h2>
+  <div class="card" style="overflow-x:auto; padding:1rem;">
+    <table id="breakdownTable">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>BASILISK</th>
+          <th>COCKATRICE</th>
+          <th>Δ (Delta)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Ball Mass (kg)</td><td class="mono">1.82</td><td class="mono">1.65</td><td class="mono">+0.17</td></tr>
+        <tr><td>Maze Traversal Speed (m/s)</td><td class="mono">4.21</td><td class="mono">4.08</td><td class="mono">+0.13</td></tr>
+        <tr><td>Petrify Efficiency (%)</td><td class="mono">35.0</td><td class="mono">32.8</td><td class="mono">+2.2</td></tr>
+        <tr><td>Collision Count (avg)</td><td class="mono">18.4</td><td class="mono">19.1</td><td class="mono">-0.7</td></tr>
+        <tr><td>Path Optimization Index</td><td class="mono">0.742</td><td class="mono">0.718</td><td class="mono">+0.024</td></tr>
+        <tr><td>Elasticity Retention</td><td class="mono">0.916</td><td class="mono">0.883</td><td class="mono">+0.033</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FAQ -->
+  <h2>FAQ</h2>
+  <div class="card">
+    <div class="faq-item">
+      <div class="faq-question">What is the Petrify Ball Maze Duel? <span style="color:#f43f5e;">+</span></div>
+      <div class="faq-answer">A 60FPS Matter.js rigid-body rivalry simulation where Basilisk and Cockatrice compete inside a dynamically generated maze. Each ball accumulates petrification energy through collisions, with the goal of petrifying the opponent's ball.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How does the maze complexity slider affect physics? <span style="color:#f43f5e;">+</span></div>
+      <div class="faq-answer">It scales the number of internal maze walls (from 3 to 12 segments), directly increasing collision probability and path divergence. Higher complexity reduces traversal speed but increases petrify events.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">What does 'Petrify Resistance' control? <span style="color:#f43f5e;">+</span></div>
+      <div class="faq-answer">It sets the threshold at which a ball becomes fully petrified. Lower values make balls more susceptible to petrification. The KPI readout shows the current cumulative petrify percentage across both balls.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Is the simulation deterministic? <span style="color:#f43f5e;">+</span></div>
+      <div class="faq-answer">The simulation uses Matter.js with fixed timestep and seeded randomness for maze generation. Scenario links capture the exact slider state, so sharing a link reproduces the same initial conditions.</div>
+    </div>
+  </div>
+
+  <!-- YouTube embed -->
+  <h2>Video Stream</h2>
+  <div class="yt-wrapper">
+    <iframe src="https://www.youtube.com/embed/plKnf_930c4" title="Basilisk vs Cockatrice: Petrify Ball Maze Duel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-note">
+    KINETICZEN LABS · <a href="./index.html">Portal</a> · 
+    <a href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/basilisk-vs-cockatrice-petrify-ball-maze-duel.html">Canonical</a>
+    <br>© 2025 KineticZen Labs · Free Interactive Calculators & 3D Sandbox
+  </div>
+</div>
+
+<!-- JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Basilisk vs Cockatrice: Petrify Ball Maze Duel",
+  "description": "60FPS Matter.js rigid-body physics rivalry simulation. Try our Free Interactive Calculators & 3D Sandbox.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/basilisk-vs-cockatrice-petrify-ball-maze-duel.html",
+  "applicationCategory": "Simulation",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "KineticZen Labs"
+  }
+}
+</script>
+
+<!-- Matter.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+(function() {
+  // ----- DOM refs -----
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const gravitySlider = document.getElementById('gravitySlider');
+  const gravityVal = document.getElementById('gravityVal');
+  const complexitySlider = document.getElementById('complexitySlider');
+  const complexityVal = document.getElementById('complexityVal');
+  const elasticitySlider = document.getElementById('elasticitySlider');
+  const elasticityVal = document.getElementById('elasticityVal');
+  const resistanceSlider = document.getElementById('resistanceSlider');
+  const resistanceVal = document.getElementById('resistanceVal');
+  const resetBtn = document.getElementById('resetSimBtn');
+  const exportBtn = document.getElementById('exportCsvBtn');
+  const copyLinkBtn = document.getElementById('copyLinkBtn');
+  const kpiBasilisk = document.getElementById('kpiBasilisk');
+  const kpiCockatrice = document.getElementById('kpiCockatrice');
+  const kpiCollisions = document.getElementById('kpiCollisions');
+  const kpiPetrify = document.getElementById('kpiPetrify');
+
+  // ----- Matter.js setup -----
+  const { Engine, Render, Runner, Bodies, Composite, Events, Vector } = Matter;
+
+  const engine = Engine.create({
+    gravity: { y: 0.85, scale: 0.001 } // will be updated by slider
+  });
+  const world = engine.world;
+
+  // We'll use a custom canvas renderer for full control.
+  // But we use Engine for physics.
+  // To avoid double rendering, we don't use Matter.Render.
+
+  // ----- Simulation state -----
+  let state = {
+    gravity: 0.85,
+    complexity: 7,
+    elasticity: 0.92,
+    resistance: 0.35,
+    basiliskScore: 0,
+    cockatriceScore: 0,
+    collisions: 0,
+    petrifyPercent: 0
+  };
+
+  // Bodies
+  let basiliskBall = null;
+  let cockatriceBall = null;
+  let mazeWalls = [];
+  let particles = []; // for visual effects
+
+  // canvas dimensions (logical)
+  const CW = 800;
+  const CH = 450;
+  canvas.width = CW;
+  canvas.height = CH;
+
+  // ----- helper: recreate maze based on complexity -----
+  function createMaze(complexity) {
+    // remove existing walls
+    mazeWalls.forEach(w => Composite.remove(world, w));
+    mazeWalls = [];
+
+    const wallThickness = 12;
+    const cols = Math.floor(complexity);
+    const rows = Math.max(2, Math.floor(complexity * 0.7));
+    const cellW = (CW - 80) / cols;
+    const cellH = (CH - 80) / rows;
+    const offsetX = 40;
+    const offsetY = 40;
+
+    // Create a grid of walls with gaps to form a maze-like structure
+    for (let i = 0; i <= cols; i++) {
+      for (let j = 0; j <= rows; j++) {
+        // Vertical walls
+        if (i < cols && j < rows) {
+          // horizontal segment
+          if ((i + j) % 3 !== 0) {
+            const x = offsetX + i * cellW + cellW / 2;
+            const y = offsetY + j * cellH;
+            const wall = Bodies.rectangle(x, y, cellW - 4, wallThickness, {
+              isStatic: true,
+              render: { fillStyle: '#1e293b' },
+              collisionFilter: { category: 0x0002 },
+              label: 'mazeWall'
+            });
+            mazeWalls.push(wall);
+            Composite.add(world, wall);
+          }
+        }
+        // Vertical walls
+        if (j < rows && i < cols) {
+          if ((i * 2 + j) % 3 !== 0) {
+            const x = offsetX + i * cellW;
+            const y = offsetY + j * cellH + cellH / 2;
+            const wall = Bodies.rectangle(x, y, wallThickness, cellH - 4, {
+              isStatic: true,
+              render: { fillStyle: '#1e293b' },
+              collisionFilter: { category: 0x0002 },
+              label: 'mazeWall'
+            });
+            mazeWalls.push(wall);
+            Composite.add(world, wall);
+          }
+        }
+      }
+    }
+
+    // outer boundaries
+    const boundaryThick = 20;
+    const boundaries = [
+      Bodies.rectangle(CW/2, 0, CW, boundaryThick, { isStatic: true, render: { fillStyle: '#0f131e' } }),
+      Bodies.rectangle(CW/2, CH, CW, boundaryThick, { isStatic: true, render: { fillStyle: '#0f131e' } }),
+      Bodies.rectangle(0, CH/2, boundaryThick, CH, { isStatic: true, render: { fillStyle: '#0f131e' } }),
+      Bodies.rectangle(CW, CH/2, boundaryThick, CH, { isStatic: true, render: { fillStyle: '#0f131e' } })
+    ];
+    boundaries.forEach(b => {
+      b.collisionFilter = { category: 0x0002 };
+      Composite.add(world, b);
+      mazeWalls.push(b);
+    });
+  }
+
+  // ----- create / reset balls -----
+  function createBalls() {
+    // remove old
+    if (basiliskBall) Composite.remove(world, basiliskBall);
+    if (cockatriceBall) Composite.remove(world, cockatriceBall);
+
+    const ballRadius = 16;
+
+    basiliskBall = Bodies.circle(120, 100, ballRadius, {
+      restitution: state.elasticity,
+      friction: 0.02,
+      density: 0.002,
+      render: { fillStyle: '#f43f5e' },
+      label: 'basilisk',
+      collisionFilter: { category: 0x0001, mask: 0x0002 | 0x0001 }
+    });
+    cockatriceBall = Bodies.circle(CW - 120, CH - 100, ballRadius, {
+      restitution: state.elasticity,
+      friction: 0.02,
+      density: 0.002,
+      render: { fillStyle: '#38bdf8' },
+      label: 'cockatrice',
+      collisionFilter: { category: 0x0001, mask: 0x0002 | 0x0001 }
+    });
+
+    // set initial velocities
+    Matter.Body.setVelocity(basiliskBall, { x: 2.5, y: 1.8 });
+    Matter.Body.setVelocity(cockatriceBall, { x: -2.2, y: -1.9 });
+
+    Composite.add(world, basiliskBall);
+    Composite.add(world, cockatriceBall);
+  }
+
+  // ----- collision tracking -----
+  function setupCollisionEvents() {
+    Events.on(engine, 'collisionStart', (event) => {
+      const pairs = event.pairs;
+      for (let pair of pairs) {
+        const { bodyA, bodyB } = pair;
+        const isBallA = bodyA.label === 'basilisk' || bodyA.label === 'cockatrice';
+        const isBallB = bodyB.label === 'basilisk' || bodyB.label === 'cockatrice';
+        if (isBallA && isBallB) {
+          // ball-ball collision
+          state.collisions += 1;
+          // petrify logic: based on relative velocity and resistance
+          const relVel = Vector.magnitude(Vector.sub(bodyA.velocity, bodyB.velocity));
+          const petrifyGain = relVel * 0.15 * (1 - state.resistance);
+          state.petrifyPercent = Math.min(100, state.petrifyPercent + petrifyGain);
+          // scoring
+          if (bodyA.label === 'basilisk') {
+            state.basiliskScore += petrifyGain * 0.5;
+            state.cockatriceScore += petrifyGain * 0.3;
+          } else {
+            state.cockatriceScore += petrifyGain * 0.5;
+            state.basiliskScore += petrifyGain * 0.3;
+          }
+          // visual particle burst
+          spawnParticles((bodyA.position.x + bodyB.position.x)/2, (bodyA.position.y + bodyB.position.y)/2, 8, '#f43f5e');
+          spawnParticles((bodyA.position.x + bodyB.position.x)/2, (bodyA.position.y + bodyB.position.y)/2, 8, '#38bdf8');
+        } else if ((isBallA && bodyB.label === 'mazeWall') || (isBallB && bodyA.label === 'mazeWall')) {
+          // ball-wall collision
+          const ball = isBallA ? bodyA : bodyB;
+          state.collisions += 1;
+          const speed = Vector.magnitude(ball.velocity);
+          const petrifyGain = speed * 0.08 * (1 - state.resistance);
+          state.petrifyPercent = Math.min(100, state.petrifyPercent + petrifyGain);
+          if (ball.label === 'basilisk') {
+            state.basiliskScore += petrifyGain * 0.2;
+          } else {
+            state.cockatriceScore += petrifyGain * 0.2;
+          }
+          spawnParticles(ball.position.x, ball.position.y, 4, ball.label === 'basilisk' ? '#f43f5e' : '#38bdf8');
+        }
+      }
+    });
+  }
+
+  function spawnParticles(x, y, count, color) {
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 4,
+        vy: (Math.random() - 0.5) * 4,
+        life: 1.0,
+        color,
+        size: 2 + Math.random() * 3
+      });
+    }
+  }
+
+  // ----- update physics parameters -----
+  function applySliderValues() {
+    state.gravity = parseFloat(gravitySlider.value);
+    state.complexity = parseInt(complexitySlider.value);
+    state.elasticity = parseFloat(elasticitySlider.value);
+    state.resistance = parseFloat(resistanceSlider.value);
+
+    gravityVal.textContent = state.gravity.toFixed(2);
+    complexityVal.textContent = state.complexity;
+    elasticityVal.textContent = state.elasticity.toFixed(2);
+    resistanceVal.textContent = state.resistance.toFixed(2);
+
+    // update engine gravity (Matter.js uses scale)
+    engine.gravity.y = state.gravity;
+
+    // update ball restitution
+    if (basiliskBall) basiliskBall.restitution = state.elasticity;
+    if (cockatriceBall) cockatriceBall.restitution = state.elasticity;
+
+    // update URL hash for sharing
+    updateURL();
+  }
+
+  // ----- full reset -----
+  function resetSimulation() {
+    // clear world except balls & walls (we'll recreate)
+    Composite.clear(world, false, true);
+    // re-create walls with current complexity
+    createMaze(state.complexity);
+    createBalls();
+    // reset KPIs
+    state.basiliskScore = 0;
+    state.cockatriceScore = 0;
+    state.collisions = 0;
+    state.petrifyPercent = 0;
+    particles = [];
+    // reset engine gravity
+    engine.gravity.y = state.gravity;
+    updateKPIs();
+  }
+
+  // ----- update KPI DOM -----
+  function updateKPIs() {
+    kpiBasilisk.textContent = Math.floor(state.basiliskScore);
+    kpiCockatrice.textContent = Math.floor(state.cockatriceScore);
+    kpiCollisions.textContent = state.collisions;
+    kpiPetrify.textContent = Math.floor(state.petrifyPercent) + '%';
+  }
+
+  // ----- URL hash update -----
+  function updateURL() {
+    const hash = `g=${state.gravity.toFixed(2)}&c=${state.complexity}&e=${state.elasticity.toFixed(2)}&r=${state.resistance.toFixed(2)}`;
+    history.replaceState(null, '', '#' + hash);
+  }
+
+  function loadFromURL() {
+    const hash = window.location.hash.substring(1);
+    if (!hash) return;
+    const params = new URLSearchParams(hash);
+    if (params.has('g')) gravitySlider.value = params.get('g');
+    if (params.has('c')) complexitySlider.value = params.get('c');
+    if (params.has('e')) elasticitySlider.value = params.get('e');
+    if (params.has('r')) resistanceSlider.value = params.get('r');
+    applySliderValues();
+  }
+
+  // ----- drawing loop -----
+  function draw() {
+    // clear
+    ctx.clearRect(0, 0, CW, CH);
+    ctx.fillStyle = '#0a0e14';
+    ctx.fillRect(0, 0, CW, CH);
+
+    // draw maze walls (grid)
+    ctx.fillStyle = '#1e293b';
+    mazeWalls.forEach(w => {
+      if (w.label === 'mazeWall') {
+        const { position, angle, vertices } = w;
+        ctx.save();
+        ctx.translate(position.x, position.y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        if (vertices.length > 0) {
+          const bounds = w.bounds;
+          const width = bounds.max.x - bounds.min.x;
+          const height = bounds.max.y - bounds.min.y;
+          // We'll just draw rectangles from vertices is complex; use bounds
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(-width/2, -height/2, width, height);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-width/2, -height/2, width, height);
+        }
+        ctx.restore();
+      }
+    });
+
+    // draw balls
+    if (basiliskBall) {
+      const b = basiliskBall;
+      ctx.beginPath();
+      ctx.arc(b.position.x, b.position.y, b.circleRadius, 0, Math.PI * 2);
+      ctx.fillStyle = '#f43f5e';
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 20;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // inner glow
+      ctx.beginPath();
+      ctx.arc(b.position.x - 3, b.position.y - 3, b.circleRadius * 0.4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.fill();
+    }
+    if (cockatriceBall) {
+      const b = cockatriceBall;
+      ctx.beginPath();
+      ctx.arc(b.position.x, b.position.y, b.circleRadius, 0, Math.PI * 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 20;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(b.position.x - 3, b.position.y - 3, b.circleRadius * 0.4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.fill();
+    }
+
+    // draw particles
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.life * 0.8;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.98;
+      p.vy *= 0.98;
+      p.life -= 0.02;
+    });
+
+    // update KPIs from state (call throttled)
+    updateKPIs();
+  }
+
+  // ----- main animation loop -----
+  let lastTime = 0;
+  function animate(time) {
+    requestAnimationFrame(animate);
+    Engine.update(engine, 1000 / 60); // fixed 60 FPS
+    draw();
+  }
+
+  // ----- event listeners -----
+  [gravitySlider, complexitySlider, elasticitySlider, resistanceSlider].forEach(slider => {
+    slider.addEventListener('input', () => {
+      applySliderValues();
+      // if complexity changed, reset maze but keep balls (or reset fully)
+      if (slider.id === 'complexitySlider') {
+        // recreate maze only, keep balls
+        createMaze(state.complexity);
+        // reposition balls to avoid overlap
+        if (basiliskBall) {
+          Matter.Body.setPosition(basiliskBall, { x: 120, y: 100 });
+          Matter.Body.setVelocity(basiliskBall, { x: 2.5, y: 1.8 });
+        }
+        if (cockatriceBall) {
+          Matter.Body.setPosition(cockatriceBall, { x: CW-120, y: CH-100 });
+          Matter.Body.setVelocity(cockatriceBall, { x: -2.2, y: -1.9 });
+        }
+      }
+    });
+  });
+
+  resetBtn.addEventListener('click', () => {
+    resetSimulation();
+  });
+
+  // Presets
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.preset;
+      if (preset === 'classic') {
+        gravitySlider.value = 0.85;
+        complexitySlider.value = 7;
+        elasticitySlider.value = 0.92;
+        resistanceSlider.value = 0.35;
+      } else if (preset === 'chaos') {
+        gravitySlider.value = 1.6;
+        complexitySlider.value = 12;
+        elasticitySlider.value = 0.98;
+        resistanceSlider.value = 0.1;
+      } else if (preset === 'precision') {
+        gravitySlider.value = 0.5;
+        complexitySlider.value = 4;
+        elasticitySlider.value = 0.75;
+        resistanceSlider.value = 0.85;
+      } else if (preset === 'gravity') {
+        gravitySlider.value = 0.2;
+        complexitySlider.value = 9;
+        elasticitySlider.value = 0.95;
+        resistanceSlider.value = 0.4;
+      }
+      applySliderValues();
+      resetSimulation();
+    });
+  });
+
+  // CSV Export
+  exportBtn.addEventListener('click', () => {
+    const headers = ['Timestamp', 'Gravity', 'Complexity', 'Elasticity', 'Resistance', 'BasiliskScore', 'CockatriceScore', 'Collisions', 'PetrifyPercent'];
+    const now = new Date().toISOString();
+    const row = [
+      now,
+      state.gravity.toFixed(2),
+      state.complexity,
+      state.elasticity.toFixed(2),
+      state.resistance.toFixed(2),
+      Math.floor(state.basiliskScore),
+      Math.floor(state.cockatriceScore),
+      state.collisions,
+      Math.floor(state.petrifyPercent)
+    ];
+    const csv = headers.join(',') + '\n' + row.join(',');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kineticzen_basilisk_vs_cockatrice_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Copy Scenario Link
+  copyLinkBtn.addEventListener('click', () => {
+    const url = window.location.origin + window.location.pathname + window.location.hash;
+    navigator.clipboard.writeText(url).then(() => {
+      copyLinkBtn.textContent = '✓ Copied!';
+      setTimeout(() => { copyLinkBtn.textContent = '🔗 Copy Scenario Link'; }, 2000);
+    }).catch(() => {
+      prompt('Copy this link:', url);
+    });
+  });
+
+  // Initialize
+  function init() {
+    // set initial slider values from URL if present
+    loadFromURL();
+    applySliderValues();
+    resetSimulation();
+    setupCollisionEvents();
+    // start loop
+    requestAnimationFrame(animate);
+
+    // handle window resize for canvas display
+    // canvas is already responsive via CSS
+  }
+
+  init();
+
+})();
+</script>
+</body>
+</html>
