@@ -62,7 +62,8 @@
     "Black Mamba vs King Cobra: Venom Ball Arena Duel",
     "Otter vs Beaver: Dam vs Dive Ball Maze Physics!",
     "Mantis vs Wasp: Punch vs Sting Ball Maze Duel!",
-    "Basilisk vs Cockatrice: Petrify Ball Maze Duel"
+    "Basilisk vs Cockatrice: Petrify Ball Maze Duel",
+    "Falcon 9 vs Saturn V: Rocket Ball Maze Physics Duel!"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -77,12 +78,6 @@
   "used_domains": [],
   "playlist_id": "PLa-eIeoLvXlk",
   "published_videos": [
-    {
-      "video_id": "lRPDW6CZ8MM",
-      "title": "Hammer vs Feather: Gravity Ball Maze Showdown #shorts",
-      "published_at": 1795485138,
-      "ab_tested": true
-    },
     {
       "video_id": "kEhcNu0juKE",
       "title": "Tardigrade vs Archaea: Extreme Ball Maze Physics #shorts",
@@ -308,12 +303,19 @@
     {
       "video_id": "_3Zhf5fl1FE",
       "title": "Mantis vs Wasp: Punch vs Sting Ball Maze Duel! #shorts",
-      "published_at": 1797183487
+      "published_at": 1797183487,
+      "ab_tested": true
     },
     {
       "video_id": "plKnf_930c4",
       "title": "Basilisk vs Cockatrice: Petrify Ball Maze Duel #shorts",
-      "published_at": 1797212351
+      "published_at": 1797212351,
+      "ab_tested": true
+    },
+    {
+      "video_id": "OMrS0Nl4dio",
+      "title": "Falcon 9 vs Saturn V: Rocket Ball Maze Physics Duel! #shorts",
+      "published_at": 1797270183
     }
   ]
 }
