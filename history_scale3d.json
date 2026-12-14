@@ -54,7 +54,8 @@
     "Exoplanets & Rogue Planets: 5-Stage 3D Size Shock",
     "Loudest Sounds Ever: 130 to 310 dB Shock",
     "5 Biggest Stadiums: 3D Capacity Shock!",
-    "Mammals: Etruscan Shrew to Blue Whale in 3D"
+    "Mammals: Etruscan Shrew to Blue Whale in 3D",
+    "Mammals: Shrew to Blue Whale in 3D"
   ],
   "used_items": [
     "V-2 Rocket",
@@ -95,12 +96,6 @@
   "used_domains": [],
   "playlist_id": "PLUPlT-3KTRy4",
   "published_videos": [
-    {
-      "video_id": "qxcfrmnkIxs",
-      "title": "5 Biggest Stadiums: Capacity Scale Shock! #shorts",
-      "published_at": 1795484137,
-      "ab_tested": true
-    },
     {
       "video_id": "8H16rC85z5c",
       "title": "Superyachts to Supertankers: 3D Size Shock! #shorts",
@@ -326,12 +321,19 @@
     {
       "video_id": "v8dV6pYOAdE",
       "title": "5 Biggest Stadiums: 3D Capacity Shock! #shorts",
-      "published_at": 1797183842
+      "published_at": 1797183842,
+      "ab_tested": true
     },
     {
       "video_id": "DZcYZITe1RY",
       "title": "Mammals: Etruscan Shrew to Blue Whale in 3D #shorts",
-      "published_at": 1797212422
+      "published_at": 1797212422,
+      "ab_tested": true
+    },
+    {
+      "video_id": "Klv24PTHdiY",
+      "title": "Mammals: Shrew to Blue Whale in 3D #shorts",
+      "published_at": 1797270202
     }
   ]
 }
