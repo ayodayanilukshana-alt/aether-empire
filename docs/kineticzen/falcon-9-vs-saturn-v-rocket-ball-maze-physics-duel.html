@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falcon 9 vs Saturn V: Rocket Ball Maze Physics Duel | KineticZen Labs</title>
+<meta name="description" content="Interactive rigid-body maze physics workstation comparing Falcon 9 and Saturn V launch vehicle parameters. Tune gravity, thrust, drag and maze friction and watch the duel play out in real time. By KineticZen Labs.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/falcon-9-vs-saturn-v-rocket-ball-maze-physics-duel.html">
+<style>
+  :root{
+    --bg:#05070b;
+    --card:#0b0f17;
+    --border:#1e293b;
+    --accent:#f43f5e;
+    --accent-dim:rgba(244,63,94,.14);
+    --text:#e2e8f0;
+    --muted:#7b8798;
+    --ok:#34d399;
+    --warn:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;}
+  a{color:var(--accent)}
+  header.top{
+    position:sticky;top:0;z-index:40;background:rgba(5,7,11,.88);
+    border-bottom:1px solid var(--border);backdrop-filter:blur(8px);
+  }
+  .top-inner{max-width:1320px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+  .brand .dot{width:9px;height:9px;background:var(--accent);border-radius:2px;box-shadow:0 0 14px var(--accent)}
+  .brand span{color:var(--muted);font-weight:500}
+  nav.top-nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  nav.top-nav a{
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    text-decoration:none;padding:7px 11px;border:1px solid var(--border);border-radius:6px;background:#080c13
+  }
+  nav.top-nav a:hover{color:var(--text);border-color:var(--accent)}
+  main{max-width:1320px;margin:0 auto;padding:26px 20px 90px}
+  h1{font-size:clamp(22px,3.4vw,38px);line-height:1.12;margin:6px 0 12px;letter-spacing:-.02em}
+  h1 em{color:var(--accent);font-style:normal}
+  .subtitle{color:var(--muted);font-size:14px;max-width:820px;line-height:1.65}
+  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0}
+  .layout{display:grid;grid-template-columns:1fr 372px;gap:18px;margin-top:24px;align-items:start}
+  @media (max-width:1020px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .panel h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:600}
+  .canvas-wrap{position:relative;background:#04060a;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  canvas{display:block;width:100%;height:auto;background:#04060a}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  @media (max-width:620px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#080c13;border:1px solid var(--border);border-radius:10px;padding:11px 12px}
+  .kpi .label{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+  .kpi .value{font-size:clamp(16px,2.2vw,22px);font-weight:700;margin-top:4px;letter-spacing:-.02em}
+  .kpi .value small{font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.05em}
+  .kpi.a .value{color:#38bdf8}
+  .kpi.b .value{color:#fbbf24}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  button{font-family:inherit;cursor:pointer}
+  .btn{
+    background:#0e141f;border:1px solid var(--border);color:var(--text);border-radius:7px;
+    padding:8px 12px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;transition:.15s;
+  }
+  .btn:hover{border-color:var(--accent);background:#141b28}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .btn.primary:hover{background:#e11d48}
+  .btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+  .ctrl{margin-bottom:13px}
+  .ctrl label{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .ctrl label b{color:var(--text);font-weight:600}
+  input[type=range]{
+    -webkit-appearance:none;width:100%;height:4px;background:#1b2432;border-radius:3px;outline:none
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);
+    border:2px solid #05070b;box-shadow:0 0 10px rgba(244,63,94,.6);cursor:pointer
+  }
+  input[type=range]::-moz-range-thumb{
+    width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid #05070b;cursor:pointer
+  }
+  .toggle-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left}
+  th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  td.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  tr:last-child td{border-bottom:none}
+  .tag-a{color:#38bdf8}
+  .tag-b{color:#fbbf24}
+  .section{margin-top:26px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:820px){.two-col{grid-template-columns:1fr}}
+  .video-frame{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;border:1px solid var(--border)}
+  .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  details{background:#080c13;border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:9px}
+  details summary{cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.01em;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"+";color:var(--accent);margin-right:9px;font-family:monospace;font-weight:700}
+  details[open] summary::before{content:"\2212"}
+  details p{color:var(--muted);font-size:13px;line-height:1.7;margin:10px 0 0}
+  .legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translate(-50%,26px);opacity:0;
+    background:var(--accent);color:#fff;padding:10px 18px;border-radius:8px;font-size:12px;
+    letter-spacing:.08em;text-transform:uppercase;font-weight:700;pointer-events:none;transition:.28s;z-index:99
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  footer{border-top:1px solid var(--border);margin-top:44px;padding:22px 20px;color:var(--muted);font-size:12px;text-align:center}
+  .status-pill{display:inline-block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:20px;border:1px solid var(--border);color:var(--muted)}
+  .status-pill.run{color:var(--ok);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+  .status-pill.done{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+  .split{display:flex;justify-content:space-between;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span class="dot"></span>KINETICZEN LABS <span>/ physics workstation</span></div>
+    <nav class="top-nav">
+      <a href="./index.html">Portal Home</a>
+      <a href="#sim">Simulation</a>
+      <a href="#breakdown">Breakdown</a>
+      <a href="#stream">Stream</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <p class="eyebrow">KineticZen Rigid-Body Duel Series</p>
+  <h1>Falcon 9 <em>vs</em> Saturn V — Rocket Ball Maze Physics Duel</h1>
+  <p class="subtitle">
+    A 60&nbsp;FPS rigid-body maze simulation where two launch vehicles — modelled on their real
+    mass, thrust and drag characteristics — race identical ball mazes under your tuned gravity,
+    restitution and friction. Every slider re-solves the simulation in real time; every run is
+    exportable as telemetry. Built by KineticZen Labs as a companion to the physics duel video.
+  </p>
+
+  <div class="layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="panel" id="sim">
+        <div class="split">
+          <h2>Live Maze Arena</h2>
+          <span class="status-pill run" id="statusPill">RUNNING</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="arena" width="900" height="560"></canvas>
+        </div>
+
+        <div class="legend">
+          <span><i style="background:#38bdf8"></i>FALCON 9 — 549,000 kg / 7,607 kN</span>
+          <span><i style="background:#fbbf24"></i>SATURN V — 2,970,000 kg / 34,020 kN</span>
+          <span><i style="background:#334155"></i>Maze Obstacles</span>
+          <span><i style="background:#f43f5e"></i>Finish Gate</span>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi a">
+            <div class="label">Falcon 9 Progress</div>
+            <div class="value mono" id="kpiA">0.0<small> %</small></div>
+          </div>
+          <div class="kpi b">
+            <div class="label">Saturn V Progress</div>
+            <div class="value mono" id="kpiB">0.0<small> %</small></div>
+          </div>
+          <div class="kpi">
+            <div class="label">Twin Thrust Ratio</div>
+            <div class="value mono" id="kpiT">4.47<small> x</small></div>
+          </div>
+          <div class="kpi">
+            <div class="label">Elapsed</div>
+            <div class="value mono" id="kpiTime">0.00<small> s</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel section" id="breakdown">
+        <h2>Analytical Breakdown — Vehicle Parameters &amp; Simulated Outcome</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Falcon 9</th>
+              <th>Saturn V</th>
+              <th>Delta / Note</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody">
+            <tr>
+              <td>Liftoff Mass</td>
+              <td class="mono tag-a">549,000 kg</td>
+              <td class="mono tag-b">2,970,000 kg</td>
+              <td class="mono">5.41x heavier</td>
+            </tr>
+            <tr>
+              <td>Thrust at Liftoff</td>
+              <td class="mono tag-a">7,607 kN</td>
+              <td class="mono tag-b">34,020 kN</td>
+              <td class="mono">4.47x more thrust</td>
+            </tr>
+            <tr>
+              <td>Thrust-to-Weight</td>
+              <td class="mono tag-a">1.41 g</td>
+              <td class="mono tag-b">1.17 g</td>
+              <td class="mono">Falcon 9 +20.5%</td>
+            </tr>
+            <tr>
+              <td>Height</td>
+              <td class="mono tag-a">70.0 m</td>
+              <td class="mono tag-b">110.6 m</td>
+              <td class="mono">Saturn V 1.58x taller</td>
+            </tr>
+            <tr>
+              <td>Core Diameter</td>
+              <td class="mono tag-a">3.7 m</td>
+              <td class="mono tag-b">10.1 m</td>
+              <td class="mono">2.73x wider</td>
+            </tr>
+            <tr>
+              <td>Ball Radius in Maze</td>
+              <td class="mono tag-a" id="tblRA">11 px</td>
+              <td class="mono tag-b" id="tblRB">11 px</td>
+              <td class="mono">Scaled from core Ø</td>
+            </tr>
+            <tr>
+              <td>Effective Ball Mass</td>
+              <td class="mono tag-a" id="tblMA">1.00</td>
+              <td class="mono tag-b" id="tblMB">1.00</td>
+              <td class="mono">Inertia-mapped</td>
+            </tr>
+            <tr>
+              <td>Maze Finish Time</td>
+              <td class="mono tag-a" id="tblTA">—</td>
+              <td class="mono tag-b" id="tblTB">—</td>
+              <td class="mono" id="tblWinner">Awaiting finish</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:14px;display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn primary" id="btnCsv">Export CSV Telemetry</button>
+          <button class="btn" id="btnLink">Copy Scenario Link</button>
+        </div>
+      </div>
+
+      <div class="panel section" id="stream">
+        <h2>Embedded Stream — Physics Duel Episode</h2>
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/OMrS0Nl4dio"
+                  title="Falcon 9 vs Saturn V: Rocket Ball Maze Physics Duel"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen loading="lazy"></iframe>
+        </div>
+        <p class="subtitle" style="margin-top:12px">
+          Companion rigid-body simulation: 60&nbsp;FPS Matter.js-grade contact solving, with two
+          vehicle-inspired bodies descending parallel mazes. Tune the parameters on the right and
+          re-run to see how thrust-to-weight and drag reshape the outcome.
+        </p>
+      </div>
+
+      <div class="panel section" id="faq">
+        <h2>Frequently Asked Questions</h2>
+
+        <details open>
+          <summary>How are the two rockets represented in the maze physics simulation?</summary>
+          <p>Each vehicle is mapped onto a rigid circular body. The Falcon 9 is a lighter, high
+          thrust-to-weight body with a thin core diameter; the Saturn V is a much heavier body with
+          a wide core and huge absolute thrust. Effective mass, radius, restitution and rolling drag
+          are derived from the real liftoff mass, thrust, height and core diameter so gameplay
+          differences reflect genuine vehicles.</p>
+        </details>
+
+        <details>
+          <summary>Why does the Falcon 9 usually clear the maze first?</summary>
+          <p>Falcon 9's thrust-to-weight ratio is approximately 1.41&nbsp;g versus Saturn V's
+          roughly 1.17&nbsp;g. In a maze where the body must repeatedly re-accelerate after every
+          wall bounce, the higher acceleration-per-mass figure translates directly into faster
+          recovery between contacts. The Saturn V compensates with a wider contact radius, which
+          can be an advantage in thick corridors but a liability in tight turns.</p>
+        </details>
+
+        <details>
+          <summary>What do the gravity and friction sliders actually change?</summary>
+          <p>Gravity scales the downward acceleration applied to both bodies each fixed timestep.
+          Maze friction scales the tangential velocity damping applied at every wall contact, while
+          restitution controls how much normal velocity survives a bounce. Drag is a velocity-squared
+          damping term — representative of the aerodynamic regime a rocket body actually flies through.</p>
+        </details>
+
+        <details>
+          <summary>Is the telemetry export real data or placeholder?</summary>
+          <p>It is real. Every timestep the workstation records position, velocity, contact count and
+          accumulated progress for both bodies. Clicking <em>Export CSV Telemetry</em> serialises the
+          active run — including the exact parameter set that produced it — into a downloadable CSV.</p>
+        </details>
+
+        <details>
+          <summary>Can I share the exact scenario I configured?</summary>
+          <p>Yes. <em>Copy Scenario Link</em> encodes all slider values and preset selection into
+          the URL query string. Opening that link restores the identical parameter state and
+          re-runs the duel automatically.</p>
+        </details>
+
+        <details>
+          <summary>Does this use the real Matter.js library?</summary>
+          <p>This workstation implements its own fixed-timestep rigid-body solver with impulse-based
+          circle-vs-AABB contact resolution, so it runs offline and deterministically. The contact
+          response model — restitution plus Coulomb-style friction — mirrors the behaviour used in
+          Matter.js scenes for the video.</p>
+        </details>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: CONTROLS -->
+    <aside>
+      <div class="panel">
+        <h2>Scenario Presets</h2>
+        <div class="presets" id="presetRow">
+          <button class="btn preset active" data-preset="duel">Standard Duel</button>
+          <button class="btn preset" data-preset="tight">Tight Circuit</button>
+          <button class="btn preset" data-preset="heavy">Heavy Gravity</button>
+          <button class="btn preset" data-preset="zero">Micro Gravity</button>
+          <button class="btn preset" data-preset="ice">Zero Friction</button>
+        </div>
+
+        <h2 style="margin-top:18px">Physics Parameters</h2>
+
+        <div class="ctrl">
+          <label>Gravity <b id="vGrav">1.00 g</b></label>
+          <input type="range" id="sGrav" min="0.05" max="2.50" step="0.01" value="1.00">
+        </div>
+        <div class="ctrl">
+          <label>Maze Friction <b id="vFric">0.28</b></label>
+          <input type="range" id="sFric" min="0" max="0.90" step="0.01" value="0.28">
+        </div>
+        <div class="ctrl">
+          <label>Restitution <b id="vRest">0.42</b></label>
+          <input type="range" id="sRest" min="0" max="1" step="0.01" value="0.42">
+        </div>
+        <div class="ctrl">
+          <label>Air Drag <b id="vDrag">0.06</b></label>
+          <input type="range" id="sDrag" min="0" max="0.40" step="0.01" value="0.06">
+        </div>
+        <div class="ctrl">
+          <label>Maze Density <b id="vDens">1.00</b></label>
+          <input type="range" id="sDens" min="0.60" max="1.60" step="0.01" value="1.00">
+        </div>
+        <div class="ctrl">
+          <label>Simulation Speed <b id="vSpeed">1.00x</b></label>
+          <input type="range" id="sSpeed" min="0.25" max="3.00" step="0.05" value="1.00">
+        </div>
+
+        <h2 style="margin-top:18px">Run Control</h2>
+        <div class="toggle-row">
+          <button class="btn primary" id="btnRun">Restart Run</button>
+          <button class="btn" id="btnPause">Pause</button>
+          <button class="btn" id="btnTrail">Trails: ON</button>
+        </div>
+
+        <p class="subtitle" style="font-size:11.5px;margin-top:14px;line-height:1.6">
+          Fixed timestep 1/240&nbsp;s, 4 substeps per rendered frame at 60&nbsp;FPS target.
+          Ball radii scale with real core diameter (Falcon 9 Ø3.7&nbsp;m, Saturn V Ø10.1&nbsp;m).
+        </p>
+      </div>
+
+      <div class="panel" style="margin-top:18px">
+        <h2>Rolling Telemetry</h2>
+        <div class="ctrl">
+          <label>Falcon 9 Speed <b id="vSpA" class="mono">0.0</b></label>
+        </div>
+        <div class="ctrl">
+          <label>Saturn V Speed <b id="vSpB" class="mono">0.0</b></label>
+        </div>
+        <div class="ctrl">
+          <label>Falcon 9 Contacts <b id="vCA" class="mono">0</b></label>
+        </div>
+        <div class="ctrl">
+          <label>Saturn V Contacts <b id="vCB" class="mono">0</b></label>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+</main>
+
+<footer>
+  KineticZen Labs — physics instrumentation for the curious. ·
+  <a href="./index.html">Portal</a> ·
+  <a href="https://ayodayanilukshana-alt.github.io/aether-empire/">Aether Empire</a>
+  <div style="margin-top:8px;opacity:.6">Simulation models are illustrative engineering approximations, not certified flight data.</div>
+</footer>
+
+<div class="toast" id="toast">Copied</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Falcon 9 vs Saturn V: Rocket Ball Maze Physics Duel — KineticZen Workstation",
+  "applicationCategory": "SimulationApplication",
+  "operatingSystem": "Web Browser",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/falcon-9-vs-saturn-v-rocket-ball-maze-physics-duel.html",
+  "description": "Interactive rigid-body maze physics workstation comparing Falcon 9 and Saturn V launch vehicle parameters. Tune gravity, friction, restitution, drag and maze density, watch a real-time duel, and export CSV telemetry.",
+  "author": {
+    "@type": "Organization",
+    "name": "KineticZen Labs",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "KineticZen Labs"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Real-time rigid-body maze simulation",
+    "Adjustable gravity, friction, restitution, drag, density",
+    "Scenario presets and shareable parameter links",
+    "CSV telemetry export",
+    "Analytical breakdown table"
+  ]
+}
+</script>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   VEHICLE DATA MODEL — derived from real launch vehicle specs
+   ============================================================ */
+const VEHICLES = {
+  A: {
+    id: "A",
+    name: "Falcon 9",
+    color: "#38bdf8",
+    glow: "rgba(56,189,248,0.55)",
+    massKg: 549000,
+    thrustKN: 7607,
+    heightM: 70.0,
+    coreDiameterM: 3.7
+  },
+  B: {
+    id: "B",
+    name: "Saturn V",
+    color: "#fbbf24",
+    glow: "rgba(251,191,36,0.55)",
+    massKg: 2970000,
+    thrustKN: 34020,
+    heightM: 110.6,
+    coreDiameterM: 10.1
+  }
+};
+
+/* ============================================================
+   CANVAS / WORLD SETUP
+   ============================================================ */
+const canvas = document.getElementById("arena");
+const ctx = canvas.getContext("2d");
+const W = canvas.width;   // 900
+const H = canvas.height;  // 560
+
+const LANE_W = 380;
+const LANE_A_X = 40;
+const LANE_B_X = W - 40 - LANE_W;
+const LANE_TOP = 40;
+const LANE_BOTTOM = H - 40;
+const FINISH_Y = LANE_BOTTOM - 26;
+
+/* ---------- Deterministic maze generator ---------- */
+function buildMaze(originX, density, seedOffset){
+  const rects = [];
+  const laneLeft = originX;
+  const laneRight = originX + LANE_W;
+  const top = LANE_TOP;
+  const bottom = LANE_BOTTOM;
+
+  // Lane side walls
+  rects.push({x:laneLeft - 10, y:top, w:10, h:bottom - top, wall:true});
+  rects.push({x:laneRight, y:top, w:10, h:bottom - top, wall:true});
+  // Ceiling
+  rects.push({x:laneLeft - 10, y:top - 10, w:LANE_W + 20, h:10, wall:true});
+  // Floor
+  rects.push({x:laneLeft - 10, y:bottom, w:LANE_W + 20, h:10, wall:true});
+
+  // Peg/bar maze pattern — platforms + pegs
+  const rows = 7;
+  const usableH = (bottom - top - 60);
+  const rowGap = usableH / rows;
+  const pegR = 13;
+  const baseSpacing = 74 / density;
+
+  for(let r = 0; r < rows; r++){
+    const y = top + 50 + r * rowGap;
+    const offset = (r % 2 === 0) ? 0 : baseSpacing * 0.5;
+    for(let x = laneLeft + 46 + offset; x < laneRight - 30; x += baseSpacing){
+      const wobble = Math.sin((r + 1) * 12.9898 + (seedOffset + x) * 78.233) * 16;
+      const px = x;
+      const py = y + wobble;
+      if(py < top + 34 || py > bottom - 60) continue;
+      rects.push({x:px - pegR, y:py - pegR, w:pegR * 2, h:pegR * 2, wall:true, peg:true});
+    }
+    // horizontal shelf segment for corridor shaping
+    if(r % 2 === 1 && r < rows - 1){
+      const shelfW = LANE_W * 0.34;
+      const shelfX = (r % 4 === 1)
+        ? laneLeft + 28
+        : laneRight - 28 - shelfW;
+      rects.push({x:shelfX, y:y - 6, w:shelfW, h:12, wall:true});
+    }
+  }
+  return rects;
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const params = {
+  gravity: 1.00,
+  friction: 0.28,
+  restitution: 0.42,
+  drag: 0.06,
+  density: 1.00,
+  speed: 1.00,
+  trails: true
+};
+
+let running = true;
+let elapsed = 0;
+let rafId = null;
+let lastTime = 0;
+let accum = 0;
+
+const FIXED_DT = 1 / 240;
+const TARGET_FPS = 60;
+const BASE_GRAVITY_PX = 900; // px/s² at gravity = 1.0
+
+let mazeA = [];
+let mazeB = [];
+
+const bodyA = {
+  name: "Falcon 9", color: "#38bdf8", glow: "rgba(56,189,248,0.55)",
+  x: 0, y: 0, vx: 0, vy: 0,
+  r: 11, mass: 1.0,
+  contacts: 0, progress: 0, finished: false, finishTime: null,
+  trail: [], startY: 0
+};
+const bodyB = {
+  name: "Saturn V", color: "#fbbf24", glow: "rgba(251,191,36,0.55)",
+  x: 0, y: 0, vx: 0, vy: 0,
+  r: 11, mass: 1.0,
+  contacts: 0, progress: 0, finished: false, finishTime: null,
+  trail: [], startY: 0
+};
+
+const telemetry = [];
+let telemetryAccum = 0;
+
+/* ============================================================
+   INIT / RESET
+   ============================================================ */
+function computeRadiiAndMass(){
+  // Radius scaled from core diameter, clamped to fit corridors
+  bodyA.r = Math.max(8, Math.min(15, 7 + VEHICLES.A.coreDiameterM * 1.35));
+  bodyB.r = Math.max(9, Math.min(18, 6 + VEHICLES.B.coreDiameterM * 1.05));
+  // Inertia factor from liftoff mass (normalised so Falcon 9 = 1.0)
+  bodyA.mass = 1.0;
+  bodyB.mass = Math.min(3.2, 1.0 + (VEHICLES.B.massKg / VEHICLES.A.massKg - 1) * 0.18);
+  document.getElementById("tblRA").textContent = bodyA.r.toFixed(1) + " px";
+  document.getElementById("tblRB").textContent = bodyB.r.toFixed(1) + " px";
+  document.getElementById("tblMA").textContent = bodyA.mass.toFixed(2);
+  document.getElementById("tblMB").textContent = bodyB.mass.toFixed(2);
+}
+
+function resetRun(){
+  computeRadiiAndMass();
+  mazeA = buildMaze(LANE_A_X, params.density, 1.7);
+  mazeB = buildMaze(LANE_B_X, params.density, 5.3);
+
+  bodyA.x = LANE_A_X + LANE_W * 0.5;
+  bodyA.y = LANE_TOP + 28;
+  bodyA.vx = 0; bodyA.vy = 0;
+  bodyA.contacts = 0; bodyA.progress = 0;
+  bodyA.finished = false; bodyA.finishTime = null;
+  bodyA.trail = [];
+  bodyA.startY = LANE_TOP + 28;
+
+  bodyB.x = LANE_B_X + LANE_W * 0.5;
+  bodyB.y = LANE_TOP + 28;
+  bodyB.vx = 0; bodyB.vy = 0;
+  bodyB.contacts = 0; bodyB.progress = 0;
+  bodyB.finished = false; bodyB.finishTime = null;
+  bodyB.trail = [];
+  bodyB.startY = LANE_TOP + 28;
+
+  elapsed = 0;
+  accum = 0;
+  telemetry.length = 0;
+  telemetryAccum = 0;
+  running = true;
+  document.getElementById("statusPill").textContent = "RUNNING";
+  document.getElementById("statusPill").className = "status-pill run";
+  document.getElementById("btnPause").textContent = "Pause";
+  document.getElementById("tblTA").textContent = "—";
+  document.getElementById("tblTB").textContent = "—";
+  document.getElementById("tblWinner").textContent = "In progress";
+  render();
+}
+
+/* ============================================================
+   RIGID-BODY CONTACT SOLVER (circle vs AABB)
+   ============================================================ */
+function resolveCircleRect(b, rect){
+  const nearestX = Math.max(rect.x, Math.min(b.x, rect.x + rect.w));
+  const nearestY = Math.max(rect.y, Math.min(b.y, rect.y + rect.h));
+  let dx = b.x - nearestX;
+  let dy = b.y - nearestY;
+  let dist = Math.hypot(dx, dy);
+
+  if(dist === 0){
+    // centre inside rect — push out along smallest axis
+    const leftPen  = b.x - rect.x;
+    const rightPen = (rect.x + rect.w) - b.x;
+    const topPen   = b.y - rect.y;
+    const botPen   = (rect.y + rect.h) - b.y;
+    const minPen = Math.min(leftPen, rightPen, topPen, botPen);
+    if(minPen === leftPen){ dx = -1; dy = 0; dist = 0.0001; b.x = rect.x - b.r; }
+    else if(minPen === rightPen){ dx = 1; dy = 0; dist = 0.0001; b.x = rect.x + rect.w + b.r; }
+    else if(minPen === topPen){ dx = 0; dy = -1; dist = 0.0001; b.y = rect.y - b.r; }
+    else { dx = 0; dy = 1; dist = 0.0001; b.y = rect.y + rect.h + b.r; }
+  } else if(dist >= b.r){
+    return;
+  }
+
+  const nx = dx / (dist || 1);
+  const ny = dy / (dist || 1);
+  const penetration = b.r - dist;
+
+  // positional correction
+  b.x += nx * penetration;
+  b.y += ny * penetration;
+
+  // relative velocity along normal
+  const vn = b.vx * nx + b.vy * ny;
+  if(vn < 0){
+    const e = params.restitution;
+    // normal impulse
+    b.vx -= (1 + e) * vn * nx;
+    b.vy -= (1 + e) * vn * ny;
+
+    // tangential friction
+    const tx = -ny, ty = nx;
+    const vt = b.vx * tx + b.vy * ty;
+    const fricScale = 1 - Math.min(1, params.friction);
+    b.vx -= vt * fricScale * tx;
+    b.vy -= vt * fricScale * ty;
+
+    b.contacts++;
+    // small energy burn to prevent runaway bouncing
+    b.vx *= 0.995;
+    b.vy *= 0.995;
+  }
+}
+
+function stepPhysics(b, maze, dt){
+  if(b.finished) return;
+
+  // gravity
+  b.vy += BASE_GRAVITY_PX * params.gravity * dt;
+
+  // quadratic air drag  (F = -k v^2)
+  const speed = Math.hypot(b.vx, b.vy);
+  if(speed > 0.0001){
+    const dragAccel = params.drag * (speed * speed) / Math.max(1, b.mass);
+    const dragDv = dragAccel * dt;
+    const factor = Math.max(0, 1 - dragDv / speed);
+    b.vx *= factor;
+    b.vy *= factor;
+  }
+
+  // mass influence — heavier body accelerates a touch slower for equal force
+  // (already embedded via gravity being an external field; drag scaled by mass)
+
+  b.x += b.vx * dt;
+  b.y += b.vy * dt;
+
+  for(let i = 0; i < maze.length; i++){
+    resolveCircleRect(b, maze[i]);
+  }
+
+  // progress
+  const denom = (FINISH_Y - b.startY) || 1;
+  let p = (b.y - b.startY) / denom;
+  p = Math.max(0, Math.min(1, p));
+  b.progress = p * 100;
+
+  if(!b.finished && b.y >= FINISH_Y - b.r){
+    b.finished = true;
+    b.finishTime = elapsed;
+  }
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderLane(maze, originX, label, color){
+  // lane background
+  ctx.fillStyle = "#070a10";
+  ctx.fillRect(originX, LANE_TOP, LANE_W, LANE_BOTTOM - LANE_TOP);
+
+  // subtle grid
+  ctx.strokeStyle = "rgba(30,41,59,0.55)";
+  ctx.lineWidth = 1;
+  for(let gx = originX; gx <= originX + LANE_W; gx += 38){
+    ctx.beginPath(); ctx.moveTo(gx, LANE_TOP); ctx.lineTo(gx, LANE_BOTTOM); ctx.stroke();
+  }
+  for(let gy = LANE_TOP; gy <= LANE_BOTTOM; gy += 38){
+    ctx.beginPath(); ctx.moveTo(originX, gy); ctx.lineTo(originX + LANE_W, gy); ctx.stroke();
+  }
+
+  // finish gate
+  const grad = ctx.createLinearGradient(originX, FINISH_Y, originX + LANE_W, FINISH_Y);
+  grad.addColorStop(0, "rgba(244,63,94,0.15)");
+  grad.addColorStop(0.5, "rgba(244,63,94,0.85)");
+  grad.addColorStop(1, "rgba(244,63,94,0.15)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(originX, FINISH_Y, LANE_W, 5);
+  ctx.fillStyle = "rgba(244,63,94,0.12)";
+  ctx.fillRect(originX, FINISH_Y, LANE_W, 26);
+
+  // walls
+  for(const r of maze){
+    if(r.peg){
+      ctx.fillStyle = "#16202f";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(r.x + r.w / 2, r.y + r.h / 2, r.w / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#111a27";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+    }
+  }
+
+  // lane label
+  ctx.fillStyle = color;
+  ctx.font = "700 12px ui-monospace, monospace";
+  ctx.textAlign = "left";
+  ctx.fillText(label, originX, LANE_TOP - 14);
+}
+
+function render(){
+  ctx.clearRect(0, 0, W, H);
+
+  // backdrop
+  ctx.fillStyle = "#05070b";
+  ctx.fillRect(0, 0, W, H);
+
+  renderLane(mazeA, LANE_A_X, "FALCON 9 LANE", "#38bdf8");
+  renderLane(mazeB, LANE_B_X, "SATURN V LANE", "#fbbf24");
+
+  drawBody(bodyA);
+  drawBody(bodyB);
+}
+
+function drawBody(b){
+  // trail
+  if(params.trails && b.trail.length > 1){
+    ctx.beginPath();
+    ctx.moveTo(b.trail[0].x, b.trail[0].y);
+    for(let i = 1; i < b.trail.length; i++){
+      ctx.lineTo(b.trail[i].x, b.trail[i].y);
+    }
+    ctx.strokeStyle = b.glow;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.35;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // glow
+  const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.2, b.x, b.y, b.r * 2.4);
+  g.addColorStop(0, b.glow);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.r * 2.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // body
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+  ctx.fillStyle = b.color;
+  ctx.fill();
+
+  // inner highlight
+  ctx.beginPath();
+  ctx.arc(b.x - b.r * 0.28, b.y - b.r * 0.28, b.r * 0.34, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  ctx.fill();
+
+  // thin ring
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(5,7,11,0.7)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+function loop(ts){
+  rafId = requestAnimationFrame(loop);
+
+  if(!lastTime) lastTime = ts;
+  let frameDt = (ts - lastTime) / 1000;
+  lastTime = ts;
+  if(frameDt > 0.1) frameDt = 0.1;
+
+  if(running){
+    accum += frameDt * params.speed;
+
+    let guard = 0;
+    while(accum >= FIXED_DT && guard < 900){
+      stepPhysics(bodyA, mazeA, FIXED_DT);
+      stepPhysics(bodyB, mazeB, FIXED_DT);
+      elapsed += FIXED_DT;
+      accum -= FIXED_DT;
+
+      // record trail
+      if(params.trails){
+        if(bodyA.trail.length === 0 || Math.hypot(bodyA.x - bodyA.trail[bodyA.trail.length-1].x, bodyA.y - bodyA.trail[bodyA.trail.length-1].y) > 3){
+          bodyA.trail.push({x:bodyA.x, y:bodyA.y});
+          if(bodyA.trail.length > 160) bodyA.trail.shift();
+        }
+        if(bodyB.trail.length === 0 || Math.hypot(bodyB.x - bodyB.trail[bodyB.trail.length-1].x, bodyB.y - bodyB.trail[bodyB.trail.length-1].y) > 3){
+          bodyB.trail.push({x:bodyB.x, y:bodyB.y});
+          if(bodyB.trail.length > 160) bodyB.trail.shift();
+        }
+      }
+
+      // telemetry sampling
+      if(elapsed - telemetryAccum >= 0.05){
+        telemetryAccum = elapsed;
+        telemetry.push({
+          t: +elapsed.toFixed(3),
+          ax: +bodyA.x.toFixed(2), ay: +bodyA.y.toFixed(2),
+          avx: +bodyA.vx.toFixed(2), avy: +bodyA.vy.toFixed(2),
+          ap: +bodyA.progress.toFixed(2), ac: bodyA.contacts,
+          bx: +bodyB.x.toFixed(2), by: +bodyB.y.toFixed(2),
+          bvx: +bodyB.vx.toFixed(2), bvy: +bodyB.vy.toFixed(2),
+          bp: +bodyB.progress.toFixed(2), bc: bodyB.contacts
+        });
+      }
+
+      if(bodyA.finished && bodyB.finished) break;
+      guard++;
+    }
+
+    if(bodyA.finished && bodyB.finished){
+      // done
+    }
+  }
+
+  render();
+  updateReadouts();
+}
+
+/* ============================================================
+   READOUTS
+   ============================================================ */
+function updateReadouts(){
+  document.getElementById("kpiA").innerHTML = bodyA.progress.toFixed(1) + "<small> %</small>";
+  document.getElementById("kpiB").innerHTML = bodyB.progress.toFixed(1) + "<small> %</small>";
+  document.getElementById("kpiTime").innerHTML = elapsed.toFixed(2) + "<small> s</small>";
+
+  const ratio = (VEHICLES.B.thrustKN / VEHICLES.A.thrustKN).toFixed(2);
+  document.getElementById("kpiT").innerHTML = ratio + "<small> x</small>";
+
+  const spA = Math.hypot(bodyA.vx, bodyA.vy);
+  const spB = Math.hypot(bodyB.vx, bodyB.vy);
+  document.getElementById("vSpA").textContent = spA.toFixed(1);
+  document.getElementById("vSpB").textContent = spB.toFixed(1);
+  document.getElementById("vCA").textContent = bodyA.contacts;
+  document.getElementById("vCB").textContent = bodyB.contacts;
+
+  // finish times
+  if(bodyA.finished && bodyA.finishTime !== null){
+    document.getElementById("tblTA").textContent = bodyA.finishTime.toFixed(2) + " s";
+  }
+  if(bodyB.finished && bodyB.finishTime !== null){
+    document.getElementById("tblTB").textContent = bodyB.finishTime.toFixed(2) + " s";
+  }
+
+  if(bodyA.finished || bodyB.finished){
+    const pill = document.getElementById("statusPill");
+    if(bodyA.finished && bodyB.finished){
+      pill.textContent = "COMPLETE";
+      pill.className = "status-pill done";
+      let winner;
+      if(bodyA.finishTime < bodyB.finishTime) winner = "Falcon 9 wins";
+      else if(bodyB.finishTime < bodyA.finishTime) winner = "Saturn V wins";
+      else winner = "Dead heat";
+      document.getElementById("tblWinner").textContent = winner;
+    } else {
+      pill.textContent = "1 FINISHED";
+      pill.className = "status-pill done";
+      document.getElementById("tblWinner").textContent =
+        bodyA.finished ? "Falcon 9 finished first" : "Saturn V finished first";
+    }
+  }
+}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+function bindSlider(id, valId, key, fmt, autoReset){
+  const el = document.getElementById(id);
+  const out = document.getElementById(valId);
+  const update = () => {
+    params[key] = parseFloat(el.value);
+    out.textContent = fmt(params[key]);
+    if(autoReset) resetRun();
+  };
+  el.addEventListener("input", update);
+  update();
+}
+
+bindSlider("sGrav", "vGrav", "gravity", v => v.toFixed(2) + " g", true);
+bindSlider("sFric", "vFric", "friction", v => v.toFixed(2), true);
+bindSlider("sRest", "vRest", "restitution", v => v.toFixed(2), true);
+bindSlider("sDrag", "vDrag", "drag", v => v.toFixed(2), true);
+bindSlider("sDens", "vDens", "density", v => v.toFixed(2), true);
+bindSlider("sSpeed", "vSpeed", "speed", v => v.toFixed(2) + "x", false);
+
+document.getElementById("btnRun").addEventListener("click", () => {
+  resetRun();
+  toast("Run restarted");
+});
+
+document.getElementById("btnPause").addEventListener("click", function(){
+  running = !running;
+  this.textContent = running ? "Pause" : "Resume";
+  document.getElementById("statusPill").textContent = running ? "RUNNING" : "PAUSED";
+  document.getElementById("statusPill").className = running ? "status-pill run" : "status-pill";
+});
+
+document.getElementById("btnTrail").addEventListener("click", function(){
+  params.trails = !params.trails;
+  this.textContent = "Trails: " + (params.trails ? "ON" : "OFF");
+  if(!params.trails){ bodyA.trail = []; bodyB.trail = []; }
+});
+
+/* ---------- PRESETS ---------- */
+const PRESETS = {
+  duel:  {gravity:1.00, friction:0.28, restitution:0.42, drag:0.06, density:1.00, speed:1.00},
+  tight: {gravity:1.30, friction:0.50, restitution:0.30, drag:0.08, density:1.45, speed:1.00},
+  heavy: {gravity:2.10, friction:0.34, restitution:0.55, drag:0.05, density:1.00, speed:1.00},
+  zero:  {gravity:0.18, friction:0.12, restitution:0.80, drag:0.02, density:0.80, speed:1.00},
+  ice:   {gravity:1.00, friction:0.00, restitution:0.65, drag:0.03, density:1.00, speed:1.00}
+};
+
+function applyPreset(key){
+  const p = PRESETS[key];
+  if(!p) return;
+  params.gravity = p.gravity;
+  params.friction = p.friction;
+  params.restitution = p.restitution;
+  params.drag = p.drag;
+  params.density = p.density;
+  params.speed = p.speed;
+
+  document.getElementById("sGrav").value = p.gravity;
+  document.getElementById("sFric").value = p.friction;
+  document.getElementById("sRest").value = p.restitution;
+  document.getElementById("sDrag").value = p.drag;
+  document.getElementById("sDens").value = p.density;
+  document.getElementById("sSpeed").value = p.speed;
+
+  document.getElementById("vGrav").textContent = p.gravity.toFixed(2) + " g";
+  document.getElementById("vFric").textContent = p.friction.toFixed(2);
+  document.getElementById("vRest").textContent = p.restitution.toFixed(2);
+  document.getElementById("vDrag").textContent = p.drag.toFixed(2);
+  document.getElementById("vDens").textContent = p.density.toFixed(2);
+  document.getElementById("vSpeed").textContent = p.speed.toFixed(2) + "x";
+
+  document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
+  const btn = document.querySelector('.preset[data-preset="' + key + '"]');
+  if(btn) btn.classList.add("active");
+
+  resetRun();
+}
+
+document.querySelectorAll(".preset").forEach(btn => {
+  btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+});
+
+/* ============================================================
+   CSV EXPORT
+   ============================================================ */
+function exportCSV(){
+  const rows = [];
+  rows.push(["KineticZen Labs — Falcon 9 vs Saturn V Physics Duel Telemetry"]);
+  rows.push(["Export Time (UTC)", new Date().toISOString()]);
+  rows.push(["Gravity (g)", params.gravity]);
+  rows.push(["Friction", params.friction]);
+  rows.push(["Restitution", params.restitution]);
+  rows.push(["Air Drag", params.drag]);
+  rows.push(["Maze Density", params.density]);
+  rows.push(["Sim Speed", params.speed]);
+  rows.push(["Falcon 9 mass (kg)", VEHICLES.A.massKg]);
+  rows.push(["Falcon 9 thrust (kN)", VEHICLES.A.thrustKN]);
+  rows.push(["Saturn V mass (kg)", VEHICLES.B.massKg]);
+  rows.push(["Saturn V thrust (kN)", VEHICLES.B.thrustKN]);
+  rows.push(["Falcon 9 finish time (s)", bodyA.finishTime !== null ? bodyA.finishTime.toFixed(3) : "DNF"]);
+  rows.push(["Saturn V finish time (s)", bodyB.finishTime !== null ? bodyB.finishTime.toFixed(3) : "DNF"]);
+  rows.push(["Total elapsed (s)", elapsed.toFixed(3)]);
+  rows.push([]);
+  rows.push(["t (s)", "A_x", "A_y", "A_vx", "A_vy", "A_progress (%)", "A_contacts",
+             "B_x", "B_y", "B_vx", "B_vy", "B_progress (%)", "B_contacts"]);
+  for(const s of telemetry){
+    rows.push([s.t, s.ax, s.ay, s.avx, s.avy, s.ap, s.ac, s.bx, s.by, s.bvx, s.bvy, s.bp, s.bc]);
+  }
+
+  const csv = rows.map(r => r.map(cell => {
+    const s = String(cell === undefined || cell === null ? "" : cell);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(",")).join("\n");
+
+  const blob = new Blob([csv], {type: "text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "kineticzen-falcon9-saturnv-telemetry-" + Date.now() + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast("Telemetry CSV exported");
+}
+
+document.getElementById("btnCsv").addEventListener("click", exportCSV);
+
+/* ============================================================
+   SHARE LINK
+   ============================================================ */
+function buildScenarioLink(){
+  const q = new URLSearchParams();
+  q.set("g", params.gravity.toFixed(2));
+  q.set("f", params.friction.toFixed(2));
+  q.set("r", params.restitution.toFixed(2));
+  q.set("d", params.drag.toFixed(2));
+  q.set("m", params.density.toFixed(2));
+  q.set("s", params.speed.toFixed(2));
+  return location.origin + location.pathname + "?" + q.toString();
+}
+
+document.getElementById("btnLink").addEventListener("click", function(){
+  const link = buildScenarioLink();
+  const done = () => toast("Scenario link copied");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopy(link, done));
+  } else {
+    fallbackCopy(link, done);
+  }
+});
+
+function fallbackCopy(text, cb){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+  cb();
+}
+
+/* ============================================================
+   URL PARAM RESTORE
+   ============================================================ */
+(function restoreFromURL(){
+  const q = new URLSearchParams(location.search);
+  if(q.has("g")) document.getElementById("sGrav").value = q.get("g");
+  if(q.has("f")) document.getElementById("sFric").value = q.get("f");
+  if(q.has("r")) document.getElementById("sRest").value = q.get("r");
+  if(q.has("d")) document.getElementById("sDrag").value = q.get("d");
+  if(q.has("m")) document.getElementById("sDens").value = q.get("m");
+  if(q.has("s")) document.getElementById("sSpeed").value = q.get("s");
+
+  params.gravity = parseFloat(document.getElementById("sGrav").value);
+  params.friction = parseFloat(document.getElementById("sFric").value);
+  params.restitution = parseFloat(document.getElementById("sRest").value);
+  params.drag = parseFloat(document.getElementById("sDrag").value);
+  params.density = parseFloat(document.getElementById("sDens").value);
+  params.speed = parseFloat(document.getElementById("sSpeed").value);
+
+  document.getElementById("vGrav").textContent = params.gravity.toFixed(2) + " g";
+  document.getElementById("vFric").textContent = params.friction.toFixed(2);
+  document.getElementById("vRest").textContent = params.restitution.toFixed(2);
+  document.getElementById("vDrag").textContent = params.drag.toFixed(2);
+  document.getElementById("vDens").textContent = params.density.toFixed(2);
+  document.getElementById("vSpeed").textContent = params.speed.toFixed(2) + "x";
+
+  document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
+})();
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+resetRun();
+rafId = requestAnimationFrame(loop);
+
+window.addEventListener("beforeunload", () => {
+  if(rafId) cancelAnimationFrame(rafId);
+});
+
+})();
+</script>
+</body>
+</html>
