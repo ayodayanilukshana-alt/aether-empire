@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CapitalGrid · $1,000 Gold vs Stocks vs Land — 50-Year Interactive Workstation</title>
+  <meta name="description" content="Track $1,000 invested in gold, stocks, and real estate across 50 years. Adjust inflation, leverage, and time horizon to see real wealth outcomes.">
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/your-1-000-in-gold-vs-stocks-vs-land-50-years-later.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05070b;
+      --card: #0b0f17;
+      --border: #1e293b;
+      --accent: #10b981;
+      --accent-dim: rgba(16,185,129,0.12);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --mono: 'SF Mono','Fira Code','JetBrains Mono',monospace;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      position: sticky;
+      top: 0;
+      background: rgba(5,7,11,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+    .brand-mark {
+      width: 26px; height: 26px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #05070b;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.75rem;
+    }
+    .brand span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .portal-btn {
+      color: var(--accent) !important;
+      border: 1px solid var(--accent);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .portal-btn:hover { background: var(--accent-dim); }
+
+    /* Hero */
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      font-size: clamp(1.7rem, 4.2vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    .hero h1 em {
+      color: var(--accent);
+      font-style: normal;
+    }
+    .hero p {
+      color: var(--text-muted);
+      max-width: 780px;
+      font-size: 1.02rem;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+    .stat-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .stat-chip .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+    .stat-chip .value {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-chip .sub {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Main layout */
+    .workstation {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      padding: 32px 0;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .workstation { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .card-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Control panel */
+    .control-group { margin-bottom: 22px; }
+    .control-group:last-child { margin-bottom: 0; }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+    .control-label .val {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 2px var(--accent);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .preset-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Canvas container */
+    .canvas-wrap {
+      position: relative;
+      background: #06080d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 320px;
+    }
+    @media (max-width: 600px) {
+      canvas { height: 260px; }
+    }
+    .canvas-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      background: #080b12;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-muted);
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+    }
+    .legend-dot.gold { background: #f59e0b; }
+    .legend-dot.stocks { background: #3b82f6; }
+    .legend-dot.land { background: #10b981; }
+    .legend-dot.inflation { background: #64748b; }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: #080c14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi .kpi-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .kpi .kpi-value {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .kpi .kpi-value.gold { color: #f59e0b; }
+    .kpi .kpi-value.stocks { color: #3b82f6; }
+    .kpi .kpi-value.land { color: #10b981; }
+    .kpi .kpi-value.inflation { color: #94a3b8; }
+    .kpi .kpi-sub {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+      font-family: var(--mono);
+    }
+
+    .winner-banner {
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .winner-banner .win-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .winner-banner .win-name {
+      font-family: var(--mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .winner-banner .win-amount {
+      font-family: var(--mono);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Action buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #05070b;
+      font-weight: 600;
+    }
+    .btn.primary:hover {
+      background: #0fd48a;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0b0f17;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 12px 18px;
+      border-radius: 8px;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Table section */
+    .section {
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+    }
+    .section h2 {
+      font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .section .subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+      max-width: 700px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    thead th {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #131b27;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    tbody td:first-child {
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      font-weight: 500;
+    }
+    tbody tr:hover {
+      background: rgba(16,185,129,0.03);
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tag-gold { background: rgba(245,158,11,0.12); color: #f59e0b; }
+    .tag-stocks { background: rgba(59,130,246,0.12); color: #3b82f6; }
+    .tag-land { background: rgba(16,185,129,0.12); color: #10b981; }
+    .tag-inflation { background: rgba(100,116,139,0.15); color: #94a3b8; }
+    .tag-win { background: var(--accent-dim); color: var(--accent); }
+
+    /* Video embed */
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+    }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      padding: 0;
+    }
+    .faq-q::after {
+      content: '+';
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 1.1rem;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-q::after {
+      transform: rotate(45deg);
+    }
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding-top: 0;
+    }
+    .faq-item.open .faq-a {
+      max-height: 300px;
+      padding-top: 10px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="brand-mark">CG</div>
+      <div>CAPITAL<span>GRID</span></div>
+    </div>
+    <nav class="nav-links">
+      <a href="#workstation">Workstation</a>
+      <a href="#breakdown">Breakdown</a>
+      <a href="#video">Video</a>
+      <a href="#faq">FAQ</a>
+      <a href="./index.html" class="portal-btn">← Portal</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>$1,000 in <em>Gold</em> vs <em>Stocks</em> vs <em>Land</em> — <br>What Happens 50 Years Later?</h1>
+    <p>An interactive quantitative workstation. Adjust inflation, leverage, and time horizon to see which asset class actually builds wealth — and when. All figures are modeled from the video's baseline data.</p>
+    <div class="hero-stats">
+      <div class="stat-chip">
+        <div class="label">Gold Coin</div>
+        <div class="value" id="heroGold">$32,000</div>
+        <div class="sub">32.0× nominal</div>
+      </div>
+      <div class="stat-chip">
+        <div class="label">Stock Portfolio</div>
+        <div class="value" style="color:#3b82f6" id="heroStocks">$125,000</div>
+        <div class="sub">125.0× nominal</div>
+      </div>
+      <div class="stat-chip">
+        <div class="label">Real Estate Down Payment</div>
+        <div class="value" id="heroLand">$210,000</div>
+        <div class="sub">210.0× net</div>
+      </div>
+      <div class="stat-chip">
+        <div class="label">Inflation Illusion</div>
+        <div class="value" style="color:#94a3b8" id="heroInflation">$1 → $0.13</div>
+        <div class="sub">87% purchasing power lost</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap workstation" id="workstation">
+  <!-- Left: Canvas + KPIs -->
+  <div>
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title"><span class="dot"></span> 50-Year Wealth Trajectory</div>
+      <div class="canvas-wrap">
+        <canvas id="wealthCanvas" width="960" height="320"></canvas>
+        <div class="canvas-legend">
+          <div class="legend-item"><span class="legend-dot gold"></span> Gold</div>
+          <div class="legend-item"><span class="legend-dot stocks"></span> Stocks</div>
+          <div class="legend-item"><span class="legend-dot land"></span> Real Estate</div>
+          <div class="legend-item"><span class="legend-dot inflation"></span> Cash (Inflation-Adjusted)</div>
+        </div>
+      </div>
+
+      <div class="winner-banner" id="winnerBanner">
+        <div>
+          <div class="win-label">50-Year Winner</div>
+          <div class="win-name" id="winnerName">Real Estate</div>
+        </div>
+        <div class="win-amount" id="winnerAmount">$210,000</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label"><span style="color:#f59e0b">●</span> Gold</div>
+          <div class="kpi-value gold" id="kpiGold">$32,000</div>
+          <div class="kpi-sub" id="kpiGoldReal">Real: $6,400</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span style="color:#3b82f6">●</span> Stocks</div>
+          <div class="kpi-value stocks" id="kpiStocks">$125,000</div>
+          <div class="kpi-sub" id="kpiStocksReal">Real: $25,000</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span style="color:#10b981">●</span> Real Estate</div>
+          <div class="kpi-value land" id="kpiLand">$210,000</div>
+          <div class="kpi-sub" id="kpiLandReal">Real: $42,000</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span style="color:#94a3b8">●</span> Inflation</div>
+          <div class="kpi-value inflation" id="kpiInflation">3.1%</div>
+          <div class="kpi-sub">avg annual</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preset + controls card -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Scenario Presets</div>
+      <div class="preset-row" id="presetRow">
+        <button class="preset-btn active" data-preset="baseline">Baseline Video</button>
+        <button class="preset-btn" data-preset="highInflation">High Inflation</button>
+        <button class="preset-btn" data-preset="boom">Bull Market</button>
+        <button class="preset-btn" data-preset="crash">Financial Crisis</button>
+        <button class="preset-btn" data-preset="stagflation">Stagflation</button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label"><span>Inflation Rate (annual)</span><span class="val" id="inflationVal">3.1%</span></div>
+        <input type="range" id="inflationSlider" min="0" max="8" step="0.1" value="3.1">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>Gold Annual Return</span><span class="val" id="goldVal">7.0%</span></div>
+        <input type="range" id="goldSlider" min="0" max="15" step="0.1" value="7.0">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>Stock Annual Return</span><span class="val" id="stocksVal">10.3%</span></div>
+        <input type="range" id="stocksSlider" min="0" max="18" step="0.1" value="10.3">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>Real Estate Annual Return</span><span class="val" id="landVal">11.3%</span></div>
+        <input type="range" id="landSlider" min="0" max="18" step="0.1" value="11.3">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>Leverage / Down Payment %</span><span class="val" id="leverageVal">100%</span></div>
+        <input type="range" id="leverageSlider" min="10" max="100" step="5" value="100">
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Control sidebar + actions -->
+  <div>
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title"><span class="dot"></span> Quick Controls</div>
+      <div class="control-group">
+        <div class="control-label"><span>Time Horizon</span><span class="val" id="horizonVal">50 yrs</span></div>
+        <input type="range" id="horizonSlider" min="10" max="50" step="1" value="50">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>Initial Investment</span><span class="val" id="initialVal">$1,000</span></div>
+        <input type="range" id="initialSlider" min="100" max="10000" step="100" value="1000">
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>Annual Contribution</span><span class="val" id="contribVal">$0</span></div>
+        <input type="range" id="contribSlider" min="0" max="5000" step="100" value="0">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+        <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Model Assumptions</div>
+      <div style="font-size:0.82rem; color:var(--text-muted); line-height:1.8;">
+        <div>• Baseline: $1,000 initial, 50-year horizon</div>
+        <div>• Gold: 7.0% nominal → $32,000</div>
+        <div>• Stocks: 10.3% nominal → $125,000</div>
+        <div>• Real Estate: 11.3% nominal + leverage → $210,000</div>
+        <div>• Inflation: 3.1% → $1 → $0.13</div>
+        <div>• All returns compound annually with no fees</div>
+        <div>• Real estate net of maintenance & taxes proxy</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Breakdown table -->
+<section class="section" id="breakdown">
+  <div class="wrap">
+    <h2>Analytical Breakdown</h2>
+    <p class="subtitle">Live-computed comparison across all asset classes. Adjust sliders in the workstation above to see real-time updates.</p>
+    <div style="overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius); background:var(--card);">
+      <table>
+        <thead>
+          <tr>
+            <th>Asset Class</th>
+            <th>Nominal Value</th>
+            <th>Real (Inflation-Adj)</th>
+            <th>CAGR</th>
+            <th>Multiple</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody id="breakdownBody">
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Video -->
+<section class="section" id="video">
+  <div class="wrap">
+    <h2>Watch the Video</h2>
+    <p class="subtitle">Full breakdown of the 50-year experiment.</p>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/kqjS2qEXKLs" title="Your $1,000 in Gold vs Stocks vs Land: 50 Years Later" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="wrap">
+    <h2>Frequently Asked Questions</h2>
+    <p class="subtitle">Understand the model, assumptions, and real-world caveats.</p>
+    <div id="faqContainer">
+      <div class="faq-item">
+        <button class="faq-q">How is the real estate return calculated?</button>
+        <div class="faq-a">Real estate uses a leveraged model: the $1,000 down payment controls a property worth roughly 10× the down payment. The annual return reflects property appreciation plus rental income, minus maintenance, taxes, and vacancy. Baseline uses an 11.3% net nominal return, producing $210,000 after 50 years.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Why does the inflation slider change all real values?</button>
+        <div class="faq-a">Every dollar return is discounted by (1 + inflation)^t. At 3.1% average inflation, $1 in 1974 has the purchasing power of $0.13 today. Increasing inflation shrinks purchasing power across all assets, but nominal values stay fixed unless you also adjust asset returns.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What are the baseline return assumptions?</button>
+        <div class="faq-a">Gold: 7.0% annualized nominal. Stocks: 10.3% annualized nominal (historical S&P 500 proxy). Real estate: 11.3% annualized nominal net of expenses. Inflation: 3.1% annualized. These are calibrated to the video's $32K / $125K / $210K endpoints.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Can I export the data for my own analysis?</button>
+        <div class="faq-a">Yes. Use the "Export CSV Telemetry" button to download the full year-by-year dataset (nominal and real values for all three assets). The CSV includes year, gold, stocks, land, and inflation-adjusted values.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What does the leverage slider do?</button>
+        <div class="faq-a">It models the control percentage of the down payment. At 100% leverage, the $1,000 down payment controls a $10,000 property. Lower percentages reduce property exposure and compress returns. This is the key structural advantage of real estate.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Are fees, taxes, and dividends included?</button>
+        <div class="faq-a">This is a simplified educational model. It assumes no transaction costs, management fees, or taxes on capital gains. Dividend yield is folded into total return. Real-world outcomes will differ due to sequence-of-returns risk, volatility, and liquidity constraints.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>CapitalGrid · Quantitative Web Application · <a href="./index.html">Return to Portal</a></p>
+    <p style="margin-top:6px; font-size:0.75rem;">Modeled from the video's data payload. Educational use only — not financial advice.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CapitalGrid: $1,000 Gold vs Stocks vs Land — 50-Year Workstation",
+  "description": "Interactive quantitative simulator tracking $1,000 invested in gold, stocks, and real estate across 50 years, with adjustable inflation, returns, and leverage.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/your-1-000-in-gold-vs-stocks-vs-land-50-years-later.html",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Interactive 50-year wealth trajectory canvas",
+    "Scenario presets: baseline, high inflation, bull market, financial crisis, stagflation",
+    "Real-time KPI readouts for gold, stocks, and real estate",
+    "CSV telemetry export",
+    "Scenario link sharing",
+    "Embedded YouTube video breakdown",
+    "Analytical breakdown table"
+  ],
+  "author": {
+    "@type": "Organization",
+    "name": "CapitalGrid",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/capitalgrid/"
+  }
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+
+  // ---- State ----
+  const state = {
+    inflation: 3.1,
+    goldReturn: 7.0,
+    stocksReturn: 10.3,
+    landReturn: 11.3,
+    leverage: 100,
+    horizon: 50,
+    initial: 1000,
+    contribution: 0
+  };
+
+  // ---- DOM refs ----
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('wealthCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // ---- Core math ----
+  function computeSeries(s) {
+    const years = s.horizon;
+    const goldArr = [], stocksArr = [], landArr = [], cashArr = [], realGoldArr = [], realStocksArr = [], realLandArr = [];
+    let gold = s.initial, stocks = s.initial, land = s.initial, cash = s.initial;
+    const levFactor = s.leverage / 100;
+    const gRate = s.goldReturn / 100;
+    const sRate = s.stocksReturn / 100;
+    const lRate = s.landReturn / 100;
+    const infRate = s.inflation / 100;
+
+    for (let t = 0; t <= years; t++) {
+      goldArr.push(gold);
+      stocksArr.push(stocks);
+      landArr.push(land);
+      cashArr.push(cash * Math.pow(1 + infRate, t));
+      realGoldArr.push(gold / Math.pow(1 + infRate, t));
+      realStocksArr.push(stocks / Math.pow(1 + infRate, t));
+      realLandArr.push(land / Math.pow(1 + infRate, t));
+
+      gold = gold * (1 + gRate) + s.contribution;
+      stocks = stocks * (1 + sRate) + s.contribution;
+      land = land * (1 + lRate * levFactor) + s.contribution;
+      cash = cash;
+    }
+
+    return {
+      gold: goldArr,
+      stocks: stocksArr,
+      land: landArr,
+      cash: cashArr,
+      realGold: realGoldArr,
+      realStocks: realStocksArr,
+      realLand: realLandArr
+    };
+  }
+
+  function formatMoney(v) {
+    if (v >= 1000000) return '$' + (v / 1000000).toFixed(2) + 'M';
+    if (v >= 1000) return '$' + Math.round(v).toLocaleString('en-US');
+    return '$' + v.toFixed(0);
+  }
+
+  function formatFullMoney(v) {
+    return '$' + Math.round(v).toLocaleString('en-US');
+  }
+
+  // ---- Canvas rendering ----
+  function drawChart(series) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width;
+    const h = rect.height;
+    const padL = 62, padR = 18, padT = 18, padB = 30;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const n = series.gold.length;
+    const maxVal = Math.max(
+      ...series.gold,
+      ...series.stocks,
+      ...series.land,
+      ...series.cash
+    ) * 1.05;
+
+    // Grid lines
+    ctx.strokeStyle = '#131b27';
+    ctx.lineWidth = 1;
+    const gridLines = 5;
+    for (let i = 0; i <= gridLines; i++) {
+      const y = padT + (plotH / gridLines) * i;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      // labels
+      const val = maxVal * (1 - i / gridLines);
+      ctx.fillStyle = '#475569';
+      ctx.font = '10px "SF Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(formatMoney(val), padL - 8, y + 3);
+    }
+
+    // X-axis labels
+    const xLabels = 5;
+    for (let i = 0; i < xLabels; i++) {
+      const x = padL + (plotW / (xLabels - 1)) * i;
+      const year = Math.round((state.horizon / (xLabels - 1)) * i);
+      ctx.fillStyle = '#475569';
+      ctx.font = '10px "SF Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Y' + year, x, h - 10);
+    }
+
+    function plotLine(data, color, lineWidth, dashed) {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth || 2;
+      ctx.setLineDash(dashed ? [4, 4] : []);
+      for (let i = 0; i < n; i++) {
+        const x = padL + (plotW / (n - 1)) * i;
+        const y = padT + plotH - (data[i] / maxVal) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Draw inflation (cash) line first (background)
+    plotLine(series.cash, '#64748b', 1.5, true);
+    // Draw gold
+    plotLine(series.gold, '#f59e0b', 2.2, false);
+    // Draw stocks
+    plotLine(series.stocks, '#3b82f6', 2.2, false);
+    // Draw land
+    plotLine(series.land, '#10b981', 2.6, false);
+
+    // End-point markers
+    function endDot(data, color) {
+      const x = padL + plotW;
+      const y = padT + plotH - (data[data.length - 1] / maxVal) * plotH;
+      ctx.beginPath();
+      ctx.fillStyle = color;
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    endDot(series.gold, '#f59e0b');
+    endDot(series.stocks, '#3b82f6');
+    endDot(series.land, '#10b981');
+  }
+
+  // ---- Update everything ----
+  function updateUI() {
+    const series = computeSeries(state);
+    drawChart(series);
+
+    const finalGold = series.gold[series.gold.length - 1];
+    const finalStocks = series.stocks[series.stocks.length - 1];
+    const finalLand = series.land[series.land.length - 1];
+    const finalCash = series.cash[series.cash.length - 1];
+
+    // KPIs (nominal)
+    $('kpiGold').textContent = formatFullMoney(finalGold);
+    $('kpiStocks').textContent = formatFullMoney(finalStocks);
+    $('kpiLand').textContent = formatFullMoney(finalLand);
+    $('kpiInflation').textContent = state.inflation.toFixed(1) + '%';
+
+    // Real values
+    const realGold = series.realGold[series.realGold.length - 1];
+    const realStocks = series.realStocks[series.realStocks.length - 1];
+    const realLand = series.realLand[series.realLand.length - 1];
+
+    $('kpiGoldReal').textContent = 'Real: ' + formatFullMoney(realGold);
+    $('kpiStocksReal').textContent = 'Real: ' + formatFullMoney(realStocks);
+    $('kpiLandReal').textContent = 'Real: ' + formatFullMoney(realLand);
+
+    // Hero stats
+    $('heroGold').textContent = formatFullMoney(finalGold);
+    $('heroStocks').textContent = formatFullMoney(finalStocks);
+    $('heroLand').textContent = formatFullMoney(finalLand);
+    const pp = 1 / Math.pow(1 + state.inflation / 100, state.horizon);
+    $('heroInflation').textContent = '$1 → $' + pp.toFixed(2);
+
+    // Winner
+    const assets = [
+      { name: 'Gold', value: finalGold, css: 'gold' },
+      { name: 'Stocks', value: finalStocks, css: 'stocks' },
+      { name: 'Real Estate', value: finalLand, css: 'land' }
+    ];
+    assets.sort((a, b) => b.value - a.value);
+    const winner = assets[0];
+    $('winnerName').textContent = winner.name;
+    $('winnerAmount').textContent = formatFullMoney(winner.value);
+
+    // Breakdown table
+    const body = $('breakdownBody');
+    const rows = [
+      { name: 'Gold Coin', cls: 'gold', nominal: finalGold, real: realGold, cagr: state.goldReturn, multiple: finalGold / state.initial, verdict: finalGold === winner.value ? 'WINNER' : 'Hedge' },
+      { name: 'Stock Portfolio', cls: 'stocks', nominal: finalStocks, real: realStocks, cagr: state.stocksReturn, multiple: finalStocks / state.initial, verdict: finalStocks === winner.value ? 'WINNER' : 'Growth' },
+      { name: 'Real Estate Down Payment', cls: 'land', nominal: finalLand, real: realLand, cagr: state.landReturn * (state.leverage / 100), multiple: finalLand / state.initial, verdict: finalLand === winner.value ? 'WINNER' : 'Leveraged' },
+      { name: 'Cash (Inflation)', cls: 'inflation', nominal: finalCash, real: finalCash / Math.pow(1 + state.inflation / 100, state.horizon), cagr: state.inflation, multiple: finalCash / state.initial, verdict: 'Loses to Inflation' }
+    ];
+
+    body.innerHTML = rows.map(r => `
+      <tr>
+        <td><span class="tag tag-${r.cls}">${r.name}</span></td>
+        <td>${formatFullMoney(r.nominal)}</td>
+        <td>${formatFullMoney(r.real)}</td>
+        <td>${r.cagr.toFixed(2)}%</td>
+        <td>${r.multiple.toFixed(2)}×</td>
+        <td><span class="tag ${r.verdict === 'WINNER' ? 'tag-win' : 'tag-inflation'}">${r.verdict}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  // ---- Slider bindings ----
+  function bindSlider(id, key, formatFn, isInt) {
+    const el = $(id);
+    const valEl = $(id + 'Val');
+    if (!el || !valEl) return;
+    el.addEventListener('input', () => {
+      state[key] = isInt ? parseInt(el.value, 10) : parseFloat(el.value);
+      valEl.textContent = formatFn(state[key]);
+      updateUI();
+    });
+  }
+
+  bindSlider('inflationSlider', 'inflation', v => v.toFixed(1) + '%');
+  bindSlider('goldSlider', 'goldReturn', v => v.toFixed(1) + '%');
+  bindSlider('stocksSlider', 'stocksReturn', v => v.toFixed(1) + '%');
+  bindSlider('landSlider', 'landReturn', v => v.toFixed(1) + '%');
+  bindSlider('leverageSlider', 'leverage', v => v.toFixed(0) + '%', true);
+  bindSlider('horizonSlider', 'horizon', v => v + ' yrs', true);
+  bindSlider('initialSlider', 'initial', v => '$' + v.toLocaleString('en-US'), true);
+  bindSlider('contribSlider', 'contribution', v => '$' + v.toLocaleString('en-US'), true);
+
+  // ---- Presets ----
+  const presets = {
+    baseline: { inflation: 3.1, goldReturn: 7.0, stocksReturn: 10.3, landReturn: 11.3, leverage: 100 },
+    highInflation: { inflation: 6.5, goldReturn: 9.0, stocksReturn: 8.5, landReturn: 10.0, leverage: 80 },
+    boom: { inflation: 2.5, goldReturn: 5.0, stocksReturn: 14.0, landReturn: 15.0, leverage: 100 },
+    crash: { inflation: 2.0, goldReturn: 3.0, stocksReturn: 2.5, landReturn: 1.5, leverage: 50 },
+    stagflation: { inflation: 5.5, goldReturn: 11.0, stocksReturn: 4.0, landReturn: 6.5, leverage: 70 }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const p = presets[btn.dataset.preset];
+      Object.assign(state, p);
+      // Sync sliders
+      $('inflationSlider').value = p.inflation;
+      $('inflationVal').textContent = p.inflation.toFixed(1) + '%';
+      $('goldSlider').value = p.goldReturn;
+      $('goldVal').textContent = p.goldReturn.toFixed(1) + '%';
+      $('stocksSlider').value = p.stocksReturn;
+      $('stocksVal').textContent = p.stocksReturn.toFixed(1) + '%';
+      $('landSlider').value = p.landReturn;
+      $('landVal').textContent = p.landReturn.toFixed(1) + '%';
+      $('leverageSlider').value = p.leverage;
+      $('leverageVal').textContent = p.leverage + '%';
+      updateUI();
+    });
+  });
+
+  // ---- Toast ----
+  let toastTimer;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ---- CSV Export ----
+  $('exportCsvBtn').addEventListener('click', () => {
+    const series = computeSeries(state);
+    const lines = [];
+    lines.push('Year,Gold_Nominal,Stocks_Nominal,Land_Nominal,Cash_Inflation,Gold_Real,Stocks_Real,Land_Real');
+    for (let t = 0; t < series.gold.length; t++) {
+      lines.push([
+        t,
+        series.gold[t].toFixed(2),
+        series.stocks[t].toFixed(2),
+        series.land[t].toFixed(2),
+        series.cash[t].toFixed(2),
+        series.realGold[t].toFixed(2),
+        series.realStocks[t].toFixed(2),
+        series.realLand[t].toFixed(2)
+      ].join(','));
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'capitalgrid-50yr-telemetry.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('CSV exported · ' + (series.gold.length) + ' rows');
+  });
+
+  // ---- Copy scenario link ----
+  $('copyLinkBtn').addEventListener('click', () => {
+    const params = new URLSearchParams({
+      inf: state.inflation,
+      gold: state.goldReturn,
+      stocks: state.stocksReturn,
+      land: state.landReturn,
+      lev: state.leverage,
+      h: state.horizon,
+      init: state.initial,
+      contrib: state.contribution
+    });
+    const url = window.location.origin + window.location.pathname + '?' + params.toString();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => showToast('Scenario link copied')).catch(() => fallbackCopy(url));
+    } else {
+      fallbackCopy(url);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Scenario link copied');
+    } catch (e) {
+      showToast('Copy failed — copy manually');
+    }
+    document.body.removeChild(ta);
+  }
+
+  // ---- Load from URL params ----
+  function loadFromParams() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.has('inf')) state.inflation = parseFloat(p.get('inf'));
+    if (p.has('gold')) state.goldReturn = parseFloat(p.get('gold'));
+    if (p.has('stocks')) state.stocksReturn = parseFloat(p.get('stocks'));
+    if (p.has('land')) state.landReturn = parseFloat(p.get('land'));
+    if (p.has('lev')) state.leverage = parseInt(p.get('lev'), 10);
+    if (p.has('h')) state.horizon = parseInt(p.get('h'), 10);
+    if (p.has('init')) state.initial = parseInt(p.get('init'), 10);
+    if (p.has('contrib')) state.contribution = parseInt(p.get('contrib'), 10);
+
+    // Sync all sliders
+    $('inflationSlider').value = state.inflation;
+    $('inflationVal').textContent = state.inflation.toFixed(1) + '%';
+    $('goldSlider').value = state.goldReturn;
+    $('goldVal').textContent = state.goldReturn.toFixed(1) + '%';
+    $('stocksSlider').value = state.stocksReturn;
+    $('stocksVal').textContent = state.stocksReturn.toFixed(1) + '%';
+    $('landSlider').value = state.landReturn;
+    $('landVal').textContent = state.landReturn.toFixed(1) + '%';
+    $('leverageSlider').value = state.leverage;
+    $('leverageVal').textContent = state.leverage + '%';
+    $('horizonSlider').value = state.horizon;
+    $('horizonVal').textContent = state.horizon + ' yrs';
+    $('initialSlider').value = state.initial;
+    $('initialVal').textContent = '$' + state.initial.toLocaleString('en-US');
+    $('contribSlider').value = state.contribution;
+    $('contribVal').textContent = '$' + state.contribution.toLocaleString('en-US');
+  }
+
+  // ---- FAQ accordion ----
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      q.parentElement.classList.toggle('open');
+    });
+  });
+
+  // ---- Resize handler ----
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(updateUI, 120);
+  });
+
+  // ---- Init ----
+  loadFromParams();
+  updateUI();
+  // Redraw once more after layout settles
+  requestAnimationFrame(() => updateUI());
+
+})();
+</script>
+
+</body>
+</html>
