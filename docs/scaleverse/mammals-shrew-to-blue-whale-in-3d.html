@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCALEVERSE 3D — Mammals: Shrew to Blue Whale Interactive Scale Workstation</title>
+<meta name="description" content="Interactive 3D-style scale workstation modelling the Etruscan shrew (4 cm) through the blue whale (30 m): ratios, volume-cube mass proxies, telemetry export and live comparative canvas.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mammals-shrew-to-blue-whale-in-3d.html">
+<style>
+  :root{
+    --bg:#05070b;
+    --card:#0b0f17;
+    --border:#1e293b;
+    --accent:#38bdf8;
+    --accent-dim:#0e7490;
+    --txt:#e2e8f0;
+    --muted:#7c8ba1;
+    --good:#34d399;
+    --warn:#fbbf24;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1320px;margin:0 auto;padding:18px 16px 60px}
+  header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .mark{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:linear-gradient(145deg,#0b0f17,#111c2b);display:grid;place-items:center;color:var(--accent);font-family:var(--mono);font-weight:700;font-size:13px}
+  .brand h1{font-size:17px;margin:0;letter-spacing:.4px}
+  .brand span{display:block;font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.6px}
+  .topnav{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{background:#0f172a;border:1px solid var(--border);color:var(--txt);padding:8px 12px;border-radius:8px;font-size:12px;font-family:var(--mono);cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:linear-gradient(145deg,#0e4f66,#0b3b4d);border-color:#0e7490;color:#e6f8ff}
+  .btn.primary:hover{background:#11576f}
+  .grid{display:grid;gap:14px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .card h2{font-size:13px;margin:0 0 10px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);font-family:var(--mono)}
+  .card h3{font-size:12px;margin:14px 0 6px;color:var(--muted);font-family:var(--mono);letter-spacing:.8px;text-transform:uppercase}
+  .mono{font-family:var(--mono)}
+  .layout{grid-template-columns:320px 1fr;align-items:start}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:linear-gradient(160deg,#0b0f17,#0d1420);border:1px solid var(--border);border-radius:10px;padding:11px 12px}
+  .kpi .k{font-size:10px;letter-spacing:1px;color:var(--muted);font-family:var(--mono);text-transform:uppercase}
+  .kpi .v{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--accent);margin-top:4px;word-break:break-all}
+  .kpi .s{font-size:10px;color:#5b6b81;font-family:var(--mono);margin-top:2px}
+  canvas{display:block;width:100%;background:#05070b;border:1px solid var(--border);border-radius:10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  label.ctl{display:block;margin-top:12px;font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:.6px}
+  label.ctl .val{float:right;color:var(--accent);font-family:var(--mono)}
+  input[type=range]{width:100%;margin-top:8px;-webkit-appearance:none;appearance:none;height:4px;background:#1e293b;border-radius:4px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid #0b0f17;cursor:pointer;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid #0b0f17;cursor:pointer}
+  .select,select{width:100%;background:#0f172a;border:1px solid var(--border);color:var(--txt);border-radius:8px;padding:8px;font-family:var(--mono);font-size:12px;margin-top:6px}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .preset{background:#0d1420;border:1px solid var(--border);border-radius:8px;padding:8px;font-family:var(--mono);font-size:11px;color:var(--txt);cursor:pointer;text-align:left;transition:.15s}
+  .preset:hover{border-color:var(--accent);color:var(--accent);background:#0f1c2b}
+  .preset small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;font-family:var(--mono)}
+  th{color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:400;background:#080c13}
+  td.num{text-align:right}
+  tr:hover td{background:#0e1622}
+  .bar{height:9px;border-radius:5px;background:linear-gradient(90deg,#0e7490,#38bdf8);min-width:2px;display:block}
+  .tag{display:inline-block;font-size:10px;font-family:var(--mono);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted)}
+  .faq{border-bottom:1px solid var(--border);padding:12px 0;cursor:pointer}
+  .faq .q{font-size:13px;color:#dbe7f5;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+  .faq .a{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6;display:none}
+  .faq.open .a{display:block}
+  .faq .chev{color:var(--accent);font-family:var(--mono)}
+  .video{position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:#0e1c2b;border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:12px;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  footer{border-top:1px solid var(--border);margin-top:30px;padding-top:16px;font-size:11px;color:var(--muted);font-family:var(--mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .note{font-size:11px;color:var(--muted);font-family:var(--mono);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">SV3</div>
+      <div>
+        <h1>SCALEVERSE 3D — Mammal Scale Workstation</h1>
+        <span>ETRUSCAN SHREW 0.04 m → BLUE WHALE 30.0 m</span>
+      </div>
+    </div>
+    <nav class="topnav">
+      <a class="btn" href="./index.html">Portal</a>
+      <button class="btn" id="btnCopyLink">Copy Scenario Link</button>
+      <button class="btn primary" id="btnExport">Export CSV Telemetry</button>
+    </nav>
+  </header>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid layout">
+    <!-- CONTROLS -->
+    <aside class="card">
+      <h2>Simulation Controls</h2>
+
+      <label class="ctl">Reference Specimen A <span class="val" id="valA">0.04 m</span>
+        <select id="selA"></select>
+      </label>
+
+      <label class="ctl">Reference Specimen B <span class="val" id="valB">30.00 m</span>
+        <select id="selB"></select>
+      </label>
+
+      <label class="ctl">Viewport Span (m) <span class="val" id="valSpan">34.0 m</span>
+        <input type="range" id="rngSpan" min="0.05" max="40" step="0.05" value="34">
+      </label>
+
+      <label class="ctl">Volume Proxy Exponent <span class="val" id="valExp">3.0</span>
+        <input type="range" id="rngExp" min="2" max="3.6" step="0.05" value="3">
+      </label>
+
+      <label class="ctl">Vertical Stack Compression <span class="val" id="valStack">1.00</span>
+        <input type="range" id="rngStack" min="0.4" max="1.6" step="0.02" value="1">
+      </label>
+
+      <label class="ctl">Grid Overlay Density <span class="val" id="valGrid">6</span>
+        <input type="range" id="rngGrid" min="2" max="14" step="1" value="6">
+      </label>
+
+      <label class="ctl">Glyph Rotation Speed <span class="val" id="valSpin">0.30</span>
+        <input type="range" id="rngSpin" min="0" max="1.5" step="0.05" value="0.3">
+      </label>
+
+      <h3>Scenario Presets</h3>
+      <div class="presets" id="presetWrap"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="btnReset">Reset Defaults</button>
+      </div>
+      <p class="note" style="margin-top:12px">Volume proxy = length<sup>exponent</sup>; exponent 3.0 gives a true isometric cube-mass proxy, lower values approximate slender elongated bodies.</p>
+    </aside>
+
+    <!-- VISUALS -->
+    <section class="grid">
+      <div class="card">
+        <h2>Comparative Scale Viewport</h2>
+        <canvas id="stage" width="1200" height="520" style="aspect-ratio:1200/520"></canvas>
+        <div class="legend">
+          <span><i style="background:#38bdf8"></i>Specimen A</span>
+          <span><i style="background:#fbbf24"></i>Specimen B</span>
+          <span><i style="background:#64748b"></i>Catalogued mammals</span>
+          <span><i style="background:#1e293b"></i>Metric grid</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ratio &amp; Cube-Mass Telemetry</h2>
+        <canvas id="rail" width="1200" height="240" style="aspect-ratio:1200/240"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Analytical Breakdown</h2>
+        <div style="overflow-x:auto">
+          <table id="tbl">
+            <thead>
+              <tr>
+                <th>Mammal</th>
+                <th class="num">Length (m)</th>
+                <th class="num">vs A (×)</th>
+                <th class="num">vs B (×)</th>
+                <th class="num">Cube-Mass Index</th>
+                <th class="num">Linear Share</th>
+                <th>Scale Bar</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">Cube-Mass Index is a dimensionless volumetric proxy calculated as (L / L<sub>shrew</sub>)<sup>exponent</sup>; it is not a measured kilogram mass.</p>
+      </div>
+
+      <div class="card">
+        <h2>Embedded Stream</h2>
+        <div class="video">
+          <iframe src="https://www.youtube.com/embed/Klv24PTHdiY" title="Mammals: Shrew to Blue Whale in 3D" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <p class="note" style="margin-top:10px">Source episode: Mammals: Shrew to Blue Whale in 3D — all numeric readouts below are driven by the catalogued dataset, not by video frames.</p>
+      </div>
+
+      <div class="card">
+        <h2>Frequently Asked Questions</h2>
+        <div id="faqWrap"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>SCALEVERSE 3D · Mammal Scale Workstation · Dataset: 5 catalogued specimens</span>
+    <span><a href="./index.html">← Return to Portal</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast">copied</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D — Mammals: Shrew to Blue Whale Scale Workstation",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mammals-shrew-to-blue-whale-in-3d.html",
+  "description": "Interactive scale simulation workstation comparing the Etruscan shrew (0.04 m), domestic cat (0.46 m), African elephant (4.0 m), giraffe (5.5 m) and blue whale (30.0 m) with volume proxy telemetry, CSV export and live canvas visualisation.",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "featureList": [
+    "Interactive comparative scale canvas",
+    "Ratio and cube-mass index computation",
+    "Scenario presets and shareable deep links",
+    "CSV telemetry export",
+    "Analytical breakdown table"
+  ],
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "SCALEVERSE 3D",
+    "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/"
+  }
+}
+</script>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- DATA PAYLOAD ---------------- */
+const ITEMS = [
+  { name:"Etruscan Shrew",   meters:0.04, metric:"4 cm (0.04 m)" },
+  { name:"Domestic Cat",     meters:0.46, metric:"46 cm (0.46 m)" },
+  { name:"African Elephant", meters:4.0,  metric:"4 m (4.0 m)" },
+  { name:"Giraffe",          meters:5.5,  metric:"5.5 m (5.5 m)" },
+  { name:"Blue Whale",       meters:30.0, metric:"30 m (30.0 m)" }
+];
+const NAMES = ITEMS.map(i=>i.name);
+const MIN_L = Math.min(...ITEMS.map(i=>i.meters));
+const MAX_L = Math.max(...ITEMS.map(i=>i.meters));
+
+/* ---------------- STATE ---------------- */
+const DEFAULTS = { a:0, b:4, span:34, exp:3.0, stack:1.0, grid:6, spin:0.3 };
+let state = Object.assign({}, DEFAULTS);
+let spinPhase = 0;
+let lastFrame = performance.now();
+
+const el = id => document.getElementById(id);
+
+/* ---------------- SELECT / PRESET SETUP ---------------- */
+function fillSelect(sel, idx){
+  sel.innerHTML = "";
+  ITEMS.forEach((it,i)=>{
+    const o = document.createElement("option");
+    o.value = i;
+    o.textContent = it.name + " — " + it.metric;
+    sel.appendChild(o);
+  });
+  sel.value = idx;
+}
+fillSelect(el("selA"), state.a);
+fillSelect(el("selB"), state.b);
+
+const PRESETS = [
+  { name:"Whale vs Shrew",   sub:"30 m ÷ 0.04 m = 750×", a:0, b:4, span:34, exp:3.0 },
+  { name:"Elephant vs Cat",  sub:"4 m ÷ 0.46 m",         a:1, b:2, span:6,  exp:3.0 },
+  { name:"Giraffe vs Shrew", sub:"5.5 m ÷ 0.04 m",       a:0, b:3, span:8,  exp:3.0 },
+  { name:"Cat vs Shrew",     sub:"46 cm ÷ 4 cm",         a:0, b:1, span:1.2,exp:3.0 },
+  { name:"Whale vs Elephant",sub:"30 m ÷ 4 m",           a:2, b:4, span:34, exp:3.0 },
+  { name:"Slender Body Model",sub:"exponent 2.3",        a:1, b:3, span:8,  exp:2.3 }
+];
+const presetWrap = el("presetWrap");
+PRESETS.forEach((p,i)=>{
+  const btn = document.createElement("button");
+  btn.className = "preset";
+  btn.innerHTML = p.name + "<small>" + p.sub + "</small>";
+  btn.addEventListener("click", ()=>{
+    state.a = p.a; state.b = p.b; state.span = p.span; state.exp = p.exp;
+    syncUIFromState();
+    toast("Preset loaded: " + p.name);
+  });
+  presetWrap.appendChild(btn);
+});
+
+/* ---------------- UI SYNC ---------------- */
+function syncUIFromState(){
+  el("selA").value = state.a;
+  el("selB").value = state.b;
+  el("rngSpan").value = state.span;
+  el("rngExp").value = state.exp;
+  el("rngStack").value = state.stack;
+  el("rngGrid").value = state.grid;
+  el("rngSpin").value = state.spin;
+  refresh();
+}
+
+function readLabels(){
+  el("valA").textContent = ITEMS[state.a].meters.toFixed(2) + " m";
+  el("valB").textContent = ITEMS[state.b].meters.toFixed(2) + " m";
+  el("valSpan").textContent = Number(state.span).toFixed(2) + " m";
+  el("valExp").textContent = Number(state.exp).toFixed(2);
+  el("valStack").textContent = Number(state.stack).toFixed(2);
+  el("valGrid").textContent = state.grid;
+  el("valSpin").textContent = Number(state.spin).toFixed(2);
+}
+
+/* ---------------- TELEMETRY MATH ---------------- */
+function ratio(a,b){ return a/b; }
+function cubeIndex(L){ return Math.pow(L/MIN_L, state.exp); }
+
+function buildTelemetry(){
+  const A = ITEMS[state.a], B = ITEMS[state.b];
+  const rows = ITEMS.map((it,i)=>{
+    return {
+      index:i,
+      name:it.name,
+      meters:it.meters,
+      metric:it.metric,
+      vsA: it.meters / A.meters,
+      vsB: it.meters / B.meters,
+      cube: cubeIndex(it.meters),
+      share: it.meters / Math.max(A.meters,B.meters)
+    };
+  });
+  return { A, B, rows };
+}
+
+/* ---------------- KPI CARDS ---------------- */
+function renderKPIs(){
+  const t = buildTelemetry();
+  const linear = ratio(t.B.meters, t.A.meters);
+  const volume = Math.pow(linear, state.exp);
+  const kpis = [
+    { k:"Specimen A", v:t.A.meters.toFixed(2)+" m", s:t.A.name },
+    { k:"Specimen B", v:t.B.meters.toFixed(2)+" m", s:t.B.name },
+    { k:"Linear Ratio", v:(linear>=1? linear.toFixed(2): ratio(t.A.meters,t.B.meters).toFixed(2))+"×", s:(linear>=1?"B is longer":"A is longer") },
+    { k:"Cube-Mass Proxy", v:(volume>=1? volume.toFixed(0): (1/volume).toFixed(2))+"×", s:"length^"+Number(state.exp).toFixed(2) },
+    { k:"Extreme Spread", v:ratio(MAX_L,MIN_L).toFixed(0)+"×", s:"whale ÷ shrew" },
+    { k:"Dataset Span", v:MAX_L.toFixed(2)+" m", s:ITEMS.length+" specimens" }
+  ];
+  el("kpiGrid").innerHTML = kpis.map(k =>
+    '<div class="kpi"><div class="k">'+k.k+'</div><div class="v">'+k.v+'</div><div class="s">'+k.s+'</div></div>'
+  ).join("");
+}
+
+/* ---------------- TABLE ---------------- */
+function renderTable(){
+  const t = buildTelemetry();
+  const maxMeters = Math.max(...ITEMS.map(i=>i.meters));
+  el("tbody").innerHTML = t.rows.map(r=>{
+    const w = Math.max(2, (r.meters/maxMeters)*100);
+    return '<tr>'
+      + '<td>'+r.name+(r.index===state.a?' <span class="tag">A</span>':'')+(r.index===state.b?' <span class="tag">B</span>':'')+'</td>'
+      + '<td class="num">'+r.meters.toFixed(2)+'</td>'
+      + '<td class="num">'+r.vsA.toFixed(3)+'×</td>'
+      + '<td class="num">'+r.vsB.toFixed(3)+'×</td>'
+      + '<td class="num">'+r.cube.toFixed(0)+'</td>'
+      + '<td class="num">'+(r.share*100).toFixed(2)+'%</td>'
+      + '<td style="width:180px"><span class="bar" style="width:'+w+'%"></span></td>'
+      + '</tr>';
+  }).join("");
+}
+
+/* ---------------- CANVAS: MAIN STAGE ---------------- */
+const stage = el("stage");
+const sctx = stage.getContext("2d");
+
+function fitCanvas(c){
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  const w = Math.max(320, rect.width);
+  const h = Math.max(160, w * (c.height / c.width));
+  if (c.width !== Math.round(w*dpr) || c.height !== Math.round(h*dpr)) {
+    c.width = Math.round(w*dpr);
+    c.height = Math.round(h*dpr);
+  }
+  const ctx = c.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return { w, h };
+}
+
+function drawStage(){
+  const { w, h } = fitCanvas(stage);
+  const ctx = sctx;
+  ctx.clearRect(0,0,w,h);
+
+  // background
+  const bg = ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,"#05070b");
+  bg.addColorStop(1,"#080d15");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,w,h);
+
+  const padL = 54, padR = 26, padT = 34, padB = 58;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  if (plotW <= 10 || plotH <= 10) return;
+
+  const span = Math.max(Number(state.span), MIN_L);
+  const scale = plotW / span; // px per meter
+
+  // grid
+  const gridN = Math.round(state.grid);
+  ctx.strokeStyle = "#101a27";
+  ctx.lineWidth = 1;
+  for (let i=0;i<=gridN;i++){
+    const x = padL + (plotW*i/gridN);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT+plotH); ctx.stroke();
+    ctx.fillStyle = "#334155";
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText((span*i/gridN).toFixed(span<2?2:1), x, padT+plotH+16);
+  }
+  for (let j=0;j<=4;j++){
+    const y = padT + plotH*j/4;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+plotW,y); ctx.stroke();
+  }
+  ctx.fillStyle = "#334155";
+  ctx.textAlign = "left";
+  ctx.font = "10px ui-monospace, monospace";
+  ctx.fillText("METERS →", padL, padT-14);
+  ctx.fillText("SCALE 1 px = " + (1/scale).toFixed(4) + " m", padL, padT+plotH+34);
+
+  // baseline
+  ctx.strokeStyle = "#1e293b";
+  ctx.beginPath(); ctx.moveTo(padL, padT+plotH); ctx.lineTo(padL+plotW, padT+plotH); ctx.stroke();
+
+  // draw each specimen as an isometric-style block
+  const baseY = padT + plotH;
+  const maxH = plotH * 0.72;
+
+  ITEMS.forEach((it, idx)=>{
+    const lenPx = it.meters * scale;
+    if (lenPx < 0.4) return;
+    const clamped = Math.min(lenPx, plotW);
+    const heightRatio = Math.pow(it.meters / MAX_L, 0.72);
+    const blockH = Math.max(4, maxH * heightRatio) * Number(state.stack);
+
+    const x = padL;
+    const isA = idx === state.a;
+    const isB = idx === state.b;
+
+    let fill = "#334155", stroke = "#475569";
+    if (isA) { fill = "#38bdf8"; stroke = "#7dd3fc"; }
+    if (isB) { fill = "#fbbf24"; stroke = "#fde68a"; }
+    if (isA && isB) { fill = "#a78bfa"; stroke = "#c4b5fd"; }
+
+    const yTop = baseY - blockH;
+
+    // subtle animated sheen based on spin phase
+    const shimmer = 0.55 + 0.25*Math.sin(spinPhase + idx*1.1);
+    const grad = ctx.createLinearGradient(x, yTop, x, baseY);
+    grad.addColorStop(0, hexA(fill, 0.90));
+    grad.addColorStop(1, hexA(fill, 0.35*shimmer+0.15));
+
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = (isA||isB) ? 1.6 : 1;
+
+    // body
+    ctx.beginPath();
+    ctx.rect(x, yTop, clamped, blockH);
+    ctx.fill();
+    ctx.stroke();
+
+    // top-face highlight for pseudo-3D
+    ctx.fillStyle = hexA(fill, 0.16);
+    ctx.beginPath();
+    ctx.moveTo(x, yTop);
+    ctx.lineTo(x + Math.min(clamped*0.12, 22), yTop - Math.min(clamped*0.06, 14));
+    ctx.lineTo(x + clamped + Math.min(clamped*0.12, 22), yTop - Math.min(clamped*0.06, 14));
+    ctx.lineTo(x + clamped, yTop);
+    ctx.closePath();
+    ctx.fill();
+
+    // label
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    const label = it.name;
+    const labelY = yTop - (Math.min(clamped*0.06,14)) - 6;
+    if (clamped > 120) {
+      ctx.fillText(label + "  " + it.meters.toFixed(2) + " m", x + 4, Math.max(labelY, padT+10));
+    } else {
+      ctx.save();
+      ctx.translate(x + 6, Math.max(yTop - 6, padT+10));
+      ctx.fillText(label, 0, 0);
+      ctx.restore();
+    }
+
+    // end-cap tick
+    ctx.strokeStyle = hexA(stroke, 0.8);
+    ctx.beginPath();
+    ctx.moveTo(x + clamped, yTop);
+    ctx.lineTo(x + clamped, baseY);
+    ctx.stroke();
+  });
+
+  // overflow indicator if span smaller than whale
+  const maxItemPx = MAX_L * scale;
+  if (maxItemPx > plotW) {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    ctx.fillText("▲ viewport clipped at " + span.toFixed(2) + " m", padL+plotW, padT+12);
+  }
+}
+
+function hexA(hex, alpha){
+  const h = hex.replace("#","");
+  const bigint = parseInt(h,16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return "rgba("+r+","+g+","+b+","+alpha.toFixed(3)+")";
+}
+
+/* ---------------- CANVAS: RAIL (log bars) ---------------- */
+const rail = el("rail");
+const rctx = rail.getContext("2d");
+
+function drawRail(){
+  const { w, h } = fitCanvas(rail);
+  const ctx = rctx;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = "#05070b";
+  ctx.fillRect(0,0,w,h);
+
+  const padL = 30, padR = 20, padT = 26, padB = 40;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const n = ITEMS.length;
+  const gap = Math.max(6, plotW*0.02);
+  const barW = (plotW - gap*(n-1)) / n;
+
+  // log scale bars
+  const logMin = Math.log10(MIN_L);
+  const logMax = Math.log10(MAX_L);
+
+  ctx.fillStyle = "#334155";
+  ctx.font = "10px ui-monospace, monospace";
+  ctx.textAlign = "left";
+  ctx.fillText("LOG10 LENGTH DISTRIBUTION", padL, 14);
+
+  ITEMS.forEach((it, idx)=>{
+    const frac = (Math.log10(it.meters) - logMin) / (logMax - logMin || 1);
+    const bh = Math.max(6, frac * plotH);
+    const x = padL + idx*(barW+gap);
+    const y = padT + plotH - bh;
+
+    const isA = idx === state.a, isB = idx === state.b;
+    let fill = "#1e293b", stroke = "#334155";
+    if (isA) { fill = "#0e7490"; stroke = "#38bdf8"; }
+    if (isB) { fill = "#78350f"; stroke = "#fbbf24"; }
+    if (isA && isB) { fill = "#4c1d95"; stroke = "#a78bfa"; }
+
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.rect(x, y, barW, bh);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(it.meters < 1 ? it.meters.toFixed(2) : it.meters.toFixed(1), x+barW/2, y-6);
+    ctx.fillStyle = "#64748b";
+    ctx.fillText(it.name.split(" ").pop(), x+barW/2, padT+plotH+16);
+  });
+
+  ctx.strokeStyle = "#1e293b";
+  ctx.beginPath(); ctx.moveTo(padL, padT+plotH); ctx.lineTo(padL+plotW, padT+plotH); ctx.stroke();
+}
+
+/* ---------------- ANIMATION LOOP ---------------- */
+function loop(now){
+  const dt = Math.min(0.05, (now - lastFrame)/1000);
+  lastFrame = now;
+  spinPhase += dt * Number(state.spin) * 3;
+  drawStage();
+  drawRail();
+  requestAnimationFrame(loop);
+}
+
+/* ---------------- REFRESH ---------------- */
+function refresh(){
+  readLabels();
+  renderKPIs();
+  renderTable();
+}
+
+/* ---------------- EVENTS ---------------- */
+function bindRange(id, key, cast){
+  el(id).addEventListener("input", e=>{
+    state[key] = cast(e.target.value);
+    refresh();
+  });
+}
+bindRange("rngSpan","span", Number);
+bindRange("rngExp","exp", Number);
+bindRange("rngStack","stack", Number);
+bindRange("rngGrid","grid", v=>Math.round(Number(v)));
+bindRange("rngSpin","spin", Number);
+
+el("selA").addEventListener("change", e=>{ state.a = Number(e.target.value); refresh(); });
+el("selB").addEventListener("change", e=>{ state.b = Number(e.target.value); refresh(); });
+
+el("btnReset").addEventListener("click", ()=>{
+  state = Object.assign({}, DEFAULTS);
+  syncUIFromState();
+  toast("Defaults restored");
+});
+
+/* ---------------- CSV EXPORT ---------------- */
+function csvEscape(v){
+  const s = String(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+}
+
+el("btnExport").addEventListener("click", ()=>{
+  const t = buildTelemetry();
+  const header = ["mammal","length_m","metric_label","ratio_vs_A","ratio_vs_B","cube_mass_index","linear_share_pct","is_specimen_A","is_specimen_B"];
+  const lines = [header.join(",")];
+  t.rows.forEach(r=>{
+    lines.push([
+      csvEscape(r.name),
+      r.meters.toFixed(4),
+      csvEscape(r.metric),
+      r.vsA.toFixed(6),
+      r.vsB.toFixed(6),
+      r.cube.toFixed(4),
+      (r.share*100).toFixed(4),
+      r.index===state.a?1:0,
+      r.index===state.b?1:0
+    ].join(","));
+  });
+  lines.push("");
+  lines.push(["# scenario","A="+csvEscape(t.A.name),"B="+csvEscape(t.B.name),"span_m="+Number(state.span).toFixed(3),"exponent="+Number(state.exp).toFixed(3),"stack="+Number(state.stack).toFixed(2),"grid="+state.grid].join(","));
+
+  const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "scaleverse-mammal-telemetry.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  toast("CSV telemetry exported");
+});
+
+/* ---------------- COPY SCENARIO LINK ---------------- */
+function buildLink(){
+  const params = new URLSearchParams();
+  params.set("a", state.a);
+  params.set("b", state.b);
+  params.set("span", Number(state.span).toFixed(2));
+  params.set("exp", Number(state.exp).toFixed(2));
+  params.set("stack", Number(state.stack).toFixed(2));
+  params.set("grid", state.grid);
+  params.set("spin", Number(state.spin).toFixed(2));
+  const base = location.origin + location.pathname;
+  return base + "?" + params.toString();
+}
+
+el("btnCopyLink").addEventListener("click", ()=>{
+  const link = buildLink();
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(()=>toast("Scenario link copied"), ()=>fallbackCopy(link));
+  } else {
+    fallbackCopy(link);
+  }
+});
+
+function fallbackCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); toast("Scenario link copied"); }
+  catch(e){ toast("Copy failed — link: " + text); }
+  document.body.removeChild(ta);
+}
+
+/* ---------------- TOAST ---------------- */
+let toastTimer = null;
+function toast(msg){
+  const t = el("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+/* ---------------- FAQ ---------------- */
+const FAQS = [
+  { q:"How is the linear ratio between two specimens calculated?",
+    a:"Each catalogued mammal has a single authoritative length in metres. The linear ratio is the division of specimen B length by specimen A length (or its reciprocal when A is larger). For example, the blue whale at 30.0 m against the Etruscan shrew at 0.04 m yields a linear ratio of 750×." },
+  { q:"What is the Cube-Mass Index and why is it not a kilogram value?",
+    a:"The Cube-Mass Index scales length relative to the smallest specimen using the selected exponent (default 3.0). It is a dimensionless volumetric proxy that captures how size effects compound when moving from 1D length to 3D body volume — it deliberately avoids asserting real body mass, which depends on species-specific density, body plan and condition." },
+  { q:"Why does the volume ratio grow so much faster than the linear ratio?",
+    a:"Because the two specimens differ in all three spatial dimensions. A 750× length advantage at an exponent of 3.0 yields a volumetric proxy of roughly 421,875,000×. Real animals are not perfect isometric cubes, which is why the exponent slider lets you flatten the relationship toward slender, elongated body plans." },
+  { q:"What happens when the viewport span is smaller than the largest mammal?",
+    a:"The renderer clips the bar at the right edge of the plot and displays an explicit clipping warning. Increase 'Viewport Span' to at least 30 m to see the blue whale at full catalogued length without truncation." },
+  { q:"How do the scenario presets work, and are links shareable?",
+    a:"Presets set both reference specimens, the viewport span and the volume exponent in one click. The 'Copy Scenario Link' button encodes every active parameter into the page URL query string, so any colleague opening the link reproduces the identical viewport and telemetry." },
+  { q:"What fields are included in the CSV telemetry export?",
+    a:"The export contains mammal name, length in metres, metric label, ratio versus specimen A, ratio versus specimen B, cube-mass index, linear share percentage, and boolean flags marking the A and B reference specimens, followed by a scenario summary row recording the active parameters." }
+];
+
+const faqWrap = el("faqWrap");
+FAQS.forEach((f,i)=>{
+  const d = document.createElement("div");
+  d.className = "faq";
+  d.innerHTML = '<div class="q">' + f.q + '<span class="chev">+</span></div><div class="a">' + f.a + '</div>';
+  d.addEventListener("click", ()=>{
+    d.classList.toggle("open");
+    d.querySelector(".chev").textContent = d.classList.contains("open") ? "−" : "+";
+  });
+  faqWrap.appendChild(d);
+});
+
+/* ---------------- URL PARAMS ---------------- */
+(function readParams(){
+  const p = new URLSearchParams(location.search);
+  const gi = (k, def, min, max)=>{
+    if (!p.has(k)) return def;
+    const v = Number(p.get(k));
+    if (!isFinite(v)) return def;
+    return Math.min(max, Math.max(min, v));
+  };
+  if (p.has("a")) state.a = Math.round(gi("a", state.a, 0, ITEMS.length-1));
+  if (p.has("b")) state.b = Math.round(gi("b", state.b, 0, ITEMS.length-1));
+  state.span  = gi("span",  state.span,  0.05, 40);
+  state.exp   = gi("exp",   state.exp,   2, 3.6);
+  state.stack = gi("stack", state.stack, 0.4, 1.6);
+  state.grid  = Math.round(gi("grid", state.grid, 2, 14));
+  state.spin  = gi("spin",  state.spin,  0, 1.5);
+})();
+
+/* ---------------- BOOT ---------------- */
+syncUIFromState();
+window.addEventListener("resize", ()=>{ drawStage(); drawRail(); });
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
