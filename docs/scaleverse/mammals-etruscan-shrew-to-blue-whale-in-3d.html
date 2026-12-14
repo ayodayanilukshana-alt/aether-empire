@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCALEVERSE 3D — Mammals: Etruscan Shrew to Blue Whale</title>
+    <meta name="description" content="Interactive 3D scale comparison of five mammals: Etruscan Shrew, Nine-Banded Armadillo, Giraffe, African Bush Elephant, Blue Whale.">
+    <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mammals-etruscan-shrew-to-blue-whale-in-3d.html">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #05070b;
+            color: #e2e8f0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.5;
+            padding: 1.5rem;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* typography */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .subhead {
+            color: #94a3b8;
+            font-size: 1rem;
+            border-left: 3px solid #38bdf8;
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .brand-accent {
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        a:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        /* card style */
+        .card {
+            background-color: #0b0f17;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* layout */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* monospace numbers */
+        .mono {
+            font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* sliders and controls */
+        .control-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin-bottom: 0.4rem;
+        }
+
+        .control-label span:first-child {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .value-badge {
+            background: #1e293b;
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            color: #38bdf8;
+            font-family: 'JetBrains Mono', monospace;
+            border: 1px solid #334155;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #38bdf8;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #0b0f17;
+            box-shadow: 0 0 0 2px #38bdf8;
+            transition: 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            letter-spacing: 0.01em;
+            border: 1px solid #1e293b;
+            background-color: #0b0f17;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            background-color: #1e293b;
+            border-color: #38bdf8;
+        }
+
+        .btn-primary {
+            background-color: #38bdf8;
+            border-color: #38bdf8;
+            color: #05070b;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: #7dd3fc;
+            border-color: #7dd3fc;
+            color: #05070b;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 0.5rem;
+        }
+
+        .preset-btn {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .preset-btn:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+            background: #1e293b;
+        }
+
+        .preset-btn.active {
+            background: #38bdf8;
+            color: #05070b;
+            border-color: #38bdf8;
+            font-weight: 600;
+        }
+
+        /* canvas */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            background: #05070b;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            aspect-ratio: 16 / 9;
+            margin-bottom: 1rem;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* kpi row */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #38bdf8;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.2;
+            margin-top: 0.25rem;
+        }
+
+        .kpi-unit {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        /* table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 0.75rem;
+            border: 1px solid #1e293b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.85rem 1rem;
+            background: #0f172a;
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #0f172a;
+        }
+
+        .accent {
+            color: #38bdf8;
+        }
+
+        .mono-small {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        /* faq */
+        .faq-item {
+            border-bottom: 1px solid #1e293b;
+            padding: 1rem 0;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-q {
+            font-weight: 600;
+            color: #f1f5f9;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-a {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            padding-right: 2rem;
+        }
+
+        /* iframe */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* footer */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #1e293b;
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            background: #1e293b;
+            padding: 0.2rem 0.7rem;
+            border-radius: 999px;
+            color: #38bdf8;
+            letter-spacing: 0.02em;
+            border: 1px solid #334155;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #38bdf8;
+            color: #05070b;
+            padding: 0.75rem 1.5rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.5rem;">
+                <div>
+                    <h1>Mammals: Etruscan Shrew to Blue Whale in 3D</h1>
+                    <p class="subhead">From a 3.5-gram shrew to a 150-ton whale, five mammals reveal nature's most extreme size leaps.</p>
+                </div>
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                    <span class="badge">SCALEVERSE 3D</span>
+                    <a href="./index.html" class="btn" style="font-size: 0.8rem;">← Portal</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI ROW -->
+        <div class="kpi-row" id="kpiRow">
+            <div class="kpi-card">
+                <div class="kpi-label">Selected Mammal</div>
+                <div class="kpi-value" id="kpiName" style="font-size: 1.1rem;">Blue Whale</div>
+                <div class="kpi-unit" id="kpiMetric">30 m (98 ft) long and 150,000 kg</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Body Length</div>
+                <div class="kpi-value mono" id="kpiLength">30.00</div>
+                <div class="kpi-unit">meters</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Scale Factor (vs Shrew)</div>
+                <div class="kpi-value mono" id="kpiScale">833.3×</div>
+                <div class="kpi-unit">relative size</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Weight (est.)</div>
+                <div class="kpi-value mono" id="kpiWeight">150,000</div>
+                <div class="kpi-unit">kg</div>
+            </div>
+        </div>
+
+        <!-- MAIN GRID: CANVAS + CONTROLS -->
+        <div class="grid-2col">
+            <!-- LEFT: CANVAS -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <h2 style="font-size: 1.1rem; font-weight: 600; color: #f1f5f9;">3D Size Comparison</h2>
+                    <span class="mono-small" style="color: #64748b;">drag to rotate · scroll to zoom</span>
+                </div>
+                <div class="canvas-wrapper" id="canvasWrapper">
+                    <canvas id="sceneCanvas"></canvas>
+                </div>
+                <div class="preset-buttons">
+                    <button class="preset-btn active" data-preset="all">All Mammals</button>
+                    <button class="preset-btn" data-preset="shrew">Etruscan Shrew</button>
+                    <button class="preset-btn" data-preset="armadillo">Nine-Banded Armadillo</button>
+                    <button class="preset-btn" data-preset="giraffe">Giraffe</button>
+                    <button class="preset-btn" data-preset="elephant">African Bush Elephant</button>
+                    <button class="preset-btn" data-preset="whale">Blue Whale</button>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div class="control-label">
+                        <span>Zoom / Fog Density</span>
+                        <span class="value-badge mono" id="zoomValue">1.00</span>
+                    </div>
+                    <input type="range" id="zoomSlider" min="0.5" max="3" step="0.01" value="1.00">
+                </div>
+            </div>
+
+            <!-- RIGHT: CONTROLS & EXPORT -->
+            <div class="card">
+                <h2 style="font-size: 1.1rem; font-weight: 600; color: #f1f5f9; margin-bottom: 1.25rem;">Interactive Controls</h2>
+                
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Rotation (Y-axis)</span>
+                        <span class="value-badge mono" id="rotYValue">0.0°</span>
+                    </div>
+                    <input type="range" id="rotYSlider" min="-180" max="180" step="1" value="0">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Elevation (X-axis)</span>
+                        <span class="value-badge mono" id="rotXValue">15.0°</span>
+                    </div>
+                    <input type="range" id="rotXSlider" min="-60" max="60" step="0.5" value="15">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Camera Distance</span>
+                        <span class="value-badge mono" id="distValue">45.0</span>
+                    </div>
+                    <input type="range" id="distSlider" min="15" max="90" step="0.5" value="45">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Vertical Exaggeration</span>
+                        <span class="value-badge mono" id="exagValue">1.00×</span>
+                    </div>
+                    <input type="range" id="exagSlider" min="0.5" max="3" step="0.01" value="1.00">
+                </div>
+
+                <h3 style="font-size: 0.9rem; color: #94a3b8; margin: 1.5rem 0 0.75rem 0; text-transform: uppercase; letter-spacing: 0.05em;">Scenario Presets</h3>
+                <div class="preset-buttons">
+                    <button class="preset-btn" data-scenario="default">Default View</button>
+                    <button class="preset-btn" data-scenario="topdown">Top-Down</button>
+                    <button class="preset-btn" data-scenario="cinematic">Cinematic</button>
+                    <button class="preset-btn" data-scenario="extreme">Extreme Zoom</button>
+                </div>
+
+                <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <button class="btn btn-primary" id="exportCsvBtn">Export CSV Telemetry</button>
+                    <button class="btn" id="copyLinkBtn">Copy Scenario Link</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYTICAL BREAKDOWN TABLE -->
+        <div class="card">
+            <h2 style="font-size: 1.1rem; font-weight: 600; color: #f1f5f9; margin-bottom: 1rem;">Analytical Breakdown</h2>
+            <div class="table-wrapper">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Mammal</th>
+                            <th>Length (m)</th>
+                            <th>Metric</th>
+                            <th>Scale vs Shrew</th>
+                            <th>Est. Weight (kg)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- YOUTUBE EMBED + FAQ GRID -->
+        <div class="grid-2col">
+            <div class="card">
+                <h2 style="font-size: 1.1rem; font-weight: 600; color: #f1f5f9; margin-bottom: 1rem;">Video Overview</h2>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/DZcYZITe1RY" title="YouTube: Mammals Scale Comparison" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="font-size: 1.1rem; font-weight: 600; color: #f1f5f9; margin-bottom: 1rem;">FAQ</h2>
+                <div class="faq-item">
+                    <div class="faq-q">How does the Etruscan Shrew compare to the Blue Whale? <span style="color: #38bdf8;">+</span></div>
+                    <div class="faq-a">The Blue Whale (30 m) is approximately 833 times longer than the Etruscan Shrew (0.036 m). In terms of mass, the difference is roughly 42 million times (150,000 kg vs ~0.0035 kg).</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">What is the largest mammal in the dataset? <span style="color: #38bdf8;">+</span></div>
+                    <div class="faq-a">The Blue Whale, at 30 meters long and an estimated 150,000 kg. It is the largest animal known to have ever existed.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">Can I export the size data? <span style="color: #38bdf8;">+</span></div>
+                    <div class="faq-a">Yes. Click "Export CSV Telemetry" to download a CSV file containing each mammal's name, length, metric description, scale factor, and estimated weight.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">How do I share a specific 3D view? <span style="color: #38bdf8;">+</span></div>
+                    <div class="faq-a">Adjust the sliders and presets, then click "Copy Scenario Link". The link will encode the current camera rotation, distance, and exaggeration settings.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <div>SCALEVERSE 3D · <a href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mammals-etruscan-shrew-to-blue-whale-in-3d.html">Canonical</a></div>
+            <div class="mono-small">Data: Etruscan Shrew 3.6 cm · Armadillo 75 cm · Giraffe 5.5 m · Elephant 7 m · Blue Whale 30 m</div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">Copied!</div>
+
+    <!-- JSON-LD SCHEMA -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SCALEVERSE 3D — Mammals",
+        "description": "Interactive 3D size comparison of five mammals: Etruscan Shrew, Nine-Banded Armadillo, Giraffe, African Bush Elephant, Blue Whale.",
+        "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mammals-etruscan-shrew-to-blue-whale-in-3d.html",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "SCALEVERSE 3D"
+        }
+    }
+    </script>
+
+    <!-- THREE.JS -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // ---------- DATA ----------
+        const mammals = [
+            { name: "Etruscan Shrew", meters: 0.036, metric: "3.6 cm (1.4 in) body length", weight: 0.0035 },
+            { name: "Nine-Banded Armadillo", meters: 0.75, metric: "75 cm (30 in) including tail", weight: 5.5 },
+            { name: "Giraffe", meters: 5.5, metric: "5.5 m (18 ft) tall", weight: 1200 },
+            { name: "African Bush Elephant", meters: 7.0, metric: "7 m (23 ft) tall and 6,000 kg", weight: 6000 },
+            { name: "Blue Whale", meters: 30, metric: "30 m (98 ft) long and 150,000 kg", weight: 150000 }
+        ];
+
+        // ---------- STATE ----------
+        const state = {
+            rotY: 0,
+            rotX: 15,
+            dist: 45,
+            exag: 1.0,
+            zoom: 1.0,
+            activePreset: 'all',
+            highlight: null
+        };
+
+        // ---------- THREE.JS SETUP ----------
+        const canvas = document.getElementById('sceneCanvas');
+        const wrapper = document.getElementById('canvasWrapper');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(0x05070b, 1);
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0x05070b, 30, 120);
+
+        const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1000);
+        camera.position.set(25, 18, 45);
+        camera.lookAt(0, 5, 0);
+
+        // Lights
+        const ambient = new THREE.AmbientLight(0x404060);
+        scene.add(ambient);
+
+        const keyLight = new THREE.DirectionalLight(0xaaccff, 1.2);
+        keyLight.position.set(20, 30, 20);
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.4);
+        fillLight.position.set(-20, 10, -20);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.PointLight(0x38bdf8, 0.8, 100);
+        rimLight.position.set(0, 15, -30);
+        scene.add(rimLight);
+
+        // Ground grid
+        const gridHelper = new THREE.GridHelper(80, 40, 0x1e293b, 0x1e293b);
+        gridHelper.position.y = -0.01;
+        scene.add(gridHelper);
+
+        // Scale bar (10m reference)
+        const barGeo = new THREE.BoxGeometry(10, 0.2, 0.2);
+        const barMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x1a4d6b });
+        const bar = new THREE.Mesh(barGeo, barMat);
+        bar.position.set(30, 0.1, -30);
+        scene.add(bar);
+
+        // Create mammal meshes
+        const meshes = [];
+        const colors = [0x38bdf8, 0x7dd3fc, 0xa78bfa, 0xf472b6, 0x34d399];
+        
+        // Scale all lengths for visibility: 1 unit = 1 meter
+        // But the shrew is tiny (0.036m), so we need to exaggerate small sizes for visibility
+        // We'll use a non-linear visual scale: actual meters * visual multiplier
+        
+        function getVisualScale(meters) {
+            // Visual scale: minimum 0.5 units for tiny creatures, max 30 for blue whale
+            // We want the shrew to be visible but small
+            if (meters < 0.1) return 0.6;
+            if (meters < 1) return meters * 4; // armadillo 0.75 -> 3 units
+            if (meters < 6) return meters * 1.5; // giraffe 5.5 -> 8.25
+            if (meters < 10) return meters * 1.2; // elephant 7 -> 8.4
+            return meters; // blue whale 30 -> 30
+        }
+
+        mammals.forEach((m, i) => {
+            const visualLength = getVisualScale(m.meters);
+            
+            // Body: ellipsoid / box to suggest animal shape
+            const geo = new THREE.BoxGeometry(visualLength, visualLength * 0.5, visualLength * 0.35);
+            // Actually let's use rounded shapes
+            const group = new THREE.Group();
+            
+            // Main body
+            const bodyGeo = new THREE.CapsuleGeometry(visualLength * 0.18, visualLength * 0.5, 4, 8);
+            const bodyMat = new THREE.MeshStandardMaterial({ 
+                color: colors[i], 
+                emissive: new THREE.Color(colors[i]).multiplyScalar(0.15),
+                roughness: 0.3,
+                metalness: 0.6
+            });
+            const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+            bodyMesh.rotation.z = Math.PI / 2;
+            group.add(bodyMesh);
+
+            // Head
+            const headGeo = new THREE.SphereGeometry(visualLength * 0.12, 16, 16);
+            const headMesh = new THREE.Mesh(headGeo, bodyMat);
+            headMesh.position.x = visualLength * 0.45;
+            group.add(headMesh);
+
+            // Tail (for whale/giraffe distinction)
+            if (i === 4) {
+                // whale tail fluke
+                const tailGeo = new THREE.BoxGeometry(visualLength * 0.2, 0.1, visualLength * 0.3);
+                const tailMesh = new THREE.Mesh(tailGeo, bodyMat);
+                tailMesh.position.x = -visualLength * 0.5;
+                group.add(tailMesh);
+            }
+
+            // Position along X axis with spacing
+            const spacing = 12;
+            const offsetX = (i - 2) * spacing;
+            group.position.set(offsetX, visualLength * 0.2, 0);
+
+            // Store original data
+            group.userData = { 
+                name: m.name, 
+                meters: m.meters, 
+                visualLength,
+                baseY: visualLength * 0.2,
+                index: i
+            };
+
+            scene.add(group);
+            meshes.push(group);
+
+            // Add text label using sprite
+            const canvasLabel = document.createElement('canvas');
+            canvasLabel.width = 512;
+            canvasLabel.height = 128;
+            const ctx = canvasLabel.getContext('2d');
+            ctx.fillStyle = '#0b0f17';
+            ctx.fillRect(0, 0, 512, 128);
+            ctx.font = 'bold 28px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#38bdf8';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(m.name, 256, 45);
+            ctx.font = '22px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(m.meters.toFixed(2) + ' m', 256, 90);
+
+            const texture = new THREE.CanvasTexture(canvasLabel);
+            const spriteMat = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+            const sprite = new THREE.Sprite(spriteMat);
+            sprite.scale.set(6, 1.5, 1);
+            sprite.position.set(offsetX, visualLength * 0.2 + visualLength * 0.6, 0);
+            scene.add(sprite);
+        });
+
+        // Add axes helper (subtle)
+        // scene.add(new THREE.AxesHelper(5));
+
+        // ---------- RESIZE ----------
+        function resize() {
+            const rect = wrapper.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            renderer.setSize(rect.width, rect.height, false);
+            camera.aspect = rect.width / rect.height;
+            camera.updateProjectionMatrix();
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        // ---------- ANIMATION LOOP ----------
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Update camera from state
+            const radY = THREE.MathUtils.degToRad(state.rotY);
+            const radX = THREE.MathUtils.degToRad(state.rotX);
+            
+            const dist = state.dist * state.zoom;
+            const x = Math.sin(radY) * Math.cos(radX) * dist;
+            const y = Math.sin(radX) * dist + 5;
+            const z = Math.cos(radY) * Math.cos(radX) * dist;
+            
+            camera.position.lerp(new THREE.Vector3(x, y, z), 0.08);
+            camera.lookAt(0, 5, 0);
+
+            // Apply exaggeration to all meshes
+            meshes.forEach((group, i) => {
+                const baseY = group.userData.baseY;
+                group.position.y = baseY * state.exag;
+            });
+
+            // Highlight effect
+            meshes.forEach((group, i) => {
+                const isHighlighted = state.highlight === null || state.highlight === i;
+                group.traverse(child => {
+                    if (child.isMesh && child.material.emissive) {
+                        const baseEmissive = new THREE.Color(colors[i]).multiplyScalar(0.15);
+                        if (isHighlighted) {
+                            child.material.emissive.setHex(colors[i]).multiplyScalar(0.35);
+                        } else {
+                            child.material.emissive.copy(baseEmissive);
+                        }
+                    }
+                });
+            });
+
+            // Fog based on zoom
+            scene.fog.near = 30 / state.zoom;
+            scene.fog.far = 120 / state.zoom;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // ---------- SLIDER BINDINGS ----------
+        const rotYSlider = document.getElementById('rotYSlider');
+        const rotXSlider = document.getElementById('rotXSlider');
+        const distSlider = document.getElementById('distSlider');
+        const exagSlider = document.getElementById('exagSlider');
+        const zoomSlider = document.getElementById('zoomSlider');
+
+        const rotYValue = document.getElementById('rotYValue');
+        const rotXValue = document.getElementById('rotXValue');
+        const distValue = document.getElementById('distValue');
+        const exagValue = document.getElementById('exagValue');
+        const zoomValue = document.getElementById('zoomValue');
+
+        function updateFromSliders() {
+            state.rotY = parseFloat(rotYSlider.value);
+            state.rotX = parseFloat(rotXSlider.value);
+            state.dist = parseFloat(distSlider.value);
+            state.exag = parseFloat(exagSlider.value);
+            state.zoom = parseFloat(zoomSlider.value);
+
+            rotYValue.textContent = state.rotY.toFixed(1) + '°';
+            rotXValue.textContent = state.rotX.toFixed(1) + '°';
+            distValue.textContent = state.dist.toFixed(1);
+            exagValue.textContent = state.exag.toFixed(2) + '×';
+            zoomValue.textContent = state.zoom.toFixed(2);
+        }
+
+        rotYSlider.addEventListener('input', updateFromSliders);
+        rotXSlider.addEventListener('input', updateFromSliders);
+        distSlider.addEventListener('input', updateFromSliders);
+        exagSlider.addEventListener('input', updateFromSliders);
+        zoomSlider.addEventListener('input', updateFromSliders);
+
+        // ---------- PRESET BUTTONS ----------
+        const presetBtns = document.querySelectorAll('.preset-btn[data-preset]');
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                presetBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const preset = btn.dataset.preset;
+                state.activePreset = preset;
+                state.highlight = null;
+
+                if (preset === 'all') {
+                    state.highlight = null;
+                } else {
+                    const map = { shrew: 0, armadillo: 1, giraffe: 2, elephant: 3, whale: 4 };
+                    state.highlight = map[preset];
+                }
+                updateKPI();
+            });
+        });
+
+        // ---------- SCENARIO PRESETS ----------
+        document.querySelectorAll('[data-scenario]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const scenario = btn.dataset.scenario;
+                switch(scenario) {
+                    case 'default':
+                        rotYSlider.value = 0;
+                        rotXSlider.value = 15;
+                        distSlider.value = 45;
+                        exagSlider.value = 1.0;
+                        zoomSlider.value = 1.0;
+                        break;
+                    case 'topdown':
+                        rotYSlider.value = 0;
+                        rotXSlider.value = 89;
+                        distSlider.value = 50;
+                        exagSlider.value = 1.0;
+                        zoomSlider.value = 1.0;
+                        break;
+                    case 'cinematic':
+                        rotYSlider.value = -35;
+                        rotXSlider.value = 8;
+                        distSlider.value = 35;
+                        exagSlider.value = 1.3;
+                        zoomSlider.value = 0.9;
+                        break;
+                    case 'extreme':
+                        rotYSlider.value = 15;
+                        rotXSlider.value = 25;
+                        distSlider.value = 20;
+                        exagSlider.value = 2.0;
+                        zoomSlider.value = 0.6;
+                        break;
+                }
+                updateFromSliders();
+            });
+        });
+
+        // ---------- KPI UPDATE ----------
+        function updateKPI() {
+            const idx = state.highlight !== null ? state.highlight : 4; // default whale
+            const m = mammals[idx];
+            const scaleVsShrew = m.meters / mammals[0].meters;
+
+            document.getElementById('kpiName').textContent = m.name;
+            document.getElementById('kpiMetric').textContent = m.metric;
+            document.getElementById('kpiLength').textContent = m.meters.toFixed(2);
+            document.getElementById('kpiScale').textContent = scaleVsShrew.toFixed(1) + '×';
+            document.getElementById('kpiWeight').textContent = m.weight >= 1000 
+                ? (m.weight / 1000).toFixed(0) + 'k' 
+                : m.weight.toFixed(1);
+        }
+
+        // Initial KPI
+        updateKPI();
+
+        // ---------- TABLE POPULATION ----------
+        const tbody = document.getElementById('tableBody');
+        mammals.forEach((m, i) => {
+            const scale = m.meters / mammals[0].meters;
+            const weightStr = m.weight >= 1000 ? (m.weight / 1000).toFixed(1) + 'k' : m.weight.toFixed(2);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span class="accent">${m.name}</span></td>
+                <td class="mono">${m.meters.toFixed(2)}</td>
+                <td style="font-size:0.8rem; color:#94a3b8;">${m.metric}</td>
+                <td class="mono">${scale.toFixed(1)}×</td>
+                <td class="mono">${weightStr}</td>
+            `;
+            tr.style.cursor = 'pointer';
+            tr.addEventListener('click', () => {
+                state.highlight = i;
+                presetBtns.forEach(b => b.classList.remove('active'));
+                const names = ['shrew', 'armadillo', 'giraffe', 'elephant', 'whale'];
+                document.querySelector(`[data-preset="${names[i]}"]`)?.classList.add('active');
+                updateKPI();
+            });
+            tbody.appendChild(tr);
+        });
+
+        // ---------- EXPORT CSV ----------
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            const rows = [
+                ['Name', 'Length (m)', 'Metric', 'Scale vs Shrew', 'Est. Weight (kg)']
+            ];
+            mammals.forEach(m => {
+                const scale = m.meters / mammals[0].meters;
+                rows.push([m.name, m.meters, m.metric, scale.toFixed(2), m.weight]);
+            });
+            const csv = rows.map(r => r.map(cell => `"${cell}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'scaleverse_mammals_telemetry.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV exported');
+        });
+
+        // ---------- COPY SCENARIO LINK ----------
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+            const params = new URLSearchParams({
+                rotY: state.rotY.toFixed(1),
+                rotX: state.rotX.toFixed(1),
+                dist: state.dist.toFixed(1),
+                exag: state.exag.toFixed(2),
+                zoom: state.zoom.toFixed(2),
+                highlight: state.highlight !== null ? state.highlight : ''
+            });
+            const base = window.location.origin + window.location.pathname;
+            const link = base + '?' + params.toString();
+            
+            navigator.clipboard.writeText(link).then(() => {
+                showToast('Scenario link copied');
+            }).catch(() => {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = link;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('Scenario link copied');
+            });
+        });
+
+        // ---------- TOAST ----------
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // ---------- URL PARAMS RESTORE ----------
+        (function restoreFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('rotY')) {
+                rotYSlider.value = params.get('rotY');
+                rotXSlider.value = params.get('rotX');
+                distSlider.value = params.get('dist');
+                exagSlider.value = params.get('exag');
+                zoomSlider.value = params.get('zoom');
+                const hl = params.get('highlight');
+                if (hl !== '' && hl !== null) {
+                    state.highlight = parseInt(hl);
+                    const names = ['shrew', 'armadillo', 'giraffe', 'elephant', 'whale'];
+                    document.querySelector(`[data-preset="${names[state.highlight]}"]`)?.classList.add('active');
+                    presetBtns.forEach(b => {
+                        if (b.dataset.preset !== names[state.highlight]) b.classList.remove('active');
+                    });
+                }
+                updateFromSliders();
+                updateKPI();
+            }
+        })();
+
+        // ---------- RESIZE OBSERVER ----------
+        const ro = new ResizeObserver(() => { resize(); });
+        ro.observe(wrapper);
+
+        // Ensure canvas fills correctly on load
+        window.addEventListener('load', () => { resize(); });
+    </script>
+</body>
+</html>
