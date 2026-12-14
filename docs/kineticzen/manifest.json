@@ -2,6 +2,16 @@
   {
     "pod": "PHYSICS",
     "channel_slug": "kineticzen",
+    "video_id": "-XEEQUlNuJg",
+    "title": "Graphene vs Diamond: Hardest Ball Maze Physics Duel!",
+    "slug": "graphene-vs-diamond-hardest-ball-maze-physics-duel",
+    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
+    "views": 1,
+    "published_at": "2026-12-14"
+  },
+  {
+    "pod": "PHYSICS",
+    "channel_slug": "kineticzen",
     "video_id": "plKnf_930c4",
     "title": "Basilisk vs Cockatrice: Petrify Ball Maze Duel",
     "slug": "basilisk-vs-cockatrice-petrify-ball-maze-duel",
@@ -588,15 +598,5 @@
     "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
     "views": 1,
     "published_at": "2026-11-24"
-  },
-  {
-    "pod": "PHYSICS",
-    "channel_slug": "kineticzen",
-    "video_id": "MjRBWg9sCTc",
-    "title": "Mario vs Sonic: Turbo Ball Maze Physics Duel!",
-    "slug": "mario-vs-sonic-turbo-ball-maze-physics-duel",
-    "summary": "60FPS Matter.js rigid-body physics rivalry simulation.\n\nTry our Free Interactive Calculators & 3D Sandbox: https://ayodayanilukshana-alt.github.io/aether-empire",
-    "views": 1,
-    "published_at": "2026-11-23"
   }
 ]
