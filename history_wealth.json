@@ -48,7 +48,10 @@
     "How Deep Can a Human Body Survive?",
     "How Ancient Humans Moved 1,000-Ton Stones",
     "They Moved 1,000-Ton Stones Without Wheels",
-    "1945 to 2035: The 90-Year Machine Takeover"
+    "1945 to 2035: The 90-Year Machine Takeover",
+    "Humanity's Ultimate Survival: -89\u00b0C to +70\u00b0C",
+    "Moon Gone: 5-Hour Countdown to Chaos",
+    "Your $1,000 in Gold vs Stocks vs Real Estate"
   ],
   "used_items": [],
   "used_domains": [],
@@ -201,12 +204,19 @@
     {
       "video_id": "1RjUMNsSHjE",
       "title": "They Moved 1,000-Ton Stones Without Wheels #shorts",
-      "published_at": 1797097180
+      "published_at": 1797097180,
+      "ab_tested": true
     },
     {
       "video_id": "bp6oHzlQHto",
       "title": "1945 to 2035: The 90-Year Machine Takeover #shorts",
-      "published_at": 1797126035
+      "published_at": 1797126035,
+      "ab_tested": true
+    },
+    {
+      "video_id": "yH7fsTBN-vk",
+      "title": "Humanity's Ultimate Survival: -89\u00b0C to +70\u00b0C",
+      "published_at": 1797252778
     }
   ]
 }
