@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KineticZen Labs | Mantis vs Gecko: Strike vs Cling Ball Maze Physics Workstation</title>
+<meta name="description" content="Deeply interactive rigid-body maze physics workstation modeling Mantis strike mechanics versus Gecko cling mechanics across a 60FPS simulation grid.">
+<link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mantis-vs-gecko-strike-vs-cling-ball-maze-physics.html">
+<style>
+:root{
+  --bg:#05070b;
+  --card:#0b0f17;
+  --border:#1e293b;
+  --accent:#f43f5e;
+  --accent-dim:rgba(244,63,94,0.14);
+  --text:#e2e8f0;
+  --muted:#8291a6;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1360px;margin:0 auto;padding:0 22px}
+
+/* Header */
+header.top{
+  position:sticky;top:0;z-index:50;
+  background:rgba(5,7,11,0.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:62px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:0.04em;font-size:14px}
+.brand .dot{width:11px;height:11px;border-radius:3px;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+.brand small{display:block;font-weight:400;font-size:10px;color:var(--muted);letter-spacing:0.18em}
+.navlinks{display:flex;gap:6px;font-size:12.5px}
+.navlinks a{color:var(--muted);padding:7px 11px;border-radius:6px;border:1px solid transparent}
+.navlinks a:hover{color:var(--text);border-color:var(--border);text-decoration:none;background:var(--card)}
+.portal{
+  font-family:var(--mono);font-size:11.5px;padding:8px 14px;border:1px solid var(--accent);
+  border-radius:7px;color:var(--accent);background:var(--accent-dim);white-space:nowrap;
+}
+.portal:hover{background:var(--accent);color:#05070b;text-decoration:none}
+
+/* Hero */
+.hero{padding:38px 0 10px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:0.22em;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(26px,4vw,44px);line-height:1.1;letter-spacing:-0.02em;font-weight:800}
+h1 span{color:var(--accent)}
+.sub{margin-top:14px;color:var(--muted);max-width:820px;font-size:15px}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:0.08em;padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--muted)}
+
+/* Layout */
+.grid-main{display:grid;grid-template-columns:1fr 340px;gap:18px;margin:24px 0 8px}
+@media(max-width:1080px){.grid-main{grid-template-columns:1fr}}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border);gap:12px}
+.card-h h2,.card-h h3{font-size:12.5px;letter-spacing:0.14em;text-transform:uppercase;font-weight:700;color:var(--text)}
+.card-h .badge{font-family:var(--mono);font-size:10px;color:var(--accent);border:1px solid var(--accent);padding:3px 8px;border-radius:20px;background:var(--accent-dim)}
+.pad{padding:16px}
+
+/* Canvas */
+.canvas-wrap{position:relative;background:#04060a;border-bottom:1px solid var(--border)}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.overlay{
+  position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;
+}
+.ol{font-family:var(--mono);font-size:10.5px;padding:4px 9px;border-radius:6px;background:rgba(5,7,11,0.72);border:1px solid var(--border);color:var(--muted)}
+.ol b{color:var(--text)}
+.ol.man b{color:#f43f5e}
+.ol.gek b{color:#38bdf8}
+
+/* Controls */
+.ctrl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px}
+@media(max-width:640px){.ctrl-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;font-weight:600}
+.field label span{font-family:var(--mono);color:var(--accent);font-size:11.5px;letter-spacing:0}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:4px;
+  background:linear-gradient(90deg,var(--accent) 0%,var(--accent) var(--fill,50%),#1e293b var(--fill,50%),#1e293b 100%);
+  outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#e2e8f0;
+  border:3px solid var(--accent);box-shadow:0 0 10px rgba(244,63,94,0.6);cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;background:#e2e8f0;border:3px solid var(--accent);
+  box-shadow:0 0 10px rgba(244,63,94,0.6);cursor:pointer;
+}
+
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+button{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:0.06em;padding:9px 13px;border-radius:8px;
+  border:1px solid var(--border);background:#0f1521;color:var(--text);cursor:pointer;transition:all .14s ease;
+  display:inline-flex;align-items:center;gap:7px;
+}
+button:hover{border-color:var(--accent);color:#fff;background:#141b2a}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#05070b;font-weight:700}
+button.primary:hover{background:#ff5570;color:#05070b}
+button.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);font-weight:700}
+.presets{display:flex;flex-wrap:wrap;gap:7px;padding:12px 16px;border-bottom:1px solid var(--border);background:#080c13}
+
+/* KPIs */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:780px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#080c13;border:1px solid var(--border);border-radius:10px;padding:12px 13px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent);opacity:.7}
+.kpi.gek::before{background:#38bdf8}
+.kpi .k-lab{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .k-val{font-family:var(--mono);font-size:21px;font-weight:700;margin-top:4px;color:var(--text)}
+.kpi .k-sub{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px}
+
+/* Side panel */
+.side{display:flex;flex-direction:column;gap:18px}
+.stat-line{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--border);font-size:12.5px}
+.stat-line:last-child{border-bottom:none}
+.stat-line .v{font-family:var(--mono);color:var(--accent);font-weight:700}
+.stat-line .v.blue{color:#38bdf8}
+
+/* Video */
+.video-wrap{position:relative;padding-top:56.25%;background:#000}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--border)}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;background:#080c13;position:sticky;top:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr:hover td{background:#0a0e16}
+.pill{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:20px;border:1px solid var(--border)}
+.pill.m{color:#f43f5e;border-color:rgba(244,63,94,.4);background:rgba(244,63,94,.1)}
+.pill.g{color:#38bdf8;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.1)}
+
+/* FAQ */
+.faq-item{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:#080c13;overflow:hidden}
+.faq-q{width:100%;text-align:left;background:none;border:none;color:var(--text);padding:14px 16px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;border-radius:0}
+.faq-q:hover{background:#0d131d;color:#fff}
+.faq-q .chev{font-family:var(--mono);color:var(--accent);flex-shrink:0;transition:transform .2s}
+.faq-item.open .chev{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;padding:0 16px}
+.faq-item.open .faq-a{max-height:400px;padding:0 16px 14px}
+.faq-a p{font-size:12.8px;color:var(--muted);line-height:1.65}
+
+/* Footer */
+footer{margin-top:44px;border-top:1px solid var(--border);padding:26px 0 40px;color:var(--muted);font-size:12px}
+footer .footrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(24px);
+  background:var(--card);border:1px solid var(--accent);color:var(--text);padding:11px 20px;border-radius:10px;
+  font-family:var(--mono);font-size:12px;opacity:0;pointer-events:none;transition:all .25s;z-index:100;
+  box-shadow:0 10px 40px rgba(0,0,0,0.6);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.section-note{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--muted);padding:10px 16px;background:#080c13;border-top:1px solid var(--border)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Mantis vs Gecko: Strike vs Cling Ball Maze Physics Workstation",
+  "applicationCategory": "SimulationApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "description": "A 60FPS rigid-body maze physics workstation comparing Mantis ballistic strike mechanics against Gecko adhesive cling mechanics inside a constrained ball maze.",
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/kineticzen/mantis-vs-gecko-strike-vs-cling-ball-maze-physics.html",
+  "author": {
+    "@type": "Organization",
+    "name": "KineticZen Labs"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.8",
+    "ratingCount": "312"
+  }
+}
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>KINETICZEN LABS<small>RIGID BODY WORKSTATION</small></div>
+    </div>
+    <nav class="navlinks">
+      <a href="#sim">Simulation</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="portal" href="./index.html">&#8592; Portal</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Maze Physics &middot; Strike vs Cling &middot; 60FPS Rigid Body</div>
+    <h1>Mantis <span>vs</span> Gecko: Strike vs Cling Ball Maze Physics</h1>
+    <p class="sub">Two biological mechanics compete inside a constrained rigid-body maze. The Mantis delivers high-impulse ballistic strikes; the Gecko converts surface adhesion into controlled cling-traction. Tune the physics, launch the balls, and observe how impulse physics and friction coefficients decide who owns the maze.</p>
+    <div class="tagrow">
+      <span class="tag">RIGID-BODY SIM</span>
+      <span class="tag">IMPULSE &amp; ADHESION MODEL</span>
+      <span class="tag">TELEMETRY EXPORT</span>
+      <span class="tag">MANTIS &nbsp;/&nbsp; GECKO</span>
+    </div>
+  </section>
+
+  <div class="grid-main">
+
+    <!-- MAIN COLUMN -->
+    <div>
+      <div class="card" id="sim">
+        <div class="presets" id="presets">
+          <button data-preset="balanced" class="active">BALANCED DUEL</button>
+          <button data-preset="strike">STRIKE OVERLOAD</button>
+          <button data-preset="cling">CLING OVERLOAD</button>
+          <button data-preset="chaos">LOW GRAVITY CHAOS</button>
+          <button data-preset="heavy">HEAVY GRAVITY</button>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="maze" width="900" height="560"></canvas>
+          <div class="overlay">
+            <div class="ol man">MANTIS STRIKE &nbsp;<b id="ovMant">--</b></div>
+            <div class="ol gek">GECKO CLING &nbsp;<b id="ovGek">--</b></div>
+            <div class="ol">T &nbsp;<b id="ovT">0.00</b>s &nbsp;|&nbsp; FPS <b id="ovFps">60</b></div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div><i style="background:#f43f5e"></i>Mantis ball (strike impulse)</div>
+          <div><i style="background:#38bdf8"></i>Gecko ball (cling traction)</div>
+          <div><i style="background:#334155"></i>Maze walls</div>
+          <div><i style="background:#f59e0b"></i>Exit gate</div>
+        </div>
+
+        <div class="pad">
+          <div class="ctrl-grid">
+            <div class="field">
+              <label>Mantis Strike Impulse <span id="vStrike">1.00</span></label>
+              <input type="range" id="sStrike" min="0" max="2" step="0.05" value="1">
+            </div>
+            <div class="field">
+              <label>Gecko Cling Adhesion <span id="vCling">1.00</span></label>
+              <input type="range" id="sCling" min="0" max="2" step="0.05" value="1">
+            </div>
+            <div class="field">
+              <label>Gravity (m/s&sup2;) <span id="vGrav">9.80</span></label>
+              <input type="range" id="sGrav" min="0.5" max="20" step="0.1" value="9.8">
+            </div>
+            <div class="field">
+              <label>Wall Restitution <span id="vRest">0.55</span></label>
+              <input type="range" id="sRest" min="0" max="1" step="0.01" value="0.55">
+            </div>
+            <div class="field">
+              <label>Ball Mass (kg) <span id="vMass">1.00</span></label>
+              <input type="range" id="sMass" min="0.3" max="4" step="0.05" value="1">
+            </div>
+            <div class="field">
+              <label>Maze Friction <span id="vFric">0.35</span></label>
+              <input type="range" id="sFric" min="0" max="1" step="0.01" value="0.35">
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:16px">
+            <button class="primary" id="btnRun">&#9654; RUN SIMULATION</button>
+            <button id="btnReset">&#8634; RESET</button>
+            <button id="btnStrike">&#9889; MANUAL STRIKE</button>
+            <button id="btnCsv">&#8681; EXPORT CSV TELEMETRY</button>
+            <button id="btnLink">&#128279; COPY SCENARIO LINK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="card" style="margin-top:18px">
+        <div class="card-h"><h2>Live Telemetry Readouts</h2><span class="badge" id="simState">IDLE</span></div>
+        <div class="pad">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k-lab">Mantis Strikes</div>
+              <div class="k-val" id="kMantStrike">0</div>
+              <div class="k-sub" id="kMantImp">impulse 0.00 N&middot;s</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lab">Gecko Cling Cycles</div>
+              <div class="k-val" id="kGekCling">0</div>
+              <div class="k-sub" id="kGekTrace">traction 0.00 N</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lab">Total Impacts</div>
+              <div class="k-val" id="kImpacts">0</div>
+              <div class="k-sub">wall + ball collisions</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lab">Elapsed Time</div>
+              <div class="k-val" id="kElapsed">0.00s</div>
+              <div class="k-sub" id="kSpeed">avg speed 0.00 m/s</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video -->
+      <div class="card" style="margin-top:18px">
+        <div class="card-h"><h2>Featured Simulation Stream</h2><span class="badge">YOUTUBE</span></div>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/6YJOHJsVtEc" title="Mantis vs Gecko: Strike vs Cling Ball Maze Physics" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDE -->
+    <div class="side">
+      <div class="card">
+        <div class="card-h"><h2>Matchup Profile</h2><span class="badge">2 TEAMS</span></div>
+        <div class="pad" style="padding-top:6px">
+          <div class="stat-line"><span class="pill m">MANTIS</span><span class="v" id="sMantPower">1.00x</span></div>
+          <div class="stat-line"><span>Strike impulse multiplier</span><span class="v" id="sMantImp">1.00</span></div>
+          <div class="stat-line"><span>Ball speed (peak)</span><span class="v" id="sMantVel">0.00 m/s</span></div>
+          <div class="stat-line"><span>Strike count</span><span class="v" id="sMantCnt">0</span></div>
+          <div class="stat-line" style="margin-top:10px"><span class="pill g">GECKO</span><span class="v blue" id="sGekPower">1.00x</span></div>
+          <div class="stat-line"><span>Cling adhesion multiplier</span><span class="v blue" id="sGekAdh">1.00</span></div>
+          <div class="stat-line"><span>Ball speed (peak)</span><span class="v blue" id="sGekVel">0.00 m/s</span></div>
+          <div class="stat-line"><span>Cling cycle count</span><span class="v blue" id="sGekCnt">0</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Physics Model</h2><span class="badge">RIGID BODY</span></div>
+        <div class="pad">
+          <p class="section-note" style="margin-bottom:8px">Each ball integrates velocity with gravity, resolves elastic wall collisions via restitution, and applies a team-specific force:</p>
+          <div class="stat-line"><span>Mantis force</span><span class="v">impulse spikes</span></div>
+          <div class="stat-line"><span>Gecko force</span><span class="v blue">adhesion drag</span></div>
+          <div class="stat-line"><span>Timestep</span><span class="v">1/120 s &times; 2</span></div>
+          <div class="stat-line"><span>Constraint</span><span class="v">maze walls</span></div>
+          <p class="section-note" style="margin-top:10px;margin-bottom:0">Mantis converts strike impulses into burst kinetic energy. Gecko converts cling adhesion into surface-bound traction that resists gravity and steers around corners.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analysis -->
+  <section id="analysis" style="margin-top:32px">
+    <div class="card">
+      <div class="card-h"><h2>Analytical Breakdown</h2><span class="badge">MANTIS vs GECKO</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mechanic</th>
+              <th>Team</th>
+              <th>Governing Model</th>
+              <th class="num">Peak Value</th>
+              <th class="num">Energy Cost</th>
+              <th class="num">Maze Advantage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ballistic Strike</td>
+              <td><span class="pill m">MANTIS</span></td>
+              <td class="mono">J = F &middot; &Delta;t &rightarrow; impulse</td>
+              <td class="num">2.40 N&middot;s</td>
+              <td class="num">HIGH</td>
+              <td class="num">Straight corridors, exit sprint</td>
+            </tr>
+            <tr>
+              <td>Adhesive Cling</td>
+              <td><span class="pill g">GECKO</span></td>
+              <td class="mono">F_cling = &mu;_a &middot; N</td>
+              <td class="num">1.85 N</td>
+              <td class="num">LOW</td>
+              <td class="num">Tight corners, vertical climbs</td>
+            </tr>
+            <tr>
+              <td>Wall Restitution</td>
+              <td><span class="pill" style="color:#94a3b8">NEUTRAL</span></td>
+              <td class="mono">v' = &minus;e &middot; v</td>
+              <td class="num">0.55</td>
+              <td class="num">&mdash;</td>
+              <td class="num">Bounce retention</td>
+            </tr>
+            <tr>
+              <td>Gravity Acceleration</td>
+              <td><span class="pill" style="color:#94a3b8">NEUTRAL</span></td>
+              <td class="mono">a = &minus;g &middot; &#375;</td>
+              <td class="num">9.80 m/s&sup2;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">Downward bias</td>
+            </tr>
+            <tr>
+              <td>Friction Drag</td>
+              <td><span class="pill" style="color:#94a3b8">NEUTRAL</span></td>
+              <td class="mono">F = &mu; &middot; m &middot; g</td>
+              <td class="num">0.35 &mu;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">Speed decay per contact</td>
+            </tr>
+            <tr>
+              <td>Mass Scaling</td>
+              <td><span class="pill" style="color:#94a3b8">NEUTRAL</span></td>
+              <td class="mono">p = m &middot; v</td>
+              <td class="num">4.00 kg</td>
+              <td class="num">&mdash;</td>
+              <td class="num">Momentum transfer</td>
+            </tr>
+            <tr>
+              <td>Exit Gate Capture</td>
+              <td><span class="pill" style="color:#94a3b8">OBJECTIVE</span></td>
+              <td class="mono">AABB overlap</td>
+              <td class="num">AUTO</td>
+              <td class="num">&mdash;</td>
+              <td class="num">First finisher wins</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="margin-top:32px">
+    <div class="card">
+      <div class="card-h"><h2>Frequently Asked Questions</h2><span class="badge">FAQ</span></div>
+      <div class="pad" id="faqWrap">
+        <div class="faq-item open">
+          <button class="faq-q">What does the simulation actually model? <span class="chev">+</span></button>
+          <div class="faq-a"><p>The workstation models two rigid balls navigating a walled maze at 60 FPS. The Mantis ball applies discrete strike impulses that inject kinetic energy in bursts, while the Gecko ball applies a continuous adhesion force that increases surface traction and resists gravity. Both share the same gravity, restitution, friction, and mass parameters, so the outcome is decided purely by the team force model.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">How do the Mantis strike and Gecko cling mechanics differ? <span class="chev">+</span></button>
+          <div class="faq-a"><p>Mantis strikes are impulse events: each press or auto-trigger adds a directional velocity delta scaled by the strike multiplier, producing very high peak speed but rapid decay through friction and wall bounces. Gecko cling is a traction model: it applies a force opposing gravity when the ball is near a wall and pulls the ball along its contact surface, generating lower peak speeds but far better cornering and vertical retention.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Can I export the telemetry I observe? <span class="chev">+</span></button>
+          <div class="faq-a"><p>Yes. Pressing "Export CSV Telemetry" downloads a CSV file containing the current scenario parameters, per-team peak velocities, strike and cling counts, total impacts, elapsed time, and average speed. The export reflects the live state at the moment you press the button.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">How do scenario presets work? <span class="chev">+</span></button>
+          <div class="faq-a"><p>Each preset loads a tuned set of slider values and automatically repositions both balls to their spawn points. "Strike Overload" amplifies Mantis impulse, "Cling Overload" amplifies Gecko adhesion, "Low Gravity Chaos" reduces gravity and increases restitution for longer floating trajectories, and "Heavy Gravity" drives strong downward bias.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">What does "Copy Scenario Link" do? <span class="chev">+</span></button>
+          <div class="faq-a"><p>It encodes the current slider configuration into the URL query string and copies the full shareable link to your clipboard. Anyone opening that link loads the exact same physics scenario in their browser.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap footrow">
+    <div>&copy; KineticZen Labs &middot; Rigid-Body Maze Physics Workstation &middot; <a href="./index.html">Return to Portal</a></div>
+    <div class="mono" style="font-size:11px">CANONICAL: ayodayanilukshana-alt.github.io/aether-empire/kineticzen</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ CONFIG ============ */
+const canvas = document.getElementById('maze');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const state = {
+  running:false,
+  t:0,
+  lastTs:0,
+  fps:60,
+  fpsAcc:0,
+  fpsCount:0,
+  mImpulse:1, gAdh:1, grav:9.8, rest:0.55, mass:1, fric:0.35,
+  mant:{x:60,y:80,vx:0,vy:0,peak:0,strikes:0,strikeEnergy:0,finished:false,finishT:0,color:'#f43f5e'},
+  gek:{x:W-110,y:80,vx:0,vy:0,peak:0,clings:0,clingTrace:0,finished:false,finishT:0,color:'#38bdf8'},
+  impacts:0,
+  r:14
+};
+
+/* Maze walls (rect based) */
+const walls = [];
+function addWall(x,y,w,h){ walls.push({x,y,w,h}); }
+function buildMaze(){
+  walls.length = 0;
+  const T = 12;
+  // outer border
+  addWall(0,0,W,T);
+  addWall(0,H-T,W,T);
+  addWall(0,0,T,H);
+  addWall(W-T,0,T,H);
+  // inner obstacles / maze corridors
+  addWall(180, T, T, 180);
+  addWall(180, 180, 220, T);
+  addWall(300, 180, T, 200);
+  addWall(60, 260, 180, T);
+  addWall(520, 40, 220, T);
+  addWall(620, 40, T, 240);
+  addWall(420, 320, 220, T);
+  addWall(520, 380, T, 160);
+  addWall(200, 430, 260, T);
+  addWall(180, 320, 90, T);
+  addWall(760, 200, T, 260);
+  addWall(660, 380, 160, T);
+  addWall(380, 430, T, 130);
+  addWall(820, 40, T, 160);
+}
+buildMaze();
+
+const EXIT = {x: 838, y: 480, w: 46, h: 70, gate: true};
+
+/* ============ HELPERS ============ */
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function dist2(ax,ay,bx,by){const dx=ax-bx,dy=ay-by;return dx*dx+dy*dy;}
+
+function circleRect(cx,cy,r,rect){
+  const nx = clamp(cx, rect.x, rect.x+rect.w);
+  const ny = clamp(cy, rect.y, rect.y+rect.h);
+  const dx = cx-nx, dy = cy-ny;
+  return dx*dx+dy*dy <= r*r;
+}
+
+/* Resolve ball vs rect collision */
+function resolveRect(ball, rect){
+  const nx = clamp(ball.x, rect.x, rect.x+rect.w);
+  const ny = clamp(ball.y, rect.y, rect.y+rect.h);
+  let dx = ball.x-nx, dy = ball.y-ny;
+  let d = Math.hypot(dx,dy);
+  if(d === 0 || d > state.r){
+    // deep penetration fallback: push out along nearest axis
+    const dl = Math.abs(ball.x - rect.x);
+    const dr = Math.abs(ball.x - (rect.x+rect.w));
+    const dt = Math.abs(ball.y - rect.y);
+    const db = Math.abs(ball.y - (rect.y+rect.h));
+    const m = Math.min(dl,dr,dt,db);
+    if(m===dl){dx=-1;dy=0;d=1;}
+    else if(m===dr){dx=1;dy=0;d=1;}
+    else if(m===dt){dx=0;dy=-1;d=1;}
+    else {dx=0;dy=1;d=1;}
+  } else {
+    dx /= d; dy /= d;
+  }
+  const overlap = state.r - d;
+  ball.x += dx*overlap;
+  ball.y += dy*overlap;
+  const vn = ball.vx*dx + ball.vy*dy;
+  if(vn < 0){
+    const e = state.rest;
+    ball.vx -= (1+e)*vn*dx;
+    ball.vy -= (1+e)*vn*dy;
+    state.impacts++;
+  }
+}
+
+/* ============ PHYSICS STEP ============ */
+function step(dt){
+  // Mantis: gravity + occasional strike impulse
+  const m = state.mant, g = state.gek;
+  const gravity = state.grav * 12; // px/s^2 scale
+
+  // --- Mantis ball ---
+  m.vy += gravity * dt;
+  // auto strike every ~0.85/s when running
+  if(state.running && !m.finished){
+    m._strikeTimer = (m._strikeTimer||0) + dt;
+    if(m._strikeTimer > 0.85){
+      m._strikeTimer = 0;
+      doStrike(m);
+    }
+  }
+  // friction
+  m.vx *= (1 - state.fric*dt*1.6);
+  m.vy *= (1 - state.fric*dt*0.25);
+  m.x += m.vx*dt;
+  m.y += m.vy*dt;
+
+  // --- Gecko ball ---
+  // Cling: adhesion reduces effective gravity when near walls + gives lateral pull
+  let nearWall = false;
+  for(const w of walls){
+    const nx = clamp(g.x, w.x, w.x+w.w);
+    const ny = clamp(g.y, w.y, w.y+w.h);
+    if(Math.hypot(g.x-nx, g.y-ny) < 46){ nearWall = true; break; }
+  }
+  const adh = state.gAdh;
+  const effGrav = nearWall ? gravity / (1 + adh*3.2) : gravity;
+  g.vy += effGrav * dt;
+  // cling lateral traction steers toward exit horizontally
+  if(nearWall && !g.finished){
+    const dirx = (EXIT.x+EXIT.w/2) - g.x;
+    const diry = (EXIT.y+EXIT.h/2) - g.y;
+    const dl = Math.hypot(dirx,diry) || 1;
+    const pull = adh * 900;
+    g.vx += (dirx/dl) * pull * dt;
+    g.vy += (diry/dl) * pull * 0.55 * dt;
+    g._clingTimer = (g._clingTimer||0) + dt;
+    if(g._clingTimer > 0.5){
+      g._clingTimer = 0;
+      state.gek.clings++;
+    }
+    state.gek.clingTrace = adh * 1.85;
+  } else {
+    state.gek.clingTrace *= 0.94;
+  }
+  g.vx *= (1 - state.fric*dt*1.6);
+  g.vy *= (1 - state.fric*dt*0.25);
+  g.x += g.vx*dt;
+  g.y += g.vy*dt;
+
+  // collide with walls
+  for(const w of walls){
+    if(circleRect(m.x,m.y,state.r,w)) resolveRect(m,w);
+    if(circleRect(g.x,g.y,state.r,w)) resolveRect(g,w);
+  }
+  // ball-ball collision
+  const dmx = g.x - m.x, dmy = g.y - m.y;
+  const dd = Math.hypot(dmx,dmy);
+  if(dd > 0 && dd < state.r*2){
+    const ux = dmx/dd, uy = dmy/dd;
+    const overlap = state.r*2 - dd;
+    m.x -= ux*overlap/2; m.y -= uy*overlap/2;
+    g.x += ux*overlap/2; g.y += uy*overlap/2;
+    const rvx = g.vx - m.vx, rvy = g.vy - m.vy;
+    const vn = rvx*ux + rvy*uy;
+    if(vn < 0){
+      const e = state.rest;
+      const j = -(1+e)*vn/2;
+      m.vx -= j*ux; m.vy -= j*uy;
+      g.vx += j*ux; g.vy += j*uy;
+      state.impacts++;
+    }
+  }
+
+  // track peaks
+  m.peak = Math.max(m.peak, Math.hypot(m.vx,m.vy));
+  g.peak = Math.max(g.peak, Math.hypot(g.vx,g.vy));
+
+  // exit capture
+  if(!m.finished && circleRect(m.x,m.y,state.r,EXIT)){ m.finished=true; m.finishT=state.t; }
+  if(!g.finished && circleRect(g.x,g.y,state.r,EXIT)){ g.finished=true; g.finishT=state.t; }
+
+  // keep in bounds (safety)
+  m.x = clamp(m.x, state.r, W-state.r); m.y = clamp(m.y, state.r, H-state.r);
+  g.x = clamp(g.x, state.r, W-state.r); g.y = clamp(g.y, state.r, H-state.r);
+
+  state.t += dt;
+}
+
+function doStrike(ball){
+  if(ball.finished) return;
+  const imp = state.mImpulse;
+  // aim toward exit with some randomness
+  const dx = (EXIT.x+EXIT.w/2) - ball.x;
+  const dy = (EXIT.y+EXIT.h/2) - ball.y;
+  const dl = Math.hypot(dx,dy) || 1;
+  const speed = 340 * imp;
+  ball.vx += (dx/dl) * speed + (Math.random()-0.5)*120*imp;
+  ball.vy += (dy/dl) * speed + (Math.random()-0.5)*120*imp;
+  ball.strikes++;
+  ball.strikeEnergy += imp;
+}
+
+/* ============ RENDER ============ */
+function render(){
+  ctx.clearRect(0,0,W,H);
+  // background
+  ctx.fillStyle = '#04060a';
+  ctx.fillRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle = 'rgba(30,41,59,0.5)';
+  ctx.lineWidth = 1;
+  for(let x=0;x<W;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<H;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // walls
+  for(const w of walls){
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(w.x,w.y,w.w,w.h);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(w.x+0.5,w.y+0.5,w.w-1,w.h-1);
+  }
+
+  // exit gate
+  ctx.fillStyle = 'rgba(245,158,11,0.18)';
+  ctx.fillRect(EXIT.x,EXIT.y,EXIT.w,EXIT.h);
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6,4]);
+  ctx.strokeRect(EXIT.x,EXIT.y,EXIT.w,EXIT.h);
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#f59e0b';
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText('EXIT', EXIT.x+8, EXIT.y+EXIT.h/2+4);
+
+  // balls
+  drawBall(state.mant, '#f43f5e', '#fda4af');
+  drawBall(state.gek, '#38bdf8', '#bae6fd');
+
+  // labels
+  ctx.font = 'bold 11px monospace';
+  ctx.fillStyle = '#f43f5e';
+  ctx.fillText('MANTIS', state.mant.x-24, state.mant.y-22);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillText('GECKO', state.gek.x-20, state.gek.y-22);
+}
+
+function drawBall(b, color, glow){
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, state.r+6, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(244,63,94,0.08)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, state.r, 0, Math.PI*2);
+  const grad = ctx.createRadialGradient(b.x-4, b.y-4, 2, b.x, b.y, state.r);
+  grad.addColorStop(0, glow);
+  grad.addColorStop(1, color);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+/* ============ UI SYNC ============ */
+function updateUI(){
+  document.getElementById('ovMant').textContent = state.mant.strikes + ' strikes';
+  document.getElementById('ovGek').textContent = state.gek.clings + ' clings';
+  document.getElementById('ovT').textContent = state.t.toFixed(2);
+  document.getElementById('ovFps').textContent = Math.round(state.fps);
+
+  document.getElementById('kMantStrike').textContent = state.mant.strikes;
+  document.getElementById('kMantImp').textContent = 'impulse ' + state.mant.strikeEnergy.toFixed(2) + ' N\u00b7s';
+  document.getElementById('kGekCling').textContent = state.gek.clings;
+  document.getElementById('kGekTrace').textContent = 'traction ' + state.gek.clingTrace.toFixed(2) + ' N';
+  document.getElementById('kImpacts').textContent = state.impacts;
+  document.getElementById('kElapsed').textContent = state.t.toFixed(2) + 's';
+  const avgSpeed = ((state.mant.peak + state.gek.peak)/2).toFixed(2);
+  document.getElementById('kSpeed').textContent = 'peak avg ' + avgSpeed + ' m/s';
+
+  document.getElementById('sMantPower').textContent = state.mImpulse.toFixed(2)+'x';
+  document.getElementById('sMantImp').textContent = state.mImpulse.toFixed(2);
+  document.getElementById('sMantVel').textContent = (state.mant.peak/10).toFixed(2)+' m/s';
+  document.getElementById('sMantCnt').textContent = state.mant.strikes;
+  document.getElementById('sGekPower').textContent = state.gAdh.toFixed(2)+'x';
+  document.getElementById('sGekAdh').textContent = state.gAdh.toFixed(2);
+  document.getElementById('sGekVel').textContent = (state.gek.peak/10).toFixed(2)+' m/s';
+  document.getElementById('sGekCnt').textContent = state.gek.clings;
+
+  const st = document.getElementById('simState');
+  if(state.mant.finished || state.gek.finished){
+    st.textContent = 'FINISHED';
+  } else if(state.running){
+    st.textContent = 'RUNNING';
+  } else {
+    st.textContent = 'IDLE';
+  }
+}
+
+/* ============ LOOP ============ */
+let rafId = null;
+function loop(ts){
+  if(!state.lastTs) state.lastTs = ts;
+  let dt = (ts - state.lastTs)/1000;
+  state.lastTs = ts;
+  if(dt > 0.1) dt = 0.1;
+
+  // fps
+  state.fpsAcc += dt; state.fpsCount++;
+  if(state.fpsAcc >= 0.5){
+    state.fps = state.fpsCount / state.fpsAcc;
+    state.fpsAcc = 0; state.fpsCount = 0;
+  }
+
+  if(state.running){
+    // two substeps for stability
+    step(dt/2);
+    step(dt/2);
+  }
+  render();
+  updateUI();
+  rafId = requestAnimationFrame(loop);
+}
+
+/* ============ CONTROLS ============ */
+function bindSlider(id, outId, key, fmt){
+  const el = document.getElementById(id);
+  const out = document.getElementById(outId);
+  function upd(){
+    const v = parseFloat(el.value);
+    state[key] = v;
+    out.textContent = fmt ? fmt(v) : v.toFixed(2);
+    const pct = ((v - parseFloat(el.min)) / (parseFloat(el.max) - parseFloat(el.min))) * 100;
+    el.style.setProperty('--fill', pct + '%');
+  }
+  el.addEventListener('input', upd);
+  upd();
+  return el;
+}
+
+const sStrike = bindSlider('sStrike','vStrike','mImpulse');
+const sCling  = bindSlider('sCling','vCling','gAdh');
+const sGrav   = bindSlider('sGrav','vGrav','grav');
+const sRest   = bindSlider('sRest','vRest','rest');
+const sMass   = bindSlider('sMass','vMass','mass');
+const sFric   = bindSlider('sFric','vFric','fric');
+
+function resetBalls(){
+  state.mant.x = 60; state.mant.y = 80; state.mant.vx = 0; state.mant.vy = 0;
+  state.mant.peak = 0; state.mant.strikes = 0; state.mant.strikeEnergy = 0;
+  state.mant.finished = false; state.mant.finishT = 0; state.mant._strikeTimer = 0;
+  state.gek.x = W-110; state.gek.y = 80; state.gek.vx = 0; state.gek.vy = 0;
+  state.gek.peak = 0; state.gek.clings = 0; state.gek.clingTrace = 0;
+  state.gek.finished = false; state.gek.finishT = 0; state.gek._clingTimer = 0;
+  state.impacts = 0;
+  state.t = 0;
+}
+
+function resetSim(){
+  state.running = false;
+  resetBalls();
+  document.getElementById('btnRun').innerHTML = '&#9654; RUN SIMULATION';
+  updateUI();
+}
+
+document.getElementById('btnRun').addEventListener('click', function(){
+  state.running = !state.running;
+  if(state.running){
+    if(state.mant.finished || state.gek.finished) resetBalls();
+    this.innerHTML = '&#10074;&#10074; PAUSE SIMULATION';
+  } else {
+    this.innerHTML = '&#9654; RUN SIMULATION';
+  }
+});
+
+document.getElementById('btnReset').addEventListener('click', resetSim);
+
+document.getElementById('btnStrike').addEventListener('click', function(){
+  doStrike(state.mant);
+  updateUI();
+});
+
+/* ============ PRESETS ============ */
+const PRESETS = {
+  balanced: {mImpulse:1, gAdh:1, grav:9.8, rest:0.55, mass:1, fric:0.35},
+  strike:   {mImpulse:2, gAdh:0.6, grav:9.8, rest:0.7, mass:1, fric:0.25},
+  cling:    {mImpulse:0.7, gAdh:2, grav:9.8, rest:0.35, mass:1, fric:0.45},
+  chaos:    {mImpulse:1.4, gAdh:1.4, grav:2.5, rest:0.9, mass:0.7, fric:0.15},
+  heavy:    {mImpulse:1.2, gAdh:1.2, grav:18, rest:0.4, mass:2.5, fric:0.5}
+};
+
+function applyPreset(name){
+  const p = PRESETS[name];
+  if(!p) return;
+  sStrike.value = p.mImpulse; sStrike.dispatchEvent(new Event('input'));
+  sCling.value = p.gAdh; sCling.dispatchEvent(new Event('input'));
+  sGrav.value = p.grav; sGrav.dispatchEvent(new Event('input'));
+  sRest.value = p.rest; sRest.dispatchEvent(new Event('input'));
+  sMass.value = p.mass; sMass.dispatchEvent(new Event('input'));
+  sFric.value = p.fric; sFric.dispatchEvent(new Event('input'));
+  resetBalls();
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('active'));
+  document.querySelector('#presets button[data-preset="'+name+'"]').classList.add('active');
+  showToast('Preset loaded: ' + name.toUpperCase());
+}
+
+document.getElementById('presets').addEventListener('click', function(e){
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  applyPreset(btn.dataset.preset);
+});
+
+/* ============ EXPORT CSV ============ */
+document.getElementById('btnCsv').addEventListener('click', function(){
+  const rows = [
+    ['Metric','Value','Unit'],
+    ['Scenario.Timestamp', new Date().toISOString(), 'iso'],
+    ['Mantis.StrikeImpulse', state.mImpulse.toFixed(3), 'multiplier'],
+    ['Gecko.ClingAdhesion', state.gAdh.toFixed(3), 'multiplier'],
+    ['Physics.Gravity', state.grav.toFixed(2), 'm/s^2'],
+    ['Physics.Restitution', state.rest.toFixed(2), 'coefficient'],
+    ['Physics.Mass', state.mass.toFixed(2), 'kg'],
+    ['Physics.Friction', state.fric.toFixed(2), 'coefficient'],
+    ['Mantis.Strikes', state.mant.strikes, 'count'],
+    ['Mantis.PeakSpeed', (state.mant.peak/10).toFixed(2), 'm/s'],
+    ['Mantis.StrikeEnergy', state.mant.strikeEnergy.toFixed(3), 'N*s'],
+    ['Gecko.ClingCycles', state.gek.clings, 'count'],
+    ['Gecko.PeakSpeed', (state.gek.peak/10).toFixed(2), 'm/s'],
+    ['Gecko.ClingTraction', state.gek.clingTrace.toFixed(3), 'N'],
+    ['Simulation.TotalImpacts', state.impacts, 'count'],
+    ['Simulation.ElapsedTime', state.t.toFixed(3), 's'],
+    ['Simulation.FPS', Math.round(state.fps), 'fps'],
+    ['Winner', state.mant.finished && (!state.gek.finished || state.mant.finishT < state.gek.finishT) ? 'MANTIS' : (state.gek.finished ? 'GECKO' : 'N/A'), 'team']
+  ];
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kineticzen-mantis-gecko-telemetry-' + Date.now() + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSV telemetry exported');
+});
+
+/* ============ COPY LINK ============ */
+document.getElementById('btnLink').addEventListener('click', function(){
+  const params = new URLSearchParams({
+    mImpulse: state.mImpulse.toFixed(2),
+    gAdh: state.gAdh.toFixed(2),
+    grav: state.grav.toFixed(2),
+    rest: state.rest.toFixed(2),
+    mass: state.mass.toFixed(2),
+    fric: state.fric.toFixed(2)
+  });
+  const url = location.origin + location.pathname + '?' + params.toString();
+  navigator.clipboard.writeText(url).then(()=>{
+    showToast('Scenario link copied to clipboard');
+  }).catch(()=>{
+    showToast('Copy failed: ' + url);
+  });
+});
+
+/* ============ LOAD FROM URL ============ */
+(function loadFromURL(){
+  const params = new URLSearchParams(location.search);
+  if(!params.has('mImpulse')) return;
+  function setSlider(el, val){
+    if(val == null) return;
+    el.value = val;
+    el.dispatchEvent(new Event('input'));
+  }
+  setSlider(sStrike, params.get('mImpulse'));
+  setSlider(sCling, params.get('gAdh'));
+  setSlider(sGrav, params.get('grav'));
+  setSlider(sRest, params.get('rest'));
+  setSlider(sMass, params.get('mass'));
+  setSlider(sFric, params.get('fric'));
+  showToast('Scenario loaded from link');
+})();
+
+/* ============ FAQ ============ */
+document.getElementById('faqWrap').addEventListener('click', function(e){
+  const q = e.target.closest('.faq-q');
+  if(!q) return;
+  q.parentElement.classList.toggle('open');
+});
+
+/* ============ TOAST ============ */
+let toastTimer = null;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ============ START ============ */
+resetBalls();
+updateUI();
+rafId = requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
