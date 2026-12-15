@@ -63,7 +63,8 @@
     "Otter vs Beaver: Dam vs Dive Ball Maze Physics!",
     "Mantis vs Wasp: Punch vs Sting Ball Maze Duel!",
     "Basilisk vs Cockatrice: Petrify Ball Maze Duel",
-    "Falcon 9 vs Saturn V: Rocket Ball Maze Physics Duel!"
+    "Falcon 9 vs Saturn V: Rocket Ball Maze Physics Duel!",
+    "Mantis vs Gecko: Strike vs Cling Ball Maze Physics!"
   ],
   "used_items": [
     "Ronaldo vs Messi",
@@ -78,12 +79,6 @@
   "used_domains": [],
   "playlist_id": "PLa-eIeoLvXlk",
   "published_videos": [
-    {
-      "video_id": "kEhcNu0juKE",
-      "title": "Tardigrade vs Archaea: Extreme Ball Maze Physics #shorts",
-      "published_at": 1795541676,
-      "ab_tested": true
-    },
     {
       "video_id": "1xPZGmfSoao",
       "title": "Cobra vs Mongoose: Venom Ball Maze Physics #shorts",
@@ -316,6 +311,11 @@
       "video_id": "OMrS0Nl4dio",
       "title": "Falcon 9 vs Saturn V: Rocket Ball Maze Physics Duel! #shorts",
       "published_at": 1797270183
+    },
+    {
+      "video_id": "6YJOHJsVtEc",
+      "title": "Mantis vs Gecko: Strike vs Cling Ball Maze Physics! #shorts",
+      "published_at": 1797298854
     }
   ]
 }
