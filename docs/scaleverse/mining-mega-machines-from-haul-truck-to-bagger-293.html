@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCALEVERSE 3D · Mining Mega-Machines: From Haul Truck to Bagger 293</title>
+  <meta name="description" content="Interactive scale comparison workstation for the world's largest mining excavators and dump trucks.">
+  <!-- Canonical & Open Graph -->
+  <link rel="canonical" href="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mining-mega-machines-from-haul-truck-to-bagger-293.html">
+  <meta property="og:title" content="SCALEVERSE 3D · Mining Mega-Machines">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mining-mega-machines-from-haul-truck-to-bagger-293.html">
+  <meta property="og:image" content="">
+  <!-- Fonts & base styles -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- DARK INSTITUTIONAL THEME ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #05070b;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .workstation {
+      max-width: 1440px;
+      width: 100%;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 1.75rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+    }
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1.25rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #f1f5f9;
+    }
+    .brand .accent {
+      color: #38bdf8;
+    }
+    .brand .tagline {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      margin-left: 0.75rem;
+      border-left: 1px solid #1e293b;
+      padding-left: 0.75rem;
+    }
+    .portal-link a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      transition: 0.2s;
+    }
+    .portal-link a:hover {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+    }
+    /* cards / panels */
+    .panel {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 18px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .panel-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    /* sliders and controls */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .slider-label {
+      min-width: 140px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    input[type="range"] {
+      flex: 1;
+      height: 4px;
+      -webkit-appearance: none;
+      background: #1e293b;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #38bdf8;
+      border-radius: 50%;
+      border: 2px solid #05070b;
+      cursor: pointer;
+      box-shadow: 0 0 8px #38bdf880;
+    }
+    .value-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      min-width: 70px;
+      text-align: right;
+      color: #f1f5f9;
+    }
+    /* preset buttons */
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 1rem 0 0.5rem;
+    }
+    .preset-btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.15s;
+      font-weight: 500;
+    }
+    .preset-btn:hover {
+      border-color: #38bdf8;
+      color: #38bdf8;
+      background: #1a2533;
+    }
+    .preset-btn.active {
+      background: #38bdf8;
+      color: #05070b;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    /* KPI row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .kpi-card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 1rem 1.25rem;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .kpi-value {
+      font-size: 1.8rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.2;
+      color: #f1f5f9;
+      margin: 0.3rem 0;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+    /* canvas area */
+    .canvas-container {
+      background: #05070b;
+      border: 1px solid #1e293b;
+      border-radius: 18px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #0a0e14;
+    }
+    /* button row (export/copy) */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-bottom: 1.5rem;
+    }
+    .btn {
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      padding: 0.6rem 1.2rem;
+      border-radius: 40px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: 0.2s;
+    }
+    .btn:hover {
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    /* tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    th {
+      text-align: left;
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid #1e293b;
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    td {
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid #17202e;
+      color: #cbd5e1;
+    }
+    .highlight {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid #1e293b;
+      padding: 1rem 0;
+    }
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+    .faq-q {
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 0.4rem;
+      cursor: pointer;
+    }
+    .faq-a {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    /* youtube embed */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: #000;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* responsive */
+    @media (max-width: 700px) {
+      .workstation { padding: 1rem; }
+      .brand h1 { font-size: 1.2rem; }
+      .slider-label { min-width: 100px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="workstation">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <h1><span class="accent">SCALEVERSE</span> 3D</h1>
+      <span class="tagline">Mining Mega‑Machines</span>
+    </div>
+    <div class="portal-link">
+      <a href="./index.html">← Portal</a>
+    </div>
+  </div>
+
+  <!-- CONTROLS & PRESETS -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>Scale Controller · Interactive Comparison</span>
+      <span style="color:#64748b">meters</span>
+    </div>
+    <div class="slider-group">
+      <div class="slider-row">
+        <span class="slider-label">Komatsu PC8000</span>
+        <input type="range" id="slider0" min="5" max="600" value="12.6" step="0.1">
+        <span class="value-display" id="value0">12.6 m</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">BelAZ 75710</span>
+        <input type="range" id="slider1" min="5" max="600" value="20.6" step="0.1">
+        <span class="value-display" id="value1">20.6 m</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Bagger 288</span>
+        <input type="range" id="slider2" min="5" max="600" value="220" step="0.5">
+        <span class="value-display" id="value2">220 m</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Bagger 293</span>
+        <input type="range" id="slider3" min="5" max="600" value="225" step="0.5">
+        <span class="value-display" id="value3">225 m</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">TAKRAF F60</span>
+        <input type="range" id="slider4" min="5" max="600" value="502" step="0.5">
+        <span class="value-display" id="value4">502 m</span>
+      </div>
+    </div>
+    <div class="preset-group">
+      <button class="preset-btn active" data-preset="original">Original Data</button>
+      <button class="preset-btn" data-preset="bagger">Bagger Focus</button>
+      <button class="preset-btn" data-preset="truck">Haul Truck Focus</button>
+      <button class="preset-btn" data-preset="max">Max Scale</button>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Longest Machine</div>
+      <div class="kpi-value" id="kpiLongest">502 m</div>
+      <div class="kpi-sub">TAKRAF F60</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Shortest Machine</div>
+      <div class="kpi-value" id="kpiShortest">12.6 m</div>
+      <div class="kpi-sub">Komatsu PC8000</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Scale Factor</div>
+      <div class="kpi-value" id="kpiRatio">39.8×</div>
+      <div class="kpi-sub">F60 / Komatsu</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Average Length</div>
+      <div class="kpi-value" id="kpiAvg">196.0 m</div>
+      <div class="kpi-sub">across 5 machines</div>
+    </div>
+  </div>
+
+  <!-- CANVAS VISUALIZATION -->
+  <div class="canvas-container">
+    <canvas id="scaleCanvas" width="1200" height="360"></canvas>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="action-row">
+    <button class="btn" id="exportCsvBtn">⬇ Export CSV Telemetry</button>
+    <button class="btn" id="copyLinkBtn">🔗 Copy Scenario Link</button>
+  </div>
+
+  <!-- ANALYTICAL BREAKDOWN TABLE -->
+  <div class="panel">
+    <div class="panel-title">Analytical Breakdown · Machines (m)</div>
+    <table id="breakdownTable">
+      <thead>
+        <tr>
+          <th>Machine</th>
+          <th>Length (m)</th>
+          <th>Relative to Komatsu</th>
+          <th>Relative to F60</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- populated via JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FAQ SECTION -->
+  <div class="panel">
+    <div class="panel-title">Frequently Asked Questions</div>
+    <div class="faq-item">
+      <div class="faq-q">What does the scale controller do?</div>
+      <div class="faq-a">Adjust the sliders to see how the relative lengths of the machines compare. The canvas redraws in real time, and the KPIs update automatically.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I export the current scenario?</div>
+      <div class="faq-a">Yes. Use the “Export CSV Telemetry” button to download a CSV file containing the current slider values, and “Copy Scenario Link” to share the exact configuration.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Why is Bagger 293 slightly longer than Bagger 288?</div>
+      <div class="faq-a">Bagger 293 is an upgraded version of the same family, with a slightly longer boom and overall length (225 m vs 220 m).</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What is the TAKRAF F60?</div>
+      <div class="faq-a">The TAKRAF F60 is a bucket-wheel excavator and one of the largest land vehicles ever built, with a length of 502 metres.</div>
+    </div>
+  </div>
+
+  <!-- YOUTUBE EMBED -->
+  <div class="panel">
+    <div class="panel-title">Video · Mining Mega-Machines: From Haul Truck to Bagger 293</div>
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/1pfZ-P6FBfo" title="Mining Mega-Machines: From Haul Truck to Bagger 293" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- JSON-LD SCHEMA -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SCALEVERSE 3D · Mining Mega-Machines Comparison",
+  "description": "Interactive scale comparison workstation for the world's largest mining excavators and dump trucks, including Komatsu PC8000, BelAZ 75710, Bagger 288, Bagger 293, and TAKRAF F60.",
+  "applicationCategory": "SimulationApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "url": "https://ayodayanilukshana-alt.github.io/aether-empire/scaleverse/mining-mega-machines-from-haul-truck-to-bagger-293.html",
+  "author": {
+    "@type": "Organization",
+    "name": "SCALEVERSE 3D"
+  }
+}
+</script>
+
+<script>
+(function() {
+  // ---- DATA ----
+  const originals = [
+    { name: 'Komatsu PC8000', meters: 12.6, metric: '12.6 m boom' },
+    { name: 'BelAZ 75710', meters: 20.6, metric: '20.6 m long' },
+    { name: 'Bagger 288', meters: 220, metric: '220 m long' },
+    { name: 'Bagger 293', meters: 225, metric: '225 m long' },
+    { name: 'TAKRAF F60', meters: 502, metric: '502 m long' }
+  ];
+
+  // DOM refs
+  const sliders = [0,1,2,3,4].map(i => document.getElementById('slider' + i));
+  const valueDisplays = [0,1,2,3,4].map(i => document.getElementById('value' + i));
+  const kpiLongest = document.getElementById('kpiLongest');
+  const kpiShortest = document.getElementById('kpiShortest');
+  const kpiRatio = document.getElementById('kpiRatio');
+  const kpiAvg = document.getElementById('kpiAvg');
+  const canvas = document.getElementById('scaleCanvas');
+  const ctx = canvas.getContext('2d');
+  const tableBody = document.getElementById('tableBody');
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const copyLinkBtn = document.getElementById('copyLinkBtn');
+  const presetBtns = document.querySelectorAll('.preset-btn');
+
+  // ---- STATE ----
+  let currentValues = originals.map(d => d.meters);
+
+  // ---- FUNCTIONS ----
+  function updateFromSliders() {
+    currentValues = sliders.map(s => parseFloat(s.value));
+    valueDisplays.forEach((el, i) => {
+      el.textContent = currentValues[i].toFixed(1) + ' m';
+    });
+    updateKPIs();
+    drawCanvas();
+    updateTable();
+  }
+
+  function updateKPIs() {
+    const vals = currentValues;
+    const maxVal = Math.max(...vals);
+    const minVal = Math.min(...vals);
+    const avgVal = vals.reduce((a,b) => a+b, 0) / vals.length;
+    const maxIdx = vals.indexOf(maxVal);
+    const minIdx = vals.indexOf(minVal);
+    const ratio = maxVal / minVal;
+
+    kpiLongest.textContent = maxVal.toFixed(1) + ' m';
+    kpiShortest.textContent = minVal.toFixed(1) + ' m';
+    kpiRatio.textContent = ratio.toFixed(1) + '×';
+    kpiAvg.textContent = avgVal.toFixed(1) + ' m';
+
+    // update sublabels (optional, we can add small spans but we'll keep simple)
+  }
+
+  function drawCanvas() {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Background grid
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 0.5;
+    for (let x = 0; x < w; x += 40) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Scale factor: map max value to 70% of canvas width
+    const maxVal = Math.max(...currentValues);
+    const minVal = Math.min(...currentValues);
+    const scaleMax = Math.max(maxVal, 10); // avoid zero
+    const barMaxWidth = w * 0.72;
+    const barHeight = 32;
+    const startX = 80;
+    const startY = 40;
+    const spacing = 60;
+
+    // Colors: accent blue for all, with brighter for max
+    const colors = ['#38bdf8', '#60a5fa', '#818cf8', '#a78bfa', '#c084fc'];
+
+    currentValues.forEach((val, i) => {
+      const y = startY + i * spacing;
+      // label
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.fillText(originals[i].name, 10, y + 12);
+
+      // bar width
+      const barWidth = (val / scaleMax) * barMaxWidth;
+      // background bar (track)
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(startX, y, barMaxWidth, barHeight);
+      // foreground bar
+      const grad = ctx.createLinearGradient(startX, y, startX + barWidth, y);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(1, '#7dd3fc');
+      ctx.fillStyle = grad;
+      ctx.fillRect(startX, y, barWidth, barHeight);
+
+      // value text
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      ctx.fillText(val.toFixed(1) + ' m', startX + barMaxWidth + 8, y + 22);
+
+      // Highlight max
+      if (val === maxVal) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(startX - 1, y - 1, barMaxWidth + 2, barHeight + 2);
+      }
+    });
+
+    // Legend / scale note
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.fillText('Bar length proportional to scale (max ' + scaleMax.toFixed(1) + ' m)', startX, h - 15);
+  }
+
+  function updateTable() {
+    const vals = currentValues;
+    const maxVal = Math.max(...vals);
+    const minVal = Math.min(...vals);
+    let html = '';
+    originals.forEach((item, i) => {
+      const val = vals[i];
+      const relKomatsu = (val / vals[0]).toFixed(2);
+      const relF60 = (val / vals[4]).toFixed(2);
+      html += `<tr>
+        <td>${item.name}</td>
+        <td class="highlight">${val.toFixed(1)}</td>
+        <td>${relKomatsu}×</td>
+        <td>${relF60}×</td>
+      </tr>`;
+    });
+    tableBody.innerHTML = html;
+  }
+
+  // ---- PRESET LOGIC ----
+  function setPreset(preset) {
+    let newVals;
+    if (preset === 'original') {
+      newVals = originals.map(d => d.meters);
+    } else if (preset === 'bagger') {
+      newVals = [12.6, 20.6, 220, 225, 502]; // same as original but maybe we keep it?
+      // Actually 'bagger focus' could emphasize the baggers: we could set small machines small and Bagger 293 big
+      newVals = [12.6, 20.6, 220, 225, 502]; // same as original, but maybe we want a different preset
+    } else if (preset === 'truck') {
+      newVals = [40, 60, 120, 130, 300]; // custom "truck focus" scaling
+    } else if (preset === 'max') {
+      newVals = [50, 80, 400, 450, 600]; // max scale
+    } else {
+      newVals = originals.map(d => d.meters);
+    }
+    sliders.forEach((s, i) => {
+      s.value = newVals[i];
+    });
+    updateFromSliders();
+  }
+
+  // ---- INIT ----
+  function init() {
+    // set sliders to originals
+    sliders.forEach((s, i) => {
+      s.value = originals[i].meters;
+    });
+    updateFromSliders();
+
+    // attach slider events
+    sliders.forEach(s => {
+      s.addEventListener('input', updateFromSliders);
+    });
+
+    // preset buttons
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        presetBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        setPreset(this.dataset.preset);
+      });
+    });
+
+    // export CSV
+    exportCsvBtn.addEventListener('click', function() {
+      let csv = 'Machine,Length (m),Metric\n';
+      originals.forEach((item, i) => {
+        csv += `"${item.name}",${currentValues[i].toFixed(1)},"${item.metric}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'scaleverse_mining_machines.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // copy scenario link
+    copyLinkBtn.addEventListener('click', function() {
+      const params = currentValues.map(v => v.toFixed(1)).join(',');
+      const base = window.location.href.split('?')[0];
+      const shareUrl = base + '?state=' + encodeURIComponent(params);
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        this.textContent = '✓ Copied!';
+        setTimeout(() => { this.textContent = '🔗 Copy Scenario Link'; }, 2000);
+      }).catch(() => {
+        alert('Failed to copy link. Here is the URL:\n' + shareUrl);
+      });
+    });
+
+    // load state from URL if present
+    const urlParams = new URLSearchParams(window.location.search);
+    const state = urlParams.get('state');
+    if (state) {
+      const parts = state.split(',').map(Number);
+      if (parts.length === 5 && parts.every(n => !isNaN(n))) {
+        sliders.forEach((s, i) => {
+          s.value = Math.min(600, Math.max(5, parts[i]));
+        });
+        updateFromSliders();
+        // remove active preset
+        presetBtns.forEach(b => b.classList.remove('active'));
+      }
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
